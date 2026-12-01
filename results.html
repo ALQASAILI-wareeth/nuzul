@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script src="dir.js?v=20261201a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>نُزُل — قارن مواقع حجز الفنادق</title>
 <meta name="description" content="قارن بين Booking.com و Hotels.com و Expedia و Agoda من مكان واحد، مع فلاتر للميزانية والنجوم ونوع الإقامة والقرب من الحرم.">
@@ -826,14 +827,21 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
   }
   function renderDNote(){
     const box = $('dnote'); if (!box) return;
-    if (!datesMoved || box.dataset.closed) { box.hidden = true; return; }
+    // F5: إقامة أطول من 30 ليلة — تنبيه لطيف فقط، والبحث يظل مسموح
+    const nn = Math.round((localDay(S.cout) - localDay(S.cin)) / 864e5);
+    const longStay = nn > 30;
+    if ((!datesMoved && !longStay) || box.dataset.closed) { box.hidden = true; return; }
     box.hidden = false;
     $('dnx').onclick = () => { box.hidden = true; box.dataset.closed = '1'; };
     $('dnx').setAttribute('aria-label', lang === 'ar' ? 'إغلاق' : 'Close');
     if (!box.dataset.timer) box.dataset.timer = setTimeout(() => { box.hidden = true; box.dataset.closed = '1'; }, 12000);
-    box.querySelector('p').textContent = lang === 'ar'
-      ? 'التواريخ صارت قديمة، فعرضنا نفس عدد الليالي من بكرة. تقدر تغيّرها من «تعديل البحث».'
-      : 'Those dates had passed, so we show the same nights from tomorrow. Change them in “Edit search”.';
+    box.querySelector('p').textContent = datesMoved
+      ? (lang === 'ar'
+        ? 'التواريخ صارت قديمة، فعرضنا نفس عدد الليالي من بكرة. تقدر تغيّرها من «تعديل البحث».'
+        : 'Those dates had passed, so we show the same nights from tomorrow. Change them in “Edit search”.')
+      : (lang === 'ar'
+        ? 'إقامتك أكثر من 30 ليلة. بعض مواقع الحجز ما تقبل الإقامات الطويلة، فإذا ما ظهرت نتائج جرّب تقسمها على حجزين.'
+        : 'Your stay is longer than 30 nights. Some booking sites don’t accept long stays; if you see no results, try splitting it into two bookings.');
   }
   const tp = qs.get('t') || '';
   const F = {type: ['hotel','apartment','resort','villa'].includes(tp) ? tp : '', budget:'', stars: tp === '5star' ? '5' : '', rating8:false, freeCancel:false, sort:'best', near:false};
