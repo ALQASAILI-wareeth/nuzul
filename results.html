@@ -1201,7 +1201,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
   }
 
   // لوحة المقارنة: تطلع من تحت فوق نفس الصفحة وفيها مواقع الحجز
-  let shFrom = null;
+  let shFrom = null, shIO = null;
   // حول الفندق: روابط خرائط لأقرب مطاعم وكوفيهات وحدائق ومساجد (بدون عمولة)
   function nearHtml(h, city){
     const ar = lang === 'ar';
@@ -1235,15 +1235,24 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
     shFrom = (from && from.contains && from.contains(document.activeElement)) ? document.activeElement : ((from && from.querySelector && from.querySelector('.cmp')) || from);
     const src = d.im && !d.im.closest('.hi').classList.contains('noimg') ? d.im.dataset.full || d.im.currentSrc || d.im.src : '';
     const a = (cls, name, href) => '<a class="sha ' + cls + '" target="_blank" rel="noopener sponsored" href="' + esc(href) + '"><span>' + esc(name) + '</span><small>' + L.shGo + ' ↗</small></a>';
+        // صفحة الفندق (تصميم Signature): زر المفضلة على الصورة، ملخص رحلتك، وشريط سفلي يوديك لمواقع الحجز
+    const AR = lang === 'ar', dLong = x => new Date(x + 'T12:00:00').toLocaleDateString(AR ? 'ar-AE' : 'en-GB', {weekday:'short', day:'numeric', month:'long'});
+    const sumRow = (k, v) => '<div><dt>' + k + '</dt><dd>' + esc(v) + '</dd></div>';
+    const agesTxt = S.ages.length ? ' · ' + L.kids(S.ages.length) + ' (' + S.ages.map(x => x === 0 ? L.age0 : String(x)).join(AR ? '، ' : ', ') + ')' : '';
+    const sumHtml = '<div class="shd" id="shd"><b class="sdh">' + (AR ? 'ملخص رحلتك' : 'Your trip') + '</b><dl>' +
+      sumRow(AR ? 'الوصول' : 'Check-in', dLong(S.cin)) + sumRow(AR ? 'المغادرة' : 'Check-out', dLong(S.cout)) + sumRow(AR ? 'المدة' : 'Stay', L.nights(nights())) +
+      sumRow(AR ? 'النزلاء' : 'Guests', L.adults(S.adults) + agesTxt) + sumRow(AR ? 'الغرف' : 'Rooms', L.rooms(S.rooms)) + '</dl></div>';
+    const ctaHtml = '<div class="shcta" id="shcta"><span>' + (AR ? 'قارن على مواقع الحجز' : 'Compare on the booking sites') + '</span><button type="button" id="shgo">' + (AR ? 'اختر موقع الحجز' : 'Choose a booking site') + '</button></div>';
     $('shp').innerHTML = '<div class="shg" aria-hidden="true"><i></i></div><button type="button" class="shx" id="shx" aria-label="' + L.shClose + '">✕</button>' +
+      (h.f || !window.NZKEEP ? '' : '<button type="button" class="shfv" id="shfv" aria-pressed="false" aria-label="' + L.favAdd + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 3.9 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.3 0 5.6 3.1 4.4 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/></svg></button>') +
       (src ? '<div class="shi"><img alt="" src="' + esc(src) + '">' + ((h.area || (d.im && d.im.dataset.area)) ? '<span class="lab">' + L.areaPic + '</span>' : '') + '</div>' : '') +
       '<div class="shb"><h3 id="shN"></h3>' + (lang === 'ar' ? '<div class="he" id="shE"></div>' : '') +
       '<div class="hm">' + (h.s ? '<span class="st">' + '★'.repeat(h.s) + '</span>' : '') + (h.v ? '<span class="vv">' + L.cheaperB + '</span>' : '') + '<span>📍 ' + esc(d.g[lang]) + '</span>' + d.extra + '</div>' +
-      '<div class="shd">📅 ' + dateTxt(S.cin) + ' – ' + dateTxt(S.cout) + ' · ' + L.nights(nights()) + ' · 👥 ' + L.adults(S.adults) + kidsTxt() + ' · 🛏️ ' + L.rooms(S.rooms) + '</div>' +
+      sumHtml +
       '<div class="shq">' + L.shQ + '</div>' +
       a('b2', 'Hotels.com', d.hc) + a('b3', 'Expedia', d.ex) + a('b1', 'Booking.com', d.bk) + (d.ag ? a('b4', 'Agoda', d.ag) : '') +
       '<p class="shn">' + L.shNote + '</p>' +
-      (h.f ? '' : '<div class="shpm" id="shpm"><button type="button" class="pmh" id="pmh" aria-expanded="false" aria-controls="pml"><i class="pmi" aria-hidden="true">🎁</i><b>' + (lang === 'ar' ? 'احجز إقامتك وارجع لنا' : 'Book your stay, then come back') + '</b><span>' + (lang === 'ar' ? 'بعد ما تحجز، شوف أقرب المطاعم والكوفيهات والمساجد حول الفندق على الخريطة.' : 'After you book, see the nearest restaurants, cafés and mosques around the hotel on the map.') + '</span><em class="pmt" aria-hidden="true"><u>🍽️</u><u>☕</u><u>🌳</u><u>🎡</u></em><small class="pmc"><span class="pmo">' + (lang === 'ar' ? 'شوف القائمة ↓' : 'See the list ↓') + '</span><span class="pmx">' + (lang === 'ar' ? 'إخفاء القائمة ↑' : 'Hide the list ↑') + '</span></small></button><div class="pml" id="pml" hidden>' + nearHtml(h, d.city) + '</div></div>') + '</div>';
+      (h.f ? '' : '<div class="shpm" id="shpm"><button type="button" class="pmh" id="pmh" aria-expanded="false" aria-controls="pml"><i class="pmi" aria-hidden="true">🎁</i><b>' + (lang === 'ar' ? 'احجز إقامتك وارجع لنا' : 'Book your stay, then come back') + '</b><span>' + (lang === 'ar' ? 'بعد ما تحجز، شوف أقرب المطاعم والكوفيهات والمساجد حول الفندق على الخريطة.' : 'After you book, see the nearest restaurants, cafés and mosques around the hotel on the map.') + '</span><em class="pmt" aria-hidden="true"><u>🍽️</u><u>☕</u><u>🌳</u><u>🎡</u></em><small class="pmc"><span class="pmo">' + (lang === 'ar' ? 'شوف القائمة ↓' : 'See the list ↓') + '</span><span class="pmx">' + (lang === 'ar' ? 'إخفاء القائمة ↑' : 'Hide the list ↑') + '</span></small></button><div class="pml" id="pml" hidden>' + nearHtml(h, d.city) + '</div></div>') + '</div>' + ctaHtml;
     $('shN').textContent = lang === 'ar' ? h.ar : h.n;
     if (lang === 'ar') $('shE').textContent = h.f ? '' : h.n;
     $('shx').onclick = closeSheet;
@@ -1252,6 +1261,16 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
     // رحلاتي السابقة: نحفظ الفندق اللي فتحه الزائر، ولما يضغط موقع حجز نعلّمه (على جهازه فقط)
     const tk = key() || '', trip = {city: tk, d: S.d, cityAr: DEST[tk] ? DEST[tk].ar : (S.n || ''), n: h.n, ar: h.ar || '', ci: S.cin, co: S.cout, a: S.adults, r: S.rooms};
     if (window.NZKEEP && !h.f) NZKEEP.addHistory(trip);
+    { const fb = $('shfv'); if (fb) {
+        const sync = () => { const on = NZKEEP.isFav(tk, h.n); fb.classList.toggle('on', on); fb.setAttribute('aria-pressed', on ? 'true' : 'false'); fb.setAttribute('aria-label', on ? L.favRm : L.favAdd); };
+        sync();
+        fb.onclick = () => { NZKEEP.toggleFav({city:tk, d:S.d, cityAr:DEST[tk] ? DEST[tk].ar : '', n:h.n, ar:h.ar}); if (HTAB === '_f' && !NZKEEP.favCount(tk)) HTAB = ''; sync(); renderHotels(); };
+    } }
+    { const go = $('shgo'), bar = $('shcta'), q = $('shp').querySelector('.shq');
+      if (go && q) go.onclick = () => { const rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; try { q.scrollIntoView({behavior: rm ? 'auto' : 'smooth', block: 'start'}); } catch(e){ q.scrollIntoView(); } setTimeout(() => { const f = $('shp').querySelector('.sha'); if (f) f.focus({preventScroll:true}); }, rm ? 0 : 450); };
+      if (shIO) { shIO.disconnect(); shIO = null; }
+      if (bar && q && 'IntersectionObserver' in window) { shIO = new IntersectionObserver(es => { const e = es[0]; bar.classList.toggle('hide', e.isIntersecting || (e.rootBounds && e.boundingClientRect.top < e.rootBounds.top)); }, {root: $('shp'), rootMargin: '0px 0px -140px 0px'}); shIO.observe(q); }
+    }
     $('shp').querySelectorAll('.sha').forEach(x => x.addEventListener('click', () => { sh.dataset.went = '1'; if (window.NZKEEP && !h.f) NZKEEP.markBooked(trip, x.querySelector('span') ? x.querySelector('span').textContent : ''); }));
     sh.hidden = false; document.body.classList.add('shlock');
     // زر الرجوع في الجوال يسكّر اللوحة بدل ما يطلع من الصفحة
