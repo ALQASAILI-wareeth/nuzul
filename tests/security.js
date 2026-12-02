@@ -84,13 +84,13 @@ const H = { 'access-control-allow-origin': '*', 'content-type': 'application/jso
     ok('home page: poisoned saved searches and favourites rendered as text', !s.x && !pg._dlg && !s.bad, JSON.stringify(s)); await pg.browserContext().close(); }
   // 6) روابط خارجية
   { const pg = await page(); let miss = [];
-    for (const u of ['/', '/results.html?d=Dubai', '/privacy.html']) { await pg.goto(B + u, { waitUntil: 'networkidle2' }); await sleep(700);
+    for (const u of ['/', '/results.html?d=Dubai', '/privacy.html', '/guide.html?h=Palace%20Downtown&c=Dubai']) { await pg.goto(B + u, { waitUntil: 'networkidle2' }); await sleep(700);
       if (u.startsWith('/results')) { await pg.evaluate(() => document.querySelector('.hc').click()); await sleep(400); }
       miss = miss.concat(await pg.evaluate(() => [...document.querySelectorAll('a[target="_blank"]')].filter(a => !/noopener/.test(a.rel)).map(a => a.href.slice(0, 50)))); }
     ok('every new-tab link has rel=noopener', miss.length === 0, miss.join(', ')); await pg.browserContext().close(); }
   // 7) سياسة أمان المحتوى (CSP): موجودة، ما تكسر الاستخدام العادي، وتمنع تحميل سكربت خارجي
   { const viol = []; let present = 0, blocked = 0;
-    for (const u of ['/', '/results.html?d=Dubai', '/results.html?d=Zzzland', '/privacy.html', '/404.html']) {
+    for (const u of ['/', '/results.html?d=Dubai', '/results.html?d=Zzzland', '/privacy.html', '/404.html', '/guide.html?h=Palace%20Downtown&c=Dubai']) {
       const pg = await page(x => ({ query: { pages: { 1: { title: 'x', pageimage: 'A.jpg', imagerepository: 'shared', thumbnail: { source: 'https://upload.wikimedia.org/a.jpg' }, imageinfo: [{ thumburl: 'https://upload.wikimedia.org/b.jpg', width: 2000, height: 1200, mime: 'image/jpeg', extmetadata: {} }] } } } }));
       pg.on('console', m => { if (/Content Security Policy|Refused to/i.test(m.text())) viol.push(u + ' :: ' + m.text().slice(0, 140)); });
       await pg.goto(B + u, { waitUntil: 'networkidle2' }); await sleep(900);
@@ -100,9 +100,9 @@ const H = { 'access-control-allow-origin': '*', 'content-type': 'application/jso
       const got = await pg.evaluate(() => new Promise(res => { let hit = false; document.addEventListener('securitypolicyviolation', () => { hit = true; }); const s = document.createElement('script'); s.src = 'https://evil.example/x.js'; s.onerror = () => setTimeout(() => res(hit), 50); s.onload = () => res(false); document.head.appendChild(s); setTimeout(() => res(hit), 1500); }));
       if (got) blocked++; viol.length = before;
       await pg.browserContext().close(); }
-    ok('CSP meta tag present on all 5 page types', present === 5, 'present=' + present);
+    ok('CSP meta tag present on all 6 page types', present === 6, 'present=' + present);
     ok('CSP: no violations during normal use', viol.length === 0, viol.slice(0, 3).join(' | '));
-    ok('CSP: a script from a foreign host is blocked', blocked === 5, 'blocked=' + blocked); }
+    ok('CSP: a script from a foreign host is blocked', blocked === 6, 'blocked=' + blocked); }
   // 8) إضافتان بعد مراجعة الإغلاق (24 نوفمبر 2026) تسدّان ثغرتين في الاختبار نفسه
   // 8-أ) الاسم المعروض n يبدأ بحرف عربي: الصفحة القديمة كانت تثق في n بهذا الشكل فقط، والحمولات فوق ما فيها حرف عربي فما كانت تختبره
   { let exec = 0, inj = 0, shown = 0;

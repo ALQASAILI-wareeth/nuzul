@@ -336,12 +336,12 @@
     ar: { fav: 'المفضلة', favS: 'الفنادق اللي حفظتها. محفوظة على جهازك فقط.', favE: 'ما عندك فنادق مفضلة بعد.', favE2: 'اضغط ♡ على أي فندق، وبيظهر هنا عشان ترجع له بسرعة.',
       trips: 'رحلاتي', tripsS: 'آخر بحث والفنادق اللي فتحتها. محفوظة على جهازك فقط.', tripsE: 'ما عندك رحلات بعد.', tripsE2: 'ابحث عن وجهتك، وأي فندق تفتحه بيظهر هنا.',
       sum: 'ملخص رحلتك', last: 'آخر بحث', cin: 'الوصول', cout: 'المغادرة', stay: 'المدة', guests: 'النزلاء', rooms: 'الغرف', moved: 'تواريخك السابقة فاتت، فخليناها من بكرة بنفس عدد الليالي.',
-      cont: 'كمّل بحثك', open: 'شوف الفندق', seen: 'فنادق فتحتها', went: function (x) { return x ? 'فتحت ' + x : 'فتحت موقع حجز'; }, rm: 'حذف من المفضلة', find: 'ابحث عن فندق', back: 'رجوع', more: 'عرض الكل', less: 'عرض أقل',
+      cont: 'كمّل بحثك', open: 'شوف الفندق', guide: 'دليل رحلتك', seen: 'فنادق فتحتها', went: function (x) { return x ? 'فتحت ' + x : 'فتحت موقع حجز'; }, rm: 'حذف من المفضلة', find: 'ابحث عن فندق', back: 'رجوع', more: 'عرض الكل', less: 'عرض أقل',
       ad: function (n) { return n === 1 ? 'بالغ واحد' : n === 2 ? 'بالغان' : n + ' بالغين'; }, kd: function (n) { return n === 1 ? 'طفل' : n === 2 ? 'طفلان' : n + ' أطفال'; }, rm2: function (n) { return n === 1 ? 'غرفة' : n === 2 ? 'غرفتان' : n + ' غرف'; } },
     en: { fav: 'Favourites', favS: 'Hotels you saved. Kept on this device only.', favE: 'No favourite hotels yet.', favE2: 'Tap ♡ on any hotel and it will appear here so you can come back to it.',
       trips: 'My trips', tripsS: 'Your last search and the hotels you opened. Kept on this device only.', tripsE: 'No trips yet.', tripsE2: 'Search for a destination; any hotel you open will appear here.',
       sum: 'Your trip', last: 'Last search', cin: 'Check-in', cout: 'Check-out', stay: 'Stay', guests: 'Guests', rooms: 'Rooms', moved: 'Your earlier dates have passed, so we start from tomorrow for the same number of nights.',
-      cont: 'Continue your search', open: 'See hotel', seen: 'Hotels you opened', went: function (x) { return x ? 'Opened ' + x : 'Opened a booking site'; }, rm: 'Remove from favourites', find: 'Find a hotel', back: 'Back', more: 'Show all', less: 'Show less',
+      cont: 'Continue your search', open: 'See hotel', guide: 'Trip guide', seen: 'Hotels you opened', went: function (x) { return x ? 'Opened ' + x : 'Opened a booking site'; }, rm: 'Remove from favourites', find: 'Find a hotel', back: 'Back', more: 'Show all', less: 'Show less',
       ad: function (n) { return n + (n === 1 ? ' adult' : ' adults'); }, kd: function (n) { return n + (n === 1 ? ' child' : ' children'); }, rm2: function (n) { return n + (n === 1 ? ' room' : ' rooms'); } }
   };
   function vx(k) { return VX[ar() ? 'ar' : 'en'][k]; }
@@ -376,10 +376,18 @@
       html += '<h3 class="sgx-vh">' + vx('seen') + ' (' + hs.length + ')</h3><ul class="sgx-vl">' + list.map(function (h) {
         var when = h.ci && h.co ? fmt(h.ci, { day: 'numeric', month: 'short' }) + ' – ' + fmt(h.co, { day: 'numeric', month: 'short' }) : '';
         return '<li class="sgx-vc"><i class="sgx-vi">' + IC.cal + '</i><span class="tx"><b>' + escH(ar() ? (h.ar || h.n) : h.n) + '</b><small>' + escH((ar() ? (h.cityAr || h.d) : h.d) + (when ? ' · ' + when : '')) + '</small>' +
-          (h.go ? '<em class="sgx-went">' + escH(vx('went')(h.site)) + '</em>' : '') + '</span><a class="sgx-vgo" href="' + escH(K.hotelUrl(h.n, h.ci, h.co, h.a, h.r)) + '">' + vx('open') + '</a></li>';
+          (h.go ? '<em class="sgx-went">' + escH(vx('went')(h.site)) + '</em>' : '') + '<a class="sgx-gd" href="' + escH(guideUrl(h)) + '">' + vx('guide') + '</a></span><a class="sgx-vgo" href="' + escH(K.hotelUrl(h.n, h.ci, h.co, h.a, h.r)) + '">' + vx('open') + '</a></li>';
       }).join('') + '</ul>' + (hs.length > 6 ? '<button type="button" class="sgx-vmore" data-more>' + (vAll ? vx('less') : vx('more') + ' (' + Math.min(hs.length, 60) + ')') + '</button>' : '');
     }
     return html;
+  }
+  // «دليل رحلتك» لرحلة محفوظة: المدينة تنضاف بس إذا البحث كان عن مدينة مو عن الفندق نفسه
+  function guideUrl(h) {
+    var q = new URLSearchParams({ h: h.n }), same = function (a, b) { return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); };
+    if (h.ar) q.set('a', h.ar);
+    if (h.d && !same(h.d, h.n)) q.set('c', h.d);
+    if (h.cityAr && !same(h.cityAr, h.ar) && !same(h.cityAr, h.n)) q.set('ca', h.cityAr);
+    return '/guide.html?' + q.toString();
   }
   function emptyHtml(icon, a, b) {
     return '<div class="sgx-ve"><i class="sgx-vi big">' + icon + '</i><b>' + a + '</b><p>' + b + '</p><a class="sgx-vbtn" href="/" data-find>' + vx('find') + '</a></div>';

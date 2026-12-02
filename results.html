@@ -180,7 +180,7 @@
   .creds{margin-top:10px;font-size:12px}.creds summary{cursor:pointer;opacity:.8}.creds ul{margin:6px 0 0;padding-inline-start:18px;display:grid;gap:2px;opacity:.85}.creds p{margin-top:6px;opacity:.8}
 </style>
 <link rel="stylesheet" href="polish-r.css?v=20261127a">
-<link rel="stylesheet" href="signature.css?v=20261202d">
+<link rel="stylesheet" href="signature.css?v=20261202e">
 <meta name="color-scheme" content="light dark">
 <script id="nzTheme">/* الوضع الداكن أو الفاتح قبل أول رسم: اختيار الزائر المحفوظ، وإلا إعداد جهازه */(function(){var t;try{t=localStorage.getItem('nuzul_theme')}catch(e){}if(t!=='dark'&&t!=='light')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',t)})()</script>
 </head>
@@ -284,7 +284,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
 <script src="hotel-ids.js?v=20261124c"></script>
 <script src="keep.js?v=20261127b"></script>
 <script src="polish-r.js?v=20261124c"></script>
-<script src="signature.js?v=20261202b"></script>
+<script src="signature.js?v=20261202c"></script>
 <script src="ptr.js?v=20261124c"></script>
 <script>
 (function(){
@@ -1208,7 +1208,11 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
     const items = ar ? [['مطاعم حلال','halal restaurants'],['كوفي','coffee shops'],['حدائق','parks'],['ترفيه للعائلة','family attractions'],['مساجد','mosque'],['صيدلية','pharmacy']]
                      : [['Halal restaurants','halal restaurants'],['Coffee','coffee shops'],['Parks','parks'],['Family fun','family attractions'],['Mosques','mosque'],['Pharmacy','pharmacy']];
     const q = t => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t + ' near ' + h.n + (city ? ', ' + city : ''));
-    return '<div class="shnr"><b>' + (ar ? 'حول الفندق' : 'Around the hotel') + '</b><span>' + (ar ? 'بعد ما تحجز، شوف أقرب الأماكن على الخريطة:' : 'After you book, see what is nearby on the map:') + '</span><div>' +
+    // «دليل رحلتك»: صفحة فيها كل الأماكن حول الفندق وتذاكر الأنشطة (الاسم والمدينة في الرابط فقط)
+    const tk = key() || '', gq = new URLSearchParams({h: h.n});
+    if (h.ar) gq.set('a', h.ar); if (city) gq.set('c', city); if (DEST[tk] && DEST[tk].ar) gq.set('ca', DEST[tk].ar);
+    return '<div class="shnr"><b>' + (ar ? 'حول الفندق' : 'Around the hotel') + '</b><span>' + (ar ? 'بعد ما تحجز، شوف أقرب الأماكن على الخريطة:' : 'After you book, see what is nearby on the map:') + '</span>' +
+      '<a class="gd" href="/guide.html?' + esc(gq.toString()) + '">' + (ar ? 'افتح دليل رحلتك: كل الأماكن حول فندقك' : 'Open your trip guide: everything near your hotel') + '</a><div>' +
       items.map(i => '<a target="_blank" rel="noopener" href="' + esc(q(i[1])) + '">' + esc(i[0]) + '</a>').join('') +
       '<a class="tk" target="_blank" rel="noopener sponsored" href="https://tiqets.tpo.lu/rOfGWDsD">' + (ar ? 'تذاكر المعالم ↗' : 'Attraction tickets ↗') + '</a></div></div>';
   }
