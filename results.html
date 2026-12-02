@@ -289,7 +289,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
   const MAIL = 'info@nuzultravel.com';
   const T = {
     ar:{brand:'نُزُل',tagline:'NUZUL',other:'English',edit:'✏️ تعديل البحث',update:'تحديث',destL:'الوجهة',cinL:'الوصول',coutL:'المغادرة',adultsL:'البالغون',roomsL:'الغرف',
-      title:n=>'فنادق '+n, nights:n=>n===1?'ليلة وحدة':(n===2?'ليلتين':n+' ليالي'), adults:n=>n===1?'بالغ واحد':n+' بالغين', kids:n=>n===1?'طفل واحد':(n===2?'طفلين':n+' أطفال'), kidsL:'الأطفال', agesL:'عمر كل طفل وقت الوصول', ageOpt:'العمر', age0:'أقل من سنة', ageN:i=>'عمر الطفل '+i, rooms:n=>n===1?'غرفة':(n===2?'غرفتين':n+' غرف'),
+      title:n=>'فنادق '+n, nights:n=>n===1?'ليلة وحدة':(n===2?'ليلتين':n+' ليالي'), adults:n=>n===1?'بالغ واحد':n+' بالغين', kids:n=>n===1?'طفل واحد':(n===2?'طفلين':n+' أطفال'), kidsL:'الأطفال', agesL:'عمر كل طفل وقت الوصول', ageOpt:'العمر', age0:'أقل من سنة', ageN:i=>'عمر الطفل '+(['الأول','الثاني','الثالث','الرابع','الخامس','السادس'][i-1]||i), rooms:n=>n===1?'غرفة':(n===2?'غرفتين':n+' غرف'),
       qH:'قارن السعر على:',fH:'🎯 حدّد اللي يناسبك (اختياري)',fNear:'الموقع',fType:'نوع الإقامة',fBudget:'الميزانية/ليلة',fStars:'النجوم',fMore:'مميزات',fSort:'الترتيب',
       any:'الكل', types:{hotel:'🏨 فندق',apartment:'🏢 شقة فندقية',resort:'🏝️ منتجع',villa:'🏡 فيلا'},
       budget:{eco:'💲 أقل من 100$',mid:'💲💲 100–250$',lux:'💎 فوق 250$'}, stars:{3:'3★ فأكثر',4:'4★ فأكثر',5:'5★ فقط'},
@@ -308,7 +308,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
       hsSub:'اضغط على الفندق عشان تقارن السعر لتواريخك على مواقع الحجز.',hsNote:'* المسافات ووقت المشي تقريبية. السعر النهائي يظهر في موقع الحجز. الصور من ويكيميديا كومنز بحقوق أصحابها، و«صورة المنطقة» تعني إن الصورة للمنطقة مو للفندق نفسه.',
       cardsAll:n=>'شوف كل فنادق '+n+' على مواقع الحجز', all:'الكل', walk:'🚶 ', cheaper:'💲 اقتصادي', cheaperB:'💲 اقتصادي', areaPic:'📷 صورة المنطقة', cmp:'شوف الأسعار ←', shQ:'شوف السعر لتواريخك على:', shGo:'شوف السعر', shClose:'إغلاق', shNote:'السعر يختلف بين المواقع، فقارن بينها قبل ما تحجز. الحجز والدفع يتمان عند الموقع اللي تختاره. على الجوال: اختر «متابعة إلى الموقع» إذا ما عندك تطبيقهم.', favTab:n=>'♥ مفضلتي ('+n+')', favAdd:'أضف للمفضلة', favRm:'حذف من المفضلة', chH:'🔔 العروض توصلك أول بأول', chP:'عروض الفنادق والمواسم في قناتنا، بدون إزعاج.', chWa:'قناة واتساب', chTg:'تيليجرام', noH:'ما فيه فنادق مختارة تطابق الفلاتر. شوف كل الفنادق تحت 👇'},
     en:{brand:'Nuzul',tagline:'نُزُل',other:'العربية',edit:'✏️ Edit search',update:'Update',destL:'Destination',cinL:'Check-in',coutL:'Check-out',adultsL:'Adults',roomsL:'Rooms',
-      title:n=>'Hotels in '+n, nights:n=>n+(n===1?' night':' nights'), adults:n=>n+' adults', kids:n=>n+(n===1?' child':' children'), kidsL:'Children', agesL:'Each child’s age at check-in', ageOpt:'Age', age0:'Under 1', ageN:i=>'Age of child '+i, rooms:n=>n+(n===1?' room':' rooms'),
+      title:n=>'Hotels in '+n, nights:n=>n+(n===1?' night':' nights'), adults:n=>n+' adults', kids:n=>n+(n===1?' child':' children'), kidsL:'Children', agesL:'Each child’s age at check-in', ageOpt:'Age', age0:'Under 1', ageN:i=>'Child '+i+' age', rooms:n=>n+(n===1?' room':' rooms'),
       qH:'Compare prices on:',fH:'🎯 Narrow it down (optional)',fNear:'Location',fType:'Stay type',fBudget:'Budget/night',fStars:'Stars',fMore:'Extras',fSort:'Sort by',
       any:'Any', types:{hotel:'🏨 Hotel',apartment:'🏢 Apartment',resort:'🏝️ Resort',villa:'🏡 Villa'},
       budget:{eco:'💲 Under $100',mid:'💲💲 $100–250',lux:'💎 $250+'}, stars:{3:'3★ & up',4:'4★ & up',5:'5★ only'},
@@ -1391,7 +1391,8 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
       for (let a = 1; a <= 17; a++) sel.add(new Option(a, a));
       sel.value = old[i] != null ? String(old[i]) : '';
       sel.addEventListener('change', () => sel.classList.remove('miss'));
-      box.append(sel);
+      const w = document.createElement('label'), cap = document.createElement('span'); w.className = 'agew'; cap.textContent = L.ageN(i + 1);
+      w.append(cap, sel); box.append(w);
     }
     $('e_agesF').hidden = !n;
   }
