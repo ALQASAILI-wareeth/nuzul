@@ -35,6 +35,7 @@ Optional: `CHROME=/path/to/chrome`, `OUT=results.txt`. Each script exits with co
 | `timezones.js` | 135 | Dates in 15 time zones: default dates, check-out auto-fill for every day of a leap year, correction of a check-out that is not after check-in, the "continue" box |
 | `unicode.js` | 34 | Destination text cut at 80 characters next to emoji, flags, skin tones, combining marks and half characters: no script error, cards rendered, name ends on a whole character |
 | `storage.js` | 19 | Damaged or tampered saved data (last search, favourites, visit counter, language) on the home and results pages, and blocked or full storage |
+| `signature.js` | 98 | Signature design (2 Dec 2026 review): date shortcuts not cut, past days disabled, range and nights shown, draft kept, Back closes panels, rooms limited by adults with the reason shown, named child-age fields, ages 0 and 17 in the search link, missing-age message, bottom bar hidden under panels and clear of the page end, equal booking-site cards, filter note, children and ages sent to every site |
 
 Requests to Wikipedia and Cloudflare are simulated or blocked, so results do not depend on the network. The scripts do not test a real phone, Safari, the real Wikipedia API, or a real booking.
 

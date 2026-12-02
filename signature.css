@@ -2,7 +2,7 @@
    الكحلي الملكي، الذهبي، الأبيض اللؤلؤي، والفيروزي. بدون توهّج وبدون ظلال ثقيلة. */
 html.sgx{
   --navy:#0B1F3A; --navy2:#1D4B73; --sand:#B8914A; --sand2:#E9DCC0; --teal:#0FB5C3;
-  --bg:#F8F5EF; --card:#FFFFFF; --ink:#101826; --muted:#5C6676; --line:#E8E2D6;
+  --bg:#F8F5EF; --card:#FFFFFF; --ink:#101826; --muted:#4F5866; --line:#E8E2D6;
   --sg-gold-ink:#8C6A2B; --sg-teal-ink:#0B7480; --sg-r:18px; --sg-e:0 10px 30px rgba(11,31,58,.08);
 }
 html.sgx body{background:var(--bg)}
@@ -144,7 +144,7 @@ html.sgx .sha{border-radius:14px}
 @media(min-width:600px) and (max-width:899px){.sgx .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 
 /* ---------- لوحات التواريخ والنزلاء ---------- */
-.sgx-lock{overflow:hidden}
+.sgx-lock{overflow:hidden;position:fixed;inset-inline:0;width:100%}
 .sgx-scrim{position:fixed;inset:0;z-index:90;background:rgba(11,31,58,.5);opacity:0;transition:opacity .2s}
 .sgx-scrim.on{opacity:1}
 .sgx-scrim[hidden],.sgx-panel[hidden]{display:none}
@@ -168,20 +168,10 @@ html.sgx .sha{border-radius:14px}
 .sgx-dh b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sgx-dh i{width:20px;height:20px;color:var(--muted);flex:0 0 auto}
 [dir=rtl] .sgx-dh i{transform:scaleX(-1)}
-.sgx-q{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none;flex:0 0 auto}
-.sgx-q::-webkit-scrollbar{display:none}
-.sgx-chip{flex:0 0 auto;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--navy);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
 .sgx-chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
-.sgx-hint{margin:6px 0 4px;font-size:13.5px;color:var(--muted);min-height:1.5em;flex:0 0 auto}
 .sgx-cal{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;flex:1 1 auto;min-height:0;margin:0 -4px;padding:0 4px}
-.sgx-m h3{font-size:15px;color:var(--navy);margin:14px 0 6px;text-align:center}
 .sgx-wd,.sgx-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .sgx-wd span{text-align:center;font-size:12px;color:var(--muted);padding:4px 0}
-.sgx-d{height:44px;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:600;border-radius:999px;cursor:pointer;position:relative}
-.sgx-d:disabled{color:#B7BDC6;cursor:default}
-.sgx-d.in{background:#F3ECDD;border-radius:0}
-.sgx-d.a,.sgx-d.b{background:var(--navy);color:#fff}
-.sgx-d:not(:disabled):not(.a):not(.b):hover{background:#EFEAE0}
 .sgx-foot{display:flex;gap:10px;justify-content:space-between;padding-top:12px;border-top:1px solid var(--line);margin-top:8px;flex:0 0 auto}
 .sgx-pri,.sgx-sec{min-height:48px;padding:0 24px;border-radius:14px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
 .sgx-pri{background:var(--navy);color:#fff;border:0}
@@ -203,7 +193,6 @@ html.sgx .sha{border-radius:14px}
 .sgx-ages-slot .al{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
 .sgx-ages-slot select{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:16px;background-color:#fff;color:var(--ink)}
 .sgx-ages-slot select.miss{border:2px solid #B3261E}
-.sgx-err{margin:8px 0 0;color:#B3261E;font-weight:700;font-size:14px}
 .sgx-err[hidden]{display:none}
 .sgx-empty{padding:8px 0 4px;color:var(--ink);line-height:1.7}
 
@@ -262,3 +251,67 @@ html.sgx .sha:hover{border-color:var(--navy)}
 html.sgx .sha small{color:var(--sg-teal-ink);opacity:1;font-weight:800}
 html.sgx .shpm .pmi{background:rgba(255,255,255,.12);box-shadow:none}
 html.sgx .shpm .pmc{background:var(--sand2);color:var(--navy)}
+
+/* ---------- تحسينات المراجعة (2 ديسمبر): التقويم، النزلاء، الأعمار، النتائج، الشريط السفلي ---------- */
+/* الاختصارات: شبكة 2×2 ما ينقص منها شي على الشاشات الصغيرة */
+.sgx-q{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 0 2px;flex:0 0 auto}
+.sgx-chip{min-height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--navy);font:inherit;font-weight:700;font-size:14px;cursor:pointer;white-space:normal;line-height:1.25}
+@media(min-width:520px){.sgx-q{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* رأس التواريخ: الوصول، عدد الليالي، المغادرة */
+.sgx-dh span.e{text-align:end}
+.sgx-nn{flex:0 0 auto;font-style:normal;font-weight:800;font-size:13px;color:var(--navy);background:#F3ECDD;border:1px solid #E2D3B2;border-radius:999px;padding:4px 10px;white-space:nowrap}
+/* التنقل بين الأشهر */
+.sgx-mn{display:flex;align-items:center;gap:6px;margin:6px 0 2px;flex:0 0 auto}
+.sgx-mb{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--navy);padding:12px;cursor:pointer}
+.sgx-mb:not(.n){transform:scaleX(-1)}
+[dir=rtl] .sgx-mb:not(.n){transform:none}
+[dir=rtl] .sgx-mb.n{transform:scaleX(-1)}
+.sgx-hint{flex:1;margin:0;font-size:13.5px;color:var(--muted);text-align:center;line-height:1.5}
+.sgx-m h3{position:sticky;top:0;z-index:1;background:#fff;font-size:15px;color:var(--navy);margin:0;padding:12px 0 6px;text-align:center}
+/* الأيام: الوصول والمغادرة دوائر كحلية، والفترة شريط ذهبي متصل */
+.sgx-d{height:46px;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer;position:relative;padding:0;margin:1px 0}
+.sgx-d > span{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:42px;height:42px;max-width:100%;margin:0 auto;border-radius:50%}
+.sgx-d:disabled{color:#9AA1AC;cursor:default}
+.sgx-d:disabled > span{text-decoration:line-through;text-decoration-color:#C3C8CF}
+.sgx-d.in{background:#F3ECDD}
+.sgx-d.rng{background:linear-gradient(to left,#F3ECDD 50%,transparent 50%)}
+.sgx-d.rngb{background:linear-gradient(to right,#F3ECDD 50%,transparent 50%)}
+[dir=rtl] .sgx-d.rng{background:linear-gradient(to right,#F3ECDD 50%,transparent 50%)}
+[dir=rtl] .sgx-d.rngb{background:linear-gradient(to left,#F3ECDD 50%,transparent 50%)}
+.sgx-d.a > span,.sgx-d.b > span{background:var(--navy);color:#fff;font-weight:800}
+.sgx-d:not(:disabled):not(.a):not(.b):hover > span{background:#EFEAE0}
+.sgx-d:focus-visible{outline:none}
+.sgx-d:focus-visible > span{outline:2px solid var(--navy);outline-offset:2px}
+/* النزلاء: صفوف متساوية، وسبب الحد يطلع تحت الصف */
+.sgx-body{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;flex:1 1 auto;min-height:0}
+.sgx-row{align-items:center;min-height:76px}
+.sgx-row .l{flex:1;min-width:0}
+.sgx-step{flex:0 0 auto;display:grid;grid-template-columns:44px 36px 44px;align-items:center;gap:8px}
+.sgx-step output{min-width:0}
+.sgx-lim{display:block;margin-top:4px;font-style:normal;font-size:12.5px;color:var(--sg-gold-ink);font-weight:700;line-height:1.5}
+/* أعمار الأطفال: كل طفل باسمه */
+.sgx-ages-slot .al{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.agew{display:flex;flex-direction:column;gap:4px;border-radius:12px;transition:background-color .3s}
+.agew > span{font-size:13px;font-weight:700;color:var(--ink)}
+.eform .agew > span{font-size:12px;color:var(--muted)}
+.agew.sgx-new{background:#F3ECDD;box-shadow:0 0 0 6px #F3ECDD}
+.sgx-err{display:flex;align-items:flex-start;gap:8px;margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:#FDECEC;border:1px solid #F1B8B5;color:#8A1C17;font-weight:700;font-size:14.5px;line-height:1.5}
+.sgx-err[hidden]{display:none}
+.sgx-err i{flex:0 0 auto;width:20px;height:20px;color:#B3261E}
+/* نتائج البحث: زر تعديل واضح، وملاحظة الفلاتر، وبطاقات بارتفاع واحد */
+html.sgx .edit{background:#fff;border:1px solid #fff;color:var(--navy);font-weight:800;min-height:44px;padding:0 18px}
+html.sgx .edit:hover{background:#F3ECDD;border-color:#F3ECDD}
+.sgx-fnote{margin:2px 0 10px;font-size:13px;color:var(--muted);line-height:1.6}
+.panel.shut .sgx-fnote{display:none}
+html.sgx .cards{grid-auto-rows:1fr}
+html.sgx .pc{height:100%}
+html.sgx .pc .pst{flex:1}
+/* الشريط السفلي: القسم النشط بخط ذهبي، ويختفي وقت اللوحات */
+html.sgx .sgx-bnav a{position:relative}
+html.sgx .sgx-bnav a[aria-current=page]::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--sand)}
+body.sgx-lock .sgx-bnav,body.sgx-sheet .sgx-bnav{display:none!important}
+@media(max-width:899px){body.sgx-hasnav{padding-bottom:calc(80px + env(safe-area-inset-bottom))}}
+html.sgx .pc .pst{font-size:13px}
+.sgx-dh small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgx-m h3{z-index:3}
+@media(max-width:319px){html.sgx .cards{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:auto}html.sgx #cards:empty{min-height:600px}}
