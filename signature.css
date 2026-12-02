@@ -530,3 +530,4 @@ html[data-theme=dark].sgx .sgx-home .why{background:rgba(255,255,255,.03);border
 /* الواجهة الليلية: الصورة تتلاشى في الخلفية */
 html[data-theme=dark].sgx .hero.has-img,html[data-theme=dark].sgx .hero.has-img.nz-bright{background:linear-gradient(180deg,rgba(11,18,34,.75) 0,rgba(11,18,34,.35) 18%,rgba(11,18,34,.25) 40%,rgba(11,18,34,.75) 72%,rgba(11,18,34,1) 100%),var(--hero-img) center 62%/cover no-repeat}
 html[data-theme=dark].sgx .top{background:radial-gradient(700px 300px at 85% 0,rgba(214,177,114,.18),transparent 60%),linear-gradient(160deg,#0B1222,#141C2E)}
+html[data-theme=dark].sgx body{background-color:#0B1222}
