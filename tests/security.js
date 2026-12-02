@@ -26,7 +26,8 @@ const H = { 'access-control-allow-origin': '*', 'content-type': 'application/jso
       r.continue(); });
     return pg;
   }
-  const state = pg => pg.evaluate(() => ({ x: window.__x === 1, bad: document.querySelectorAll('img[src="x"],img[src$="/x"],iframe,svg[onload],#zz,[onmouseover],script:not([src]):not([type])').length > 2 ? 'many' : [...document.querySelectorAll('img[src="x"],iframe,svg[onload],#zz,[onmouseover]')].length }));
+  // #nzTheme: سكربت الوضع الداكن/الفاتح في رأس الصفحة (Signature، 2 ديسمبر)، مو حقن
+  const state = pg => pg.evaluate(() => ({ x: window.__x === 1, bad: document.querySelectorAll('img[src="x"],img[src$="/x"],iframe,svg[onload],#zz,[onmouseover],script:not([src]):not([type]):not(#nzTheme)').length > 2 ? 'many' : [...document.querySelectorAll('img[src="x"],iframe,svg[onload],#zz,[onmouseover]')].length }));
   // 1) كل باراميتر × كل حمولة على صفحة النتائج
   for (const param of ['d', 'n', 'ci', 'co', 'a', 'r', 't', 'lang', 'fav']) {
     let exec = 0, inj = 0;
