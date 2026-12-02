@@ -118,7 +118,7 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     const kept = await pg.evaluate(() => document.documentElement.getAttribute('data-theme')); await sleep(400);
     ok('theme ' + scheme + ' device | the choice carries to the results page', kept === want, kept);
     const bg = await pg.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    ok('theme ' + scheme + ' device | results background matches the theme', want === 'dark' ? bg === 'rgb(7, 15, 31)' : bg === 'rgb(248, 245, 239)', bg);
+    ok('theme ' + scheme + ' device | results background matches the theme', want === 'dark' ? bg === 'rgb(11, 18, 34)' : bg === 'rgb(248, 245, 239)', bg);
     await pg.evaluate(() => localStorage.setItem('nuzul_theme', '<img src=x onerror=alert(1)>')); await pg.reload({ waitUntil: 'domcontentloaded' });
     const bad = await pg.evaluate(() => document.documentElement.getAttribute('data-theme'));
     ok('theme ' + scheme + ' device | a damaged saved value falls back to the device theme', bad === scheme, bad);
