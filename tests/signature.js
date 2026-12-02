@@ -182,8 +182,101 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     ok('app | hotel page closes, bottom nav back', await pg.evaluate(() => document.getElementById('sh').hidden && getComputedStyle(document.getElementById('sgxNav')).display !== 'none'));
     ok('app | no page errors', errs.length === 0, errs[0] || '');
     await ctx.close(); }
+  // 10) قراءة النصوص في الوضعين: كل نص ظاهر في الصفحة كلها (مو بس أول الشاشة) يتقرا على خلفيته حسب WCAG AA
+  //     (4.5 للنص العادي و3 للكبير). الحساب من الألوان الفعلية: خلفية العنصر وطبقات آبائه الشفافة ونقاط التدرّج.
+  //     النص فوق الصور (الواجهة، المدن، الفنادق الفاخرة) يُقاس بالبكسل في فحص الجودة، مو هنا.
+  //     انحدار لملاحظات 2 ديسمبر: عناوين العروض وسجل «كمّل من وين وقفت» كحلي على داكن، صندوق القنوات كحلي على كحلي،
+  //     صندوق «عندك ملاحظة» أبيض على زجاج فاتح، وزر «راسلنا» ذهبي على ذهبي.
+  for (const scheme of ['light', 'dark']) for (const [w, h] of [[390, 844], [1366, 900]]) {
+    const ctx = await b.createBrowserContext(); const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
+    await pg.setRequestInterception(true); pg.on('request', r => (r.url().startsWith(B) ? r.continue() : r.abort()));
+    await pg.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: 'reduce' }]);
+    await pg.setViewport({ width: w, height: h, hasTouch: w < 900, isMobile: w < 900 });
+    await pg.evaluateOnNewDocument(() => { try {
+      const t = new Date(); t.setDate(t.getDate() + 5); const ci = t.toISOString().slice(0, 10); t.setDate(t.getDate() + 3); const co = t.toISOString().slice(0, 10);
+      localStorage.setItem('nuzul_favs', JSON.stringify([{ id: 'dubai|palace downtown', city: 'dubai', d: 'Dubai', cityAr: 'دبي', n: 'Palace Downtown', ar: 'بالاس داون تاون', ts: 1 }]));
+      localStorage.setItem('nuzul_last', JSON.stringify({ d: 'Dubai', n: 'دبي', name: 'دبي', ci, co, a: 2, r: 1, k: '', ts: 1 }));
+      localStorage.setItem('nuzul_history', JSON.stringify([{ id: 'dubai|palace downtown|' + ci, city: 'dubai', d: 'Dubai', cityAr: 'دبي', n: 'Palace Downtown', ar: 'بالاس داون تاون', ci, co, a: 2, r: 1, ts: 1, go: true, site: 'Booking.com' }]));
+    } catch (e) {} });
+    const R = '/results.html?d=Dubai&n=%D8%AF%D8%A8%D9%8A';
+    for (const [name, url, open, root] of [['home', '/', '', 'body'], ['home, business form open', '/', '#business .nz-fold', '#business'], ['favourites', '/', '#sgxNav [data-n="fav"]', '#sgxView'],
+      ['my trips', '/', '#sgxNav [data-n="trips"]', '#sgxView'], ['results', R, '', 'body'], ['hotel page', R, '.hc + .hc', '#sh']]) {
+      await pg.goto(B + url, { waitUntil: 'load' }); await sleep(900);
+      if (open) { await pg.evaluate(sel => document.querySelector(sel).click(), open); await sleep(700); }
+      const r = await pg.evaluate(readable, root);
+      ok(scheme + ' ' + w + ' | ' + name + ' | every visible text is readable on its background (AA), ' + r.n + ' checked', r.n > 3 && r.bad.length === 0, r.bad.slice(0, 4).join(' ; '));
+    }
+    ok(scheme + ' ' + w + ' | readability pages: no page errors', errs.length === 0, errs[0] || '');
+    await ctx.close();
+  }
   console.log(out.join('\n')); console.log('total', out.length, 'pass', out.filter(x => x.startsWith('PASS')).length);
   if (out.some(x => x.startsWith('FAIL'))) process.exitCode = 1;
   await b.close();
 })();
 function innerWidthOf(w) { return w; }
+
+// كل نص ظاهر داخل root: نسبة التباين أقل شي مع كل لون ممكن يكون وراه (WCAG AA). يتخطى: النص فوق صورة، الطبقات الشفافة الثابتة
+// فوق محتوى يتحرك، الأزرار المعطلة، والإيموجي (لونه مو لون النص).
+function readable(rootSel) {
+  const root = document.querySelector(rootSel) || document.body, SKIP = 'skip';
+  const parse = s => { const m = String(s).match(/rgba?\(([^)]+)\)/); if (!m) return null; const a = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number); return [a[0], a[1], a[2], a.length > 3 ? a[3] : 1]; };
+  const stopsOf = s => (String(s).match(/rgba?\([^)]+\)/g) || []).map(parse);
+  const blend = (t, b) => [t[0] * t[3] + b[0] * (1 - t[3]), t[1] * t[3] + b[1] * (1 - t[3]), t[2] * t[3] + b[2] * (1 - t[3]), 1];
+  const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const memo = new Map();
+  const behind = x => {
+    if (!x || x.nodeType !== 1) return [[255, 255, 255, 1]];
+    if (memo.has(x)) return memo.get(x);
+    const s = getComputedStyle(x), c = parse(s.backgroundColor) || [0, 0, 0, 0];
+    // طبقات الخلفية من الأعلى للأسفل؛ تدرّج خطي كل ألوانه صلبة يغطي اللي تحته
+    const layers = []; let d = 0, cur = '';
+    for (const ch of s.backgroundImage === 'none' ? '' : s.backgroundImage) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && d === 0) { layers.push(cur.trim()); cur = ''; } else cur += ch; }
+    if (cur.trim()) layers.push(cur.trim());
+    let r;
+    if (layers.some(L => /url\(/.test(L))) r = SKIP;
+    else {
+      const solid = L => !/radial|conic/.test(L) && stopsOf(L).length > 0 && stopsOf(L).every(g => g[3] >= 1);
+      // التوهّج الدائري الخفيف (ذهبي/فيروزي بشفافية 7–16٪) يتغيّر حسب المكان، فما يدخل هنا؛ فحص البكسل يغطيه
+      let base;
+      if (c[3] >= 1 || layers.some(solid)) base = [c[3] >= 1 ? c : [0, 0, 0, 1]];
+      else if (s.position === 'fixed') base = SKIP;
+      else { const below = behind(x.parentElement); base = below === SKIP ? SKIP : below.map(b => c[3] > 0 ? blend(c, b) : b); }
+      if (base === SKIP) r = SKIP;
+      else {
+        for (const L of layers.slice().reverse()) {
+          if (/radial/.test(L)) continue;
+          const st = stopsOf(L).filter(g => g[3] > 0); if (!st.length) continue;
+          if (solid(L)) base = st; else base = base.concat(...base.map(b => st.map(g => blend(g, b))));
+          const seen = new Set(); base = base.filter(v => { const k = v.slice(0, 3).map(Math.round).join(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 32);
+        }
+        r = base;
+      }
+    }
+    memo.set(x, r); return r;
+  };
+  // صورة (img) تحت النص: الخلفية الحقيقية صورة، فتُقاس بالبكسل مو هنا
+  const imgs = [...document.querySelectorAll('img,video,canvas')].map(i => [i, i.getBoundingClientRect()]).filter(([i, q]) => q.width > 20 && q.height > 20);
+  const onPhoto = (e, q) => imgs.some(([i, p]) => !e.contains(i) && Math.max(0, Math.min(q.right, p.right) - Math.max(q.left, p.left)) * Math.max(0, Math.min(q.bottom, p.bottom) - Math.max(q.top, p.top)) > 0.5 * q.width * q.height);
+  const name = e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : e.classList.length ? '.' + [...e.classList].slice(0, 2).join('.') : '');
+  const bad = []; let n = 0;
+  for (const e of root.querySelectorAll('*')) {
+    if (/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|OPTION)$/.test(e.tagName) || e.closest('svg')) continue;
+    const text = [...e.childNodes].filter(t => t.nodeType === 3).map(t => t.textContent.trim()).join(' ').trim();
+    if (!text || /^[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u200D\s]+$/u.test(text)) continue;
+    const rc = e.getBoundingClientRect(); if (rc.width <= 2 || rc.height <= 2) continue;
+    if (e.closest('[inert],[hidden],:disabled,[aria-disabled="true"]')) continue;
+    const cs = getComputedStyle(e);
+    if (cs.visibility === 'hidden' || cs.clip === 'rect(0px, 0px, 0px, 0px)' || /inset\(50%\)/.test(cs.clipPath)) continue;
+    let op = 1, gone = false; for (let x = e; x && x.nodeType === 1; x = x.parentElement) { const s = getComputedStyle(x); op *= parseFloat(s.opacity); if (s.display === 'none' || s.visibility === 'hidden') gone = true; }
+    if (gone || op < 0.05) continue;
+    const tc = parse(cs.color); if (!tc || tc[3] === 0 || /rgba\(0, 0, 0, 0\)/.test(cs.webkitTextFillColor || '')) continue;
+    if (parseFloat(cs.fontSize) < 1 || onPhoto(e, rc)) continue;
+    const bg = behind(e); if (bg === SKIP) continue;
+    const size = parseFloat(cs.fontSize), weight = +cs.fontWeight || 400, need = size >= 24 || (size >= 18.66 && weight >= 700) ? 3 : 4.5;
+    let min = 99; for (const b of bg) { const t = blend([tc[0], tc[1], tc[2], tc[3] * op], b); min = Math.min(min, ratio(t, b)); }
+    n++;
+    if (min < need - 0.02) bad.push(name(e.parentElement) + ' > ' + name(e) + ' "' + text.slice(0, 24) + '" ' + min.toFixed(2) + '/' + need);
+  }
+  return { n, bad };
+}

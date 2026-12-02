@@ -3,7 +3,7 @@
 html.sgx{
   --navy:#0B1F3A; --navy2:#1D4B73; --sand:#B8914A; --sand2:#E9DCC0; --teal:#0FB5C3;
   --bg:#F8F5EF; --card:#FFFFFF; --ink:#101826; --muted:#4F5866; --line:#E8E2D6;
-  --sg-gold-ink:#8C6A2B; --sg-teal-ink:#0B7480; --sg-r:18px; --sg-e:0 10px 30px rgba(11,31,58,.08);
+  --sg-gold-ink:#7A5B22; --sg-teal-ink:#0B7480; --sg-r:18px; --sg-e:0 10px 30px rgba(11,31,58,.08);
 }
 html.sgx body{background:var(--bg)}
 html.sgx :where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--navy);outline-offset:2px}
@@ -87,7 +87,7 @@ html.sgx h2{color:var(--navy);letter-spacing:0}
 html.sgx .sub{color:var(--muted)}
 html.sgx .city{border-radius:var(--sg-r)}
 html.sgx .city:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(11,31,58,.14)}
-html.sgx .city::before{background:linear-gradient(to top,rgba(11,31,58,.86) 0%,rgba(11,31,58,.38) 48%,rgba(11,31,58,0) 78%)}
+html.sgx .city::before{background:linear-gradient(to top,rgba(11,31,58,.88) 0%,rgba(11,31,58,.52) 50%,rgba(11,31,58,0) 82%)}
 html.sgx .tab,html.sgx .dl-tabs button,html.sgx .chip{border:1px solid var(--line);background:#fff;color:var(--navy)}
 html.sgx .tab.on,html.sgx .dl-tabs button.on,html.sgx .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
 html.sgx .chip.gold.on{background:var(--sand2);border-color:var(--sand);color:var(--navy)}
@@ -405,7 +405,7 @@ html[data-theme=dark].sgx .sgx-home .why{background:linear-gradient(160deg,#0F1A
 html[data-theme=dark].sgx .chn{background:linear-gradient(160deg,#0F1A2E,#1A2A45);border:1px solid var(--line)}
 html[data-theme=dark].sgx footer{background:#050B17;border-top:1px solid var(--line)}
 html[data-theme=dark].sgx .lx:hover{box-shadow:0 14px 30px rgba(0,0,0,.5)}
-html[data-theme=dark].sgx .city::before{background:linear-gradient(to top,rgba(7,15,31,.9) 0%,rgba(7,15,31,.4) 50%,rgba(7,15,31,0) 80%)}
+html[data-theme=dark].sgx .city::before{background:linear-gradient(to top,rgba(7,15,31,.9) 0%,rgba(7,15,31,.52) 50%,rgba(7,15,31,0) 82%)}
 /* لوحة الفندق في النتائج */
 html[data-theme=dark].sgx .shp,html[data-theme=dark].sgx .shg{background:var(--card);color:var(--ink)}
 html[data-theme=dark].sgx .shb h3,html[data-theme=dark].sgx .shq{color:#F3E6C8}
@@ -483,9 +483,9 @@ html[data-theme=dark].sgx body{background:radial-gradient(900px 520px at 85% 6%,
 html.sgx main{background:transparent}
 html[data-theme=dark].sgx body,html[data-theme=dark].sgx main{background-attachment:scroll}
 /* الأسطح الزجاجية */
-html.sgx :is(.sbox,.panel,.pc,.hc,.type,.step,.xt,.lx,.why > div,.nzk .c,.bz-box,.eform,.qnote,.nz-fold,.tip,.help,.deal){background:var(--gl-bg);border:1px solid var(--gl-bd);box-shadow:var(--gl-sh)}
+html.sgx :is(.sbox,.panel,.pc,.hc,.type,.step,.xt,.lx,.why > div,.nzk .c,.bz-box,.eform,.qnote,.nz-fold,.tip,.deal){background:var(--gl-bg);border:1px solid var(--gl-bd);box-shadow:var(--gl-sh)}
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
-  html.sgx :is(.sbox,.panel,.pc,.hc,.type,.step,.xt,.lx,.why > div,.nzk .c,.bz-box,.eform,.qnote,.nz-fold,.tip,.help){-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur)}
+  html.sgx :is(.sbox,.panel,.pc,.hc,.type,.step,.xt,.lx,.why > div,.nzk .c,.bz-box,.eform,.qnote,.nz-fold,.tip){-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur)}
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   html.sgx :is(.sbox,.panel,.pc,.hc,.type,.step,.xt,.lx,.why > div){background:var(--card)}
@@ -654,9 +654,43 @@ body.sgx-vopen .sgx-bnav{display:grid!important}
   html.sgx .hero{padding:88px 0 372px}
   html.sgx .search{margin-top:-356px}
   html.sgx .hero h1{font-size:clamp(30px,8.4vw,40px)}
-  html.sgx .hero.has-img,html.sgx .hero.has-img.nz-bright{background:linear-gradient(180deg,rgba(11,31,58,.78) 0,rgba(11,31,58,.40) 16%,rgba(11,31,58,.30) 40%,rgba(11,31,58,.62) 70%,rgba(11,31,58,.9) 100%),var(--hero-img) center 55%/cover no-repeat}
+  /* التظليل أقوى شوي حول العنوان: النص يقرا فوق سماء الغروب (فحص 2 ديسمبر: العنوان 4.7 والذهبي 3.5 والوصف 5.4) */
+  html.sgx .hero.has-img,html.sgx .hero.has-img.nz-bright{background:linear-gradient(180deg,rgba(11,31,58,.82) 0,rgba(11,31,58,.64) 16%,rgba(11,31,58,.54) 40%,rgba(11,31,58,.66) 70%,rgba(11,31,58,.92) 100%),var(--hero-img) center 55%/cover no-repeat}
+  html[data-theme=dark].sgx .hero.has-img,html[data-theme=dark].sgx .hero.has-img.nz-bright{background:linear-gradient(180deg,rgba(11,18,34,.84) 0,rgba(11,18,34,.64) 16%,rgba(11,18,34,.54) 40%,rgba(11,18,34,.76) 70%,rgba(11,18,34,1) 100%),var(--hero-img) center 62%/cover no-repeat}
 }
 html[data-theme=dark].sgx .hero h1 span{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#EED9A8}
 .sgx-vi{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
 .sgx-vi.big{display:flex}
 #sgxVH:focus,#sgxVH:focus-visible{outline:none}
+
+/* «ليش نُزُل» في الرئيسية (2 ديسمبر، بعد ملاحظة المالك): لوح كحلي فخم بأيقونات ذهبية، بدون بطاقات رمادية جوّاه */
+html.sgx .sgx-home .why{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:10px 22px;border-radius:28px;
+  background:radial-gradient(440px 240px at 100% 0,rgba(214,177,114,.22),transparent 70%),radial-gradient(360px 220px at 0 100%,rgba(15,181,195,.10),transparent 70%),linear-gradient(160deg,#0B1F3A 0%,#14305A 100%);
+  border:1px solid rgba(233,220,192,.20);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 22px 44px rgba(11,31,58,.18)}
+html.sgx .sgx-home .why > div,html[data-theme=dark].sgx .sgx-home .why > div{position:relative;background:none;border:0;border-top:1px solid rgba(233,220,192,.14);border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:18px 0 18px;padding-inline-start:60px;min-height:80px}
+html.sgx .sgx-home .why > div:first-child{border-top:0}
+html.sgx .sgx-home .why > div > b,html[data-theme=dark].sgx .sgx-home .why > div > b{display:block;color:#F1DFB4;font-size:17px;font-weight:800;line-height:1.4}
+html.sgx .sgx-home .why > div > p{margin:4px 0 0;color:rgba(255,255,255,.84);font-size:14.5px;line-height:1.7;opacity:1}
+html.sgx .sgx-home .why .nz-ck{position:absolute;inset-inline-start:0;top:16px;box-sizing:border-box;width:44px;height:44px;padding:12px;border-radius:50%;background:rgba(214,177,114,.16);border:1px solid rgba(233,220,192,.38);color:#F1DFB4;stroke-width:2.6}
+@media(min-width:760px){
+  html.sgx .sgx-home .why{grid-template-columns:repeat(3,minmax(0,1fr));padding:26px 10px}
+  html.sgx .sgx-home .why > div,html[data-theme=dark].sgx .sgx-home .why > div{border-top:0;border-inline-start:1px solid rgba(233,220,192,.14);padding:4px 22px;padding-inline-start:80px}
+  html.sgx .sgx-home .why > div:first-child,html[data-theme=dark].sgx .sgx-home .why > div:first-child{border-inline-start:0}
+  html.sgx .sgx-home .why .nz-ck{inset-inline-start:22px;top:4px}
+}
+html[data-theme=dark].sgx .sgx-home .why{background:radial-gradient(440px 240px at 100% 0,rgba(214,177,114,.20),transparent 70%),radial-gradient(360px 220px at 0 100%,rgba(95,214,224,.08),transparent 70%),linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border-color:rgba(233,220,192,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 22px 44px rgba(0,0,0,.35)}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){html[data-theme=dark].sgx .sgx-home .why{-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%)}}
+/* قراءة كل النصوص في الوضعين (فحص شامل لكل نص ظاهر، 2 ديسمبر): ولا نص كحلي على خلفية داكنة ولا أبيض على زجاج فاتح */
+html.sgx .chn.nz-low{color:#fff}
+html.sgx .chn.nz-low span{opacity:.9}
+html.sgx:not([data-theme=dark]) .hc .fv:not(.on){color:#5F6B78}
+html.sgx .deal .tag{color:var(--dc);color:color-mix(in srgb,var(--dc) 72%,#000)}
+html.sgx .nzk .c button{color:#B42318}
+html[data-theme=dark].sgx .deal b,html[data-theme=dark].sgx .nzk .c b{color:var(--ink)}
+html[data-theme=dark].sgx .nzk .c .tx :is(small:not(.went),span),html[data-theme=dark].sgx .nzk .hn{color:#AEB8C7}
+html[data-theme=dark].sgx .nzk .c small.went{color:#7FE0B0}
+html[data-theme=dark].sgx main .help a{color:#0B1F3A}
+html[data-theme=dark].sgx .pc .mob{background:rgba(255,255,255,.06);color:var(--ink)}
+html.sgx .chn nav a{opacity:1}
+html.sgx:not([data-theme=dark]) .nzk .c small.went{color:#0E6B3D}
+html.sgx:not([data-theme=dark]) .nzk .c .tx span{color:#4D5966}
