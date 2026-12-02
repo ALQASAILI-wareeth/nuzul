@@ -101,6 +101,40 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     ok(w + ' results | no page errors', errs.length === 0, errs[0] || '');
     await ctx.close();
   }
+  // 7) الوضع الداكن: يتبع الجهاز، والزر يغيّره ويحفظه، وما فيه وميض قبل التحميل
+  for (const scheme of ['light', 'dark']) {
+    const ctx = await b.createBrowserContext(); const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
+    await pg.setRequestInterception(true); pg.on('request', r => (r.url().startsWith(B) ? r.continue() : r.abort()));
+    await pg.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: scheme }]);
+    await pg.setViewport({ width: 390, height: 844 });
+    await pg.goto(B + '/', { waitUntil: 'domcontentloaded' });
+    const first = await pg.evaluate(() => document.documentElement.getAttribute('data-theme')); await sleep(500);
+    ok('theme ' + scheme + ' device | page starts in the device theme before scripts finish', first === scheme, first);
+    await pg.click('#themeBtn'); await sleep(150);
+    const t = await pg.evaluate(() => [document.documentElement.getAttribute('data-theme'), localStorage.getItem('nuzul_theme'), document.getElementById('themeBtn').getAttribute('aria-pressed')]);
+    const want = scheme === 'dark' ? 'light' : 'dark';
+    ok('theme ' + scheme + ' device | the switch changes the theme and remembers it', t[0] === want && t[1] === want && t[2] === String(want === 'dark'), t.join(' '));
+    await pg.goto(B + '/results.html?d=Dubai', { waitUntil: 'domcontentloaded' });
+    const kept = await pg.evaluate(() => document.documentElement.getAttribute('data-theme')); await sleep(400);
+    ok('theme ' + scheme + ' device | the choice carries to the results page', kept === want, kept);
+    const bg = await pg.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    ok('theme ' + scheme + ' device | results background matches the theme', want === 'dark' ? bg === 'rgb(7, 15, 31)' : bg === 'rgb(248, 245, 239)', bg);
+    await pg.evaluate(() => localStorage.setItem('nuzul_theme', '<img src=x onerror=alert(1)>')); await pg.reload({ waitUntil: 'domcontentloaded' });
+    const bad = await pg.evaluate(() => document.documentElement.getAttribute('data-theme'));
+    ok('theme ' + scheme + ' device | a damaged saved value falls back to the device theme', bad === scheme, bad);
+    ok('theme ' + scheme + ' device | no page errors', errs.length === 0, errs[0] || '');
+    await ctx.close();
+  }
+  // 8) مجموعة فاخرة: 8 فنادق بصور محلية وحقوقها، وكل رابط يفتح الفندق نفسه في النتائج
+  { const ctx = await b.createBrowserContext(); const pg = await ctx.newPage(); await pg.setRequestInterception(true); pg.on('request', r => (r.url().startsWith(B) ? r.continue() : r.abort()));
+    await pg.setViewport({ width: 390, height: 844 }); await pg.goto(B + '/', { waitUntil: 'load' }); await sleep(500);
+    const lx = await pg.evaluate(() => ({ n: document.querySelectorAll('#lxRail .lx').length, local: [...document.querySelectorAll('#lxRail img')].every(i => i.getAttribute('src').startsWith('/img/hotels/')), cred: document.querySelectorAll('.lx-cred a[href*="commons.wikimedia.org"]').length, price: /\$|درهم|AED|USD/.test(document.getElementById('lxRail').textContent) }));
+    ok('luxury collection | 8 hotels, local photos, 8 credits, no prices', lx.n === 8 && lx.local && lx.cred === 8 && !lx.price, JSON.stringify(lx));
+    const href = await pg.evaluate(() => document.querySelector('#lxRail .lx').getAttribute('href'));
+    await pg.goto(B + href, { waitUntil: 'load' }); await sleep(1500);
+    const sh = await pg.evaluate(() => [!document.getElementById('sh').hidden, (document.getElementById('shN') || {}).textContent]);
+    ok('luxury collection | a card opens that hotel on the results page', sh[0] && sh[1].length > 3, sh.join(' '));
+    await ctx.close(); }
   console.log(out.join('\n')); console.log('total', out.length, 'pass', out.filter(x => x.startsWith('PASS')).length);
   if (out.some(x => x.startsWith('FAIL'))) process.exitCode = 1;
   await b.close();
