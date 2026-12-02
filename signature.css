@@ -483,9 +483,9 @@ html[data-theme=dark].sgx body{background:radial-gradient(900px 520px at 85% 6%,
 html.sgx main{background:transparent}
 html[data-theme=dark].sgx body,html[data-theme=dark].sgx main{background-attachment:scroll}
 /* الأسطح الزجاجية */
-html.sgx :is(.sbox,.panel,.pc,.hc,.type,.step,.xt,.lx,.why > div,.nzk .c,.bz-box,.eform,.qnote,.nz-fold,.tip,.deal){background:var(--gl-bg);border:1px solid var(--gl-bd);box-shadow:var(--gl-sh)}
+html.sgx :is(.sbox,.panel,.pc,.hc,.type,.step,.xt,.lx,.why > div,.nzk .c,.bz-box,.qnote,.nz-fold,.tip,.deal){background:var(--gl-bg);border:1px solid var(--gl-bd);box-shadow:var(--gl-sh)}
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
-  html.sgx :is(.sbox,.panel,.pc,.hc,.type,.step,.xt,.lx,.why > div,.nzk .c,.bz-box,.eform,.qnote,.nz-fold,.tip){-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur)}
+  html.sgx :is(.sbox,.panel,.pc,.hc,.type,.step,.xt,.lx,.why > div,.nzk .c,.bz-box,.qnote,.nz-fold,.tip){-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur)}
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   html.sgx :is(.sbox,.panel,.pc,.hc,.type,.step,.xt,.lx,.why > div){background:var(--card)}
@@ -694,3 +694,43 @@ html[data-theme=dark].sgx .pc .mob{background:rgba(255,255,255,.06);color:var(--
 html.sgx .chn nav a{opacity:1}
 html.sgx:not([data-theme=dark]) .nzk .c small.went{color:#0E6B3D}
 html.sgx:not([data-theme=dark]) .nzk .c .tx span{color:#4D5966}
+
+/* مربع البحث في الرئيسية شفاف فوق صورة الواجهة (طلب المالك 2 ديسمبر): الصورة تبين من وراه، والخانات زجاج داكن خفيف ونصها أبيض، في الوضعين */
+/* المربع كله صار فوق الصورة: ارتفاعه ثابت (361 على الجوال و149 على الكمبيوتر) ويبقى تحته شريط من الصورة */
+@media(max-width:860px){
+  html.sgx .hero{padding-bottom:397px}
+  html.sgx .search{margin-top:-381px}
+  html.sgx body.sgx-home .wrap.search > .trust{margin-top:32px}
+}
+@media(min-width:861px){
+  html.sgx .hero{padding-bottom:205px}
+  html.sgx .search{margin-top:-173px}
+  html.sgx body.sgx-home .wrap.search > .trust{margin-top:40px}
+  /* الواجهة صارت أطول: نفس تظليل النص اللي قبل، وتحت عند المربع تظليل متوسط عشان الصورة تبين من وراه */
+  html.sgx .hero.has-img,html.sgx .hero.has-img.nz-bright{background:linear-gradient(180deg,rgba(11,31,58,.8) 0,rgba(11,31,58,.52) 11%,rgba(11,31,58,.3) 27%,rgba(11,31,58,.56) 49%,rgba(11,31,58,.6) 66%,rgba(11,31,58,.8) 100%),var(--hero-img) center 62%/cover no-repeat}
+  html[data-theme=dark].sgx .hero.has-img,html[data-theme=dark].sgx .hero.has-img.nz-bright{background:linear-gradient(180deg,rgba(11,18,34,.75) 0,rgba(11,18,34,.4) 11%,rgba(11,18,34,.3) 27%,rgba(11,18,34,.6) 49%,rgba(11,18,34,.62) 66%,rgba(11,18,34,.86) 100%),var(--hero-img) center 62%/cover no-repeat}
+}
+html.sgx body.sgx-home .wrap.search .sbox{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 18px 40px rgba(4,12,28,.28);-webkit-backdrop-filter:blur(3px) saturate(1.15);backdrop-filter:blur(3px) saturate(1.15)}
+html.sgx body.sgx-home .wrap.search :is(.sgx-field,.f.dest){background:rgba(8,18,36,.3);border-color:rgba(255,255,255,.26);color:#fff;-webkit-backdrop-filter:blur(8px) saturate(1.25);backdrop-filter:blur(8px) saturate(1.25)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.sgx body.sgx-home .wrap.search :is(.sgx-field,.f.dest){background:rgba(8,18,36,.72)}}
+html.sgx body.sgx-home .wrap.search .sgx-field:hover{border-color:rgba(241,223,180,.65)}
+html.sgx body.sgx-home .wrap.search .f.dest:focus-within{border-color:#F1DFB4}
+html.sgx body.sgx-home .wrap.search .sgx-field.miss{border-color:#FFB4AB}
+html.sgx body.sgx-home .wrap.search :is(.sgx-field small,.f.dest label){color:rgba(255,255,255,.84)}
+html.sgx body.sgx-home .wrap.search .sgx-field b{color:#fff}
+html.sgx body.sgx-home .wrap.search .sgx-field b.ph,html.sgx body.sgx-home .wrap.search .f.dest input::placeholder{color:rgba(255,255,255,.8)}
+html.sgx body.sgx-home .wrap.search .f.dest input{color:#fff;caret-color:#F1DFB4}
+html.sgx body.sgx-home .wrap.search .sgx-field i{color:#F1DFB4}
+html.sgx body.sgx-home .wrap.search .quick,html.sgx body.sgx-home .wrap.search .quick > span:first-child{color:rgba(255,255,255,.86)}
+html.sgx body.sgx-home .wrap.search .qc{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.34);color:#fff}
+html.sgx body.sgx-home .wrap.search .qc:hover{border-color:#F1DFB4}
+html.sgx body.sgx-home .wrap.search :is(.sgx-field,.qc,.go,#dest):focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* رسالة «اكتب المدينة» تطلع فوق المربع بخلفيتها، فما يتغيّر طوله ولا ينزل عن الصورة */
+html.sgx body.sgx-home .wrap.search .sbox > .err{position:absolute;z-index:3;inset-inline:16px;bottom:calc(100% + 10px);margin:0;padding:8px 14px;border-radius:12px;text-align:center;font-size:14px;line-height:1.5;background:#FDECEC;border:1px solid #F1B8B5;color:#8A1C17;box-shadow:0 10px 24px rgba(4,12,28,.25)}
+html[data-theme=dark].sgx body.sgx-home .wrap.search .sbox > .err{background:#3A1714;border-color:rgba(242,139,130,.5);color:#FFB4AB}
+/* نموذج تعديل البحث في النتائج يرجع أبيض صلب في الفاتح: الزجاج فوق الشريط الكحلي كان يخلي العناوين رمادي على رمادي */
+/* «حول الفندق» و«رجعت من الحجز؟» في الداكن: العنوان كان كحلي على داكن */
+html[data-theme=dark].sgx .shnr b{color:#F3E6C8}
+html[data-theme=dark].sgx .shnr a{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:var(--ink)}
+html[data-theme=dark].sgx .shnr a.tk{background:rgba(226,196,138,.12);border-color:rgba(226,196,138,.42);color:#F3E6C8}
+html[data-theme=dark].sgx .shnr.back{background:rgba(226,196,138,.08);box-shadow:0 0 0 2px rgba(226,196,138,.5)}
