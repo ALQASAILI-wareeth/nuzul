@@ -200,13 +200,38 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     } catch (e) {} });
     const R = '/results.html?d=Dubai&n=%D8%AF%D8%A8%D9%8A';
     for (const [name, url, open, root] of [['home', '/', '', 'body'], ['home, business form open', '/', '#business .nz-fold', '#business'], ['favourites', '/', '#sgxNav [data-n="fav"]', '#sgxView'],
-      ['my trips', '/', '#sgxNav [data-n="trips"]', '#sgxView'], ['results', R, '', 'body'], ['hotel page', R, '.hc + .hc', '#sh']]) {
+      ['my trips', '/', '#sgxNav [data-n="trips"]', '#sgxView'], ['results', R, '', 'body'], ['results, edit search open', R, '#editBtn', 'body'], ['hotel page', R, '.hc + .hc', '#sh'],
+      ['hotel page, around-the-hotel list open', R, ['.hc + .hc', '#pmh'], '#sh']]) {
       await pg.goto(B + url, { waitUntil: 'load' }); await sleep(900);
-      if (open) { await pg.evaluate(sel => document.querySelector(sel).click(), open); await sleep(700); }
+      for (const sel of [].concat(open || [])) { await pg.evaluate(s => document.querySelector(s).click(), sel); await sleep(700); }
       const r = await pg.evaluate(readable, root);
       ok(scheme + ' ' + w + ' | ' + name + ' | every visible text is readable on its background (AA), ' + r.n + ' checked', r.n > 3 && r.bad.length === 0, r.bad.slice(0, 4).join(' ; '));
     }
     ok(scheme + ' ' + w + ' | readability pages: no page errors', errs.length === 0, errs[0] || '');
+    await ctx.close();
+  }
+  // 11) مربع البحث الشفاف فوق صورة الواجهة (طلب المالك 2 ديسمبر): المربع كله فوق الصورة، تحته شريط منها، والسطر اللي بعده تحت الصورة،
+  //     الخانات زجاج شفاف ونصها أبيض، ورسالة «اكتب المدينة» تطلع فوق المربع بدون ما يتغيّر طوله
+  for (const scheme of ['light', 'dark']) for (const [w, h] of [[320, 640], [390, 844], [768, 1024], [1024, 768], [1366, 900]]) for (const lang of ['ar', 'en']) {
+    const ctx = await b.createBrowserContext(); const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
+    await pg.setRequestInterception(true); pg.on('request', r => (r.url().startsWith(B) ? r.continue() : r.abort()));
+    await pg.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: 'reduce' }]);
+    await pg.setViewport({ width: w, height: h, hasTouch: w < 900, isMobile: w < 900 });
+    await pg.goto(B + '/' + (lang === 'en' ? '#en' : ''), { waitUntil: 'load' }); await sleep(900);
+    const tag = 'search glass ' + scheme + ' ' + w + ' ' + lang;
+    const g = await pg.evaluate(() => {
+      const r = s => document.querySelector(s).getBoundingClientRect(), hero = r('.hero'), box = r('.sbox'), head = r('.hero .wrap'), trust = r('.wrap.search > .trust');
+      const a = c => { const m = c.match(/rgba?\(([^)]+)\)/); const v = m ? m[1].split(',').map(Number) : [0, 0, 0, 1]; return v.length > 3 ? v[3] : 1; };
+      const f = [...document.querySelectorAll('.sbox .sgx-field, .sbox .f.dest')].map(x => getComputedStyle(x));
+      return { photo: document.querySelector('.hero').classList.contains('has-img'), top: Math.round(box.top - head.bottom), under: Math.round(hero.bottom - box.bottom), trust: Math.round(trust.top - hero.bottom),
+        alpha: Math.max(...f.map(x => a(x.backgroundColor))), white: [...document.querySelectorAll('.sbox .sgx-field b, #dest')].every(x => { const m = getComputedStyle(x).color.match(/rgba?\(([^)]+)\)/); const v = m ? m[1].split(',').map(Number) : []; return v[0] === 255 && v[1] === 255 && v[2] === 255 && (v.length < 4 || v[3] >= 0.75); }), h: Math.round(box.height) };
+    });
+    ok(tag + ' | whole box on the photo with a strip below it, next line starts under the photo', g.photo && g.top >= 8 && g.under >= 8 && g.trust >= 4, JSON.stringify(g));
+    ok(tag + ' | fields are see-through glass with white text', g.alpha <= 0.35 && g.white, JSON.stringify(g));
+    await pg.evaluate(() => { document.getElementById('dest').value = ''; document.getElementById('go').click(); }); await sleep(250);
+    const e = await pg.evaluate(() => { const x = document.getElementById('err'), r = x.getBoundingClientRect(), box = document.querySelector('.sbox').getBoundingClientRect(); return { shown: getComputedStyle(x).display !== 'none' && r.height > 0, above: Math.round(box.top - r.bottom), inside: r.left >= 0 && r.right <= innerWidth, h: Math.round(box.height) }; });
+    ok(tag + ' | "type the city" shows above the box and the box keeps its height', e.shown && e.above >= 4 && e.inside && e.h === g.h, JSON.stringify(e));
+    ok(tag + ' | no page errors', errs.length === 0, errs[0] || '');
     await ctx.close();
   }
   console.log(out.join('\n')); console.log('total', out.length, 'pass', out.filter(x => x.startsWith('PASS')).length);
@@ -255,9 +280,13 @@ function readable(rootSel) {
     }
     memo.set(x, r); return r;
   };
-  // صورة (img) تحت النص: الخلفية الحقيقية صورة، فتُقاس بالبكسل مو هنا
-  const imgs = [...document.querySelectorAll('img,video,canvas')].map(i => [i, i.getBoundingClientRect()]).filter(([i, q]) => q.width > 20 && q.height > 20);
-  const onPhoto = (e, q) => imgs.some(([i, p]) => !e.contains(i) && Math.max(0, Math.min(q.right, p.right) - Math.max(q.left, p.left)) * Math.max(0, Math.min(q.bottom, p.bottom) - Math.max(q.top, p.top)) > 0.5 * q.width * q.height);
+  // صورة تحت النص (img، أو خلفية صورة مثل الواجهة اللي مربع البحث فوقها): الخلفية الحقيقية صورة، فتُقاس بالبكسل مو هنا
+  //     الصور المحسوبة هي اللي داخل نفس الجزء المفحوص فقط (صفحة مفتوحة فوق الرئيسية تغطي صورة الواجهة)
+  const imgs = [...root.querySelectorAll('img,video,canvas'), ...[...root.querySelectorAll('*')].filter(x => /url\(/.test(getComputedStyle(x).backgroundImage))]
+    .map(i => [i, i.getBoundingClientRect()]).filter(([i, q]) => q.width > 20 && q.height > 20);
+  const over = (q, p) => Math.max(0, Math.min(q.right, p.right) - Math.max(q.left, p.left)) * Math.max(0, Math.min(q.bottom, p.bottom) - Math.max(q.top, p.top)) > 0.5 * q.width * q.height;
+  // النص أو أي حاوية شفافة فوقه (مثل صف الوجهات اللي ينسحب جانبياً داخل مربع البحث) فوق صورة
+  const onPhoto = e => { for (let x = e; x && x !== document.body; x = x.parentElement) { const q = x.getBoundingClientRect(); if (q.width > 2 && imgs.some(([i, p]) => !x.contains(i) && over(q, p))) return true; const c = parse(getComputedStyle(x).backgroundColor); if (c && c[3] >= 1) return false; } return false; };
   const name = e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : e.classList.length ? '.' + [...e.classList].slice(0, 2).join('.') : '');
   const bad = []; let n = 0;
   for (const e of root.querySelectorAll('*')) {
@@ -271,7 +300,7 @@ function readable(rootSel) {
     let op = 1, gone = false; for (let x = e; x && x.nodeType === 1; x = x.parentElement) { const s = getComputedStyle(x); op *= parseFloat(s.opacity); if (s.display === 'none' || s.visibility === 'hidden') gone = true; }
     if (gone || op < 0.05) continue;
     const tc = parse(cs.color); if (!tc || tc[3] === 0 || /rgba\(0, 0, 0, 0\)/.test(cs.webkitTextFillColor || '')) continue;
-    if (parseFloat(cs.fontSize) < 1 || onPhoto(e, rc)) continue;
+    if (parseFloat(cs.fontSize) < 1 || onPhoto(e)) continue;
     const bg = behind(e); if (bg === SKIP) continue;
     const size = parseFloat(cs.fontSize), weight = +cs.fontWeight || 400, need = size >= 24 || (size >= 18.66 && weight >= 700) ? 3 : 4.5;
     let min = 99; for (const b of bg) { const t = blend([tc[0], tc[1], tc[2], tc[3] * op], b); min = Math.min(min, ratio(t, b)); }
