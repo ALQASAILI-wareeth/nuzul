@@ -144,8 +144,8 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     ok('app | bottom bar: home, search, favourites, my trips', nav === 'home,search,fav,trips', nav);
     // صفحات فاضية أول مرة
     await pg.click('#sgxNav [data-n="fav"]'); await sleep(350);
-    const e1 = await pg.evaluate(() => ({ open: !document.getElementById('sgxView').hidden, hash: location.hash, empty: !!document.querySelector('#sgxView .sgx-ve'), cur: document.querySelector('#sgxNav [aria-current="page"]').dataset.n, inert: document.querySelector('main').hasAttribute('inert') }));
-    ok('app | favourites page opens from the bar, empty state, page behind is inert', e1.open && e1.hash === '#fav' && e1.empty && e1.cur === 'fav' && e1.inert, JSON.stringify(e1));
+    const e1 = await pg.evaluate(() => ({ open: !document.getElementById('sgxView').hidden, hash: location.hash, empty: !!document.querySelector('#sgxView .sgx-ve'), cur: document.querySelector('#sgxNav [aria-current="page"]').dataset.n, inert: document.querySelector('main').hasAttribute('inert'), icon: Math.round(document.querySelector('#sgxView .sgx-vi.big').getBoundingClientRect().width) }));
+    ok('app | favourites page opens from the bar, empty state (icon 72 px), page behind is inert', e1.open && e1.hash === '#fav' && e1.empty && e1.cur === 'fav' && e1.inert && e1.icon > 40 && e1.icon <= 80, JSON.stringify(e1));
     await pg.goBack(); await sleep(350);
     const e2 = await pg.evaluate(() => ({ hidden: document.getElementById('sgxView').hidden, cur: document.querySelector('#sgxNav [aria-current="page"]').dataset.n, inert: document.querySelector('main').hasAttribute('inert') }));
     ok('app | Back closes the page and returns to home', e2.hidden && e2.cur === 'home' && !e2.inert, JSON.stringify(e2));
