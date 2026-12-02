@@ -319,7 +319,7 @@
       h1: 'ابحث مرة واحدة،<br><span>وقارن بين مواقع الحجز</span>',
       heroP: 'نفتح بحثك في أربعة مواقع حجز، وأنت تقارن وتختار.',
       destL: 'إلى أين تسافر؟', destPh: 'مثال: دبي، إسطنبول، القاهرة', cinL: 'الوصول', coutL: 'المغادرة',
-      adultsL: 'البالغون', roomsL: 'الغرف', kidsL: 'الأطفال', agesL: 'عمر كل طفل وقت الوصول', ageOpt: 'العمر', age0: 'أقل من سنة', ageN: i => 'عمر الطفل ' + i, errAges: 'اختر عمر كل طفل عشان تطلع لك الغرف والأسعار الصح.', searchB: '🔍 ابحث',
+      adultsL: 'البالغون', roomsL: 'الغرف', kidsL: 'الأطفال', agesL: 'عمر كل طفل وقت الوصول', ageOpt: 'العمر', age0: 'أقل من سنة', ageN: i => 'عمر الطفل ' + (['الأول','الثاني','الثالث','الرابع','الخامس','السادس'][i - 1] || i), errAges: 'اختر عمر كل طفل عشان تطلع لك الغرف والأسعار الصح.', searchB: '🔍 ابحث',
       altL: 'قارن السعر نفسه على موقع ثاني:', quickL: 'وجهات هالموسم:', trustL: 'نقارن لك بين:', showAll: n=>'عرض كل المدن ('+n+')', showLess: 'عرض أقل', errDest: 'اكتب المدينة اللي تبي تسافر لها.', errDates: 'اختر تاريخ الوصول والمغادرة.', errOrder: 'تاريخ المغادرة يجب أن يكون بعد تاريخ الوصول.', errPast: 'تاريخ الوصول راح، اختر تاريخ من اليوم وطالع.',
       destH: 'وجهات حول العالم', destSub: 'اضغط على أي مدينة لتشاهد الفنادق المتاحة فيها، أو ابحث عن أي مدينة في العالم من خانة البحث',
       typesH: 'اختر نوع إقامتك', typesSub: 'اكتب وجهتك في البحث أعلاه، ثم اختر النوع المناسب',
@@ -341,7 +341,7 @@
       h1: 'Search once.<br><span>Compare booking sites.</span>',
       heroP: 'We open your search on four booking sites. You compare and choose.',
       destL: 'Where are you going?', destPh: 'e.g. Paris, New York, Dubai', cinL: 'Check-in', coutL: 'Check-out',
-      adultsL: 'Adults', roomsL: 'Rooms', kidsL: 'Children', agesL: 'Each child’s age at check-in', ageOpt: 'Age', age0: 'Under 1', ageN: i => 'Age of child ' + i, errAges: 'Please choose each child’s age so the sites show the right rooms and prices.', searchB: '🔍 Search',
+      adultsL: 'Adults', roomsL: 'Rooms', kidsL: 'Children', agesL: 'Each child’s age at check-in', ageOpt: 'Age', age0: 'Under 1', ageN: i => 'Child ' + i + ' age', errAges: 'Please choose each child’s age so the sites show the right rooms and prices.', searchB: '🔍 Search',
       altL: 'Compare the same stay on another site:', quickL: 'In season now:', trustL: 'We compare:', showAll: n=>'Show all cities ('+n+')', showLess: 'Show less', errDest: 'Type the city you want to visit.', errDates: 'Choose your check-in and check-out dates.', errOrder: 'Check-out must be after check-in.', errPast: 'That check-in date has passed. Please pick today or later.',
       destH: 'Destinations around the world', destSub: 'Tap any city to see available hotels, or search any city in the world above',
       typesH: 'Choose your type of stay', typesSub: 'Type your destination in the search above, then pick a stay type',
@@ -483,7 +483,9 @@
       for (let a = 1; a <= 17; a++) sel.add(new Option(a, a));
       sel.value = old[i] || '';
       sel.addEventListener('change', () => { sel.classList.remove('miss'); update(); renderTypes(); });
-      box.append(sel);
+      // كل قائمة لها اسم ظاهر: عمر الطفل الأول، الثاني…
+      const w = document.createElement('label'), cap = document.createElement('span'); w.className = 'agew'; cap.textContent = t('ageN')(i + 1);
+      w.append(cap, sel); box.append(w);
     }
     $('agesF').hidden = !n;
   }
