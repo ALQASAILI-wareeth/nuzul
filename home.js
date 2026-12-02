@@ -18,7 +18,7 @@
       ar: { tag: "مهرجان دبي للتسوق", h: "تسوّق وألعاب نارية في دبي", p: "من 4 ديسمبر إلى 17 يناير: خصومات المولات والحفلات والألعاب النارية. اختر فندق قريب من الفعاليات.", cta: "فنادق دبي" },
       en: { tag: "Dubai Shopping Festival", h: "Shopping and fireworks in Dubai", p: "4 December to 17 January: mall sales, concerts and fireworks. Pick a hotel close to the action.", cta: "Dubai hotels" } },
     { img: "makkah", r: "me", until: "2027-01-31", color: "#0a8f6a", url: {"kind": "search", "city": "Makkah", "cin": "2026-12-17", "cout": "2026-12-20"},
-      ar: { tag: "عمرة الشتاء", h: "أجواء معتدلة في مكة", p: "الشتاء أريح وقت للعمرة مع العائلة. قارن أسعار الفنادق القريبة من الحرم واحجز بدري.", cta: "فنادق مكة" },
+      ar: { tag: "عمرة الشتاء", h: "أجواء معتدلة في مكة", p: "الشتاء أريح وقت للعمرة مع العائلة. قارن الفنادق القريبة من الحرم على مواقع الحجز واحجز بدري.", cta: "فنادق مكة" },
       en: { tag: "Winter Umrah", h: "Mild weather in Makkah", p: "Winter is the most comfortable season for Umrah with family. Compare hotels near the Haram and book early.", cta: "Makkah hotels" } },
     { img: "madinah", r: "me", from: "2027-01-10", until: "2027-03-08", color: "#0a8f6a", url: {"kind": "search", "city": "Madinah", "cin": "2027-02-18", "cout": "2027-02-21"},
       ar: { tag: "رمضان", h: "عمرة رمضان: احجز بدري", p: "رمضان متوقع يبدأ حوالي 8 فبراير 2027 حسب رؤية الهلال. فنادق مكة والمدينة القريبة من الحرمين تمتلي بسرعة، فاحجز من الحين.", cta: "فنادق المدينة" },
@@ -39,8 +39,8 @@
       ar: { tag: "موسم الساكورا", h: "أزهار الكرز في طوكيو", p: "الأزهار تتفتح عادةً أواخر مارس وأوائل أبريل، والموعد يتغير شوي كل سنة. الفنادق تنحجز بدري في هالأسبوعين.", cta: "فنادق طوكيو" },
       en: { tag: "Sakura season", h: "Cherry blossom in Tokyo", p: "Blossom usually peaks in late March and early April, shifting a little each year. Hotels book up early for those weeks.", cta: "Tokyo hotels" } },
     { img: "tbilisi", r: "eu", until: "2027-02-28", color: "#0062A8", url: {"kind": "search", "city": "Tbilisi", "cin": "2027-01-07", "cout": "2027-01-11"},
-      ar: { tag: "موسم الثلج", h: "شتاء جورجيا القريب", p: "ثلاث ساعات ونص تقريباً من الخليج: تبليسي والجبال الثلجية حولها. وجهة شتوية بأسعار معقولة.", cta: "فنادق تبليسي" },
-      en: { tag: "Snow season", h: "Winter in nearby Georgia", p: "About three and a half hours from the Gulf: Tbilisi and the snowy mountains around it, at reasonable prices.", cta: "Tbilisi hotels" } },
+      ar: { tag: "موسم الثلج", h: "شتاء جورجيا القريب", p: "ثلاث ساعات ونص تقريباً من الخليج: تبليسي والجبال الثلجية حولها. وجهة شتوية قريبة.", cta: "فنادق تبليسي" },
+      en: { tag: "Snow season", h: "Winter in nearby Georgia", p: "About three and a half hours from the Gulf: Tbilisi and the snowy mountains around it, a winter trip close to home.", cta: "Tbilisi hotels" } },
     { img: "vienna", r: "eu", until: "2026-12-23", color: "#b91c1c", url: {"kind": "search", "city": "Vienna", "cin": "2026-12-11", "cout": "2026-12-14"},
       ar: { tag: "أسواق الشتاء", h: "فيينا مضوّية", p: "أسواق الشتاء في ساحات فيينا تشتغل من منتصف نوفمبر لقبل نهاية ديسمبر: أضواء ومشروبات ساخنة وهدايا.", cta: "فنادق فيينا" },
       en: { tag: "Winter markets", h: "Vienna lit up", p: "Vienna’s winter markets run from mid-November until just before the end of December.", cta: "Vienna hotels" } },
@@ -51,8 +51,8 @@
       ar: { tag: "موسم التزلج", h: "ثلج الألب في إنترلاكن", p: "من ديسمبر لمارس: تزلج وقطارات الجبال ومناظر الثلج. مناسبة للعائلة حتى لو ما تتزلجون.", cta: "فنادق إنترلاكن" },
       en: { tag: "Ski season", h: "Alpine snow in Interlaken", p: "December to March: skiing, mountain railways and snow views, good for families even if you do not ski.", cta: "Interlaken hotels" } },
     { img: "istanbul", r: "eu", until: "2027-02-28", color: "#9a3412", url: {"kind": "search", "city": "Istanbul", "cin": "2027-01-21", "cout": "2027-01-25"},
-      ar: { tag: "الموسم الهادي", h: "إسطنبول بدون زحمة", p: "الشتاء موسم هادي في إسطنبول: طوابير أقصر عند المعالم، وأسعار الفنادق عادةً أقل من الصيف.", cta: "فنادق إسطنبول" },
-      en: { tag: "Quiet season", h: "Istanbul without the crowds", p: "Winter is the quiet season in Istanbul, with shorter queues and hotel prices usually below summer levels.", cta: "Istanbul hotels" } },
+      ar: { tag: "الموسم الهادي", h: "إسطنبول بدون زحمة", p: "الشتاء موسم هادي في إسطنبول: طوابير أقصر عند المعالم وزحمة أقل من الصيف.", cta: "فنادق إسطنبول" },
+      en: { tag: "Quiet season", h: "Istanbul without the crowds", p: "Winter is the quiet season in Istanbul, with shorter queues and fewer crowds than in summer.", cta: "Istanbul hotels" } },
     { img: "marrakech", r: "af", until: "2027-03-31", color: "#c2410c", url: {"kind": "search", "city": "Marrakech", "cin": "2027-02-11", "cout": "2027-02-15"},
       ar: { tag: "شتاء المغرب", h: "مراكش بجو لطيف", p: "من نوفمبر لمارس النهار دافي ومعتدل، مناسب للأسواق القديمة والرياضات وجبال الأطلس.", cta: "فنادق مراكش" },
       en: { tag: "Moroccan winter", h: "Marrakech in mild weather", p: "November to March brings warm, mild days for the old souks, riads and the Atlas mountains.", cta: "Marrakech hotels" } },
@@ -69,13 +69,13 @@
       ar: { tag: "موسم الجفاف", h: "كانكون والكاريبي", p: "من ديسمبر لأبريل موسم الجفاف في كانكون: شمس وبحر كاريبي صافي.", cta: "فنادق كانكون" },
       en: { tag: "Dry season", h: "Cancun and the Caribbean", p: "December to April is Cancun’s dry season, with sunshine and clear Caribbean water.", cta: "Cancun hotels" } },
     { img: "new-york", r: "am", from: "2027-01-03", until: "2027-02-28", color: "#334155", url: {"kind": "search", "city": "New York", "cin": "2027-01-21", "cout": "2027-01-25"},
-      ar: { tag: "الموسم الهادي", h: "نيويورك بسعر أهدأ", p: "يناير وفبراير أهدأ شهور السنة في نيويورك، وأسعار الفنادق فيها عادةً أقل من باقي السنة. الجو بارد، فجهّز ملابسك.", cta: "فنادق نيويورك" },
-      en: { tag: "Quiet season", h: "New York for less", p: "January and February are New York’s quietest months, and hotel prices are usually lower than the rest of the year. Pack for the cold.", cta: "New York hotels" } }
+      ar: { tag: "الموسم الهادي", h: "نيويورك في موسمها الهادي", p: "يناير وفبراير أهدأ شهور السنة في نيويورك. الجو بارد، فجهّز ملابسك.", cta: "فنادق نيويورك" },
+      en: { tag: "Quiet season", h: "New York in its quiet season", p: "January and February are New York’s quietest months. Pack for the cold.", cta: "New York hotels" } }
   ];
 
   var TXT = {
-    ar: { h: 'عروض ومواسم حول العالم', sub: 'عروض مواقع الحجز الحالية وأحسن وقت لكل وجهة، نحدّثها كل أسبوع', more: function (n) { return 'عرض كل العروض (' + n + ')'; }, less: 'عرض أقل', reg: { all: 'الكل', me: 'الخليج والشرق الأوسط', as: 'آسيا', eu: 'أوروبا والقوقاز', af: 'أفريقيا', am: 'الأمريكتان وأستراليا' }, left: function (d) { return d <= 0 ? 'آخر يوم اليوم' : (d === 1 ? 'باقي يوم واحد' : (d === 2 ? 'باقي يومين' : 'باقي ' + d + (d <= 10 ? ' أيام' : ' يوم'))); } },
-    en: { h: 'Deals and seasons worldwide', sub: 'Current booking-site sales and the best time for each destination, updated weekly', more: function (n) { return 'Show all (' + n + ')'; }, less: 'Show less', reg: { all: 'All', me: 'Gulf & Middle East', as: 'Asia', eu: 'Europe & Caucasus', af: 'Africa', am: 'Americas & Australia' }, left: function (d) { return d <= 0 ? 'Last day today' : d + (d === 1 ? ' day left' : ' days left'); } }
+    ar: { h: 'عروض ومواسم حول العالم', sub: 'عروض مواقع الحجز الحالية وأحسن وقت لكل وجهة', more: function (n) { return 'عرض كل العروض (' + n + ')'; }, less: 'عرض أقل', reg: { all: 'الكل', me: 'الخليج والشرق الأوسط', as: 'آسيا', eu: 'أوروبا والقوقاز', af: 'أفريقيا', am: 'الأمريكتان وأستراليا' }, left: function (d) { return d <= 0 ? 'آخر يوم اليوم' : (d === 1 ? 'باقي يوم واحد' : (d === 2 ? 'باقي يومين' : 'باقي ' + d + (d <= 10 ? ' أيام' : ' يوم'))); } },
+    en: { h: 'Deals and seasons worldwide', sub: 'Current booking-site sales and the best time for each destination', more: function (n) { return 'Show all (' + n + ')'; }, less: 'Show less', reg: { all: 'All', me: 'Gulf & Middle East', as: 'Asia', eu: 'Europe & Caucasus', af: 'Africa', am: 'Americas & Australia' }, left: function (d) { return d <= 0 ? 'Last day today' : d + (d === 1 ? ' day left' : ' days left'); } }
   };
 
   function lang() { return document.documentElement.lang === 'en' ? 'en' : 'ar'; }

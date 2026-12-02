@@ -16,8 +16,8 @@
 
   // ---------- 2) علامات الطمأنة تحت البحث ----------
   var TR = {
-    ar: [['shield', 'بدون رسوم'], ['lock', 'الدفع عند موقع الحجز'], ['chat', 'خدمة بالعربي']],
-    en: [['shield', 'No fees'], ['lock', 'Pay on the booking site'], ['chat', 'Arabic support']]
+    ar: [['shield', 'بدون رسوم'], ['lock', 'الدفع عند موقع الحجز'], ['chat', 'عربي و English']],
+    en: [['shield', 'No fees'], ['lock', 'Pay on the booking site'], ['chat', 'Arabic and English']]
   };
   var I = {
     shield: '<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/>',

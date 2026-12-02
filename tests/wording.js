@@ -10,16 +10,22 @@ const BANNED = [
   'إلغاء مجاني لمعظم الحجوزات', 'معظم الغرف تتيح الإلغاء المجاني',
   'best price', 'Compare hotel prices', 'Transparent prices', "cmp:'Compare prices", 'Most rooms offer free cancellation',
   // Retired on 24 Nov 2026 (second pass): a 24/7, Arabic-speaking service could not be confirmed for every partner.
-  'دعم على مدار الساعة', 'متاحة 24/7', '24/7 support', 'round-the-clock'
+  'دعم على مدار الساعة', 'متاحة 24/7', '24/7 support', 'round-the-clock',
+  // Retired on 2 Dec 2026 with the Signature design (owner approval «موافق»): claims the code cannot back up.
+  'أرخص', 'cheapest', 'Cheapest', 'Lowest price', 'نفس البحث ونفس الفلاتر', 'same search and filters', 'القرب من الحرم.',
+  'عرض سعر للمجموعة', 'سعر مجموعة', 'group quote', 'group fare', 'الأكثر خيارات', 'Most choice', 'One Key', 'أسعار خاصة للأعضاء', 'Member-only',
+  'حجز آمن', 'Secure booking', 'كثير من الغرف فيها إلغاء مجاني', 'Many rooms offer free cancellation', 'أفخم فنادق', 'بسعر معقول', 'بأسعار معقولة',
+  'عادةً أقل', 'بسعر أهدأ', 'New York for less', 'نحدّثها كل أسبوع', 'updated weekly', 'كل أسبوع في قناتنا', 'بسعر ثابت', 'بأسعار واضحة',
+  '600 يورو', '€600', 'بنفس السعر', 'خدمة بالعربي', 'Arabic support', 'جهّزنا لك قائمة', 'احجز إقامتك بثقة', 'Book your stay with confidence'
 ];
 const REQUIRED = [
   ['index.html', '<title>نُزُل — اختر فندقك وقارن بين مواقع الحجز</title>'],
-  ['index.html', 'قارن مواقع الحجز<br>'], ['index.html', '✔ بدون رسوم من عندنا'],
+  ['index.html', 'ابحث مرة واحدة،<br>'], ['index.html', '✔ بدون رسوم من عندنا'],
   ['index.html', 'content="نُزُل — قارن مواقع حجز الفنادق واحجز بثقة"'],
   ['index.html', 'ابحث مرة وحدة وقارن بين أشهر مواقع الحجز، بدون رسوم من عندنا.'],
-  ['index.html', 'وشروط كل غرفة تظهر لك في موقع الحجز قبل الدفع.'],
-  ['index.html', 'Compare booking sites<br>'], ['index.html', '✔ No fees from us'],
-  ['index.html', 'The terms of each room are shown on the booking site before you pay.'],
+  ['index.html', 'شروط كل غرفة، ومنها الإلغاء، تظهر لك في موقع الحجز قبل الدفع.'],
+  ['index.html', 'Search once.<br>'], ['index.html', '✔ No fees from us'],
+  ['index.html', 'The terms of each room, including cancellation, are shown on the booking site before you pay.'],
   ['index.html', '✔ الدعم من موقع الحجز'], ['index.html', 'وطرق التواصل معها في تأكيد حجزك.'],
   ['index.html', '✔ Booking-site support'], ['index.html', 'Contact details are in your booking confirmation.'],
   ['index.html', 'https://nuzultravel.com/og.png?v=20261124'],
@@ -27,7 +33,7 @@ const REQUIRED = [
   ['results.html', "cmp:'شوف الأسعار ←'"], ['results.html', "cmp:'See prices →'"], ['results.html', "cheaperB:'💲 اقتصادي'"],
   ['manifest.webmanifest', '"name": "نُزُل — قارن مواقع حجز الفنادق"']
 ];
-const FILES = ['index.html', 'results.html', 'manifest.webmanifest'];
+const FILES = ['index.html', 'results.html', 'manifest.webmanifest', 'home.js', 'extras.js', 'business.js', 'polish.js'];
 let pass = 0; const fails = [];
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 for (const f of FILES) {

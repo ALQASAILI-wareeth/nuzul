@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="sgx">
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -8,7 +8,7 @@
 <title>نُزُل — اختر فندقك وقارن بين مواقع الحجز</title>
 <meta name="description" content="نُزُل: ابحث مرة وحدة وقارن بين أشهر مواقع حجز الفنادق والشقق والمنتجعات في دبي ومكة وإسطنبول وحول العالم، بدون رسوم من عندنا. تذاكر طيران، سيارات، eSIM وجولات.">
 <link rel="canonical" href="https://nuzultravel.com/">
-<meta name="theme-color" content="#062F52">
+<meta name="theme-color" content="#0B1F3A">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -169,14 +169,15 @@
   .fl b{color:var(--teal);font-weight:700}
 </style>
 <link rel="stylesheet" href="polish.css?v=20261125m">
+<link rel="stylesheet" href="signature.css?v=20261202a">
 </head>
-<body>
+<body class="sgx-home sgx-hasnav">
 
 <header>
   <div class="wrap bar">
     <a class="logo" href="#top">
       <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="3" y="13" width="26" height="17" rx="3.2" fill="#0062A8"/><path d="M16 2.5 1.5 14.5h29L16 2.5Z" fill="#00C2D1"/><rect x="12.8" y="19.5" width="6.4" height="10.5" rx="1.6" fill="#FFB238"/></svg>
-      <div><span data-i="brand">نُزُل</span><small data-i="tagline">احجز إقامتك بثقة</small></div>
+      <div><span data-i="brand">نُزُل</span><small data-i="tagline">NUZUL</small></div>
     </a>
     <div class="right">
       <nav>
@@ -192,35 +193,38 @@
 <main id="main">
 <div class="hero" id="top">
   <div class="wrap">
-    <h1 data-h="h1">قارن مواقع الحجز<br>من <span>مكان واحد</span></h1>
-    <p data-i="heroP">ابحث مرة وحدة، وافتح نفس البحث في أشهر مواقع الحجز وقارن أسعارهم بنفسك، بدون أي رسوم إضافية.</p>
+    <p class="sgx-eyebrow" id="sgxEye">مقارنة مواقع حجز الفنادق</p>
+    <h1 data-h="h1">ابحث مرة واحدة،<br><span>وقارن بين مواقع الحجز</span></h1>
+    <p data-i="heroP">نفتح بحثك في أربعة مواقع حجز، وأنت تقارن وتختار.</p>
   </div>
 </div>
 
 <div class="wrap search">
-  <form class="sbox" id="sform" onsubmit="return false">
+  <form class="sbox sgx-form" id="sform" onsubmit="return false">
     <div class="f dest">
       <label for="dest" data-i="destL">إلى أين تسافر؟</label>
       <input id="dest" list="cities" data-ph="destPh" placeholder="مثال: دبي، إسطنبول، القاهرة" autocomplete="off">
       <datalist id="cities"></datalist>
     </div>
-    <div class="f d2">
+    <button type="button" class="sgx-field sgx-dates" id="sgxHD" aria-haspopup="dialog"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></i><span><small>التواريخ</small><b class="ph">اختر التواريخ</b></span></button>
+    <button type="button" class="sgx-field sgx-guests" id="sgxHG" aria-haspopup="dialog"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><path d="M16 5.3a3 3 0 010 5.4M18 14.4c1.6.7 2.6 2.300 3 4.600"/></svg></i><span><small>النزلاء والغرف</small><b>بالغان · غرفة</b></span></button>
+    <div class="f d2 sgx-orig">
       <label for="cin" data-i="cinL">الوصول</label>
       <input id="cin" type="date">
     </div>
-    <div class="f d2">
+    <div class="f d2 sgx-orig">
       <label for="cout" data-i="coutL">المغادرة</label>
       <input id="cout" type="date">
     </div>
-    <div class="f">
+    <div class="f sgx-orig">
       <label for="adults" data-i="adultsL">البالغون</label>
       <select id="adults"></select>
     </div>
-    <div class="f">
+    <div class="f sgx-orig">
       <label for="kids" data-i="kidsL">الأطفال</label>
       <select id="kids"></select>
     </div>
-    <div class="f">
+    <div class="f sgx-orig">
       <label for="rooms" data-i="roomsL">الغرف</label>
       <select id="rooms"></select>
     </div>
@@ -260,12 +264,12 @@
     <p class="sub" data-i="howSub">ثلاث خطوات بسيطة</p>
     <div class="steps">
       <div class="step"><div class="n">1</div><b data-i="s1t">ابحث</b><p data-i="s1p">اكتب المدينة والتواريخ وعدد الأشخاص.</p></div>
-      <div class="step"><div class="n">2</div><b data-i="s2t">قارن واختر</b><p data-i="s2p">قارن نفس البحث على Hotels.com و Expedia و Booking.com و Agoda، وفلتر حسب الميزانية والنجوم والقرب من الحرم.</p></div>
-      <div class="step"><div class="n">3</div><b data-i="s3t">احجز بأمان</b><p data-i="s3p">أكمل الحجز والدفع مباشرة عند موقع الحجز اللي تختاره.</p></div>
+      <div class="step"><div class="n">2</div><b data-i="s2t">قارن واختر</b><p data-i="s2p">نفتح بحثك على Hotels.com و Expedia و Booking.com و Agoda بالوجهة والتواريخ والنزلاء، وتقارن بنفسك.</p></div>
+      <div class="step"><div class="n">3</div><b data-i="s3t">احجز عند الموقع</b><p data-i="s3p">أكمل الحجز والدفع مباشرة عند موقع الحجز اللي تختاره.</p></div>
     </div>
     <div class="why">
-      <div><b data-i="w1t">✔ بدون رسوم من عندنا</b><p data-i="w1p">نفس السعر بدون أي رسوم إضافية علينا.</p></div>
-      <div><b data-i="w2t">✔ إلغاء مجاني</b><p data-i="w2p">كثير من الغرف فيها إلغاء مجاني، وشروط كل غرفة تظهر لك في موقع الحجز قبل الدفع.</p></div>
+      <div><b data-i="w1t">✔ بدون رسوم من عندنا</b><p data-i="w1p">نُزُل لا يتقاضى منك أي رسوم.</p></div>
+      <div><b data-i="w2t">✔ الشروط قبل الدفع</b><p data-i="w2p">شروط كل غرفة، ومنها الإلغاء، تظهر لك في موقع الحجز قبل الدفع.</p></div>
       <div><b data-i="w3t">✔ الدعم من موقع الحجز</b><p data-i="w3p">خدمة عملاء موقع الحجز تساعدك في التعديل والإلغاء، وطرق التواصل معها في تأكيد حجزك.</p></div>
     </div>
   </div>
@@ -310,10 +314,10 @@
 
   const T = {
     ar: {
-      title: 'نُزُل — اختر فندقك وقارن بين مواقع الحجز', brand: 'نُزُل', tagline: 'احجز إقامتك بثقة', other: 'English',
+      title: 'نُزُل — اختر فندقك وقارن بين مواقع الحجز', brand: 'نُزُل', tagline: 'NUZUL', other: 'English',
       nav1: 'الوجهات', nav2: 'أنواع الإقامة', nav3: 'كيف نعمل',
-      h1: 'قارن مواقع الحجز<br>من <span>مكان واحد</span>',
-      heroP: 'ابحث مرة وحدة، وافتح نفس البحث في أشهر مواقع الحجز وقارن أسعارهم بنفسك، بدون أي رسوم إضافية.',
+      h1: 'ابحث مرة واحدة،<br><span>وقارن بين مواقع الحجز</span>',
+      heroP: 'نفتح بحثك في أربعة مواقع حجز، وأنت تقارن وتختار.',
       destL: 'إلى أين تسافر؟', destPh: 'مثال: دبي، إسطنبول، القاهرة', cinL: 'الوصول', coutL: 'المغادرة',
       adultsL: 'البالغون', roomsL: 'الغرف', kidsL: 'الأطفال', agesL: 'عمر كل طفل وقت الوصول', ageOpt: 'العمر', age0: 'أقل من سنة', ageN: i => 'عمر الطفل ' + i, errAges: 'اختر عمر كل طفل عشان تطلع لك الغرف والأسعار الصح.', searchB: '🔍 ابحث',
       altL: 'قارن السعر نفسه على موقع ثاني:', quickL: 'وجهات هالموسم:', trustL: 'نقارن لك بين:', showAll: n=>'عرض كل المدن ('+n+')', showLess: 'عرض أقل', errDest: 'اكتب المدينة اللي تبي تسافر لها.', errDates: 'اختر تاريخ الوصول والمغادرة.', errOrder: 'تاريخ المغادرة يجب أن يكون بعد تاريخ الوصول.', errPast: 'تاريخ الوصول راح، اختر تاريخ من اليوم وطالع.',
@@ -321,10 +325,10 @@
       typesH: 'اختر نوع إقامتك', typesSub: 'اكتب وجهتك في البحث أعلاه، ثم اختر النوع المناسب',
       howH: 'كيف تحجز معنا؟', howSub: 'ثلاث خطوات بسيطة',
       s1t: 'ابحث', s1p: 'اكتب المدينة والتواريخ وعدد الأشخاص.',
-      s2t: 'قارن واختر', s2p: 'قارن نفس البحث على Hotels.com و Expedia و Booking.com و Agoda، وفلتر حسب الميزانية والنجوم والقرب من الحرم.',
-      s3t: 'احجز بأمان', s3p: 'أكمل الحجز والدفع مباشرة عند موقع الحجز اللي تختاره.',
-      w1t: '✔ بدون رسوم من عندنا', w1p: 'نفس السعر بدون أي رسوم إضافية علينا.',
-      w2t: '✔ إلغاء مجاني', w2p: 'كثير من الغرف فيها إلغاء مجاني، وشروط كل غرفة تظهر لك في موقع الحجز قبل الدفع.',
+      s2t: 'قارن واختر', s2p: 'نفتح بحثك على Hotels.com و Expedia و Booking.com و Agoda بالوجهة والتواريخ والنزلاء، وتقارن بنفسك.',
+      s3t: 'احجز عند الموقع', s3p: 'أكمل الحجز والدفع مباشرة عند موقع الحجز اللي تختاره.',
+      w1t: '✔ بدون رسوم من عندنا', w1p: 'نُزُل لا يتقاضى منك أي رسوم.',
+      w2t: '✔ الشروط قبل الدفع', w2p: 'شروط كل غرفة، ومنها الإلغاء، تظهر لك في موقع الحجز قبل الدفع.',
       w3t: '✔ الدعم من موقع الحجز', w3p: 'خدمة عملاء موقع الحجز تساعدك في التعديل والإلغاء، وطرق التواصل معها في تأكيد حجزك.',
       rights: 'جميع الحقوق محفوظة.', heroCred: 'صورة الواجهة: جسر المقطع، أبوظبي — تصوير', heroCredM: '(قُصّت وهُدّئت ألوانها)', contact: 'تواصل معنا:', follow: 'تابعنا:', privacy: 'سياسة الخصوصية', waCh: 'قناة واتساب',
       disc: 'نُزُل موقع مستقل يعرض لك خيارات الإقامة. يتم إتمام الحجز والدفع عبر مواقع الحجز نفسها مثل Booking.com و Hotels.com، وقد نحصل على عمولة من الحجوزات التي تتم عبر روابطنا دون أي تكلفة إضافية عليك.',
@@ -332,10 +336,10 @@
       types: [['فنادق','خيارات لكل الميزانيات'],['شقق فندقية','مساحة ومطبخ للعائلة'],['منتجعات','استجمام وشواطئ'],['فلل وبيوت','خصوصية تامة'],['فنادق 5 نجوم','فخامة وخدمة راقية']]
     },
     en: {
-      title: 'Nuzul — Choose your hotel and compare booking sites', brand: 'Nuzul', tagline: 'Book your stay with confidence', other: 'العربية',
+      title: 'Nuzul — Choose your hotel and compare booking sites', brand: 'Nuzul', tagline: 'نُزُل', other: 'العربية',
       nav1: 'Destinations', nav2: 'Stay types', nav3: 'How it works',
-      h1: 'Compare booking sites<br>in <span>one place</span>',
-      heroP: 'Search once and compare Booking, Hotels.com, Expedia and Agoda. No extra fees.',
+      h1: 'Search once.<br><span>Compare booking sites.</span>',
+      heroP: 'We open your search on four booking sites. You compare and choose.',
       destL: 'Where are you going?', destPh: 'e.g. Paris, New York, Dubai', cinL: 'Check-in', coutL: 'Check-out',
       adultsL: 'Adults', roomsL: 'Rooms', kidsL: 'Children', agesL: 'Each child’s age at check-in', ageOpt: 'Age', age0: 'Under 1', ageN: i => 'Age of child ' + i, errAges: 'Please choose each child’s age so the sites show the right rooms and prices.', searchB: '🔍 Search',
       altL: 'Compare the same stay on another site:', quickL: 'In season now:', trustL: 'We compare:', showAll: n=>'Show all cities ('+n+')', showLess: 'Show less', errDest: 'Type the city you want to visit.', errDates: 'Choose your check-in and check-out dates.', errOrder: 'Check-out must be after check-in.', errPast: 'That check-in date has passed. Please pick today or later.',
@@ -343,10 +347,10 @@
       typesH: 'Choose your type of stay', typesSub: 'Type your destination in the search above, then pick a stay type',
       howH: 'How to book with us', howSub: 'Three simple steps',
       s1t: 'Search', s1p: 'Enter your city, dates and number of guests.',
-      s2t: 'Compare and choose', s2p: 'Compare the same search on Hotels.com, Expedia, Booking.com and Agoda, filtered by budget, stars and distance to the Haram.',
-      s3t: 'Book securely', s3p: 'Complete your booking and payment directly on the booking site you choose.',
-      w1t: '✔ No fees from us', w1p: 'Same price, with no extra fees from us.',
-      w2t: '✔ Free cancellation', w2p: 'Many rooms offer free cancellation. The terms of each room are shown on the booking site before you pay.',
+      s2t: 'Compare and choose', s2p: 'We open your search on Hotels.com, Expedia, Booking.com and Agoda with your destination, dates and guests, and you compare.',
+      s3t: 'Book on the site', s3p: 'Complete your booking and payment directly on the booking site you choose.',
+      w1t: '✔ No fees from us', w1p: 'NUZUL does not charge you any fees.',
+      w2t: '✔ Terms before you pay', w2p: 'The terms of each room, including cancellation, are shown on the booking site before you pay.',
       w3t: '✔ Booking-site support', w3p: 'The booking site\'s customer service helps with changes and cancellations. Contact details are in your booking confirmation.',
       rights: 'All rights reserved.', heroCred: 'Banner photo: Al Maqta Bridge, Abu Dhabi — by', heroCredM: '(cropped, colours softened)', contact: 'Contact us:', follow: 'Follow us:', privacy: 'Privacy policy', waCh: 'WhatsApp Channel',
       disc: 'Nuzul is an independent website that shows you places to stay. Bookings and payments are completed on the booking sites themselves, such as Booking.com and Hotels.com, and we may earn a commission on bookings made through our links at no extra cost to you.',
@@ -639,3 +643,4 @@
 <script src="business.js?v=20261126c"></script>
 <script src="polish.js?v=20261127c"></script>
 <script src="ptr.js?v=20261124c"></script>
+<script src="signature.js?v=20261202a"></script>
