@@ -460,3 +460,73 @@ html[data-theme=dark].sgx .shb .hm span,html[data-theme=dark].sgx .shp .hm span{
 html[data-theme=dark].sgx .shp .hm .st{background:rgba(226,196,138,.16);color:var(--sg-gold-ink)}
 html[data-theme=dark].sgx .shp .hm .vv{background:rgba(127,224,176,.14);color:#7FE0B0}
 html[data-theme=dark].sgx .shp .he{color:var(--muted)}
+
+/* ======================================================================
+   زجاج (Glassmorphism) — 2 ديسمبر، بعد ملاحظة المالك: بطاقات شفافة مضببة فوق خلفية فيها عمق وضوء
+   ====================================================================== */
+html.sgx{
+  --gl-bg:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.55));
+  --gl-bd:rgba(255,255,255,.65);
+  --gl-sh:inset 0 1px 0 rgba(255,255,255,.7),0 14px 34px rgba(11,31,58,.10);
+  --gl-blur:saturate(160%) blur(16px);
+}
+html[data-theme=dark].sgx{
+  --gl-bg:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.035));
+  --gl-bd:rgba(255,255,255,.13);
+  --gl-sh:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(0,0,0,.25),0 22px 44px rgba(0,0,0,.40);
+  --gl-blur:saturate(140%) blur(18px);
+  --bg:#0B1222;
+}
+/* خلفية فيها عمق: إضاءة ذهبية وفيروزية خفيفة (عشان الزجاج يبان) */
+html.sgx body{background:radial-gradient(900px 520px at 85% 8%,rgba(184,145,74,.10),transparent 62%),radial-gradient(800px 600px at 5% 45%,rgba(15,181,195,.07),transparent 60%),radial-gradient(900px 700px at 90% 85%,rgba(184,145,74,.07),transparent 60%),var(--bg)}
+html[data-theme=dark].sgx body{background:radial-gradient(900px 520px at 85% 6%,rgba(214,177,114,.16),transparent 60%),radial-gradient(800px 640px at 0% 40%,rgba(95,214,224,.09),transparent 60%),radial-gradient(1000px 700px at 100% 90%,rgba(214,177,114,.10),transparent 62%),linear-gradient(180deg,#0B1222 0%,#141C2E 45%,#0D1424 100%)}
+html.sgx main{background:transparent}
+html[data-theme=dark].sgx body,html[data-theme=dark].sgx main{background-attachment:scroll}
+/* الأسطح الزجاجية */
+html.sgx :is(.sbox,.panel,.pc,.hc,.type,.step,.xt,.lx,.why > div,.nzk .c,.bz-box,.eform,.qnote,.nz-fold,.tip,.help,.deal){background:var(--gl-bg);border:1px solid var(--gl-bd);box-shadow:var(--gl-sh)}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
+  html.sgx :is(.sbox,.panel,.pc,.hc,.type,.step,.xt,.lx,.why > div,.nzk .c,.bz-box,.eform,.qnote,.nz-fold,.tip,.help){-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur)}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  html.sgx :is(.sbox,.panel,.pc,.hc,.type,.step,.xt,.lx,.why > div){background:var(--card)}
+}
+html.sgx .sbox{border-radius:28px}
+/* الخانات داخل البحث: زجاج أعمق */
+html.sgx :is(.sgx-field,.sbox .f.dest){background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.8)}
+html[data-theme=dark].sgx :is(.sgx-field,.sbox .f.dest,.qc,.chip,.tab,.nz-badges span,.dl-tabs button,.more,.dl-more,.sha,.hc .hm span,.hc .fv){background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:var(--ink)}
+html[data-theme=dark].sgx :is(.tab.on,.chip.on,.dl-tabs button.on){background:var(--sg-gold-grad);color:#0B1F3A;border-color:transparent}
+/* الذهبي يلمع بهدوء */
+html.sgx .go,html.sgx .pc .cta,html.sgx .hc .hb .cmp{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 26px rgba(184,145,74,.30)}
+html[data-theme=dark].sgx .go,html[data-theme=dark].sgx .pc .cta,html[data-theme=dark].sgx .hc .hb .cmp,html[data-theme=dark].sgx .edit{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 10px 30px rgba(214,177,114,.35)}
+/* المجموعة الفاخرة: الصورة تملأ البطاقة والاسم على شريط زجاجي (مثل المرجع) */
+html.sgx .lx{position:relative;padding:8px;border-radius:24px}
+html.sgx .lx-i{aspect-ratio:4/5;border-radius:18px}
+html.sgx .lx-t{position:absolute;inset-inline:14px;bottom:14px;padding:10px 12px;border-radius:14px;background:rgba(11,18,34,.42);border:1px solid rgba(255,255,255,.18);color:#fff;-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
+html.sgx .lx-t b{color:#fff;font-size:15px}
+html.sgx .lx-t small{color:rgba(255,255,255,.86)}
+html.sgx .lx-t small i{color:#F1DFB4}
+html.sgx .lx-rail{grid-auto-columns:minmax(200px,230px)}
+/* بطاقات المدن بإطار زجاجي */
+html.sgx .city{box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 14px 30px rgba(11,31,58,.16)}
+/* الشريط السفلي زجاج، والأيقونة النشطة ذهبية */
+@media(max-width:899px){
+  html.sgx .sgx-bnav{background:rgba(255,255,255,.72);border-top:1px solid rgba(255,255,255,.8);box-shadow:0 -10px 30px rgba(11,31,58,.08)}
+  html[data-theme=dark].sgx .sgx-bnav{background:rgba(14,20,36,.62);border-top:1px solid rgba(255,255,255,.10);box-shadow:0 -12px 34px rgba(0,0,0,.35)}
+  @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){html.sgx .sgx-bnav{-webkit-backdrop-filter:saturate(160%) blur(20px);backdrop-filter:saturate(160%) blur(20px)}}
+  html[data-theme=dark].sgx .sgx-bnav a[aria-current=page]{color:#F1DFB4}
+  html[data-theme=dark].sgx .sgx-bnav a[aria-current=page] svg{filter:drop-shadow(0 0 8px rgba(214,177,114,.55))}
+  html[data-theme=dark].sgx .sgx-bnav a[aria-current=page]::before{background:var(--sg-gold-grad)}
+}
+/* اللوحات زجاج */
+html[data-theme=dark] .sgx-panel{background:rgba(16,24,40,.82);border:1px solid rgba(255,255,255,.10);border-bottom:0}
+html .sgx-panel{background:rgba(255,255,255,.9)}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){.sgx-panel{-webkit-backdrop-filter:saturate(150%) blur(22px);backdrop-filter:saturate(150%) blur(22px)}}
+html .sgx-m h3{background:transparent}
+html[data-theme=dark] :is(.sgx-x,.sgx-chip,.sgx-mb,.sgx-sec,.sgx-step button,.sgx-dh,.sgx-ages-slot select){background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.13)}
+html[data-theme=dark].sgx .shp{background:rgba(16,24,40,.9)}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){html[data-theme=dark].sgx .shp{-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}}
+html[data-theme=dark].sgx footer{background:rgba(5,9,18,.75)}
+html[data-theme=dark].sgx .sgx-home .why{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)}
+/* الواجهة الليلية: الصورة تتلاشى في الخلفية */
+html[data-theme=dark].sgx .hero.has-img,html[data-theme=dark].sgx .hero.has-img.nz-bright{background:linear-gradient(180deg,rgba(11,18,34,.75) 0,rgba(11,18,34,.35) 18%,rgba(11,18,34,.25) 40%,rgba(11,18,34,.75) 72%,rgba(11,18,34,1) 100%),var(--hero-img) center 62%/cover no-repeat}
+html[data-theme=dark].sgx .top{background:radial-gradient(700px 300px at 85% 0,rgba(214,177,114,.18),transparent 60%),linear-gradient(160deg,#0B1222,#141C2E)}
