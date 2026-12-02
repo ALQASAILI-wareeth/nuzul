@@ -378,8 +378,60 @@
     n.textContent = ar() ? 'النجوم والميزانية ونوع الإقامة تصفّي الفنادق المختارة هنا. كل الفلاتر تنتقل إلى Hotels.com و Expedia، وفي Booking.com و Agoda تختارها داخل الموقع.'
       : 'Stars, budget and stay type narrow the hand-picked hotels here. All filters carry over to Hotels.com and Expedia; on Booking.com and Agoda you choose them on the site.';
   }
+  // ---------- الوضع الداكن والفاتح ----------
+  // الافتراضي يتبع إعداد جهاز الزائر؛ لما يضغط الزر نحفظ اختياره (nuzul_theme)
+  function theme() {
+    var btn = $('themeBtn'), meta = D.querySelector('meta[name="theme-color"]');
+    var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+    function saved() { try { var v = localStorage.getItem('nuzul_theme'); return v === 'dark' || v === 'light' ? v : ''; } catch (e) { return ''; } }
+    function apply(t) {
+      H.setAttribute('data-theme', t);
+      if (meta) meta.setAttribute('content', t === 'dark' ? '#070F1F' : '#0B1F3A');
+      if (btn) { btn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false'); btn.setAttribute('aria-label', ar() ? 'الوضع الداكن' : 'Dark mode'); btn.title = btn.getAttribute('aria-label'); }
+    }
+    apply(saved() || (mq && mq.matches ? 'dark' : 'light'));
+    if (mq) { var on = function () { if (!saved()) apply(mq.matches ? 'dark' : 'light'); }; if (mq.addEventListener) mq.addEventListener('change', on); else if (mq.addListener) mq.addListener(on); }
+    if (btn) btn.addEventListener('click', function () {
+      var t = H.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('nuzul_theme', t); } catch (e) {}
+      apply(t); buzz();
+    });
+    var lb = $('langBtn'); if (lb) lb.addEventListener('click', function () { setTimeout(function () { apply(H.getAttribute('data-theme') || 'light'); }, 0); });
+  }
+  // ---------- مجموعة فاخرة (الرئيسية) ----------
+  function luxury() {
+    var rail = $('lxRail'); if (!rail) return;
+    function paint() {
+      var a = ar();
+      $('lxH').textContent = a ? 'مجموعة فاخرة' : 'Luxury collection';
+      $('lxSub').textContent = a ? 'فنادق فخمة مختارة. اضغط على الفندق عشان تشوفه لتواريخك على مواقع الحجز.' : 'Hand-picked luxury hotels. Tap a hotel to see it for your dates on the booking sites.';
+      $('lxCredH').textContent = a ? 'حقوق الصور' : 'Photo credits';
+      $('lxCred').textContent = a ? 'الصور من ويكيميديا كومنز، بحقوق أصحابها:' : 'Photos from Wikimedia Commons, credited to their authors:';
+      rail.setAttribute('aria-label', $('lxH').textContent);
+      [].forEach.call(rail.querySelectorAll('.lx'), function (x) {
+        x.querySelector('b').textContent = a ? x.getAttribute('data-ar') : x.getAttribute('data-en');
+        var sm = x.querySelector('small'), st = sm.querySelector('i');
+        sm.textContent = ''; sm.appendChild(st); sm.appendChild(D.createTextNode(' ' + (a ? x.getAttribute('data-city-ar') : x.getAttribute('data-city-en'))));
+      });
+    }
+    // يكمل الرابط بتواريخ ونزلاء البحث الحالي إذا الزائر اختارها
+    rail.addEventListener('click', function (e) {
+      var x = e.target.closest('.lx'); if (!x) return;
+      var g = $('go'), href = g && g.getAttribute('href'); if (!href || href === '#') return;
+      try { var u = new URL(href, location.href), p = new URLSearchParams(u.search); p.set('d', x.getAttribute('data-en')); p.delete('n'); p.delete('t'); x.href = '/results.html?' + p.toString(); } catch (e2) {}
+    });
+    rail.addEventListener('keydown', function (e) {
+      var k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!k) return;
+      var c = [].slice.call(rail.querySelectorAll('.lx')), i = c.indexOf(D.activeElement); if (i < 0) return;
+      e.preventDefault(); var n = c[Math.max(0, Math.min(c.length - 1, i + (ar() ? -k : k)))]; n.focus(); n.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+    });
+    if (!ar()) paint();
+    var lb = $('langBtn'); if (lb) lb.addEventListener('click', function () { setTimeout(paint, 0); });
+    window.addEventListener('hashchange', function () { setTimeout(paint, 0); });
+  }
   function start() {
     H.classList.add('sgx');
+    theme(); luxury();
     if (D.body.classList.contains('sgx-home')) {
       eyebrow();
       var lb0 = $('langBtn'); if (lb0) lb0.addEventListener('click', function () { setTimeout(eyebrow, 0); });

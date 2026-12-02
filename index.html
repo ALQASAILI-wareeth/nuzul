@@ -169,7 +169,9 @@
   .fl b{color:var(--teal);font-weight:700}
 </style>
 <link rel="stylesheet" href="polish.css?v=20261125m">
-<link rel="stylesheet" href="signature.css?v=20261202a">
+<link rel="stylesheet" href="signature.css?v=20261202b">
+<meta name="color-scheme" content="light dark">
+<script>/* الوضع الداكن أو الفاتح قبل أول رسم: اختيار الزائر المحفوظ، وإلا إعداد جهازه */(function(){var t;try{t=localStorage.getItem('nuzul_theme')}catch(e){}if(t!=='dark'&&t!=='light')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',t)})()</script>
 </head>
 <body class="sgx-home sgx-hasnav">
 
@@ -185,6 +187,7 @@
         <a href="#types" data-i="nav2">أنواع الإقامة</a>
         <a href="#how" data-i="nav3">كيف نعمل</a>
       </nav>
+<button class="sgx-theme" id="themeBtn" type="button" aria-pressed="false" aria-label="الوضع الداكن"><svg class="mo" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.500 6.500 0 0 0 10.500 10.500z"/></svg><svg class="su" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.500v2M4.600 4.600l1.400 1.400M18 18l1.400 1.400M2.500 12h2M19.500 12h2M4.600 19.400 6 18M18 6l1.400-1.400"/></svg></button>
       <button class="lang" id="langBtn" type="button">English</button>
     </div>
   </div>
@@ -239,6 +242,15 @@
   <p class="trust"><span data-i="trustL">نقارن لك بين:</span> <b>Hotels.com</b> · <b>Expedia</b> · <b>Booking.com</b> · <b>Agoda</b></p>
   <div class="nz-badges"></div>
 </div>
+
+<section id="luxury" class="sgx-luxs" aria-labelledby="lxH">
+  <div class="wrap">
+    <h2 id="lxH">مجموعة فاخرة</h2>
+    <p class="sub" id="lxSub">فنادق فخمة مختارة. اضغط على الفندق عشان تشوفه لتواريخك على مواقع الحجز.</p>
+    <div class="lx-rail" id="lxRail" tabindex="0" aria-label="مجموعة فاخرة"><a class="lx" href="/results.html?d=Palace%20Downtown" data-en="Palace Downtown" data-city-en="Dubai" data-ar="بالاس داون تاون" data-city-ar="دبي"><span class="lx-i"><img loading="lazy" decoding="async" width="400" height="225" src="/img/hotels/s/dx_palace.webp" alt=""></span><span class="lx-t"><b>بالاس داون تاون</b><small><i aria-hidden="true">★★★★★</i> دبي</small></span></a><a class="lx" href="/results.html?d=Atlantis%20The%20Royal" data-en="Atlantis The Royal" data-city-en="Dubai" data-ar="أتلانتس ذا رويال" data-city-ar="دبي"><span class="lx-i"><img loading="lazy" decoding="async" width="400" height="225" src="/img/hotels/s/dx_royal.webp" alt=""></span><span class="lx-t"><b>أتلانتس ذا رويال</b><small><i aria-hidden="true">★★★★★</i> دبي</small></span></a><a class="lx" href="/results.html?d=Jumeirah%20Al%20Qasr" data-en="Jumeirah Al Qasr" data-city-en="Dubai" data-ar="جميرا القصر" data-city-ar="دبي"><span class="lx-i"><img loading="lazy" decoding="async" width="400" height="225" src="/img/hotels/s/dx_qasr.webp" alt=""></span><span class="lx-t"><b>جميرا القصر</b><small><i aria-hidden="true">★★★★★</i> دبي</small></span></a><a class="lx" href="/results.html?d=Makkah%20Clock%20Royal%20Tower%2C%20A%20Fairmont%20Hotel" data-en="Makkah Clock Royal Tower, A Fairmont Hotel" data-city-en="Makkah" data-ar="فيرمونت مكة برج الساعة" data-city-ar="مكة المكرمة"><span class="lx-i"><img loading="lazy" decoding="async" width="400" height="225" src="/img/hotels/s/mk_abraj.webp" alt=""></span><span class="lx-t"><b>فيرمونت مكة برج الساعة</b><small><i aria-hidden="true">★★★★★</i> مكة المكرمة</small></span></a><a class="lx" href="/results.html?d=Conrad%20Jabal%20Omar%20Makkah" data-en="Conrad Jabal Omar Makkah" data-city-en="Makkah" data-ar="كونراد مكة" data-city-ar="مكة المكرمة"><span class="lx-i"><img loading="lazy" decoding="async" width="400" height="225" src="/img/hotels/s/mk_conrad.webp" alt=""></span><span class="lx-t"><b>كونراد مكة</b><small><i aria-hidden="true">★★★★★</i> مكة المكرمة</small></span></a><a class="lx" href="/results.html?d=Ciragan%20Palace%20Kempinski%20Istanbul" data-en="Ciragan Palace Kempinski Istanbul" data-city-en="Istanbul" data-ar="قصر تشيراغان كمبينسكي" data-city-ar="إسطنبول"><span class="lx-i"><img loading="lazy" decoding="async" width="400" height="225" src="/img/hotels/s/is_ciragan.webp" alt=""></span><span class="lx-t"><b>قصر تشيراغان كمبينسكي</b><small><i aria-hidden="true">★★★★★</i> إسطنبول</small></span></a><a class="lx" href="/results.html?d=Pera%20Palace%20Hotel" data-en="Pera Palace Hotel" data-city-en="Istanbul" data-ar="فندق بيرا بالاس" data-city-ar="إسطنبول"><span class="lx-i"><img loading="lazy" decoding="async" width="400" height="225" src="/img/hotels/s/is_pera.webp" alt=""></span><span class="lx-t"><b>فندق بيرا بالاس</b><small><i aria-hidden="true">★★★★★</i> إسطنبول</small></span></a><a class="lx" href="/results.html?d=Four%20Seasons%20Hotel%20Istanbul%20at%20Sultanahmet" data-en="Four Seasons Hotel Istanbul at Sultanahmet" data-city-en="Istanbul" data-ar="فور سيزونز السلطان أحمد" data-city-ar="إسطنبول"><span class="lx-i"><img loading="lazy" decoding="async" width="400" height="225" src="/img/hotels/s/is_fs.webp" alt=""></span><span class="lx-t"><b>فور سيزونز السلطان أحمد</b><small><i aria-hidden="true">★★★★★</i> إسطنبول</small></span></a></div>
+    <details class="lx-cred"><summary id="lxCredH">حقوق الصور</summary><span id="lxCred">الصور من ويكيميديا كومنز، بحقوق أصحابها:</span> <a href="https://commons.wikimedia.org/wiki/File:The_Palace_Downtown_Dubai_-_panoramio.jpg" target="_blank" rel="noopener">Aidas U.</a> (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>)، <a href="https://commons.wikimedia.org/wiki/File:Atlantis_The_Royal%2C_Dubai_1.jpg" target="_blank" rel="noopener">EditQ</a> (<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>)، <a href="https://commons.wikimedia.org/wiki/File:Jumeirah_Al_Qasr_-_panoramio_%286%29.jpg" target="_blank" rel="noopener">Aidas U.</a> (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>)، <a href="https://commons.wikimedia.org/wiki/File:Abraj_Al_Bait_Tower.jpg" target="_blank" rel="noopener">King Eliot</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>)، <a href="https://commons.wikimedia.org/wiki/File:Conrad_Hotel_Makkah_1.jpg" target="_blank" rel="noopener">King Eliot</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>)، <a href="https://commons.wikimedia.org/wiki/File:Ciragan_Palace_2014.JPG" target="_blank" rel="noopener">Wolfgang Moroder</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>)، <a href="https://commons.wikimedia.org/wiki/File:Istanbul_asv2020-02_img39_Pera_Palace_Hotel.jpg" target="_blank" rel="noopener">A.Savin</a> (<a href="https://artlibre.org/licence/lal/en/" target="_blank" rel="noopener">FAL</a>)، <a href="https://commons.wikimedia.org/wiki/File:Four_Seasons_Sultanahmet_March_2008.JPG" target="_blank" rel="noopener">Gryffindor</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>).</details>
+  </div>
+</section>
 
 <section id="destinations">
   <div class="wrap">
@@ -645,4 +657,4 @@
 <script src="business.js?v=20261126c"></script>
 <script src="polish.js?v=20261127c"></script>
 <script src="ptr.js?v=20261124c"></script>
-<script src="signature.js?v=20261202a"></script>
+<script src="signature.js?v=20261202b"></script>
