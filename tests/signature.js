@@ -135,6 +135,53 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     const sh = await pg.evaluate(() => [!document.getElementById('sh').hidden, (document.getElementById('shN') || {}).textContent]);
     ok('luxury collection | a card opens that hotel on the results page', sh[0] && sh[1].length > 3, sh.join(' '));
     await ctx.close(); }
+  // 9) صفحات الشريط السفلي (المفضلة ورحلاتي) وصفحة الفندق
+  { const ctx = await b.createBrowserContext(); const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
+    await pg.setRequestInterception(true); pg.on('request', r => (r.url().startsWith(B) ? r.continue() : r.abort()));
+    await pg.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true });
+    await pg.goto(B + '/', { waitUntil: 'load' }); await sleep(500);
+    const nav = await pg.evaluate(() => [...document.querySelectorAll('#sgxNav a')].map(a => a.dataset.n).join(','));
+    ok('app | bottom bar: home, search, favourites, my trips', nav === 'home,search,fav,trips', nav);
+    // صفحات فاضية أول مرة
+    await pg.click('#sgxNav [data-n="fav"]'); await sleep(350);
+    const e1 = await pg.evaluate(() => ({ open: !document.getElementById('sgxView').hidden, hash: location.hash, empty: !!document.querySelector('#sgxView .sgx-ve'), cur: document.querySelector('#sgxNav [aria-current="page"]').dataset.n, inert: document.querySelector('main').hasAttribute('inert') }));
+    ok('app | favourites page opens from the bar, empty state, page behind is inert', e1.open && e1.hash === '#fav' && e1.empty && e1.cur === 'fav' && e1.inert, JSON.stringify(e1));
+    await pg.goBack(); await sleep(350);
+    const e2 = await pg.evaluate(() => ({ hidden: document.getElementById('sgxView').hidden, cur: document.querySelector('#sgxNav [aria-current="page"]').dataset.n, inert: document.querySelector('main').hasAttribute('inert') }));
+    ok('app | Back closes the page and returns to home', e2.hidden && e2.cur === 'home' && !e2.inert, JSON.stringify(e2));
+    // بيانات محفوظة (وفيها نص خبيث): تنعرض كنص، والروابط تفتح الفندق نفسه
+    const evil = '<img src=x onerror="window.__x=1">';
+    await pg.evaluate(ev => {
+      const t = new Date(); t.setDate(t.getDate() + 5); const ci = t.toISOString().slice(0, 10); t.setDate(t.getDate() + 3); const co = t.toISOString().slice(0, 10);
+      localStorage.setItem('nuzul_favs', JSON.stringify([{ id: 'dubai|palace downtown', city: 'dubai', d: 'Dubai', cityAr: 'دبي', n: 'Palace Downtown', ar: 'بالاس داون تاون', ts: 1 }, { id: 'x|' + ev, city: 'x', d: ev, n: ev, ar: ev, ts: 2 }]));
+      localStorage.setItem('nuzul_last', JSON.stringify({ d: 'Dubai', n: 'دبي', name: 'دبي', ci, co, a: 3, r: 2, k: '0,17', ts: 1 }));
+      localStorage.setItem('nuzul_history', JSON.stringify([{ id: 'dubai|palace downtown|' + ci, city: 'dubai', d: 'Dubai', cityAr: 'دبي', n: 'Palace Downtown', ar: 'بالاس داون تاون', ci, co, a: 3, r: 2, ts: 1, go: true, site: 'Booking.com' }]));
+    }, evil);
+    await pg.click('#sgxNav [data-n="trips"]'); await sleep(350);
+    const tr = await pg.evaluate(() => { const v = document.getElementById('sgxView'); return { rows: v.querySelectorAll('.sgx-sumc dl > div').length, cont: (v.querySelector('.sgx-sumc .sgx-vbtn') || {}).getAttribute ? v.querySelector('.sgx-sumc .sgx-vbtn').getAttribute('href') : '', list: v.querySelectorAll('.sgx-vl .sgx-vc').length, went: (v.querySelector('.sgx-went') || {}).textContent || '', go: v.querySelector('.sgx-vl .sgx-vgo').getAttribute('href') }; });
+    ok('app | my trips: trip summary with 5 rows and continue link, opened hotels with the site', tr.rows === 5 && /results\.html\?d=Dubai/.test(tr.cont) && /a=3/.test(tr.cont) && /ca=0%2C17|ca=0,17/.test(tr.cont) && tr.list === 1 && /Booking\.com/.test(tr.went) && /d=Palace\+Downtown|d=Palace%20Downtown/.test(tr.go), JSON.stringify(tr));
+    await pg.click('#sgxNav [data-n="fav"]'); await sleep(350);
+    const fv = await pg.evaluate(() => { const v = document.getElementById('sgxView'); return { n: v.querySelectorAll('.sgx-vc').length, img: v.querySelectorAll('img').length, x: window.__x === 1, txt: v.querySelectorAll('.sgx-vc b')[1].textContent }; });
+    ok('app | favourites listed; saved markup shown as text, never run', fv.n === 2 && fv.img === 0 && !fv.x && fv.txt.includes('<img'), JSON.stringify(fv));
+    await pg.evaluate(() => document.querySelectorAll('#sgxView .sgx-vrm')[1].click()); await sleep(200);
+    const fv2 = await pg.evaluate(() => [document.querySelectorAll('#sgxView .sgx-vc').length, JSON.parse(localStorage.getItem('nuzul_favs')).length]);
+    ok('app | removing a favourite updates the page and the saved list', fv2[0] === 1 && fv2[1] === 1, fv2.join(' '));
+    // من المفضلة لصفحة الفندق
+    const href = await pg.evaluate(() => document.querySelector('#sgxView .sgx-vgo').getAttribute('href'));
+    await pg.goto(B + href, { waitUntil: 'load' }); await sleep(1200);
+    const hp = await pg.evaluate(() => { const sh = document.getElementById('sh'), p = document.getElementById('shp'), x = document.getElementById('shx').getBoundingClientRect(), f = document.getElementById('shfv'); const r = p.getBoundingClientRect();
+      return { open: !sh.hidden, full: Math.round(r.height) >= innerHeight - 2 && Math.round(r.width) === innerWidth, backStart: x.left > innerWidth / 2, fav: f && f.getAttribute('aria-pressed'), rows: p.querySelectorAll('.shd dl > div').length, cta: !document.getElementById('shcta').classList.contains('hide'), sites: p.querySelectorAll('.sha').length, nav: getComputedStyle(document.getElementById('sgxNav')).display }; });
+    ok('app | hotel page: full screen, back on the start side (RTL), saved favourite shown, 5 summary rows, 4 sites, bar visible, bottom nav hidden', hp.open && hp.full && hp.backStart && hp.fav === 'true' && hp.rows === 5 && hp.cta && hp.sites === 4 && hp.nav === 'none', JSON.stringify(hp));
+    await pg.evaluate(() => document.getElementById('shfv').click()); await sleep(250);
+    const unf = await pg.evaluate(() => [document.getElementById('shfv').getAttribute('aria-pressed'), JSON.parse(localStorage.getItem('nuzul_favs')).length]);
+    ok('app | heart on the hotel page removes the favourite', unf[0] === 'false' && unf[1] === 0, unf.join(' '));
+    await pg.evaluate(() => document.getElementById('shgo').click()); await sleep(1100);
+    const sc = await pg.evaluate(() => { const q = document.querySelector('#shp .shq').getBoundingClientRect(); return { top: Math.round(q.top), hide: document.getElementById('shcta').classList.contains('hide'), focus: document.activeElement.classList.contains('sha') }; });
+    ok('app | "choose a booking site" scrolls to the sites, hides the bar, focuses the first site', sc.top < 300 && sc.hide && sc.focus, JSON.stringify(sc));
+    await pg.keyboard.press('Escape'); await sleep(450);
+    ok('app | hotel page closes, bottom nav back', await pg.evaluate(() => document.getElementById('sh').hidden && getComputedStyle(document.getElementById('sgxNav')).display !== 'none'));
+    ok('app | no page errors', errs.length === 0, errs[0] || '');
+    await ctx.close(); }
   console.log(out.join('\n')); console.log('total', out.length, 'pass', out.filter(x => x.startsWith('PASS')).length);
   if (out.some(x => x.startsWith('FAIL'))) process.exitCode = 1;
   await b.close();

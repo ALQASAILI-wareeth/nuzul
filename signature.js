@@ -16,7 +16,7 @@
       agesMiss: function (names) { return 'اختر ' + names.join(' و') + '.'; }, less: function (w) { return 'أقل ' + w; }, more: function (w) { return 'زيادة ' + w; },
       n: function (k) { return k === 1 ? 'ليلة' : k === 2 ? 'ليلتان' : k <= 10 ? k + ' ليالٍ' : k + ' ليلة'; },
       g: function (a, c, r) { return (a === 1 ? 'بالغ' : a === 2 ? 'بالغان' : a + ' بالغين') + (c ? ' · ' + (c === 1 ? 'طفل' : c === 2 ? 'طفلان' : c + ' أطفال') : '') + ' · ' + (r === 1 ? 'غرفة' : r === 2 ? 'غرفتان' : r + ' غرف'); },
-      nav: ['الرئيسية', 'بحث', 'العروض', 'رحلاتي'], navL: 'التنقل', noTrips: 'ما عندك رحلات محفوظة بعد. ابحث عن وجهة واضغط ♥ على الفندق اللي يعجبك، وبيظهر هنا آخر بحث ومفضلتك.' },
+      nav: ['الرئيسية', 'بحث', 'المفضلة', 'رحلاتي'], navL: 'التنقل', noTrips: 'ما عندك رحلات محفوظة بعد. ابحث عن وجهة واضغط ♥ على الفندق اللي يعجبك، وبيظهر هنا آخر بحث ومفضلتك.' },
     en: { dates: 'Dates', pick: 'Choose dates', guests: 'Guests and rooms', cin: 'Check-in', cout: 'Check-out', done: 'Done', clear: 'Clear', close: 'Close',
       prev: 'Previous month', next: 'Next month', tonight: 'Tonight', tomorrow: 'Tomorrow night', wknd: 'This weekend', nwknd: 'Next weekend',
       hintNone: 'If you do not choose dates, we search from tomorrow for 3 nights.', hintStart: 'Choose your check-out date.', past: 'past date',
@@ -26,7 +26,7 @@
       agesMiss: function (names) { return 'Choose ' + names.join(', ') + '.'; }, less: function (w) { return 'Fewer ' + w.toLowerCase(); }, more: function (w) { return 'More ' + w.toLowerCase(); },
       n: function (k) { return k + (k === 1 ? ' night' : ' nights'); },
       g: function (a, c, r) { return a + (a === 1 ? ' adult' : ' adults') + (c ? ' · ' + c + (c === 1 ? ' child' : ' children') : '') + ' · ' + r + (r === 1 ? ' room' : ' rooms'); },
-      nav: ['Home', 'Search', 'Deals', 'My trips'], navL: 'Navigation', noTrips: 'No saved trips yet. Search for a destination and tap ♥ on a hotel you like; your last search and favourites will show here.' }
+      nav: ['Home', 'Search', 'Favourites', 'My trips'], navL: 'Navigation', noTrips: 'No saved trips yet. Search for a destination and tap ♥ on a hotel you like; your last search and favourites will show here.' }
   };
   function t(k) { return TX[ar() ? 'ar' : 'en'][k]; }
   var IC = {
@@ -40,6 +40,7 @@
     home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8.500a1 1 0 01-1 1h-4.500v-6h-5v6H5a1 1 0 01-1-1z"/></svg>',
     search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.200-4.200"/></svg>',
     tag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 12.300V4.500a1 1 0 011-1h7.800l8.200 8.200a1.500 1.500 0 010 2.100l-6.700 6.700a1.500 1.500 0 01-2.100 0z"/><circle cx="8" cy="8" r="1.500"/></svg>',
+    bag: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7.500" width="16" height="12.500" rx="2.500"/><path d="M9 7.500V5.500a1.500 1.500 0 011.500-1.500h3a1.500 1.500 0 011.500 1.500v2M4 12.500h16"/></svg>',
     heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500s-7.500-4.600-9.200-9.400C1.600 7.600 3.900 4.500 7.200 4.500c2 0 3.600 1.100 4.800 2.800 1.200-1.700 2.800-2.800 4.800-2.800 3.300 0 5.600 3.100 4.400 6.600-1.700 4.800-9.200 9.400-9.200 9.400z"/></svg>'
   };
   // اهتزاز خفيف عند اللمس إذا الجهاز يدعمه (أندرويد غالباً؛ سفاري الآيفون ما يدعمه)، ويتوقف مع «تقليل الحركة»
@@ -330,41 +331,146 @@
     return { paint: paintBtns };
   }
 
-  // ---------- شريط التنقل السفلي (جوال وتابلت) ----------
-  function bottomNav(home) {
-    var nav = D.createElement('nav'); nav.className = 'sgx-bnav'; nav.id = 'sgxNav';
-    function paint() {
-      var n = t('nav'); nav.setAttribute('aria-label', t('navL'));
-      nav.innerHTML = '<a href="/" data-n="home"' + (home ? ' aria-current="page"' : '') + '>' + IC.home + '<span>' + n[0] + '</span></a>' +
-        '<a href="' + (home ? '#sform' : '#top') + '" data-n="search"' + (home ? '' : ' aria-current="page"') + '>' + IC.search + '<span>' + n[1] + '</span></a>' +
-        '<a href="/#deals" data-n="deals">' + IC.tag + '<span>' + n[2] + '</span></a>' +
-        '<a href="/#trips" data-n="trips">' + IC.heart + '<span>' + n[3] + '</span></a>';
+  // ---------- صفحات الشريط السفلي: المفضلة ورحلاتي (من بيانات keep.js على جهاز الزائر فقط) ----------
+  var VX = {
+    ar: { fav: 'المفضلة', favS: 'الفنادق اللي حفظتها. محفوظة على جهازك فقط.', favE: 'ما عندك فنادق مفضلة بعد.', favE2: 'اضغط ♡ على أي فندق، وبيظهر هنا عشان ترجع له بسرعة.',
+      trips: 'رحلاتي', tripsS: 'آخر بحث والفنادق اللي فتحتها. محفوظة على جهازك فقط.', tripsE: 'ما عندك رحلات بعد.', tripsE2: 'ابحث عن وجهتك، وأي فندق تفتحه بيظهر هنا.',
+      sum: 'ملخص رحلتك', last: 'آخر بحث', cin: 'الوصول', cout: 'المغادرة', stay: 'المدة', guests: 'النزلاء', rooms: 'الغرف', moved: 'تواريخك السابقة فاتت، فخليناها من بكرة بنفس عدد الليالي.',
+      cont: 'كمّل بحثك', open: 'شوف الفندق', seen: 'فنادق فتحتها', went: function (x) { return x ? 'فتحت ' + x : 'فتحت موقع حجز'; }, rm: 'حذف من المفضلة', find: 'ابحث عن فندق', back: 'رجوع', more: 'عرض الكل', less: 'عرض أقل',
+      ad: function (n) { return n === 1 ? 'بالغ واحد' : n === 2 ? 'بالغان' : n + ' بالغين'; }, kd: function (n) { return n === 1 ? 'طفل' : n === 2 ? 'طفلان' : n + ' أطفال'; }, rm2: function (n) { return n === 1 ? 'غرفة' : n === 2 ? 'غرفتان' : n + ' غرف'; } },
+    en: { fav: 'Favourites', favS: 'Hotels you saved. Kept on this device only.', favE: 'No favourite hotels yet.', favE2: 'Tap ♡ on any hotel and it will appear here so you can come back to it.',
+      trips: 'My trips', tripsS: 'Your last search and the hotels you opened. Kept on this device only.', tripsE: 'No trips yet.', tripsE2: 'Search for a destination; any hotel you open will appear here.',
+      sum: 'Your trip', last: 'Last search', cin: 'Check-in', cout: 'Check-out', stay: 'Stay', guests: 'Guests', rooms: 'Rooms', moved: 'Your earlier dates have passed, so we start from tomorrow for the same number of nights.',
+      cont: 'Continue your search', open: 'See hotel', seen: 'Hotels you opened', went: function (x) { return x ? 'Opened ' + x : 'Opened a booking site'; }, rm: 'Remove from favourites', find: 'Find a hotel', back: 'Back', more: 'Show all', less: 'Show less',
+      ad: function (n) { return n + (n === 1 ? ' adult' : ' adults'); }, kd: function (n) { return n + (n === 1 ? ' child' : ' children'); }, rm2: function (n) { return n + (n === 1 ? ' room' : ' rooms'); } }
+  };
+  function vx(k) { return VX[ar() ? 'ar' : 'en'][k]; }
+  function escH(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var vEl = null, vKind = '', vPushed = false, vAll = false;
+  function KP() { return window.NZKEEP || null; }
+  function dLong(s) { return okIso(s) ? fmt(s, { weekday: 'short', day: 'numeric', month: 'long' }) : ''; }
+  function row(k, v) { return '<div><dt>' + k + '</dt><dd>' + escH(v) + '</dd></div>'; }
+  function viewBody(kind) {
+    var K = KP(), html = '';
+    if (kind === 'fav') {
+      var fv = K ? K.favs() : [];
+      if (!fv.length) return emptyHtml(IC.heart, vx('favE'), vx('favE2'));
+      html += '<ul class="sgx-vl">' + fv.map(function (x) {
+        return '<li class="sgx-vc"><i class="sgx-vi">' + IC.heart + '</i><span class="tx"><b>' + escH(ar() ? (x.ar || x.n) : x.n) + '</b><small>' + escH(ar() ? (x.cityAr || x.d) : x.d) + '</small></span>' +
+          '<a class="sgx-vgo" href="' + escH(K.hotelUrl(x.n)) + '">' + vx('open') + '</a><button type="button" class="sgx-vrm" data-fav="' + escH(x.id) + '" aria-label="' + escH(vx('rm') + ': ' + (ar() ? (x.ar || x.n) : x.n)) + '">' + IC.x + '</button></li>';
+      }).join('') + '</ul>';
+      return html;
     }
-    paint(); D.body.appendChild(nav); D.body.classList.add('sgx-hasnav');
-    var lb = $('langBtn'); if (lb) lb.addEventListener('click', function () { setTimeout(paint, 0); });
-    // لوحة الفندق في النتائج: نخفي الشريط وهي مفتوحة عشان ما يتعارضون
-    var sh = $('sh'); if (sh && 'MutationObserver' in window) new MutationObserver(function () { D.body.classList.toggle('sgx-sheet', !sh.hidden); }).observe(sh, { attributes: true, attributeFilter: ['hidden'] });
-    nav.addEventListener('click', function (e) {
-      var a = e.target.closest('a'); if (!a) return; var k = a.getAttribute('data-n');
-      if (k === 'home' && home) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-      else if (k === 'search') {
-        e.preventDefault();
-        if (home) { var d = $('dest'); $('sform').scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { d.focus({ preventScroll: true }); }, 350); }
-        else { var f = $('eform'); if (f && !f.classList.contains('on')) $('editBtn').click(); window.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(function () { var x = $('e_dest'); if (x) x.focus({ preventScroll: true }); }, 350); }
-      }
-      else if (home && k === 'deals') { e.preventDefault(); var dl = $('deals'); if (dl) dl.scrollIntoView({ behavior: 'smooth' }); }
-      else if (home && k === 'trips') { e.preventDefault(); trips(); }
+    var l = K ? K.last() : null, hs = K ? K.history() : [];
+    if (!l && !hs.length) return emptyHtml(IC.cal, vx('tripsE'), vx('tripsE2'));
+    if (l) {
+      var kids = l.k ? l.k.split(',') : [];
+      html += '<section class="sgx-sumc" aria-labelledby="sgxSumH"><p class="sgx-gl" id="sgxSumH">' + vx('sum') + '</p><b class="sgx-sn">' + escH(ar() ? (l.name || l.n || l.d) : l.d) + '</b><small class="sgx-sl">' + vx('last') + '</small><dl>' +
+        row(vx('cin'), dLong(l.ci)) + row(vx('cout'), dLong(l.co)) + row(vx('stay'), t('n')(l.nights)) +
+        row(vx('guests'), vx('ad')(l.a) + (kids.length ? ' · ' + vx('kd')(kids.length) : '')) + row(vx('rooms'), vx('rm2')(l.r)) + '</dl>' +
+        (l.kept ? '' : '<p class="sgx-moved">' + vx('moved') + '</p>') +
+        '<a class="sgx-vbtn" href="' + escH(l.url) + '">' + vx('cont') + '</a></section>';
+    }
+    if (hs.length) {
+      var list = vAll ? hs.slice(0, 60) : hs.slice(0, 6);
+      html += '<h3 class="sgx-vh">' + vx('seen') + ' (' + hs.length + ')</h3><ul class="sgx-vl">' + list.map(function (h) {
+        var when = h.ci && h.co ? fmt(h.ci, { day: 'numeric', month: 'short' }) + ' – ' + fmt(h.co, { day: 'numeric', month: 'short' }) : '';
+        return '<li class="sgx-vc"><i class="sgx-vi">' + IC.cal + '</i><span class="tx"><b>' + escH(ar() ? (h.ar || h.n) : h.n) + '</b><small>' + escH((ar() ? (h.cityAr || h.d) : h.d) + (when ? ' · ' + when : '')) + '</small>' +
+          (h.go ? '<em class="sgx-went">' + escH(vx('went')(h.site)) + '</em>' : '') + '</span><a class="sgx-vgo" href="' + escH(K.hotelUrl(h.n, h.ci, h.co, h.a, h.r)) + '">' + vx('open') + '</a></li>';
+      }).join('') + '</ul>' + (hs.length > 6 ? '<button type="button" class="sgx-vmore" data-more>' + (vAll ? vx('less') : vx('more') + ' (' + Math.min(hs.length, 60) + ')') + '</button>' : '');
+    }
+    return html;
+  }
+  function emptyHtml(icon, a, b) {
+    return '<div class="sgx-ve"><i class="sgx-vi big">' + icon + '</i><b>' + a + '</b><p>' + b + '</p><a class="sgx-vbtn" href="/" data-find>' + vx('find') + '</a></div>';
+  }
+  function paintView() {
+    if (!vEl || !vKind) return;
+    vEl.setAttribute('aria-label', vx(vKind));
+    vEl.innerHTML = '<div class="sgx-vtop"><button type="button" class="sgx-vback" aria-label="' + vx('back') + '">' + IC.chev + '</button><div><h2 id="sgxVH" tabindex="-1">' + vx(vKind) + '</h2><p>' + vx(vKind + 'S') + '</p></div></div>' +
+      '<div class="sgx-vb">' + viewBody(vKind) + '</div>';
+    vEl.querySelector('.sgx-vback').onclick = function () { closeView(); };
+    [].forEach.call(vEl.querySelectorAll('[data-fav]'), function (b) {
+      b.onclick = function () { var K = KP(); if (!K) return; var id = b.getAttribute('data-fav'), f = K.favs().filter(function (x) { return x.id === id; })[0]; if (f) K.toggleFav({ city: f.city, d: f.d, n: f.n }); buzz(); paintView(); var h = $('sgxVH'); if (h) h.focus({ preventScroll: true }); };
+    });
+    var mo = vEl.querySelector('[data-more]'); if (mo) mo.onclick = function () { vAll = !vAll; paintView(); };
+    var fd = vEl.querySelector('[data-find]');
+    if (fd && $('sform')) fd.onclick = function (e) { e.preventDefault(); closeView(); setTimeout(function () { var d = $('dest'); $('sform').scrollIntoView({ block: 'center' }); d.focus({ preventScroll: true }); }, 60); };
+    else if (fd && $('eform')) fd.onclick = function (e) { e.preventDefault(); closeView(); setTimeout(function () { var f = $('eform'); if (f && !f.classList.contains('on')) $('editBtn').click(); window.scrollTo(0, 0); }, 60); };
+  }
+  function setInert(on) {
+    [].forEach.call(D.body.children, function (el) {
+      if (el === vEl || el.id === 'sgxNav' || el.classList.contains('sgx-panel') || el.classList.contains('sgx-scrim') || el.tagName === 'SCRIPT') return;
+      if (on) { if (!el.hasAttribute('inert')) { el.setAttribute('inert', ''); el.setAttribute('data-sgxi', ''); } }
+      else if (el.hasAttribute('data-sgxi')) { el.removeAttribute('inert'); el.removeAttribute('data-sgxi'); }
     });
   }
-  function trips() {
-    var k = $('nzkeep');
-    if (k) { k.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-    open('<div class="sgx-grab" aria-hidden="true"></div><div class="sgx-top"><h2 id="sgxT">' + t('nav')[3] + '</h2><button type="button" class="sgx-x" aria-label="' + t('close') + '">' + IC.x + '</button></div><p class="sgx-empty">' + t('noTrips') + '</p>' +
-      '<div class="sgx-foot"><button type="button" class="sgx-pri sgx-wide" data-done>' + t('done') + '</button></div>', 'sgxT', function () {
-      panel.querySelector('.sgx-x').onclick = function () { close(); };
-      panel.querySelector('[data-done]').onclick = function () { close(); };
-      panel.querySelector('[data-done]').focus();
+  function showView(kind) {
+    if (!vEl) { vEl = D.createElement('section'); vEl.className = 'sgx-view'; vEl.id = 'sgxView'; vEl.hidden = true; D.body.appendChild(vEl); }
+    var was = !vEl.hidden;
+    vKind = kind; vAll = false; paintView();
+    if (!was) { lockY = window.scrollY || 0; vEl.hidden = false; void vEl.offsetWidth; vEl.classList.add('on'); D.body.classList.add('sgx-vopen'); setInert(true); }
+    vEl.scrollTop = 0; navPaint();
+    var h = $('sgxVH'); if (h) h.focus({ preventScroll: true });
+  }
+  function hideView() {
+    if (!vEl || vEl.hidden) return;
+    vKind = ''; vEl.classList.remove('on'); vEl.hidden = true; D.body.classList.remove('sgx-vopen'); setInert(false); navPaint();
+    window.scrollTo(0, lockY);
+  }
+  // كل صفحة لها عنوان في الرابط (#fav أو #trips) عشان زر الرجوع يرجّعك للصفحة اللي قبلها
+  function openView(kind) {
+    if (location.hash === '#' + kind) { showView(kind); return; }
+    var inView = !!vKind;
+    try { if (inView) history.replaceState(history.state, '', '#' + kind); else { history.pushState(Object.assign({}, history.state, { sgxV: kind }), '', '#' + kind); vPushed = true; } } catch (e) { location.hash = kind; return; }
+    showView(kind);
+  }
+  function closeView() {
+    if (!vKind) return;
+    if (vPushed) { vPushed = false; try { history.back(); return; } catch (e) {} }
+    try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {}
+    hideView();
+  }
+  function routeView() {
+    var k = location.hash.replace('#', '');
+    if (k === 'fav' || k === 'trips') showView(k); else { vPushed = false; hideView(); }
+  }
+
+  // ---------- شريط التنقل السفلي (جوال وتابلت): الرئيسية، بحث، المفضلة، رحلاتي ----------
+  var navEl = null, navHome = false;
+  function navPaint() {
+    if (!navEl) return;
+    var n = t('nav'), cur = vKind || (navHome ? 'home' : 'search');
+    navEl.setAttribute('aria-label', t('navL'));
+    var item = function (k, href, ic, label) { return '<a href="' + href + '" data-n="' + k + '"' + (cur === k ? ' aria-current="page"' : '') + '>' + ic + '<span>' + label + '</span></a>'; };
+    navEl.innerHTML = item('home', '/', IC.home, n[0]) + item('search', navHome ? '#sform' : '#top', IC.search, n[1]) + item('fav', '#fav', IC.heart, n[2]) + item('trips', '#trips', IC.bag, n[3]);
+  }
+  function bottomNav(home) {
+    navHome = home;
+    navEl = D.createElement('nav'); navEl.className = 'sgx-bnav'; navEl.id = 'sgxNav';
+    navPaint(); D.body.appendChild(navEl); D.body.classList.add('sgx-hasnav');
+    var lb = $('langBtn'); if (lb) lb.addEventListener('click', function () { setTimeout(function () { navPaint(); if (vKind) paintView(); }, 0); });
+    // لوحة الفندق في النتائج صارت صفحة كاملة: نخفي الشريط وهي مفتوحة
+    var sh = $('sh'); if (sh && 'MutationObserver' in window) new MutationObserver(function () { D.body.classList.toggle('sgx-sheet', !sh.hidden); }).observe(sh, { attributes: true, attributeFilter: ['hidden'] });
+    navEl.addEventListener('click', function (e) {
+      var a = e.target.closest('a'); if (!a) return; var k = a.getAttribute('data-n'); buzz();
+      if (k === 'fav' || k === 'trips') { e.preventDefault(); openView(k); return; }
+      if (vKind) { if (k === 'home' && !home) return; e.preventDefault(); closeView(); setTimeout(function () { go(k); }, 80); return; }
+      if (k === 'home' && !home) return;
+      e.preventDefault(); go(k);
     });
+    function go(k) {
+      if (k === 'home') { if (home) window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' }); else location.href = '/'; return; }
+      if (k === 'search') {
+        if (home) { var d = $('dest'); $('sform').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' }); setTimeout(function () { d.focus({ preventScroll: true }); }, 350); }
+        else { var f = $('eform'); if (f && !f.classList.contains('on')) $('editBtn').click(); window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' }); setTimeout(function () { var x = $('e_dest'); if (x) x.focus({ preventScroll: true }); }, 350); }
+      }
+    }
+    window.addEventListener('hashchange', routeView);
+    window.addEventListener('popstate', function () { setTimeout(routeView, 0); });
+    D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && vKind && (!panel || panel.hidden)) closeView(); });
+    window.addEventListener('pageshow', function () { if (vKind) paintView(); });
+    routeView();
   }
   function eyebrow() {
     var h = D.querySelector('.hero h1'); if (!h) return;
@@ -443,8 +549,7 @@
       Form({ id: 'sgxH', cin: 'cin', cout: 'cout', ad: 'adults', kd: 'kids', rm: 'rooms', agesF: 'agesF', ages: 'ages', go: 'go', dest: 'dest', wrap: '.f' });
       bottomNav(true);
       var hs = function () {
-        if (location.hash === '#trips') { setTimeout(trips, 400); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
-        else if (location.hash === '#deals') { var dl = $('deals'); if (dl) setTimeout(function () { dl.scrollIntoView(); }, 300); }
+        if (location.hash === '#deals') { var dl = $('deals'); if (dl) setTimeout(function () { dl.scrollIntoView(); }, 300); }
       };
       hs(); window.addEventListener('hashchange', hs);
     } else if ($('eform')) {

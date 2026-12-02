@@ -250,6 +250,16 @@
     var lb2 = document.getElementById('langBtn'); if (lb2) lb2.addEventListener('click', function () { setTimeout(function () { var o = document.getElementById('nza'); if (o) { o.remove(); maybeA2hs(); } }, 80); });
   }
 
-  window.NZKEEP = {addHistory: addHistory, markBooked: markBooked, history: hist, saveSearch: saveSearch, isFav: isFav, toggleFav: toggleFav, favCount: favCount, favs: favs};
+  // لصفحات «المفضلة» و«رحلاتي» في الشريط السفلي (signature.js): آخر بحث بتواريخ صالحة، ورابط يفتح الفندق نفسه في النتائج
+  function last() {
+    var l = lastSearch(); if (!l) return null;
+    var dd = freshDates(l.ci, l.co), n = Math.max(1, Math.round((new Date(dd.co) - new Date(dd.ci)) / 864e5));
+    return {d: l.d, n: l.n, name: l.name, ci: dd.ci, co: dd.co, kept: dd.kept, nights: n, a: l.a, r: l.r, k: l.k, url: resultsUrl(l.d, l.n, dd, l.a, l.r, kidsX(l.k))};
+  }
+  function hotelUrl(hotel, ci, co, a, r) {
+    var l = lastSearch(), dd = freshDates(ci || (l && l.ci) || '', co || (l && l.co) || '');
+    return resultsUrl(str(hotel), '', dd, a || (l && l.a) || 2, r || (l && l.r) || 1, kidsX(l && !ci ? l.k : ''));
+  }
+  window.NZKEEP = {addHistory: addHistory, markBooked: markBooked, history: hist, saveSearch: saveSearch, isFav: isFav, toggleFav: toggleFav, favCount: favCount, favs: favs, last: last, hotelUrl: hotelUrl};
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
