@@ -33,7 +33,7 @@ const REQUIRED = [
   ['results.html', "cmp:'شوف الأسعار ←'"], ['results.html', "cmp:'See prices →'"], ['results.html', "cheaperB:'💲 اقتصادي'"],
   ['manifest.webmanifest', '"name": "نُزُل — قارن مواقع حجز الفنادق"']
 ];
-const FILES = ['index.html', 'results.html', 'manifest.webmanifest', 'home.js', 'extras.js', 'business.js', 'polish.js'];
+const FILES = ['index.html', 'results.html', 'manifest.webmanifest', 'home.js', 'extras.js', 'business.js', 'polish.js', 'guide.html', 'guide.js'];
 let pass = 0; const fails = [];
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 for (const f of FILES) {
