@@ -657,3 +657,6 @@ body.sgx-vopen .sgx-bnav{display:grid!important}
   html.sgx .hero.has-img,html.sgx .hero.has-img.nz-bright{background:linear-gradient(180deg,rgba(11,31,58,.78) 0,rgba(11,31,58,.40) 16%,rgba(11,31,58,.30) 40%,rgba(11,31,58,.62) 70%,rgba(11,31,58,.9) 100%),var(--hero-img) center 55%/cover no-repeat}
 }
 html[data-theme=dark].sgx .hero h1 span{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#EED9A8}
+.sgx-vi{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+.sgx-vi.big{display:flex}
+#sgxVH:focus,#sgxVH:focus-visible{outline:none}
