@@ -13,15 +13,15 @@
         { n: 'Drimsim', url: 'https://drimsim.tpo.lu/3p25Qoc8' }
       ] },
     { ic: '✈️',
-      ar: ['تذاكر طيران', 'قارن أسعار مئات شركات الطيران واحجز الأرخص'],
-      en: ['Flights', 'Compare hundreds of airlines and book the cheapest fare'],
+      ar: ['تذاكر طيران', 'ابحث في رحلات شركات طيران كثيرة وقارن بنفسك'],
+      en: ['Flights', 'Search flights from many airlines and compare for yourself'],
       providers: [
         { n: 'Aviasales', url: 'https://aviasales.tpo.lu/qldOmSxJ' },
         { n: 'Kiwi.com', url: 'https://kiwi.tpo.lu/z1KeWgmJ' }
       ] },
     { ic: '🚗',
-      ar: ['استئجار سيارة', 'سيارات من شركات عالمية ومحلية بأسعار واضحة'],
-      en: ['Car rental', 'Cars from global and local companies with clear prices'],
+      ar: ['استئجار سيارة', 'سيارات من شركات عالمية ومحلية'],
+      en: ['Car rental', 'Cars from global and local companies'],
       providers: [
         { n: 'Localrent', url: 'https://localrent.tpo.lu/nxiaq0E0' },
         { n: 'GetRentacar', url: 'https://getrentacar.tpo.lu/lg7qWRKI' },
@@ -30,8 +30,8 @@
         { n: 'Auto Europe', url: 'https://autoeurope.tpo.lu/Tl4Y6Xo0' }
       ] },
     { ic: '🚕',
-      ar: ['توصيل من وإلى المطار', 'سائق ينتظرك في المطار بسعر ثابت محجوز مسبقاً'],
-      en: ['Airport transfers', 'A driver waiting at arrivals, fixed price booked in advance'],
+      ar: ['توصيل من وإلى المطار', 'احجز مسبقاً سائقاً يستقبلك في المطار'],
+      en: ['Airport transfers', 'Book a driver to meet you at arrivals in advance'],
       providers: [
         // Kiwitaxi موقوف: ما يفتح من شبكات الإمارات (21 نوفمبر 2026)
         { n: 'Welcome Pickups', url: 'https://tpo.lu/INazVDYP' },
@@ -55,8 +55,8 @@
         { n: 'BikesBooking', url: 'https://bikesbooking.tpo.lu/YHIhPQvc' }
       ] },
     { ic: '⏱️',
-      ar: ['تعويض تأخير الرحلات', 'رحلتك تأخرت أو انلغت؟ اطلب تعويض يوصل إلى 600 يورو'],
-      en: ['Flight delay compensation', 'Delayed or cancelled flight? Claim up to €600'],
+      ar: ['تعويض تأخير الرحلات', 'رحلتك تأخرت أو انلغت؟ اعرف إذا تستحق تعويضاً'],
+      en: ['Flight delay compensation', 'Delayed or cancelled flight? Check if you can claim compensation'],
       providers: [
         // Compensair: خدمة المطالبة بتعويض تأخير الرحلات، رجعت 26 نوفمبر 2026 بعد المراجعة.
         { n: 'Compensair', url: 'https://compensair.tpo.lu/ySvtSQfg' }
@@ -64,16 +64,16 @@
         // { n: 'AirHelp Plus', url: 'https://airhelp.tpo.lu/sHXEVjZs' }
       ] },
     { ic: '🧳',
-      ar: ['تخزين الأمتعة', 'خزّن شنطك بأمان في مدينتك قبل تسجيل الدخول أو بعد الخروج من الفندق'],
-      en: ['Luggage storage', 'Store your bags safely before check-in or after check-out'],
+      ar: ['تخزين الأمتعة', 'خزّن شنطك في مدينتك قبل تسجيل الدخول أو بعد الخروج من الفندق'],
+      en: ['Luggage storage', 'Store your bags before check-in or after check-out'],
       providers: [
         { n: 'Radical Storage', url: 'https://radicalstorage.tpo.lu/HcfMPtFT' },
         { n: 'Bounce', url: 'https://go.bounce.com/NUZUL174118629204709' }
       ] }
   ];
   var TXT = {
-    ar: { h: 'كل ما تحتاجه لرحلتك', sub: 'اضغط على الخدمة وقارن بين الخيارات، بنفس السعر وبدون أي رسوم إضافية', many: 'قارن بين الخيارات:' },
-    en: { h: 'Everything for your trip', sub: 'Tap a service and compare the options, at no extra cost', many: 'Compare options:' }
+    ar: { h: 'كل ما تحتاجه لرحلتك', sub: 'اضغط على الخدمة وقارن بين الخيارات، ونُزُل لا يتقاضى منك أي رسوم', many: 'قارن بين الخيارات:' },
+    en: { h: 'Everything for your trip', sub: 'Tap a service and compare the options. NUZUL does not charge you any fees', many: 'Compare options:' }
   };
 
   var css = document.createElement('style');
