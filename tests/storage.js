@@ -174,6 +174,8 @@ const HOTEL2 = { id: 'dubai|atlantis the palm', city: 'dubai', d: 'Dubai', cityA
       links: [...document.querySelectorAll('#nzkeep [data-hrm]')].map(b => b.closest('.hr').querySelector('a.go').getAttribute('href')) }));
     ok('home page: «رحلاتي السابقة» lists the 5 trips with booking marks and working links', /رحلاتي السابقة \(5\)/.test(v.t) && v.cards === 5 && v.went === 2 && /لندن|London/.test(v.first) && v.links.every(l => { const q = new URLSearchParams(l.split('?')[1]); return l.startsWith('/results.html?') && realDate(q.get('ci')) && q.get('co') > q.get('ci') && q.get('ci') >= ymd(new Date()); }), JSON.stringify(v).slice(0, 300));
     // الحذف بالسحب: ما فيه زر ✕ ظاهر ولا «مسح السجل»؛ سحب الرحلة نحو اليمين (العربي) يكشف «حذف»، والضغط يحذف
+    // البطاقة كانت تحت حافة الشاشة بـ4px تقريباً فينجح الاختبار أو يفشل حسب توقيت الخطوط؛ نجيبها لوسط الشاشة قبل السحب
+    await pg.evaluate(() => document.querySelector('#nzkeep .hr').scrollIntoView({ block: 'center' })); await sleep(150);
     const swipe = async (dx) => { const c = await pg.$('#nzkeep .hr .c'); const bx = await c.boundingBox(); const y = bx.y + bx.height / 2, x = bx.x + bx.width / 2;
       await pg.mouse.move(x, y); await pg.mouse.down(); for (let k = 1; k <= 8; k++) await pg.mouse.move(x + dx * k / 8, y + (k % 2)); await pg.mouse.up(); await sleep(350); };
     const vis = await pg.evaluate(() => { const r = document.querySelector('#nzkeep .hr'), d = r.querySelector('.del').getBoundingClientRect(), c = r.querySelector('.c').getBoundingClientRect();
