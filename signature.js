@@ -381,13 +381,19 @@
     }
     return html;
   }
-  // «دليل رحلتك» لرحلة محفوظة: المدينة تنضاف بس إذا البحث كان عن مدينة مو عن الفندق نفسه
+  // «دليل رحلتك» لرحلة محفوظة: مدينة الفندق من بياناتنا (cn)، وللرحلات القديمة المدينة تنضاف بس إذا البحث كان عن مدينة مو عن الفندق نفسه.
+  // بيانات الرحلة بعد # عشان ما توصل للخادم ولا للإحصاءات
   function guideUrl(h) {
     var q = new URLSearchParams({ h: h.n }), same = function (a, b) { return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); };
-    if (h.ar) q.set('a', h.ar);
-    if (h.d && !same(h.d, h.n)) q.set('c', h.d);
-    if (h.cityAr && !same(h.cityAr, h.ar) && !same(h.cityAr, h.n)) q.set('ca', h.cityAr);
-    return '/guide.html?' + q.toString();
+    if (h.ar) q.set('ha', h.ar);
+    var city = h.cn || (h.d && !same(h.d, h.n) ? h.d : '');
+    if (city) q.set('c', city);
+    if (h.cityAr && !same(h.cityAr, h.ar) && !same(h.cityAr, h.n)) q.set('cr', h.cityAr);
+    if (h.ci && h.co) { q.set('ci', h.ci); q.set('co', h.co); }
+    if (h.a) q.set('ad', String(h.a));
+    if (h.r) q.set('rm', String(h.r));
+    if (h.k) q.set('ka', h.k);
+    return '/guide.html#' + q.toString();
   }
   function emptyHtml(icon, a, b) {
     return '<div class="sgx-ve"><i class="sgx-vi big">' + icon + '</i><b>' + a + '</b><p>' + b + '</p><a class="sgx-vbtn" href="/" data-find>' + vx('find') + '</a></div>';

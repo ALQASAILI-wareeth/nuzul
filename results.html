@@ -282,9 +282,9 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
 <script src="partners.js?v=20261127a"></script>
 <script src="hotels-more.js?v=20261124c"></script>
 <script src="hotel-ids.js?v=20261124c"></script>
-<script src="keep.js?v=20261127b"></script>
+<script src="keep.js?v=20261204a"></script>
 <script src="polish-r.js?v=20261124c"></script>
-<script src="signature.js?v=20261202c"></script>
+<script src="signature.js?v=20261204a"></script>
 <script src="ptr.js?v=20261124c"></script>
 <script>
 (function(){
@@ -1209,10 +1209,13 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
                      : [['Halal restaurants','halal restaurants'],['Coffee','coffee shops'],['Parks','parks'],['Family fun','family attractions'],['Mosques','mosque'],['Pharmacy','pharmacy']];
     const q = t => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t + ' near ' + h.n + (city ? ', ' + city : ''));
     // «دليل رحلتك»: صفحة فيها كل الأماكن حول الفندق وتذاكر الأنشطة (الاسم والمدينة في الرابط فقط)
+    // بيانات الرحلة بعد # (ما توصل للخادم ولا للإحصاءات)، والرجوع للفندق من الدليل يحفظ التواريخ والنزلاء والغرف والأطفال
     const tk = key() || '', gq = new URLSearchParams({h: h.n});
-    if (h.ar) gq.set('a', h.ar); if (city) gq.set('c', city); if (DEST[tk] && DEST[tk].ar) gq.set('ca', DEST[tk].ar);
+    if (h.ar) gq.set('ha', h.ar); if (city) gq.set('c', city); if (DEST[tk] && DEST[tk].ar) gq.set('cr', DEST[tk].ar);
+    gq.set('ci', S.cin); gq.set('co', S.cout); gq.set('ad', String(S.adults)); gq.set('rm', String(S.rooms));
+    if (S.ages.length) gq.set('ka', S.ages.join(','));
     return '<div class="shnr"><b>' + (ar ? 'حول الفندق' : 'Around the hotel') + '</b><span>' + (ar ? 'بعد ما تحجز، شوف أقرب الأماكن على الخريطة:' : 'After you book, see what is nearby on the map:') + '</span>' +
-      '<a class="gd" href="/guide.html?' + esc(gq.toString()) + '">' + (ar ? 'افتح دليل رحلتك: كل الأماكن حول فندقك' : 'Open your trip guide: everything near your hotel') + '</a><div>' +
+      '<a class="gd" href="/guide.html#' + esc(gq.toString()) + '">' + (ar ? 'افتح دليل رحلتك: كل الأماكن حول فندقك' : 'Open your trip guide: everything near your hotel') + '</a><div>' +
       items.map(i => '<a target="_blank" rel="noopener" href="' + esc(q(i[1])) + '">' + esc(i[0]) + '</a>').join('') +
       '<a class="tk" target="_blank" rel="noopener sponsored" href="https://tiqets.tpo.lu/rOfGWDsD">' + (ar ? 'تذاكر المعالم ↗' : 'Attraction tickets ↗') + '</a></div></div>';
   }
@@ -1263,7 +1266,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
     sh.dataset.went = '';
     { const pm = $('pmh'); if (pm) pm.onclick = () => { const open = $('pml').hidden; nearOpen(open); if (open) setTimeout(() => { try { $('pml').scrollIntoView({behavior:'smooth', block:'nearest'}); } catch(e){} }, 60); }; }
     // رحلاتي السابقة: نحفظ الفندق اللي فتحه الزائر، ولما يضغط موقع حجز نعلّمه (على جهازه فقط)
-    const tk = key() || '', trip = {city: tk, d: S.d, cityAr: DEST[tk] ? DEST[tk].ar : (S.n || ''), n: h.n, ar: h.ar || '', ci: S.cin, co: S.cout, a: S.adults, r: S.rooms};
+    const tk = key() || '', trip = {city: tk, d: S.d, cityAr: DEST[tk] ? DEST[tk].ar : (S.n || ''), cn: d.city || '', n: h.n, ar: h.ar || '', ci: S.cin, co: S.cout, a: S.adults, r: S.rooms, k: S.ages.join(',')};
     if (window.NZKEEP && !h.f) NZKEEP.addHistory(trip);
     { const fb = $('shfv'); if (fb) {
         const sync = () => { const on = NZKEEP.isFav(tk, h.n); fb.classList.toggle('on', on); fb.setAttribute('aria-pressed', on ? 'true' : 'false'); fb.setAttribute('aria-label', on ? L.favRm : L.favAdd); };

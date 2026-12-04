@@ -83,8 +83,8 @@
     var h = get(K_HIST, []);
     if (!Array.isArray(h)) return [];
     return h.filter(function (x) { return x && typeof x === 'object' && !Array.isArray(x) && str(x.n) && str(x.d); })
-      .map(function (x) { return {id: str(x.id), city: str(x.city), d: x.d, cityAr: str(x.cityAr), n: x.n, ar: str(x.ar), ci: isYmd(x.ci) ? x.ci : '', co: isYmd(x.co) ? x.co : '',
-        a: num(x.a, 1, 10, 2), r: num(x.r, 1, 5, 1), ts: num(x.ts, 0, 9e15, 0), go: x.go === true, site: str(x.site).slice(0, 30)}; })
+      .map(function (x) { return {id: str(x.id), city: str(x.city), d: x.d, cityAr: str(x.cityAr), cn: str(x.cn).slice(0, 60), n: x.n, ar: str(x.ar), ci: isYmd(x.ci) ? x.ci : '', co: isYmd(x.co) ? x.co : '',
+        a: num(x.a, 1, 10, 2), r: num(x.r, 1, 5, 1), k: kids(x.k), ts: num(x.ts, 0, 9e15, 0), go: x.go === true, site: str(x.site).slice(0, 30)}; })
       .slice(0, HIST_MAX);
   }
   // نفس الفندق بنفس تاريخ الدخول = نفس الرحلة: نحدّثها وننقلها لفوق بدل ما نكررها
@@ -93,8 +93,8 @@
     if (!o || !str(o.n) || !str(o.d)) return;
     var id = histKey(o), list = hist(), old = null;
     list = list.filter(function (x) { if (x.id === id) { old = x; return false; } return true; });
-    list.unshift({id: id, city: str(o.city), d: str(o.d), cityAr: str(o.cityAr), n: str(o.n), ar: str(o.ar), ci: isYmd(o.ci) ? o.ci : '', co: isYmd(o.co) ? o.co : '',
-      a: num(o.a, 1, 10, 2), r: num(o.r, 1, 5, 1), ts: Date.now(), go: !!(old && old.go), site: old ? old.site : ''});
+    list.unshift({id: id, city: str(o.city), d: str(o.d), cityAr: str(o.cityAr), cn: str(o.cn).slice(0, 60), n: str(o.n), ar: str(o.ar), ci: isYmd(o.ci) ? o.ci : '', co: isYmd(o.co) ? o.co : '',
+      a: num(o.a, 1, 10, 2), r: num(o.r, 1, 5, 1), k: kids(o.k), ts: Date.now(), go: !!(old && old.go), site: old ? old.site : ''});
     set(K_HIST, list.slice(0, HIST_MAX));
   }
   function markBooked(o, site) {

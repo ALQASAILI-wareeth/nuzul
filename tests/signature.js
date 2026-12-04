@@ -201,7 +201,7 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     const R = '/results.html?d=Dubai&n=%D8%AF%D8%A8%D9%8A';
     for (const [name, url, open, root] of [['home', '/', '', 'body'], ['home, business form open', '/', '#business .nz-fold', '#business'], ['favourites', '/', '#sgxNav [data-n="fav"]', '#sgxView'],
       ['my trips', '/', '#sgxNav [data-n="trips"]', '#sgxView'], ['results', R, '', 'body'], ['results, edit search open', R, '#editBtn', 'body'], ['hotel page', R, '.hc + .hc', '#sh'],
-      ['hotel page, around-the-hotel list open', R, ['.hc + .hc', '#pmh'], '#sh'], ['trip guide', '/guide.html?h=Palace%20Downtown&a=%D8%A8%D8%A7%D9%84%D8%A7%D8%B3%20%D8%AF%D8%A7%D9%88%D9%86%20%D8%AA%D8%A7%D9%88%D9%86&c=Dubai&ca=%D8%AF%D8%A8%D9%8A', '', 'body']]) {
+      ['hotel page, around-the-hotel list open', R, ['.hc + .hc', '#pmh'], '#sh'], ['trip guide', '/guide.html#h=Palace%20Downtown&ha=%D8%A8%D8%A7%D9%84%D8%A7%D8%B3%20%D8%AF%D8%A7%D9%88%D9%86%20%D8%AA%D8%A7%D9%88%D9%86&c=Dubai&cr=%D8%AF%D8%A8%D9%8A&ci=2030-01-10&co=2030-01-13&ad=2&rm=1', '', 'body']]) {
       await pg.goto(B + url, { waitUntil: 'load' }); await sleep(900);
       for (const sel of [].concat(open || [])) { await pg.evaluate(s => document.querySelector(s).click(), sel); await sleep(700); }
       const r = await pg.evaluate(readable, root);
@@ -234,57 +234,95 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     ok(tag + ' | no page errors', errs.length === 0, errs[0] || '');
     await ctx.close();
   }
-  // 12) «دليل رحلتك» (2 ديسمبر): أقرب الأماكن حول الفندق على الخريطة وتذاكر الأنشطة بدون أسعار. الاسم والمدينة من الرابط يطلعون نص فقط،
-  //     والروابط توصله من صفحة الفندق ومن «رحلاتي»
+  // 12) «دليل رحلتك» (2 و4 ديسمبر، بعد ملاحظات المدقق): أقرب الأماكن حول الفندق على الخريطة وتذاكر الأنشطة بدون أسعار.
+  //     بيانات الرحلة بعد # في الرابط وتنعرض نص فقط، ما فيه أدوات تحليل، والرجوع للفندق يحفظ الرحلة. والروابط من صفحة الفندق ومن «رحلاتي»
   { const ctx = await b.createBrowserContext(); const pg = await ctx.newPage(); const errs = []; const ext = [];
     pg.on('pageerror', e => errs.push(e.message));
-    await pg.setRequestInterception(true); pg.on('request', r => { if (r.url().startsWith(B)) return r.continue(); if (!/cloudflareinsights/.test(r.url())) ext.push(r.url().slice(0, 60)); r.abort(); });
+    await pg.setRequestInterception(true); pg.on('request', r => { if (r.url().startsWith(B)) return r.continue(); ext.push(r.url().slice(0, 60)); r.abort(); });
     await pg.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true });
-    const G = '/guide.html?h=' + encodeURIComponent('Palace Downtown') + '&a=' + encodeURIComponent('بالاس داون تاون') + '&c=Dubai&ca=' + encodeURIComponent('دبي');
-    await pg.goto(B + G, { waitUntil: 'load' }); await sleep(600);
-    const g = await pg.evaluate(() => ({ title: document.getElementById('gT').textContent, city: document.getElementById('gC').textContent, noindex: !!document.querySelector('meta[name="robots"][content="noindex"]'), csp: !!document.querySelector('meta[http-equiv="Content-Security-Policy"]'),
+    const t5 = new Date(); t5.setDate(t5.getDate() + 5); const CI = t5.toISOString().slice(0, 10); t5.setDate(t5.getDate() + 3); const CO = t5.toISOString().slice(0, 10);
+    const gp = o => '/guide.html#' + new URLSearchParams(o).toString();
+    const G = gp({ h: 'Palace Downtown', ha: 'بالاس داون تاون', c: 'Dubai', cr: 'دبي', ci: CI, co: CO, ad: '2', rm: '1', ka: '5,9' });
+    const go = async u => { await pg.goto('about:blank'); await pg.goto(B + u, { waitUntil: 'load' }); await sleep(450); };
+    await go(G);
+    const g = await pg.evaluate(() => ({ title: document.getElementById('gT').textContent, city: document.getElementById('gC').textContent, trip: document.getElementById('gTrip').textContent,
+      noindex: !!document.querySelector('meta[name="robots"][content="noindex"]'), csp: !!document.querySelector('meta[http-equiv="Content-Security-Policy"]'),
+      ref: (document.querySelector('meta[name="referrer"]') || {}).content, scripts: [...document.scripts].map(x => x.src.split('/').pop()).filter(Boolean),
       tiles: [...document.querySelectorAll('#gTiles a')].map(a => ({ h: a.href, t: a.target, r: a.rel })), tk: [...document.querySelectorAll('#gProv a')].map(a => ({ h: a.href, r: a.rel, t: a.target })),
-      back: document.getElementById('gBack').getAttribute('href'), money: /\$|€|AED|USD|درهم|ريال|دولار|يورو|\d+\s?%/.test(document.getElementById('main').textContent), empty: !document.getElementById('gEmpty').hidden }));
-    ok('guide | hotel and city shown (Arabic names), page is noindex and has the content policy', g.title === 'بالاس داون تاون' && g.city === 'دبي' && g.noindex && g.csp && !g.empty, JSON.stringify([g.title, g.city, g.noindex, g.csp]));
-    ok('guide | 10 map tiles: Google Maps search near the hotel and city, new tab, noopener',
-      g.tiles.length === 10 && g.tiles.every(x => x.h.startsWith('https://www.google.com/maps/search/?api=1&query=') && /near%20Palace%20Downtown%2C%20Dubai$/.test(x.h) && x.t === '_blank' && /noopener/.test(x.r)) && /query=halal%20restaurants%20near/.test(g.tiles[0].h), JSON.stringify(g.tiles.slice(0, 2)));
-    ok('guide | 5 ticket partners with the site’s own referral links, marked sponsored, no prices on the page',
-      g.tk.length === 5 && g.tk.every(x => /^https:\/\/[a-z]+\.tpo\.lu\/\w+$/.test(x.h) && /sponsored/.test(x.r) && /noopener/.test(x.r) && x.t === '_blank') && !g.money, JSON.stringify(g.tk.map(x => x.h)) + ' money=' + g.money);
-    ok('guide | "back to your hotel" opens that hotel on the results page', g.back === '/results.html?d=Palace%20Downtown', g.back);
-    ok('guide | nothing loads from other sites when the page opens', ext.length === 0, ext.join(' '));
+      back: document.getElementById('gBack').getAttribute('href'), money: /\$|€|AED|USD|درهم|ريال|دولار|يورو|\d+\s?%/.test(document.getElementById('main').textContent), empty: !document.getElementById('gEmpty').hidden,
+      halal: document.getElementById('gNoteH').textContent, med: document.getElementById('gNoteM').textContent, nocity: !document.getElementById('gNoteC').hidden,
+      desc: [...document.querySelectorAll('#gTiles a[aria-describedby]')].map(a => a.getAttribute('aria-describedby')) }));
+    const ext0 = ext.slice();  // طلبات المواقع الخارجية عند فتح الدليل فقط
+    ok('guide | hotel, city and trip shown (Arabic names, dates, guests, children), noindex and the content policy', g.title === 'بالاس داون تاون' && g.city === 'دبي' && /بالغان/.test(g.trip) && /طفلان/.test(g.trip) && g.noindex && g.csp && !g.empty, JSON.stringify([g.title, g.city, g.trip]));
+    ok('guide | 10 map tiles: Google Maps search near the hotel and city, new tab, no referrer sent',
+      g.tiles.length === 10 && g.tiles.every(x => x.h.startsWith('https://www.google.com/maps/search/?api=1&query=') && /near%20Palace%20Downtown%2C%20Dubai$/.test(x.h) && x.t === '_blank' && /noopener/.test(x.r) && /noreferrer/.test(x.r)) && /query=halal%20restaurants%20near/.test(g.tiles[0].h), JSON.stringify(g.tiles.slice(0, 2)));
+    ok('guide | halal note (not a certificate) and medical note (not an emergency service), linked to their tiles', /مو شهادة حلال/.test(g.halal) && /مو خدمة طوارئ/.test(g.med) && g.desc.length === 3 && g.desc.filter(x => x === 'gNoteM').length === 2 && !g.nocity, JSON.stringify([g.halal, g.med, g.desc]));
+    ok('guide | 5 ticket partners with the site’s own referral links (unchanged), sponsored, origin kept for attribution, no prices',
+      g.tk.length === 5 && g.tk.every(x => /^https:\/\/[a-z]+\.tpo\.lu\/\w+$/.test(x.h) && /sponsored/.test(x.r) && /noopener/.test(x.r) && !/noreferrer/.test(x.r) && x.t === '_blank') && !g.money, JSON.stringify(g.tk.map(x => x.h)) + ' money=' + g.money);
+    const bq = new URLSearchParams(g.back.split('?')[1] || '');
+    ok('guide | "back to your hotel" keeps the trip: hotel (by its unique English name), dates, adults, rooms, children ages', g.back.startsWith('/results.html?') && bq.get('d') === 'Palace Downtown' && !bq.has('n') && bq.get('ci') === CI && bq.get('co') === CO && bq.get('a') === '2' && bq.get('r') === '1' && bq.get('c') === '2' && bq.get('ca') === '5,9', g.back);
+    // نضغط الرابط فعلاً: يفتح نفس الفندق، والتواريخ والنزلاء والغرف والأطفال كما هي
+    await pg.evaluate(() => document.getElementById('gBack').click()); await sleep(1800);
+    const bk = await pg.evaluate(() => ({ path: location.pathname, open: !!document.querySelector('#sh.open, #sh[open], #sh:not([hidden])') && getComputedStyle(document.getElementById('sh')).visibility !== 'hidden',
+      name: (document.getElementById('shN') || {}).textContent || '', sum: (document.getElementById('shd') || {}).textContent || '' }));
+    ok('guide | following "back to your hotel" opens that same hotel with the dates, guests, rooms and children kept', bk.path === '/results.html' && bk.open && /بالاس داون تاون|Palace Downtown/.test(bk.name) && /2 بالغين|2 adults/.test(bk.sum) && /طفلين|طفلان|2 أطفال|2 children/.test(bk.sum) && /(5|٥)/.test(bk.sum) && /(9|٩)/.test(bk.sum), JSON.stringify(bk));
+    ok('guide | privacy: no analytics script, referrer policy strict-origin-when-cross-origin, nothing requested from other sites on load', g.scripts.length === 1 && /^guide\.js/.test(g.scripts[0]) && g.ref === 'strict-origin-when-cross-origin' && ext0.length === 0, JSON.stringify([g.scripts, g.ref, ext0]));
+    // رابط قديم بـ ? ينتقل لـ # (ما تظل بيانات الرحلة في عنوان الصفحة)
+    await go('/guide.html?h=' + encodeURIComponent('Palace Downtown') + '&c=Dubai');
+    const lg = await pg.evaluate(() => ({ s: location.search, h: location.hash, t: document.getElementById('gT').textContent }));
+    ok('guide | an old ?h= link still works and the trip data moves out of the address query', lg.s === '' && /h=Palace/.test(lg.h) && lg.t === 'Palace Downtown', JSON.stringify(lg));
     // نص خبيث وأحرف اتجاه مخفية في الرابط: تطلع نص فقط، وما ينفّذ شي
-    const evil = '<img src=x onerror="window.__x=1">‮​foo';
-    await pg.goto(B + '/guide.html?h=' + encodeURIComponent(evil) + '&c=' + encodeURIComponent('<svg onload=window.__x=2>'), { waitUntil: 'load' }); await sleep(500);
+    const evil = '<img src=x onerror="window.__x=1">\u202E\u200Bfoo';
+    await go(gp({ h: evil, c: '<svg onload=window.__x=2>' }));
     const x = await pg.evaluate(() => ({ x: window.__x, img: document.querySelectorAll('main img, main svg[onload]').length, t: document.getElementById('gT').textContent, q: document.querySelector('#gTiles a').href }));
     ok('guide | markup in the link is shown as text, never run; hidden direction marks removed', x.x === undefined && x.img === 0 && x.t === '<img src=x onerror="window.__x=1">foo' && x.q.includes(encodeURIComponent('<img')), JSON.stringify(x));
-    await pg.goto(B + '/guide.html?h=' + encodeURIComponent('A'.repeat(300)), { waitUntil: 'load' }); await sleep(300);
-    ok('guide | very long names are cut to 80 characters', await pg.evaluate(() => document.getElementById('gT').textContent.length === 80));
-    await pg.goto(B + '/guide.html', { waitUntil: 'load' }); await sleep(400);
+    // يونيكود: القص على 80 حرف ظاهر ما يكسر إيموجي، وما فيه URIError
+    const uni = [
+      ['emoji exactly at the limit is kept whole', 'A'.repeat(79) + '😀', 'A'.repeat(79) + '😀'],
+      ['emoji just past the limit is dropped whole', 'A'.repeat(80) + '😀', 'A'.repeat(80)],
+      ['family emoji (joined) at the limit stays one piece', 'B'.repeat(79) + '👨\u200D👩\u200D👧\u200D👦X', 'B'.repeat(79) + '👨\u200D👩\u200D👧\u200D👦'],
+      ['flag at the limit stays one piece', 'C'.repeat(79) + '🇦🇪🇸🇦', 'C'.repeat(79) + '🇦🇪'],
+      ['Arabic with marks is cut between letters only', 'مَ'.repeat(90), 'مَ'.repeat(80)]];
+    for (const [label, input, want] of uni) {
+      errs.length = 0; await go(gp({ h: input, c: 'Dubai' }));
+      const u = await pg.evaluate(() => ({ t: document.getElementById('gT').textContent, href: document.querySelector('#gTiles a').href, back: document.getElementById('gBack').getAttribute('href') }));
+      let dec = ''; try { dec = decodeURIComponent(u.href.split('query=')[1]); } catch (e) { dec = 'URIError'; }
+      ok('guide | unicode: ' + label + ', links still valid, no page error', u.t === want && dec === 'halal restaurants near ' + want + ', Dubai' && errs.length === 0, JSON.stringify([u.t.length, want.length, dec.slice(-24), errs[0] || '']));
+    }
+    // ترميز ناقص أو غير صالح في الرابط: ما يطيّح الصفحة
+    errs.length = 0; await go('/guide.html#h=%F0%9F%98&c=%E0%A4%A&ci=2026-02-30&ad=99&ka=5,18');
+    const bad = await pg.evaluate(() => ({ t: document.getElementById('gT').textContent, trip: document.getElementById('gTrip').hidden, back: document.getElementById('gBack').getAttribute('href') }));
+    ok('guide | broken encoding and invalid date, guests or ages: page works, bad values ignored', errs.length === 0 && bad.t.length >= 1 && bad.trip === true && !/ci=|a=99|ca=/.test(bad.back), JSON.stringify(bad) + ' ' + (errs[0] || ''));
+    await go(gp({ h: 'A'.repeat(300) }));
+    ok('guide | very long names are cut to 80 characters; unknown city note shows', await pg.evaluate(() => document.getElementById('gT').textContent.length === 80 && !document.getElementById('gNoteC').hidden));
+    await go('/guide.html');
     const e = await pg.evaluate(() => ({ empty: !document.getElementById('gEmpty').hidden, full: !document.getElementById('gFull').hidden, a: document.getElementById('gEmA').getAttribute('href') }));
     ok('guide | without a hotel: a clear message and a link to search', e.empty && !e.full && e.a === '/', JSON.stringify(e));
     // اللغة والوضع الداكن
-    await pg.goto(B + G + '&l=en', { waitUntil: 'load' }); await sleep(400);
-    const en = await pg.evaluate(() => ({ dir: document.documentElement.dir, t: document.getElementById('gT').textContent, near: document.getElementById('gNear').textContent }));
+    await go(G + '&l=en');
+    const en = await pg.evaluate(() => ({ dir: document.documentElement.dir, t: document.getElementById('gT').textContent, near: document.getElementById('gNear').textContent, saved: localStorage.getItem('nuzul_lang'), trip: document.getElementById('gTrip').textContent }));
     await pg.evaluate(() => document.getElementById('gLang').click()); await sleep(200);
     const ar2 = await pg.evaluate(() => ({ dir: document.documentElement.dir, saved: localStorage.getItem('nuzul_lang'), near: document.getElementById('gNear').textContent }));
-    ok('guide | English from the link, and the language button switches and remembers', en.dir === 'ltr' && en.t === 'Palace Downtown' && en.near === 'Around your hotel' && ar2.dir === 'rtl' && ar2.saved === 'ar' && ar2.near === 'حول فندقك', JSON.stringify([en, ar2]));
+    ok('guide | English from the link (remembered for the hotel page), and the language button switches back', en.dir === 'ltr' && en.t === 'Palace Downtown' && en.near === 'Around your hotel' && en.saved === 'en' && /2 adults/.test(en.trip) && ar2.dir === 'rtl' && ar2.saved === 'ar' && ar2.near === 'حول فندقك', JSON.stringify([en, ar2]));
     await pg.evaluate(() => document.getElementById('gTheme').click()); await sleep(150);
     const th = await pg.evaluate(() => [document.documentElement.getAttribute('data-theme'), localStorage.getItem('nuzul_theme'), document.getElementById('gTheme').getAttribute('aria-pressed')]);
     ok('guide | theme button switches and remembers', th[0] === th[1] && th[2] === String(th[0] === 'dark'), th.join(' '));
-    // الوصول للدليل: من صفحة الفندق (قائمة «حول الفندق») ومن «رحلاتي»
-    await pg.goto(B + '/results.html?d=Dubai&n=' + encodeURIComponent('دبي'), { waitUntil: 'load' }); await sleep(1200);
+    // الوصول للدليل: من صفحة الفندق (قائمة «حول الفندق») ومن «رحلاتي»، مع بيانات الرحلة
+    await go('/results.html?d=Dubai&n=' + encodeURIComponent('دبي') + '&ci=' + CI + '&co=' + CO + '&a=3&r=2&c=1&ca=7'); await sleep(900);
     await pg.evaluate(() => document.querySelectorAll('.hc')[1].click()); await sleep(800);
     const hp = await pg.evaluate(() => { const a = document.querySelector('#pml .shnr a.gd'); const n = document.getElementById('shN').textContent; return a ? { href: a.getAttribute('href'), n } : null; });
-    const hq = hp ? new URLSearchParams(hp.href.split('?')[1]) : null;
-    ok('guide | hotel page: the around-the-hotel list links to that hotel’s guide', hp && hp.href.startsWith('/guide.html?') && hq.get('h') && hq.get('c') === 'Dubai' && hq.get('ca') === 'دبي' && (hq.get('a') === hp.n || hq.get('h') === hp.n), JSON.stringify(hp));
-    await pg.evaluate(() => { const t = new Date(); t.setDate(t.getDate() + 5); const ci = t.toISOString().slice(0, 10); t.setDate(t.getDate() + 3); const co = t.toISOString().slice(0, 10);
-      localStorage.setItem('nuzul_history', JSON.stringify([{ id: 'dubai|palace downtown|' + ci, city: 'dubai', d: 'Dubai', cityAr: 'دبي', n: 'Palace Downtown', ar: 'بالاس داون تاون', ci, co, a: 2, r: 1, ts: 1 },
-        { id: 'x|atlantis the royal|' + ci, city: '', d: 'Atlantis The Royal', cityAr: '', n: 'Atlantis The Royal', ar: 'أتلانتس ذا رويال', ci, co, a: 2, r: 1, ts: 2 }])); });
-    await pg.goto(B + '/', { waitUntil: 'load' }); await sleep(600);
-    await pg.click('#sgxNav [data-n="trips"]'); await sleep(400);
+    const hq = hp ? new URLSearchParams(hp.href.split('#')[1]) : null;
+    ok('guide | hotel page: the around-the-hotel list links to that hotel’s guide with the trip (after #)', hp && hp.href.startsWith('/guide.html#') && hq.get('h') && hq.get('c') === 'Dubai' && hq.get('cr') === 'دبي' && (hq.get('ha') === hp.n || hq.get('h') === hp.n) &&
+      hq.get('ci') === CI && hq.get('co') === CO && hq.get('ad') === '3' && hq.get('rm') === '2' && hq.get('ka') === '7', JSON.stringify(hp));
+    const hist = await pg.evaluate(() => JSON.parse(localStorage.getItem('nuzul_history') || '[]')[0] || {});
+    ok('guide | the opened hotel is saved in My trips with its city and children ages', hist.cn === 'Dubai' && hist.k === '7' && hist.ci === CI, JSON.stringify({ cn: hist.cn, k: hist.k, ci: hist.ci }));
+    await pg.evaluate((CI, CO) => { localStorage.setItem('nuzul_history', JSON.stringify([{ id: 'dubai|palace downtown|' + CI, city: 'dubai', d: 'Dubai', cityAr: 'دبي', cn: 'Dubai', n: 'Palace Downtown', ar: 'بالاس داون تاون', ci: CI, co: CO, a: 2, r: 1, k: '4', ts: 1 },
+        { id: 'x|atlantis the royal|' + CI, city: '', d: 'Atlantis The Royal', cityAr: '', n: 'Atlantis The Royal', ar: 'أتلانتس ذا رويال', ci: CI, co: CO, a: 2, r: 1, ts: 2 }])); }, CI, CO);
+    await go('/'); await pg.click('#sgxNav [data-n="trips"]'); await sleep(400);
     const tr = await pg.evaluate(() => [...document.querySelectorAll('#sgxView .sgx-gd')].map(a => a.getAttribute('href')));
-    const q1 = new URLSearchParams((tr[1] || '?').split('?')[1]), q0 = new URLSearchParams((tr[0] || '?').split('?')[1]);
-    ok('guide | my trips: every opened hotel has a guide link (city only when the search was a city)', tr.length === 2 && q0.get('h') === 'Palace Downtown' && q0.get('c') === 'Dubai' && q1.get('h') === 'Atlantis The Royal' && !q1.has('c'), JSON.stringify(tr));
+    const q0 = new URLSearchParams((tr[0] || '#').split('#')[1]), q1 = new URLSearchParams((tr[1] || '#').split('#')[1]);
+    ok('guide | my trips: every opened hotel has a guide link with its trip (city when known)', tr.length === 2 && tr.every(x => x.startsWith('/guide.html#')) && q0.get('h') === 'Palace Downtown' && q0.get('c') === 'Dubai' && q0.get('ci') === CI && q0.get('ka') === '4' &&
+      q1.get('h') === 'Atlantis The Royal' && !q1.has('c'), JSON.stringify(tr));
     ok('guide | no page errors', errs.length === 0, errs[0] || '');
     await ctx.close(); }
   console.log(out.join('\n')); console.log('total', out.length, 'pass', out.filter(x => x.startsWith('PASS')).length);
