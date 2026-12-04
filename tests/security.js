@@ -84,13 +84,13 @@ const H = { 'access-control-allow-origin': '*', 'content-type': 'application/jso
     ok('home page: poisoned saved searches and favourites rendered as text', !s.x && !pg._dlg && !s.bad, JSON.stringify(s)); await pg.browserContext().close(); }
   // 6) روابط خارجية
   { const pg = await page(); let miss = [];
-    for (const u of ['/', '/results.html?d=Dubai', '/privacy.html', '/guide.html?h=Palace%20Downtown&c=Dubai']) { await pg.goto(B + u, { waitUntil: 'networkidle2' }); await sleep(700);
+    for (const u of ['/', '/results.html?d=Dubai', '/privacy.html', '/guide.html#h=Palace%20Downtown&c=Dubai']) { await pg.goto(B + u, { waitUntil: 'networkidle2' }); await sleep(700);
       if (u.startsWith('/results')) { await pg.evaluate(() => document.querySelector('.hc').click()); await sleep(400); }
       miss = miss.concat(await pg.evaluate(() => [...document.querySelectorAll('a[target="_blank"]')].filter(a => !/noopener/.test(a.rel)).map(a => a.href.slice(0, 50)))); }
     ok('every new-tab link has rel=noopener', miss.length === 0, miss.join(', ')); await pg.browserContext().close(); }
   // 7) سياسة أمان المحتوى (CSP): موجودة، ما تكسر الاستخدام العادي، وتمنع تحميل سكربت خارجي
   { const viol = []; let present = 0, blocked = 0;
-    for (const u of ['/', '/results.html?d=Dubai', '/results.html?d=Zzzland', '/privacy.html', '/404.html', '/guide.html?h=Palace%20Downtown&c=Dubai']) {
+    for (const u of ['/', '/results.html?d=Dubai', '/results.html?d=Zzzland', '/privacy.html', '/404.html', '/guide.html#h=Palace%20Downtown&c=Dubai']) {
       const pg = await page(x => ({ query: { pages: { 1: { title: 'x', pageimage: 'A.jpg', imagerepository: 'shared', thumbnail: { source: 'https://upload.wikimedia.org/a.jpg' }, imageinfo: [{ thumburl: 'https://upload.wikimedia.org/b.jpg', width: 2000, height: 1200, mime: 'image/jpeg', extmetadata: {} }] } } } }));
       pg.on('console', m => { if (/Content Security Policy|Refused to/i.test(m.text())) viol.push(u + ' :: ' + m.text().slice(0, 140)); });
       await pg.goto(B + u, { waitUntil: 'networkidle2' }); await sleep(900);

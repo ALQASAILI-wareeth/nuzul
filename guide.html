@@ -7,6 +7,7 @@
 <title>دليل رحلتك — نُزُل</title>
 <meta name="description" content="دليل رحلتك من نُزُل: أقرب المطاعم الحلال والمقاهي والحدائق وأماكن العائلة والمساجد حول فندقك على الخريطة، وتذاكر المعالم والأنشطة.">
 <meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -45,6 +46,9 @@
   html[lang=en] .gx h1,.gx h1[lang=en]{font-family:'Playfair Display',Georgia,'Times New Roman',serif;font-weight:700}
   .gc{margin-top:2px;font-size:16px;font-weight:700;color:rgba(255,255,255,.88)}
   .gs{margin-top:10px;font-size:15px;color:rgba(255,255,255,.86)}
+  .gtrip{margin-top:4px;font-size:14.5px;font-weight:700;color:#F1DFB4}
+  .gn{margin-top:14px;display:grid;gap:6px}
+  .gn p{font-size:13.5px;line-height:1.7;color:var(--muted)}
   .gsec{margin-top:28px}
   .gsec h2{font-size:22px;line-height:1.35;color:var(--h2)}
   .hint{margin-top:2px;font-size:14.5px;color:var(--muted)}
@@ -90,6 +94,7 @@
     <span class="ey"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.500-6.300-6.500-11.200A6.500 6.500 0 0112 3.300a6.500 6.500 0 016.500 6.500C18.500 14.700 12 21 12 21z"/><circle cx="12" cy="9.800" r="2.300"/></svg><span id="gEy">دليل رحلتك</span></span>
     <h1 id="gT">دليل رحلتك</h1>
     <p class="gc" id="gC" hidden></p>
+    <p class="gtrip" id="gTrip" hidden></p>
     <p class="gs" id="gSub">أقرب الأماكن حول فندقك في مكان واحد. كل زر يفتح خرائط Google.</p>
   </section>
   <div id="gFull" hidden>
@@ -97,6 +102,7 @@
       <h2 id="gNear">حول فندقك</h2>
       <p class="hint" id="gNearP">اضغط على أي قسم ويفتح لك أقربها على الخريطة.</p>
       <div class="tiles" id="gTiles"></div>
+      <div class="gn"><p id="gNoteH"></p><p id="gNoteM"></p><p id="gNoteC" hidden></p></div>
     </section>
     <section class="gsec" aria-labelledby="gTk">
       <h2 id="gTk">تذاكر وأنشطة</h2>
@@ -116,7 +122,6 @@
   </section>
 </main>
 <footer id="gFoot"></footer>
-<script src="guide.js?v=20261202a"></script>
-<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "467e088c51954c0e9555402613322308"}'></script><!-- End Cloudflare Web Analytics -->
+<script src="guide.js?v=20261204a"></script>
 </body>
 </html>
