@@ -169,7 +169,9 @@
   .fl b{color:var(--teal);font-weight:700}
 </style>
 <link rel="stylesheet" href="polish.css?v=20261125m">
-<link rel="stylesheet" href="signature.css?v=20261204a">
+<link rel="preload" as="image" href="img/bg/nuzul-bg.avif" type="image/avif" media="(orientation: portrait)" fetchpriority="high">
+<link rel="preload" as="image" href="img/bg/nuzul-bg-wide.avif" type="image/avif" media="(orientation: landscape)" fetchpriority="high">
+<link rel="stylesheet" href="signature.css?v=20261205a">
 <meta name="color-scheme" content="light dark">
 <script id="nzTheme">/* الوضع الداكن أو الفاتح قبل أول رسم: اختيار الزائر المحفوظ، وإلا إعداد جهازه */(function(){var t;try{t=localStorage.getItem('nuzul_theme')}catch(e){}if(t!=='dark'&&t!=='light')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',t)})()</script>
 </head>
@@ -291,6 +293,7 @@
 <footer>
   <div class="wrap">
     <b style="color:#fff" data-i="brand">نُزُل</b> — © <span id="yr"></span> <span data-i="rights">جميع الحقوق محفوظة.</span>
+    <p class="bgcred" data-i="bgCred">خلفية التطبيق: صورة مولّدة بالذكاء الاصطناعي (ChatGPT من OpenAI) خصيصاً لنُزُل.</p>
     <p class="pcred"><span data-i="heroCred">صورة الواجهة: جسر المقطع، أبوظبي — تصوير</span> <a href="https://commons.wikimedia.org/wiki/File:At_sunrise_bridge.jpg" target="_blank" rel="noopener">Sa7er90</a>، <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> <span data-i="heroCredM">(قُصّت وهُدّئت ألوانها)</span></p>
     <div class="fl">
       <b data-i="contact">تواصل معنا:</b>
@@ -342,7 +345,7 @@
       w1t: '✔ بدون رسوم من عندنا', w1p: 'نُزُل لا يتقاضى منك أي رسوم.',
       w2t: '✔ الشروط قبل الدفع', w2p: 'شروط كل غرفة، ومنها الإلغاء، تظهر لك في موقع الحجز قبل الدفع.',
       w3t: '✔ الدعم من موقع الحجز', w3p: 'خدمة عملاء موقع الحجز تساعدك في التعديل والإلغاء، وطرق التواصل معها في تأكيد حجزك.',
-      rights: 'جميع الحقوق محفوظة.', heroCred: 'صورة الواجهة: جسر المقطع، أبوظبي — تصوير', heroCredM: '(قُصّت وهُدّئت ألوانها)', contact: 'تواصل معنا:', follow: 'تابعنا:', privacy: 'سياسة الخصوصية', waCh: 'قناة واتساب',
+      rights: 'جميع الحقوق محفوظة.', bgCred: 'خلفية التطبيق: صورة مولّدة بالذكاء الاصطناعي (ChatGPT من OpenAI) خصيصاً لنُزُل.', heroCred: 'صورة الواجهة: جسر المقطع، أبوظبي — تصوير', heroCredM: '(قُصّت وهُدّئت ألوانها)', contact: 'تواصل معنا:', follow: 'تابعنا:', privacy: 'سياسة الخصوصية', waCh: 'قناة واتساب',
       disc: 'نُزُل موقع مستقل يعرض لك خيارات الإقامة. يتم إتمام الحجز والدفع عبر مواقع الحجز نفسها مثل Booking.com و Hotels.com، وقد نحصل على عمولة من الحجوزات التي تتم عبر روابطنا دون أي تكلفة إضافية عليك.',
       regions: {all:'🌍 الكل', me:'الشرق الأوسط', eu:'أوروبا', as:'آسيا', af:'أفريقيا', am:'الأمريكتان', oc:'أستراليا والمحيط'},
       types: [['فنادق','خيارات لكل الميزانيات'],['شقق فندقية','مساحة ومطبخ للعائلة'],['منتجعات','استجمام وشواطئ'],['فلل وبيوت','خصوصية تامة'],['فنادق 5 نجوم','فخامة وخدمة راقية']]
@@ -364,7 +367,7 @@
       w1t: '✔ No fees from us', w1p: 'NUZUL does not charge you any fees.',
       w2t: '✔ Terms before you pay', w2p: 'The terms of each room, including cancellation, are shown on the booking site before you pay.',
       w3t: '✔ Booking-site support', w3p: 'The booking site\'s customer service helps with changes and cancellations. Contact details are in your booking confirmation.',
-      rights: 'All rights reserved.', heroCred: 'Banner photo: Al Maqta Bridge, Abu Dhabi — by', heroCredM: '(cropped, colours softened)', contact: 'Contact us:', follow: 'Follow us:', privacy: 'Privacy policy', waCh: 'WhatsApp Channel',
+      rights: 'All rights reserved.', bgCred: 'App background: an AI-generated image (ChatGPT by OpenAI), made for Nuzul.', heroCred: 'Banner photo: Al Maqta Bridge, Abu Dhabi — by', heroCredM: '(cropped, colours softened)', contact: 'Contact us:', follow: 'Follow us:', privacy: 'Privacy policy', waCh: 'WhatsApp Channel',
       disc: 'Nuzul is an independent website that shows you places to stay. Bookings and payments are completed on the booking sites themselves, such as Booking.com and Hotels.com, and we may earn a commission on bookings made through our links at no extra cost to you.',
       regions: {all:'🌍 All', me:'Middle East', eu:'Europe', as:'Asia', af:'Africa', am:'Americas', oc:'Oceania'},
       types: [['Hotels','Options for every budget'],['Apartments','Space and a kitchen for families'],['Resorts','Relaxation and beaches'],['Villas & homes','Total privacy'],['5-star hotels','Luxury and fine service']]
@@ -657,6 +660,6 @@
 <script src="home.js?v=20261125m"></script>
 <script src="business-parser.js?v=20261124c"></script>
 <script src="business.js?v=20261126c"></script>
-<script src="polish.js?v=20261204a"></script>
+<script src="polish.js?v=20261205a"></script>
 <script src="ptr.js?v=20261124c"></script>
 <script src="signature.js?v=20261204b"></script>

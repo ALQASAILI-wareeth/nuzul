@@ -72,8 +72,8 @@ for(const mode of ['lead','flag','gal','none','fail','bad','brokenimg','slow']){
 // C) home page
 {const pg=await page('lead');await pg.goto(B+'/',{waitUntil:'networkidle2'});await sleep(1500);
  await pg.evaluate(async()=>{for(let y=0;y<document.documentElement.scrollHeight;y+=500){window.scrollTo(0,y);await new Promise(r=>setTimeout(r,80));}window.scrollTo(0,0)});await sleep(600);
- const h=await pg.evaluate(()=>({sw:document.documentElement.scrollWidth,imgs:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src),links:[...new Set([...document.querySelectorAll('a[href]')].map(a=>a.getAttribute('href')))],hero:document.querySelector('.hero').classList.contains('has-img')}));
- ok('home: no horizontal overflow',h.sw<=390,String(h.sw));ok('home: no broken images',h.imgs.length===0,h.imgs.join(','));ok('home: hero photo loaded',h.hero);
+ const h=await pg.evaluate(()=>({sw:document.documentElement.scrollWidth,imgs:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src),links:[...new Set([...document.querySelectorAll('a[href]')].map(a=>a.getAttribute('href')))],hero:document.querySelector('.hero').classList.contains('has-img')||/nuzul-bg\.(avif|webp|jpg)/.test(getComputedStyle(document.body,'::before').backgroundImage)}));
+ ok('home: no horizontal overflow',h.sw<=390,String(h.sw));ok('home: no broken images',h.imgs.length===0,h.imgs.join(','));ok('home: hero photo or app background loaded',h.hero);
  // background images existence
  const bg=await pg.evaluate(()=>[...document.querySelectorAll('.city,.deal .ph,.ph')].map(e=>(getComputedStyle(e).backgroundImage.match(/url\("([^"]+)"\)/)||[])[1]).filter(Boolean));
  let miss=[];for(const u of [...new Set(bg)]){const r=await pg.evaluate(async u=>{try{const x=await fetch(u,{method:'HEAD'});return x.status}catch(e){return 0}},u);if(r!==200)miss.push(u);}
