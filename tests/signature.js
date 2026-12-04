@@ -117,8 +117,9 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     await pg.goto(B + '/results.html?d=Dubai', { waitUntil: 'domcontentloaded' });
     const kept = await pg.evaluate(() => document.documentElement.getAttribute('data-theme')); await sleep(400);
     ok('theme ' + scheme + ' device | the choice carries to the results page', kept === want, kept);
-    const bg = await pg.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    ok('theme ' + scheme + ' device | results background matches the theme', want === 'dark' ? bg === 'rgb(11, 18, 34)' : bg === 'rgb(248, 245, 239)', bg);
+    // مع خلفية التطبيق الصفحة نفسها صورة، فالوضع يبان في البطاقات: زجاج أبيض في الفاتح وكحلي في الداكن
+    const bg = await pg.evaluate(() => { const c = getComputedStyle(document.querySelector('.pc')); return c.backgroundColor + ' | ' + c.backgroundImage; });
+    ok('theme ' + scheme + ' device | results cards match the theme', want === 'dark' ? /^rgb\(15, 26, 46\)|rgba\(17, 28, 48, 0\.8\)/.test(bg) : /rgba\(255, 255, 255, 0\.93\)/.test(bg), bg.slice(0, 110));
     await pg.evaluate(() => localStorage.setItem('nuzul_theme', '<img src=x onerror=alert(1)>')); await pg.reload({ waitUntil: 'domcontentloaded' });
     const bad = await pg.evaluate(() => document.documentElement.getAttribute('data-theme'));
     ok('theme ' + scheme + ' device | a damaged saved value falls back to the device theme', bad === scheme, bad);
@@ -226,7 +227,7 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
       const r = s => document.querySelector(s).getBoundingClientRect(), hero = r('.hero'), box = r('.sbox'), head = r('.hero .wrap'), trust = r('.wrap.search > .trust');
       const a = c => { const m = c.match(/rgba?\(([^)]+)\)/); const v = m ? m[1].split(',').map(Number) : [0, 0, 0, 1]; return v.length > 3 ? v[3] : 1; };
       const f = [...document.querySelectorAll('.sbox .sgx-field, .sbox .f.dest')].map(x => getComputedStyle(x));
-      return { photo: document.querySelector('.hero').classList.contains('has-img'), top: Math.round(box.top - head.bottom), under: Math.round(hero.bottom - box.bottom), trust: Math.round(trust.top - hero.bottom),
+      return { photo: document.querySelector('.hero').classList.contains('has-img') || /url\(/.test(getComputedStyle(document.body, '::before').backgroundImage), top: Math.round(box.top - head.bottom), under: Math.round(hero.bottom - box.bottom), trust: Math.round(trust.top - hero.bottom),
         alpha: Math.max(...f.map(x => a(x.backgroundColor))), white: [...document.querySelectorAll('.sbox .sgx-field b, #dest')].every(x => { const m = getComputedStyle(x).color.match(/rgba?\(([^)]+)\)/); const v = m ? m[1].split(',').map(Number) : []; return v[0] === 255 && v[1] === 255 && v[2] === 255 && (v.length < 4 || v[3] >= 0.75); }), h: Math.round(box.height) };
     });
     ok(tag + ' | whole box on the photo with a strip below it, next line starts under the photo', g.photo && g.top >= 8 && g.under >= 8 && g.trust >= 4, JSON.stringify(g));
@@ -328,6 +329,56 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
       q1.get('h') === 'Atlantis The Royal' && !q1.has('c'), JSON.stringify(tr));
     ok('guide | no page errors', errs.length === 0, errs[0] || '');
     await ctx.close(); }
+  // 13) خلفية التطبيق (تجربة 4 ديسمبر، طلب المالك): صورة نُزُل ثابتة خلف كل الأقسام، بدون تكرار ولا قفز، بصيغ خفيفة،
+  //     وكل نص فوقها مباشرة يحقق 4.5:1 حتى فوق أفتح بكسل، ومصدرها مذكور، والطباعة والتباين العالي بدونها
+  for (const scheme of ['light', 'dark']) for (const [w, h] of [[390, 844], [430, 932], [768, 1024], [1366, 900], [1920, 1080]]) {
+    const ctx = await b.createBrowserContext(); const pg = await ctx.newPage(); const errs = [], reqs = [];
+    pg.on('pageerror', e => errs.push(e.message));
+    await pg.setRequestInterception(true); pg.on('request', r => { reqs.push(r.url()); return r.url().startsWith(B) ? r.continue() : r.abort(); });
+    await pg.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: 'reduce' }]);
+    await pg.setViewport({ width: w, height: h, hasTouch: w < 900, isMobile: w < 900 });
+    await pg.setCacheEnabled(false);  // كل صفحة تطلب صورتها من جديد، عشان نشوف إيش ينزل فعلاً
+    for (const [page, url] of [['home', '/'], ['results', '/results.html?d=Dubai&n=%D8%AF%D8%A8%D9%8A']]) {
+      reqs.length = 0;
+      await pg.goto(B + url, { waitUntil: 'load' }); await sleep(900);
+      const tag = 'app background ' + scheme + ' ' + w + ' ' + page;
+      const g = await pg.evaluate(() => { const s = getComputedStyle(document.body, '::before');
+        return { pos: s.position, z: s.zIndex, top: s.top, hgt: parseFloat(s.height), vh: innerHeight, size: s.backgroundSize, rep: s.backgroundRepeat, img: s.backgroundImage,
+          over: document.documentElement.scrollWidth - document.documentElement.clientWidth, html: getComputedStyle(document.documentElement).backgroundColor }; });
+      ok(tag + ' | one fixed layer the height of the screen, cover, no repeat, behind everything, navy under it while it loads',
+        g.pos === 'fixed' && g.z === '-1' && g.top === '0px' && g.hgt >= g.vh && /cover/.test(g.size) && /no-repeat/.test(g.rep) && g.html === 'rgb(11, 31, 58)' && g.over <= 0, JSON.stringify(g));
+      // بالطول: الصورة الطويلة؛ بالعرض: النسخة العريضة. ينزل ملف واحد بس (AVIF)، والثاني ما ينطلب
+      const want = w > h ? 'nuzul-bg-wide' : 'nuzul-bg', other = w > h ? 'nuzul-bg' : 'nuzul-bg-wide';
+      ok(tag + ' | the right photo for the screen shape (' + want + '), only its small AVIF is downloaded, the readability layer is drawn in the page, not baked in',
+        g.img.includes(want + '.avif') && /svg\+xml/.test(g.img) && reqs.some(u => u.endsWith('/img/bg/' + want + '.avif')) && !reqs.some(u => /\/img\/bg\/[\w-]+\.(webp|jpg)$/.test(u) || u.endsWith('/img/bg/' + other + '.avif')), JSON.stringify(reqs.filter(u => /img\/(bg|hero)\//.test(u))));
+      if (page === 'home') {
+        ok(tag + ' | the old bridge photo is not downloaded any more, and the footer says the background is AI-generated (ChatGPT, OpenAI)',
+          !reqs.some(u => /img\/hero\//.test(u)) && await pg.evaluate(() => { const c = document.querySelector('footer .bgcred'), o = document.querySelector('footer .pcred');
+            return !!c && c.offsetParent !== null && /ChatGPT/.test(c.textContent) && /OpenAI/.test(c.textContent) && (!o || o.offsetParent === null); }), JSON.stringify(reqs.filter(u => /img\/hero\//.test(u))));
+      }
+      // أسوأ حالة: نخفي كل المحتوى ونقيس الخلفية بكل بكسل مع ألوان النص اللي تقع عليها مباشرة
+      await pg.evaluate(() => { const st = document.createElement('style'); st.id = '__bgonly'; st.textContent = 'body > *{visibility:hidden !important}'; document.head.appendChild(st); });
+      await sleep(150);
+      const shot = await pg.screenshot({ encoding: 'base64' });
+      await pg.evaluate(() => document.getElementById('__bgonly').remove());
+      const worst = await pg.evaluate(async b64 => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode();
+        const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+        const d = x.getImageData(0, 0, c.width, c.height).data, f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+        let mx = 0; for (let i = 0; i < d.length; i += 4) { const L = 0.2126 * f(d[i]) + 0.7152 * f(d[i + 1]) + 0.0722 * f(d[i + 2]); if (L > mx) mx = L; }
+        const txt = [['#FFFFFF', 1], ['#E6EBF2', 0.8265], ['#F5E6C4', 0.8]]; return txt.map(([n, l]) => [n, Math.round(((l + 0.05) / (mx + 0.05)) * 100) / 100]); }, shot);
+      ok(tag + ' | text placed straight on the photo stays at least 4.5:1 over its brightest pixel', worst.every(([n, r]) => r >= 4.5), JSON.stringify(worst));
+    }
+    // الطباعة ووضع التباين العالي: بدون صورة
+    await pg.emulateMediaType('print'); const pr = await pg.evaluate(() => getComputedStyle(document.body, '::before').display); await pg.emulateMediaType(null);
+    // puppeteer ما يعرف prefers-contrast و forced-colors، فنطلبها من المتصفح مباشرة
+    const cdp = await pg.target().createCDPSession();
+    await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-contrast', value: 'more' }] }); const hc = await pg.evaluate(() => getComputedStyle(document.body, '::before').display);
+    await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] }); const fc = await pg.evaluate(() => getComputedStyle(document.body, '::before').display);
+    await cdp.send('Emulation.setEmulatedMedia', { features: [] });
+    ok('app background ' + scheme + ' ' + w + ' | hidden when printing, when the visitor asks for more contrast, and with forced colours', pr === 'none' && hc === 'none' && fc === 'none', JSON.stringify({ pr, hc, fc }));
+    ok('app background ' + scheme + ' ' + w + ' | no page errors', errs.length === 0, errs[0] || '');
+    await ctx.close();
+  }
   console.log(out.join('\n')); console.log('total', out.length, 'pass', out.filter(x => x.startsWith('PASS')).length);
   if (out.some(x => x.startsWith('FAIL'))) process.exitCode = 1;
   await b.close();
@@ -367,7 +418,8 @@ function readable(rootSel) {
         for (const L of layers.slice().reverse()) {
           if (/radial/.test(L)) continue;
           const st = stopsOf(L).filter(g => g[3] > 0); if (!st.length) continue;
-          if (solid(L)) base = st; else base = base.concat(...base.map(b => st.map(g => blend(g, b))));
+          // تدرّج خطي كل نقاطه فيها لون يغطي الصندوق كله: اللي تحته ما يبان لحاله (مثل الزجاج الأبيض 86–93٪ فوق خلفية الصورة)
+          if (solid(L)) base = st; else if (!/conic/.test(L) && stopsOf(L).every(g => g[3] > 0)) base = [].concat(...base.map(b => st.map(g => blend(g, b)))); else base = base.concat(...base.map(b => st.map(g => blend(g, b))));
           const seen = new Set(); base = base.filter(v => { const k = v.slice(0, 3).map(Math.round).join(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 32);
         }
         r = base;

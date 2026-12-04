@@ -7,7 +7,9 @@
   // ---------- 1) صورة الواجهة: جسر المقطع وبرج المقطع، أبوظبي (ثابتة طول السنة، طلب المالك) ----------
   // الصورة: «At sunrise bridge» للمصور Sa7er90، ويكيميديا كومنز، CC BY-SA 4.0 (قص وتهدئة ألوان)
   var hero = D.querySelector('.hero');
-  if (hero) {
+  // لما تكون خلفية التطبيق الجديدة شغّالة (signature.css يعرّف --nz-appbg) ما نحمّل صورة الجسر أصلاً
+  var appBg = false; try { appBg = getComputedStyle(R).getPropertyValue('--nz-appbg').trim() === '1'; } catch (e) {}
+  if (hero && !appBg) {
     var im = new Image();
     var src = 'img/hero/maqta-' + (window.innerWidth > 760 ? 'd' : 'm') + '.webp';
     im.onload = function () { hero.style.setProperty('--hero-img', 'url("' + src + '")'); hero.classList.add('has-img', 'nz-bright', 'nz-maqta'); };
