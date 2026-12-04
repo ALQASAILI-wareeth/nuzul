@@ -739,3 +739,12 @@ html.sgx .shnr a.gd{display:flex;align-items:center;justify-content:center;width
 html[data-theme=dark].sgx .shnr a.gd{background:var(--sg-gold-grad);border:0;color:#0B1F3A}
 .sgx-vc .tx .sgx-gd{display:inline-flex;align-items:center;align-self:flex-start;min-height:32px;margin-top:6px;padding:0 12px;border-radius:999px;border:1px solid rgba(184,145,74,.5);background:rgba(184,145,74,.1);color:var(--sg-gold-ink);font-size:13px;font-weight:800;text-decoration:none}
 html[data-theme=dark] .sgx-vc .tx .sgx-gd{border-color:rgba(226,196,138,.45);background:rgba(226,196,138,.1);color:#E2C48A}
+
+/* التركيز بالكيبورد ما يختفي تحت الشريط العلوي أو شريط التنقل السفلي (WCAG 2.4.11): المتصفح يترك هالمسافة لما يمرّر للعنصر.
+   على العناصر اللي تاخذ التركيز فقط (مو على الصفحة كلها) عشان ما يتغيّر تمرير الصفحة ولا السحب */
+html.sgx :is(a[href],button,input,select,textarea,summary,[tabindex]){scroll-margin-top:84px}
+@media(max-width:899px){html.sgx :is(a[href],button,input,select,textarea,summary,[tabindex]){scroll-margin-bottom:calc(92px + env(safe-area-inset-bottom))}}
+/* رسالة «ما عندنا قائمة جاهزة لـ…» في النتائج: نصها كان كحلي على الداكن (1.05:1)، لقيناها في مراجعة كل الحالات */
+html[data-theme=dark].sgx .qnote p{color:var(--ink)}
+/* لوحة التواريخ في الداكن: «الوصول/المغادرة» الصغيرة أفتح شوي، عشان تبقى فوق 4.5:1 حتى لو اللي ورا اللوحة فاتح (كانت 4.24 في أسوأ حالة) */
+html[data-theme=dark] .sgx-dh small{color:#BEC7D4}

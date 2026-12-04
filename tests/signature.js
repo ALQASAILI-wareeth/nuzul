@@ -201,6 +201,9 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     const R = '/results.html?d=Dubai&n=%D8%AF%D8%A8%D9%8A';
     for (const [name, url, open, root] of [['home', '/', '', 'body'], ['home, business form open', '/', '#business .nz-fold', '#business'], ['favourites', '/', '#sgxNav [data-n="fav"]', '#sgxView'],
       ['my trips', '/', '#sgxNav [data-n="trips"]', '#sgxView'], ['results', R, '', 'body'], ['results, edit search open', R, '#editBtn', 'body'], ['hotel page', R, '.hc + .hc', '#sh'],
+      // 4 ديسمبر (مراجعة كل الحالات): لوحة التواريخ، لوحة النزلاء مع طفلين وخانات الأعمار، رسالة خطأ البحث، ووجهة غير معروفة
+      ['home, dates panel open', '/', '#sgxHD', '.sgx-panel'], ['home, guests panel with two children', '/', ['#sgxHG', '.sgx-row[data-k="kids"] button[data-s="1"]', '.sgx-row[data-k="kids"] button[data-s="1"]'], '.sgx-panel'],
+      ['home, search error shown', '/', '#go', 'body'], ['results, unknown destination', '/results.html?d=Qwxzvbnmlk', '', 'body'],
       ['hotel page, around-the-hotel list open', R, ['.hc + .hc', '#pmh'], '#sh'], ['trip guide', '/guide.html#h=Palace%20Downtown&ha=%D8%A8%D8%A7%D9%84%D8%A7%D8%B3%20%D8%AF%D8%A7%D9%88%D9%86%20%D8%AA%D8%A7%D9%88%D9%86&c=Dubai&cr=%D8%AF%D8%A8%D9%8A&ci=2030-01-10&co=2030-01-13&ad=2&rm=1', '', 'body']]) {
       await pg.goto(B + url, { waitUntil: 'load' }); await sleep(900);
       for (const sel of [].concat(open || [])) { await pg.evaluate(s => document.querySelector(s).click(), sel); await sleep(700); }
@@ -356,7 +359,8 @@ function readable(rootSel) {
       // التوهّج الدائري الخفيف (ذهبي/فيروزي بشفافية 7–16٪) يتغيّر حسب المكان، فما يدخل هنا؛ فحص البكسل يغطيه
       let base;
       if (c[3] >= 1 || layers.some(solid)) base = [c[3] >= 1 ? c : [0, 0, 0, 1]];
-      else if (s.position === 'fixed') base = SKIP;
+      // لوحة ثابتة شبه معتمة (مثل لوحة النزلاء: 90٪ في الفاتح و82٪ في الداكن): نحسبها فوق أسوأ خلفيتين ممكنة، الأسود والأبيض
+      else if (s.position === 'fixed') base = c[3] >= 0.8 ? [blend(c, [0, 0, 0, 1]), blend(c, [255, 255, 255, 1])] : SKIP;
       else { const below = behind(x.parentElement); base = below === SKIP ? SKIP : below.map(b => c[3] > 0 ? blend(c, b) : b); }
       if (base === SKIP) r = SKIP;
       else {
@@ -373,7 +377,8 @@ function readable(rootSel) {
   };
   // صورة تحت النص (img، أو خلفية صورة مثل الواجهة اللي مربع البحث فوقها): الخلفية الحقيقية صورة، فتُقاس بالبكسل مو هنا
   //     الصور المحسوبة هي اللي داخل نفس الجزء المفحوص فقط (صفحة مفتوحة فوق الرئيسية تغطي صورة الواجهة)
-  const imgs = [...root.querySelectorAll('img,video,canvas'), ...[...root.querySelectorAll('*')].filter(x => /url\(/.test(getComputedStyle(x).backgroundImage))]
+  //     (أسهم القوائم وأيقونات SVG المضمّنة مو صور: نتجاهل الحقول وأي خلفية data:image/svg)
+  const imgs = [...root.querySelectorAll('img,video,canvas'), ...[...root.querySelectorAll('*')].filter(x => !/^(SELECT|INPUT|TEXTAREA|BUTTON)$/.test(x.tagName) && /url\((?!"?data:image\/svg)/.test(getComputedStyle(x).backgroundImage))]
     .map(i => [i, i.getBoundingClientRect()]).filter(([i, q]) => q.width > 20 && q.height > 20);
   const over = (q, p) => Math.max(0, Math.min(q.right, p.right) - Math.max(q.left, p.left)) * Math.max(0, Math.min(q.bottom, p.bottom) - Math.max(q.top, p.top)) > 0.5 * q.width * q.height;
   // النص أو أي حاوية شفافة فوقه (مثل صف الوجهات اللي ينسحب جانبياً داخل مربع البحث) فوق صورة
