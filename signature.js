@@ -279,7 +279,14 @@
     }
     function paintGuests() {
       var L = lim(), body = panel.querySelector('.sgx-rows'); if (!body) return;
+      // الأزرار تنرسم من جديد: نرجّع التركيز لنفس الزر (أو لأخوه لو صار معطّل) عشان الكيبورد وقارئ الشاشة ما يضيعون
+      var a = D.activeElement, row = a && body.contains(a) && a.closest('.sgx-row'), k0 = row && row.getAttribute('data-k'), s0 = a && a.getAttribute('data-s');
       body.innerHTML = ['adults', 'kids', 'rooms'].map(function (k) { return rowHtml(k, +SEL[k].value || 0, L[k][0], L[k][1]); }).join('');
+      if (k0) {
+        var r = body.querySelector('.sgx-row[data-k="' + k0 + '"]'), same = r && r.querySelector('button[data-s="' + s0 + '"]'), other = r && r.querySelector('button[data-s="' + (s0 === '1' ? '-1' : '1') + '"]');
+        var to = same && !same.disabled ? same : (other && !other.disabled ? other : null);
+        if (to) to.focus({ preventScroll: true });
+      }
     }
     function label(s) { var w = s.closest('label'), sp = w && w.querySelector('span'); return sp ? sp.textContent : (s.getAttribute('aria-label') || ''); }
     function showMiss() {
@@ -486,6 +493,21 @@
     window.addEventListener('pageshow', function () { if (vKind) paintView(); });
     routeView();
   }
+  // التركيز بالكيبورد داخل صف يتمرّر جانبياً (المناطق، الفلاتر، الشرائح): نخلي العنصر يبان كامل.
+  // كروم ما يمرّر صفوف اليمين لليسار كفاية مع Tab، فيظل الزر مقصوص عند الطرف
+  D.addEventListener('focusin', function (e) {
+    var t = e.target; if (!t || !t.matches) return;
+    try { if (!t.matches(':focus-visible')) return; } catch (x) {}
+    for (var p = t.parentElement; p && p !== D.body; p = p.parentElement) {
+      var cs = getComputedStyle(p);
+      if ((cs.overflowX === 'auto' || cs.overflowX === 'scroll') && p.scrollWidth > p.clientWidth + 1) {
+        var r = t.getBoundingClientRect(), pr = p.getBoundingClientRect(), dx = 0;
+        if (r.left < pr.left) dx = r.left - pr.left - 8; else if (r.right > pr.right) dx = r.right - pr.right + 8;
+        if (dx) p.scrollBy({ left: dx, behavior: 'auto' });
+        return;
+      }
+    }
+  }, true);
   function eyebrow() {
     var h = D.querySelector('.hero h1'); if (!h) return;
     var e = $('sgxEye'); if (!e) { e = D.createElement('p'); e.id = 'sgxEye'; e.className = 'sgx-eyebrow'; h.parentNode.insertBefore(e, h); }

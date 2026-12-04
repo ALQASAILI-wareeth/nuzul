@@ -180,7 +180,7 @@
   .creds{margin-top:10px;font-size:12px}.creds summary{cursor:pointer;opacity:.8}.creds ul{margin:6px 0 0;padding-inline-start:18px;display:grid;gap:2px;opacity:.85}.creds p{margin-top:6px;opacity:.8}
 </style>
 <link rel="stylesheet" href="polish-r.css?v=20261127a">
-<link rel="stylesheet" href="signature.css?v=20261202e">
+<link rel="stylesheet" href="signature.css?v=20261204a">
 <meta name="color-scheme" content="light dark">
 <script id="nzTheme">/* الوضع الداكن أو الفاتح قبل أول رسم: اختيار الزائر المحفوظ، وإلا إعداد جهازه */(function(){var t;try{t=localStorage.getItem('nuzul_theme')}catch(e){}if(t!=='dark'&&t!=='light')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',t)})()</script>
 </head>
@@ -199,7 +199,7 @@
   <div class="wrap">
     <h1 id="title"></h1>
     <div class="meta" id="meta"></div>
-    <button class="edit" id="editBtn" type="button" data-i="edit">✏️ تعديل البحث</button>
+    <button class="edit" id="editBtn" type="button" data-i="edit" aria-expanded="false" aria-controls="eform">✏️ تعديل البحث</button>
     <form class="eform" id="eform" onsubmit="return false">
       <div class="d"><label for="e_dest" data-i="destL">الوجهة</label><input id="e_dest" autocomplete="off"></div>
       <div class="dt"><label for="e_cin" data-i="cinL">الوصول</label><input id="e_cin" type="date"></div>
@@ -214,7 +214,7 @@
 </section>
 
 <main class="wrap">
-  <div class="qnote" id="qnote" hidden></div>
+  <div class="qnote" id="qnote" role="status" hidden></div>
   <div class="panel" id="fpanel">
     <h2><button type="button" id="fToggle" aria-expanded="true"><span data-i="fH">🎯 حدّد اللي يناسبك (اختياري)</span><i aria-hidden="true">▾</i></button></h2>
     <div class="frow near" id="nearRow"><b data-i="fNear">الموقع</b><span id="nearChips"></span></div>
@@ -284,7 +284,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
 <script src="hotel-ids.js?v=20261124c"></script>
 <script src="keep.js?v=20261204a"></script>
 <script src="polish-r.js?v=20261124c"></script>
-<script src="signature.js?v=20261204a"></script>
+<script src="signature.js?v=20261204b"></script>
 <script src="ptr.js?v=20261124c"></script>
 <script>
 (function(){
@@ -907,7 +907,10 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
     list.forEach(([v, label, gold]) => {
       const b = document.createElement('button'); b.type = 'button';
       b.className = 'chip' + (gold ? ' gold' : '') + (cur(v) ? ' on' : '');
-      b.textContent = label; b.onclick = () => { onPick(v); render(); };
+      b.setAttribute('aria-pressed', cur(v) ? 'true' : 'false'); b.dataset.v = String(v);
+      // بعد الضغط تنرسم الأزرار من جديد: نرجّع التركيز لنفس الزر عشان مستخدم الكيبورد وقارئ الشاشة ما يضيع مكانه
+      b.textContent = label; b.onclick = () => { const kb = document.activeElement === b, id = el.id; onPick(v); render();
+        if (kb) { const nb = [...document.querySelectorAll('#' + id + ' button')].find(x => x.dataset.v === String(v)); if (nb) nb.focus(); } };
       el.append(b);
     });
   }
@@ -1431,7 +1434,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
     $('e_cout').min = nx; $('e_cout').value = nx;
   });
   function fillForm(){ $('e_dest').value = lang === 'ar' ? dispName() : S.d; $('e_cin').value = S.cin; $('e_cout').value = S.cout; $('e_ad').value = S.adults; $('e_rm').value = S.rooms; $('e_kd').value = S.ages.length; renderAges(S.ages); $('e_cin').min = fmt(today); }
-  $('editBtn').onclick = () => { fillForm(); $('eform').classList.toggle('on'); };
+  $('editBtn').onclick = () => { fillForm(); const on = $('eform').classList.toggle('on'); $('editBtn').setAttribute('aria-expanded', String(on)); };
   $('e_dest').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('e_go').click(); } });
   $('e_go').onclick = () => {
     const v = clean($('e_dest').value); if (!v) return $('e_dest').focus();

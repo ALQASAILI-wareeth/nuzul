@@ -13,7 +13,7 @@ PUPPETEER=$PWD/tests/node_modules/puppeteer-core tests/run-all.sh    # every sui
 
 ## Automatic runs (GitHub Actions)
 
-`.github/workflows/tests.yml` runs the nine suites on every pull request to `main` or `dev`, on every push to `dev`, and on demand (Actions tab → tests → Run workflow). Each suite runs as its own job, `suite (<name>)`; the job named **`tests`** passes only when all nine pass, so `tests` is the one check to require before merging into `main`. The full output of each suite is printed in the job log and kept for 14 days as an artifact (`output-<suite>`). The workflow only reads the repository (`permissions: contents: read`); it does not build or deploy the site. `.github/` and `tests/` are not part of the published site.
+`.github/workflows/tests.yml` runs the eleven suites on every pull request to `main` or `dev`, on every push to `dev`, and on demand (Actions tab → tests → Run workflow). Each suite runs as its own job, `suite (<name>)`; the job named **`tests`** passes only when all nine pass, so `tests` is the one check to require before merging into `main`. The full output of each suite is printed in the job log and kept for 14 days as an artifact (`output-<suite>`). The workflow only reads the repository (`permissions: contents: read`); it does not build or deploy the site. `.github/` and `tests/` are not part of the published site.
 
 Or one suite at a time:
 
@@ -36,6 +36,7 @@ Optional: `CHROME=/path/to/chrome`, `OUT=results.txt`. Each script exits with co
 | `unicode.js` | 34 | Destination text cut at 80 characters next to emoji, flags, skin tones, combining marks and half characters: no script error, cards rendered, name ends on a whole character |
 | `storage.js` | 19 | Damaged or tampered saved data (last search, favourites, visit counter, language) on the home and results pages, and blocked or full storage |
 | `signature.js` | 112 | Signature design (2 Dec 2026 review): date shortcuts not cut, past days disabled, range and nights shown, draft kept, Back closes panels, rooms limited by adults with the reason shown, named child-age fields, ages 0 and 17 in the search link, missing-age message, bottom bar hidden under panels and clear of the page end, equal booking-site cards, filter note, children and ages sent to every site, dark mode (follows the device, switch remembered, damaged value ignored), luxury collection (local photos, credits, no prices, opens the hotel) |
+| `states.js` | 110 | Every state from the 4 Dec 2026 audit: screen-reader names, headings, landmarks and page language; keyboard walk with a visible focus ring that is never hidden behind the top or bottom bar; date, guests and hotel dialogs (focus moves in, stays in, arrows by day and week, Escape closes and returns focus); edit-search, filters and fold-out sections announce open/closed and on/off; the search error and unknown-destination message are announced; empty Favourites and My trips; reflow at 320px and 200% zoom; WCAG 1.4.12 text spacing; reveal-on-scroll with and without reduced motion; slow and failed network; light/dark × Arabic/English × phone/desktop |
 
 Requests to Wikipedia and Cloudflare are simulated or blocked, so results do not depend on the network. The scripts do not test a real phone, Safari, the real Wikipedia API, or a real booking.
 

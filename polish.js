@@ -102,7 +102,7 @@
     var wrap = b.querySelector('.wrap'); if (!wrap) return;
     b.dataset.fold = '1';
     var btn = D.createElement('button');
-    btn.type = 'button'; btn.className = 'nz-fold';
+    btn.type = 'button'; btn.className = 'nz-fold'; btn.setAttribute('aria-expanded', 'false');  // قارئ الشاشة يعرف إنها مسكّرة من البداية
     var h = D.getElementById('bzH');
     function label() { btn.innerHTML = '<span>' + (lang() === 'ar' ? 'حجز لشركة أو مجموعة؟ اكتب طلبك هنا' : 'Booking for a company or group? Write your request') + '</span><i></i>'; }
     label();
@@ -110,7 +110,7 @@
     wrap.insertBefore(btn, wrap.firstChild);
     b.classList.add('nz-folded');
     new MutationObserver(label).observe(R, { attributes: true, attributeFilter: ['lang'] });
-    if (location.hash === '#business') b.classList.add('open');
+    if (location.hash === '#business') { b.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); }
   }
 
   // ---------- 6) حركة هادئة ----------
