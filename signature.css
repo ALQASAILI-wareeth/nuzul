@@ -987,3 +987,8 @@ html.sgx:not([data-theme=dark]) .xt.on{background:var(--navy);border-color:var(-
 /* الجوالات الأضيق من 390 (آيفون SE و360): أربع وجهات بالصف بدل ثلاث، عشان الرئيسية كلها تدخل في شاشة وحدة */
 @media(min-width:360px) and (max-width:389px){html.sgx .nz-bqg{gap:10px 8px}html.sgx .nz-bqi{width:74px;padding:4px 4px 7px;border-radius:37px 37px 16px 16px}html.sgx .nz-bqi img{width:66px;height:68px;border-radius:33px 33px 12px 12px}html.sgx .nz-bqi b{font-size:12px}html.sgx .nz-bqsr{gap:10px}}
 @media(max-height:700px) and (max-width:899px){html.sgx body.sgx-home:not(.sgx-sv):not(.nz-pg) .nz-bq{padding-top:72px}html.sgx .nz-bq h1{font-size:36px;margin-bottom:12px}html.sgx .nz-bqs{margin-top:12px}}
+
+/* سطر حقوق أعلام Twemoji: يظهر بس لما المتصفح يستخدم خط الأعلام من الموقع (ويندوز). 5 ديسمبر 2026 */
+html:not(.nz-flagfont) .flagcred{display:none!important}
+/* روابط داخل أسطر الحقوق: نص عادي داخل الجملة مو زر (مثل سطر صورة الجسر القديم) */
+html.sgx footer .bgcred a{display:inline;padding:0;color:#fff;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
