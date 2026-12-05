@@ -25,7 +25,7 @@
       var src = "url(/fonts/twemoji-country-flags.woff2) format('woff2')",
         ur = 'U+1F1E6-1F1FF,U+1F3F4,U+E0062-E0063,U+E0065,U+E0067,U+E006C,U+E006E,U+E0073-E0074,U+E0077,U+E007F', css = '';
       // وجه لكل وزن معرّف لخطوط الموقع: المتصفح يجمع الوجوه اللي لها نفس الوزن ويختار منها حسب الحرف
-      [['NZ Sans', [400, 500, 700, 800]], ['Tajawal', [400, 500, 700, 800]], ['Playfair Display', [700]], ['NZ Amiri', [700]], ['Twemoji Country Flags', [400]]].forEach(function (f) {
+      [['Tajawal', [400, 500, 700, 800]], ['Playfair Display', [700]], ['NZ Amiri', [700]], ['Twemoji Country Flags', [400]]].forEach(function (f) {
         f[1].forEach(function (w) { css += "@font-face{font-family:'" + f[0] + "';font-style:normal;font-weight:" + w + ';src:' + src + ';unicode-range:' + ur + ';font-display:swap}'; });
       });
       var st = D.createElement('style'); st.id = 'nzFlagFont'; st.textContent = css; D.head.appendChild(st);
