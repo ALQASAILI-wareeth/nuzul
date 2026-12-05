@@ -91,7 +91,9 @@ const J = JSON.stringify;
     }
     return { n: seen.size, bad, hidden, covered, reached };
   }
-  for (const [label, u, o, max, needPrivacy] of [['home phone ar', '/', { lang: 'ar' }, 160, true], ['home desktop en', '/#en', { lang: 'en', w: 1366, h: 900 }, 160, true],
+  // صفحات (5 ديسمبر مساءً): الرئيسية شاشة وحدة بدون تذييل، والتذييل (ورابط الخصوصية) في «المزيد» وصفحات الأقسام
+  for (const [label, u, o, max, needPrivacy] of [['home phone ar', '/', { lang: 'ar' }, 160, false], ['home desktop en', '/#en', { lang: 'en', w: 1366, h: 900 }, 160, false],
+      ['more phone ar', '/?p=m#more', { lang: 'ar' }, 120, true], ['more desktop en', '/?p=m#more', { lang: 'en', w: 1366, h: 900 }, 120, true],
       ['results phone ar', RES, { lang: 'ar' }, 120, false], ['results desktop ar', RES, { lang: 'ar', w: 1366, h: 900 }, 120, false], ['trip guide phone ar', GUIDE, { lang: 'ar' }, 40, true]]) {
     for (const theme of ['light', 'dark']) {
       const pg = await page(Object.assign({ theme }, o)); await go(pg, u, 900);
@@ -179,10 +181,12 @@ const J = JSON.stringify;
     const a0 = await st(); await pg.focus('#pmh'); await pg.keyboard.press('Enter'); await sleep(300); const a1 = await st(); await pg.keyboard.press('Enter'); await sleep(300); const a2 = await st();
     ok('collapsible | "around the hotel": says open/closed, its links are reachable only while open', a0.x === 'false' && a0.hid && a0.tab === 0 && a1.x === 'true' && !a1.hid && a1.tab > 0 && a2.x === 'false' && a2.hid && a2.tab === 0, J([a0, a1, a2]));
     await close(pg); }
-  { const pg = await page({ lang: 'ar' }); await go(pg, '/', 900);
+  // صفحات (5 ديسمبر مساءً): طلب الشركات وحقوق الصور صاروا في صفحاتهم (#business مفتوح من البداية، و#luxury)
+  { const pg = await page({ lang: 'ar' }); await go(pg, '/?p=b#business', 900);
     const fold = await pg.evaluate(() => { const f = document.querySelector('#business .nz-fold'); if (!f) return null; f.scrollIntoView({ block: 'center' }); f.focus(); return f.getAttribute('aria-expanded'); });
     await pg.keyboard.press('Enter'); await sleep(300);
     const fold1 = await pg.evaluate(() => { const f = document.querySelector('#business .nz-fold'); return f && f.getAttribute('aria-expanded'); });
+    await go(pg, '/?p=l#luxury', 900);
     const det = await pg.evaluate(() => { const s = document.getElementById('lxCredH'); if (!s) return null; s.scrollIntoView({ block: 'center' }); s.focus(); return s.parentElement.open; });
     await pg.keyboard.press('Enter'); await sleep(200);
     const det1 = await pg.evaluate(() => document.getElementById('lxCredH').parentElement.open);

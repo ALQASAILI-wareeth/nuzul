@@ -16,7 +16,7 @@
       agesMiss: function (names) { return 'اختر ' + names.join(' و') + '.'; }, less: function (w) { return 'أقل ' + w; }, more: function (w) { return 'زيادة ' + w; },
       n: function (k) { return k === 1 ? 'ليلة' : k === 2 ? 'ليلتان' : k <= 10 ? k + ' ليالٍ' : k + ' ليلة'; },
       g: function (a, c, r) { return (a === 1 ? 'بالغ' : a === 2 ? 'بالغان' : a + ' بالغين') + (c ? ' · ' + (c === 1 ? 'طفل' : c === 2 ? 'طفلان' : c + ' أطفال') : '') + ' · ' + (r === 1 ? 'غرفة' : r === 2 ? 'غرفتان' : r + ' غرف'); },
-      nav: ['الرئيسية', 'بحث', 'المفضلة', 'رحلاتي'], navL: 'التنقل', noTrips: 'ما عندك رحلات محفوظة بعد. ابحث عن وجهة واضغط ♥ على الفندق اللي يعجبك، وبيظهر هنا آخر بحث ومفضلتك.' },
+      nav: ['الرئيسية', 'بحث', 'المفضلة', 'رحلاتي', 'المزيد'], navL: 'التنقل', pgMore: 'المزيد', pgMoreL: 'أقسام نُزُل', pgBack: 'رجوع إلى المزيد', noTrips: 'ما عندك رحلات محفوظة بعد. ابحث عن وجهة واضغط ♥ على الفندق اللي يعجبك، وبيظهر هنا آخر بحث ومفضلتك.' },
     en: { dates: 'Dates', pick: 'Choose dates', guests: 'Guests and rooms', cin: 'Check-in', cout: 'Check-out', done: 'Done', clear: 'Clear', close: 'Close',
       prev: 'Previous month', next: 'Next month', tonight: 'Tonight', tomorrow: 'Tomorrow night', wknd: 'This weekend', nwknd: 'Next weekend',
       hintNone: 'If you do not choose dates, we search from tomorrow for 3 nights.', hintStart: 'Choose your check-out date.', past: 'past date',
@@ -26,7 +26,7 @@
       agesMiss: function (names) { return 'Choose ' + names.join(', ') + '.'; }, less: function (w) { return 'Fewer ' + w.toLowerCase(); }, more: function (w) { return 'More ' + w.toLowerCase(); },
       n: function (k) { return k + (k === 1 ? ' night' : ' nights'); },
       g: function (a, c, r) { return a + (a === 1 ? ' adult' : ' adults') + (c ? ' · ' + c + (c === 1 ? ' child' : ' children') : '') + ' · ' + r + (r === 1 ? ' room' : ' rooms'); },
-      nav: ['Home', 'Search', 'Favourites', 'My trips'], navL: 'Navigation', noTrips: 'No saved trips yet. Search for a destination and tap ♥ on a hotel you like; your last search and favourites will show here.' }
+      nav: ['Home', 'Search', 'Favourites', 'My trips', 'More'], navL: 'Navigation', pgMore: 'More', pgMoreL: 'Nuzul sections', pgBack: 'Back to More', noTrips: 'No saved trips yet. Search for a destination and tap ♥ on a hotel you like; your last search and favourites will show here.' }
   };
   function t(k) { return TX[ar() ? 'ar' : 'en'][k]; }
   var IC = {
@@ -41,6 +41,14 @@
     search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.200-4.200"/></svg>',
     tag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 12.300V4.500a1 1 0 011-1h7.800l8.200 8.200a1.500 1.500 0 010 2.100l-6.700 6.700a1.500 1.500 0 01-2.100 0z"/><circle cx="8" cy="8" r="1.500"/></svg>',
     bag: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7.500" width="16" height="12.500" rx="2.500"/><path d="M9 7.500V5.500a1.500 1.500 0 011.500-1.500h3a1.500 1.500 0 011.500 1.500v2M4 12.500h16"/></svg>',
+    // صفحات (5 ديسمبر مساءً): «المزيد» وأيقونات أقسامه
+    grid: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>',
+    gem: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11l3.5 5-9 11-9-11z"/><path d="M3 9h18M9.5 4 8 9l4 11 4-11-1.5-5"/></svg>',
+    globe: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.1-3.6-8.5s1.2-6.2 3.6-8.5z"/></svg>',
+    bed: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.5v-12M3 14.5h18v4M21 14.5V12a3 3 0 00-3-3h-7v5.5"/><circle cx="7" cy="11.5" r="1.8"/></svg>',
+    plane: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 10.5 14.5M21 4l-6.5 17-4-6.5-6.5-4z"/></svg>',
+    brief: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7" width="17" height="12.5" rx="2.2"/><path d="M9 7V5.5A1.5 1.5 0 0110.5 4h3A1.5 1.5 0 0115 5.5V7M3.5 12.5h17M11 12.5v1.5h2v-1.5"/></svg>',
+    help: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.3a2.5 2.5 0 014.8.9c0 1.7-2.4 2.2-2.4 3.8M12 16.8v.2"/></svg>',
     heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500s-7.500-4.600-9.200-9.400C1.600 7.600 3.900 4.500 7.200 4.500c2 0 3.600 1.100 4.800 2.800 1.200-1.700 2.800-2.800 4.800-2.800 3.300 0 5.600 3.100 4.400 6.600-1.700 4.800-9.200 9.400-9.200 9.400z"/></svg>'
   };
   // اهتزاز خفيف عند اللمس إذا الجهاز يدعمه (أندرويد غالباً؛ سفاري الآيفون ما يدعمه)، ويتوقف مع «تقليل الحركة»
@@ -459,55 +467,104 @@
   }
 
   // ---------- الرئيسية الجديدة (5 ديسمبر، اعتماد المالك): أول شاشة «باقتك لهذا الموسم»، وشريط الحجز في صفحة «بحث» ----------
-  // الصفحة نفسها بوضعين: بدون #search = الرئيسية (الصورة + وجهات الموسم + باقي الأقسام تحت)، و#search = صفحة البحث.
-  // الروابط القديمة #sform تفتح صفحة البحث بعد. والرابط لقسم ثاني (#destinations مثلاً) يرجع للرئيسية وينزل له
+  // صفحات (5 ديسمبر مساءً، طلب المالك): الرئيسية شاشة وحدة، وكل زر يفتح صفحته. الصفحة نفسها بعدة أوضاع حسب الرابط:
+  // بدون رابط = الرئيسية (باقتك لهذا الموسم بس)، #search = البحث (والروابط القديمة #sform)، #more = «المزيد»،
+  // واسم أي قسم (#luxury #destinations #deals #types #extras #business #how) = صفحة القسم بنفس محتواه ووظائفه
+  var PAGES = ['more', 'luxury', 'destinations', 'deals', 'types', 'extras', 'business', 'how'];
+  var SECS = [['luxury', 'gem'], ['destinations', 'globe'], ['deals', 'tag'], ['types', 'bed'], ['extras', 'plane'], ['business', 'brief'], ['how', 'help']];
+  var curPg = null, prevPg = null, moreSec = null;
+  function pageOf(h) { var k = String(h || '').replace(/^#/, ''); if (PAGES.indexOf(k) < 0) return ''; return k === 'more' || $(k) ? k : ''; }
+  function secTitle(id) { var el = $(id); if (!el) return ''; var h = id === 'business' ? $('bzH') : el.querySelector('h2'); return h ? h.textContent.replace(/\s+/g, ' ').trim() : ''; }
+  function moreEl() {
+    if (moreSec) return moreSec;
+    var main = $('main'); if (!main) return null;
+    moreSec = D.createElement('section'); moreSec.id = 'more'; moreSec.className = 'nz-more'; moreSec.setAttribute('aria-labelledby', 'nzMoreH');
+    moreSec.innerHTML = '<div class="wrap"><h2 id="nzMoreH" tabindex="-1"></h2><nav class="nz-ml" id="nzMoreL"></nav></div>';
+    var sn = $('season'); if (sn && sn.parentNode === main) main.insertBefore(moreSec, sn.nextSibling); else main.appendChild(moreSec);
+    paintMore();
+    return moreSec;
+  }
+  function paintMore() {
+    if (!moreSec) return;
+    $('nzMoreH').textContent = t('pgMore');
+    var l = $('nzMoreL'); l.setAttribute('aria-label', t('pgMoreL'));
+    l.innerHTML = SECS.filter(function (x) { return $(x[0]); }).map(function (x) { return '<a class="nz-mi" href="#' + x[0] + '"><span class="ic">' + IC[x[1]] + '</span><b></b>' + IC.chev + '</a>'; }).join('');
+    [].forEach.call(l.querySelectorAll('a'), function (a) { a.querySelector('b').textContent = secTitle(a.getAttribute('href').slice(1)); });
+  }
+  function paintBack(a) { a.querySelector('span').textContent = t('pgMore'); a.setAttribute('aria-label', t('pgBack')); }
+  // «‹ المزيد» أول صفحة القسم: لو جينا من «المزيد» نرجع خطوة (مثل زر الرجوع)، وإلا نفتح «المزيد»
+  function backLink(sec) {
+    var w = sec.querySelector('.wrap') || sec, a = sec.querySelector('.nz-pgb');
+    if (!a) { a = D.createElement('a'); a.className = 'nz-pgb'; a.href = '#more'; a.innerHTML = IC.chev + '<span></span>'; a.addEventListener('click', function (e) { if (prevPg === 'more') { e.preventDefault(); history.back(); } }); }
+    if (w.firstChild !== a) w.insertBefore(a, w.firstChild);
+    paintBack(a);
+  }
+  function hdrPaint(now) {
+    [].forEach.call(D.querySelectorAll('header nav a[href^="#"]'), function (a) { if (a.getAttribute('href').slice(1) === now) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  }
   function homeMode() {
     if (!D.body.classList.contains('sgx-home')) return;
-    var h = location.hash, s = h === '#search' || h === '#sform';
-    var was = D.body.classList.contains('sgx-sv');
+    var h = location.hash, s = h === '#search' || h === '#sform', pg = s ? '' : pageOf(h), now = s ? 'search' : (pg || 'home');
     D.body.classList.toggle('sgx-sv', s);
+    D.body.classList.toggle('nz-pg', !!pg);
+    var on = pg ? (pg === 'more' ? moreEl() : $(pg)) : null;
+    [].forEach.call(D.querySelectorAll('#main > .nz-on'), function (e) { if (e !== on) e.classList.remove('nz-on'); });
+    if (on) {
+      on.classList.add('nz-on');
+      // القسم يظهر فوراً كصفحة: بدون حركة الدخول (translateY) اللي تحرّك الصفحة
+      if (on.classList.contains('nz-rv') && !on.classList.contains('nz-in')) { on.style.transition = 'none'; on.classList.add('nz-in'); void on.offsetHeight; on.style.transition = ''; }
+      if (pg !== 'more') backLink(on);
+      // صفحة الشركات: الطلب مفتوح من البداية
+      if (pg === 'business' && on.classList.contains('nz-folded') && !on.classList.contains('open')) { on.classList.add('open'); var fb = on.querySelector('.nz-fold'); if (fb) fb.setAttribute('aria-expanded', 'true'); }
+    }
     if (navEl) navPaint();
-    if (was !== s) {
-      var x = s ? $('dest') : null;
-      // القسم اللي نوصله برابط يظهر فوراً بدون حركة الدخول (translateY)، عشان النزول يوقف على بدايته الحقيقية
-      if (!s && h.length > 1 && h !== '#top' && h !== '#fav' && h !== '#trips') { var el = D.getElementById(h.slice(1)); if (el) setTimeout(function () {
-        if (el.classList.contains('nz-rv') && !el.classList.contains('nz-in')) { el.style.transition = 'none'; el.classList.add('nz-in'); void el.offsetHeight; el.style.transition = ''; }
-        el.scrollIntoView();
-      }, 0); }
-      else window.scrollTo(0, 0);
-      if (x && !('ontouchstart' in window)) setTimeout(function () { x.focus({ preventScroll: true }); }, 60);
+    hdrPaint(now);
+    if (curPg !== now) {
+      if (curPg !== null) {
+        window.scrollTo(0, 0);
+        var x = s ? $('dest') : (on ? (pg === 'more' ? $('nzMoreH') : (pg === 'business' ? $('bzH') : on.querySelector('h2'))) : null);
+        if (x && !s && !x.hasAttribute('tabindex')) x.setAttribute('tabindex', '-1');
+        if (x && !(s && 'ontouchstart' in window)) setTimeout(function () { x.focus({ preventScroll: true }); }, 60);
+      } else if (pg) {
+        // فتح الصفحة من رابط مباشر: نبدأ من فوق (المتصفح يكون نزل لمكان القسم القديم)
+        window.scrollTo(0, 0); setTimeout(function () { if (pageOf(location.hash)) window.scrollTo(0, 0); }, 0);
+      }
+      prevPg = curPg; curPg = now;
     }
   }
   // ---------- شريط التنقل السفلي (جوال وتابلت): الرئيسية، بحث، المفضلة، رحلاتي ----------
   var navEl = null, navHome = false;
   function navPaint() {
     if (!navEl) return;
-    var n = t('nav'), cur = vKind || (navHome ? (D.body.classList.contains('sgx-sv') ? 'search' : 'home') : 'search');
+    var n = t('nav'), cur = vKind || (navHome ? (D.body.classList.contains('sgx-sv') ? 'search' : (D.body.classList.contains('nz-pg') ? 'more' : 'home')) : 'search');
     navEl.setAttribute('aria-label', t('navL'));
     var item = function (k, href, ic, label) { return '<a href="' + href + '" data-n="' + k + '"' + (cur === k ? ' aria-current="page"' : '') + '>' + ic + '<span>' + label + '</span></a>'; };
-    navEl.innerHTML = item('home', '/', IC.home, n[0]) + item('search', navHome ? '#search' : '#top', IC.search, n[1]) + item('fav', '#fav', IC.heart, n[2]) + item('trips', '#trips', IC.bag, n[3]);
+    navEl.innerHTML = item('home', '/', IC.home, n[0]) + item('search', navHome ? '#search' : '#top', IC.search, n[1]) + item('fav', '#fav', IC.heart, n[2]) + item('trips', '#trips', IC.bag, n[3]) + item('more', navHome ? '#more' : '/#more', IC.grid, n[4]);
   }
   function bottomNav(home) {
     navHome = home;
     navEl = D.createElement('nav'); navEl.className = 'sgx-bnav'; navEl.id = 'sgxNav';
     navPaint(); D.body.appendChild(navEl); D.body.classList.add('sgx-hasnav');
+    // طول الشريط السفلي: صورة الرئيسية تنتهي فوقه بالضبط
+    var nh = function () { H.style.setProperty('--nz-navh', Math.round(navEl.getBoundingClientRect().height) + 'px'); }; nh(); window.addEventListener('resize', nh);
     var lb = $('langBtn'); if (lb) lb.addEventListener('click', function () { setTimeout(function () { navPaint(); if (vKind) paintView(); }, 0); });
     // لوحة الفندق في النتائج صارت صفحة كاملة: نخفي الشريط وهي مفتوحة
     var sh = $('sh'); if (sh && 'MutationObserver' in window) new MutationObserver(function () { D.body.classList.toggle('sgx-sheet', !sh.hidden); }).observe(sh, { attributes: true, attributeFilter: ['hidden'] });
     navEl.addEventListener('click', function (e) {
       var a = e.target.closest('a'); if (!a) return; var k = a.getAttribute('data-n'); buzz();
       if (k === 'fav' || k === 'trips') { e.preventDefault(); openView(k); return; }
-      if (vKind) { if (k === 'home' && !home) return; e.preventDefault(); closeView(); setTimeout(function () { go(k); }, 80); return; }
-      if (k === 'home' && !home) return;
+      if (vKind) { if ((k === 'home' || k === 'more') && !home) return; e.preventDefault(); closeView(); setTimeout(function () { go(k); }, 80); return; }
+      if ((k === 'home' || k === 'more') && !home) return;
       e.preventDefault(); go(k);
     });
     function go(k) {
       if (k === 'home') {
         if (!home) { location.href = '/'; return; }
         // من صفحة البحث نرجع للرئيسية (بدون #search)
-        if (D.body.classList.contains('sgx-sv')) { history.pushState(null, '', location.pathname + location.search); homeMode(); }
+        if (D.body.classList.contains('sgx-sv') || D.body.classList.contains('nz-pg')) { history.pushState(null, '', location.pathname + location.search); homeMode(); }
         window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' }); return;
       }
+      if (k === 'more') { if (location.hash !== '#more') location.hash = 'more'; else { homeMode(); window.scrollTo(0, 0); } return; }
       if (k === 'search') {
         // الرئيسية الجديدة: شريط الحجز في صفحته (#search)، ونركّز على خانة الوجهة
         if (home) { if (location.hash !== '#search') location.hash = 'search'; else homeMode(); window.scrollTo(0, 0); setTimeout(function () { var d = $('dest'); if (d) d.focus({ preventScroll: true }); }, 350); }
@@ -604,8 +661,9 @@
     if (getComputedStyle(H).getPropertyValue('--nz-appbg').trim() !== '1' || reduced()) return;
     if (window.CSS && CSS.supports && CSS.supports('animation-timeline', 'scroll()')) return;
     H.classList.add('nz-panjs');
-    var raf = 0, upd = function () {
-      raf = 0; var max = H.scrollHeight - window.innerHeight, p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    var raf = 0, vhMax = 0, upd = function () {
+      // نفس قاعدة CSS: الصورة تمر كاملة خلال أول أربع شاشات من النزول، مهما طالت الصفحة (ما تقفز لما يكبر المحتوى)
+      raf = 0; vhMax = Math.max(vhMax, window.innerHeight); var p = Math.min(1, Math.max(0, window.scrollY / (4 * vhMax)));
       H.style.setProperty('--nz-pan', p.toFixed(4));
     }, q = function () { if (!raf) raf = requestAnimationFrame(upd); };
     window.addEventListener('scroll', q, { passive: true }); window.addEventListener('resize', q); window.addEventListener('load', q);
@@ -623,7 +681,13 @@
   function start() {
     H.classList.add('sgx');
     theme(); luxury(); pan(); gold();
-    if (D.body.classList.contains('sgx-home')) { homeMode(); window.addEventListener('hashchange', homeMode); }
+    if (D.body.classList.contains('sgx-home')) {
+      homeMode(); window.addEventListener('hashchange', homeMode);
+      // فتح صفحة قسم من رابط مباشر: المتصفح ينزل لمكان القسم بعد التحميل، فنرجع لأول الصفحة
+      window.addEventListener('load', function () { homeMode(); if (pageOf(location.hash)) { window.scrollTo(0, 0); requestAnimationFrame(function () { window.scrollTo(0, 0); }); } });
+      // تغيير اللغة: أسماء الأقسام في «المزيد» وزر الرجوع (بعد ما تتحدث عناوين الأقسام نفسها)
+      new MutationObserver(function () { setTimeout(function () { paintMore(); [].forEach.call(D.querySelectorAll('.nz-pgb'), paintBack); }, 0); }).observe(H, { attributes: true, attributeFilter: ['lang'] });
+    }
     if (D.body.classList.contains('sgx-home')) {
       eyebrow();
       var lb0 = $('langBtn'); if (lb0) lb0.addEventListener('click', function () { setTimeout(eyebrow, 0); });
@@ -634,10 +698,7 @@
     if ($('sform')) {
       Form({ id: 'sgxH', cin: 'cin', cout: 'cout', ad: 'adults', kd: 'kids', rm: 'rooms', agesF: 'agesF', ages: 'ages', go: 'go', dest: 'dest', wrap: '.f' });
       bottomNav(true);
-      var hs = function () {
-        if (location.hash === '#deals') { var dl = $('deals'); if (dl) setTimeout(function () { dl.scrollIntoView(); }, 300); }
-      };
-      hs(); window.addEventListener('hashchange', hs);
+      // #deals صار صفحة بنفسه (homeMode)، فما يحتاج نزول له
     } else if ($('eform')) {
       Form({ id: 'sgxR', cin: 'e_cin', cout: 'e_cout', ad: 'e_ad', kd: 'e_kd', rm: 'e_rm', agesF: 'e_agesF', ages: 'e_ages', go: 'e_go', wrap: 'div', pickedByDefault: true,
         onOpen: function (cb) { var b = $('editBtn'); if (b) b.addEventListener('click', function () { setTimeout(cb, 0); }); } });

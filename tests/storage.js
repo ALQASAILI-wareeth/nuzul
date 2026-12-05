@@ -168,7 +168,8 @@ const HOTEL2 = { id: 'dubai|atlantis the palm', city: 'dubai', d: 'Dubai', cityA
     const h = await pg.evaluate(() => JSON.parse(localStorage.getItem('nuzul_history') || '[]'));
     ok('trip history: every opened hotel saved, newest first, same hotel and date kept once', h.length === 5 && /london/i.test(h[0].d) && /paris/i.test(h[4].d) && h[0].go === true && h[0].site === 'Expedia' && h.filter(x => x.go).length === 2 && h.every(x => realDate(x.ci) && realDate(x.co) && x.n),
       h.map(x => x.d + (x.go ? '*' : '')).join(','));
-    await pg.goto(B + '/', { waitUntil: 'networkidle2' }); await sleep(400);
+    // «كمّل من وين وقفت» ورحلاتي السابقة صارت تحت شريط البحث في صفحة «بحث» (الرئيسية شاشة وحدة من 5 ديسمبر مساءً)
+    await pg.goto(B + '/?p=s#search', { waitUntil: 'networkidle2' }); await sleep(400);
     const v = await pg.evaluate(() => ({ t: (document.getElementById('nzhist') || {}).textContent || '', cards: document.querySelectorAll('#nzkeep [data-hrm]').length, went: document.querySelectorAll('#nzkeep small.went').length,
       first: (document.querySelector('#nzkeep [data-hrm]') || { closest: () => null }).closest('.hr').querySelector('.tx span').textContent,
       links: [...document.querySelectorAll('#nzkeep [data-hrm]')].map(b => b.closest('.hr').querySelector('a.go').getAttribute('href')) }));

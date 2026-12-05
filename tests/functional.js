@@ -98,8 +98,8 @@ for(const mode of ['lead','flag','gal','none','fail','bad','brokenimg','slow']){
  const hc=await pg.evaluate(()=>({wa:document.querySelectorAll('a[href*="wa.me"]').length,fab:!!document.querySelector('.wa-fab'),mail:document.querySelectorAll('footer a[href^="mailto:info@nuzultravel.com"]').length}));
  ok('home: contact is email, no WhatsApp chat link or floating button',hc.wa===0&&!hc.fab&&hc.mail>=1,JSON.stringify(hc));
  ok('home: no JS errors, no missing files',pg._errs.length===0&&pg._404.length===0,pg._errs.join('|')+pg._404.join(','));await pg.close();}
-// D) pull to refresh
-for(const u of ['/','/results.html?d=Dubai']){const pg=await page('lead');await pg.goto(B+u,{waitUntil:'networkidle2'});await sleep(700);
+// D) pull to refresh (الرئيسية صارت شاشة وحدة بدون نزول من 5 ديسمبر مساءً، فحالة «نازل تحت» نختبرها في صفحة قسم من نفس الصفحة)
+for(const u of ['/#destinations','/results.html?d=Dubai']){const pg=await page('lead');await pg.goto(B+u,{waitUntil:'networkidle2'});await sleep(700);
  let nav=0;pg.on('framenavigated',f=>{if(f===pg.mainFrame())nav++});
  const cdp=await pg.createCDPSession();const drag=async(y0,y1)=>{await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:200,y:y0}]});for(let y=y0;y<=y1;y+=20){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:200,y}]});await sleep(12);}await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});};
  await pg.evaluate(()=>window.scrollTo(0,600));await sleep(200);await drag(300,640);await sleep(900);ok('pull-refresh '+u+': no reload when scrolled down',nav===0,String(nav));
