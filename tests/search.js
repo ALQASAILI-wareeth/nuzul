@@ -41,6 +41,7 @@ const CASES = [
   }
   // home list and shared index must list the same 48 cities
   await pg.goto(BASE + '/', {waitUntil: 'domcontentloaded'});
+  await pg.evaluate(() => { location.hash = 'search'; }); await new Promise(r => setTimeout(r, 400));  // شريط الحجز في صفحة «بحث» (5 ديسمبر)
   const same = await pg.evaluate(() => { const a = [...document.querySelectorAll('#cities option')].map(o => o.value).sort().join('|'); const b = NZ_SEARCH.RAW.map(r => r[0]).sort().join('|'); return a === b && NZ_SEARCH.RAW.length; });
   if (same === 48) pass++; else fails.push('home city list and search index differ: ' + same);
   // suggestions + Enter key

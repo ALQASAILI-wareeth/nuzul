@@ -107,6 +107,7 @@ const J = JSON.stringify;
   async function trap(pg, sel, n = 30) { let leaks = 0; for (let i = 0; i < n; i++) { await pg.keyboard.press('Tab'); await sleep(15); if (!(await inPanel(pg, sel))) leaks++; } for (let i = 0; i < 8; i++) { await pg.keyboard.down('Shift'); await pg.keyboard.press('Tab'); await pg.keyboard.up('Shift'); await sleep(15); if (!(await inPanel(pg, sel))) leaks++; } return leaks; }
   for (const lang of ['ar', 'en']) {
     const pg = await page({ lang }); await go(pg, lang === 'en' ? '/#en' : '/', 900);
+    await pg.evaluate(() => { location.hash = 'search'; }); await sleep(400);  // شريط الحجز في صفحة «بحث»
     // التواريخ
     await pg.focus('#sgxHD'); await pg.keyboard.press('Enter'); await sleep(400);
     const dlg = await pg.evaluate(() => { const p = document.querySelector('.sgx-panel'); return p && !p.hidden ? { role: p.getAttribute('role'), modal: p.getAttribute('aria-modal'), name: p.getAttribute('aria-label') || (p.getAttribute('aria-labelledby') && (document.getElementById(p.getAttribute('aria-labelledby')) || {}).textContent) || '' } : null; });
@@ -191,6 +192,7 @@ const J = JSON.stringify;
   // ---------- 4) الرسائل: خطأ البحث يُقرأ لقارئ الشاشة ويرتبط بالحقل (WCAG 3.3.1 و 4.1.3) ----------
   for (const lang of ['ar', 'en']) {
     const pg = await page({ lang }); await go(pg, lang === 'en' ? '/#en' : '/', 900);
+    await pg.evaluate(() => { location.hash = 'search'; }); await sleep(400);  // شريط الحجز في صفحة «بحث»
     await pg.evaluate(() => document.getElementById('go').click()); await sleep(300);
     const er = await pg.evaluate(() => { const e = document.getElementById('err'), d = document.getElementById('dest'), s = getComputedStyle(e);
       return { text: e.textContent.trim(), shown: s.display !== 'none' && e.getBoundingClientRect().height > 0, live: e.getAttribute('role') === 'alert' || /polite|assertive/.test(e.getAttribute('aria-live') || ''),

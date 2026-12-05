@@ -786,7 +786,7 @@ html.sgx footer,html[data-theme=dark].sgx footer{background:rgba(9,22,42,.4);bor
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){html.sgx footer{-webkit-backdrop-filter:saturate(140%) blur(8px);backdrop-filter:saturate(140%) blur(8px)}}
 html.sgx footer .fl a{background:rgba(9,22,42,.68);border:1px solid rgba(255,255,255,.16)}
 html.sgx footer .fl a:active{background:rgba(9,22,42,.82)}
-html.sgx footer .nz-more{text-shadow:inherit}
+html.sgx footer .nz-more,html.sgx section.nz-bq button{text-shadow:inherit}
 /* «حقوق الصور» في تذييل النتائج: بدون شفافية (كانت تخفف النص وهالته)، والسهم رمز بنفس الهالة بدل سهم المتصفح */
 html.sgx footer .creds :is(summary,ul,p){opacity:1}
 html.sgx footer .creds summary{list-style:none}
@@ -801,7 +801,7 @@ html.sgx main > a.back,html.sgx main.wrap > a.back{color:#F5E6C4}
 /* وحولها هالة كحلية على الحروف نفسها (مثل أسماء الأماكن في الخرائط)، بدون صناديق: حافة كثيفة ملاصقة للحرف (بكسل تقريباً)
    ثم توهّج ناعم يذوب. في السماء الداكنة ما تبان، وإذا مر ورا النص جزء فاتح (غيمة، غروب، أضواء) الحافة هي اللي تفصله عنه.
    مقاسة على أسوأ حالة: الصورة كلها بيضاء، والتباين بين الحرف وأفتح بكسل ملاصق له */
-html.sgx :is(body.sgx-home .hero .wrap > :is(h1,p:not(.sgx-eyebrow)),.wrap.search > p.trust,main section > .wrap > :is(h2,p.sub),details.lx-cred,#nzkeep > :is(h2,h3,p.hn),section.cmp > :is(h2,p.note,p.mnote),section.hs > :is(h2,p.sub,p.hnote),main > a.back,section.top > .wrap > :is(h1,p),footer > .wrap),html.sgx :is(body.sgx-home .hero .wrap > :is(h1,p:not(.sgx-eyebrow)),.wrap.search > p.trust,main section > .wrap > :is(h2,p.sub),details.lx-cred,#nzkeep > :is(h2,h3,p.hn),section.cmp > :is(h2,p.note,p.mnote),section.hs > :is(h2,p.sub,p.hnote),main > a.back,section.top > .wrap > :is(h1,p),footer > .wrap) :is(span,b,a,summary){text-shadow:0 0 .6px rgba(6,16,34,.95),0 0 .6px rgba(6,16,34,.95),.75px 0 .4px rgba(6,16,34,.95),-.75px 0 .4px rgba(6,16,34,.95),0px .75px .4px rgba(6,16,34,.95),0px -.75px .4px rgba(6,16,34,.95),.55px .55px .4px rgba(6,16,34,.95),-.55px -.55px .4px rgba(6,16,34,.95),.55px -.55px .4px rgba(6,16,34,.95),-.55px .55px .4px rgba(6,16,34,.95),1.25px 0 .5px rgba(6,16,34,.95),-1.25px 0 .5px rgba(6,16,34,.95),0px 1.25px .5px rgba(6,16,34,.95),0px -1.25px .5px rgba(6,16,34,.95),0 0 2px rgba(6,16,34,.9),0 0 12px rgba(6,16,34,.5)}
+html.sgx :is(body.sgx-home .hero .wrap > :is(h1,p:not(.sgx-eyebrow)),.wrap.search > p.trust,main section > .wrap > :is(h2,p.sub),details.lx-cred,#nzkeep > :is(h2,h3,p.hn),section.cmp > :is(h2,p.note,p.mnote),section.hs > :is(h2,p.sub,p.hnote),main > a.back,section.top > .wrap > :is(h1,p),footer > .wrap,section.nz-bq,header nav a.sgx-hs,body.sgx-home .wrap.search #go),html.sgx :is(body.sgx-home .hero .wrap > :is(h1,p:not(.sgx-eyebrow)),.wrap.search > p.trust,main section > .wrap > :is(h2,p.sub),details.lx-cred,#nzkeep > :is(h2,h3,p.hn),section.cmp > :is(h2,p.note,p.mnote),section.hs > :is(h2,p.sub,p.hnote),main > a.back,section.top > .wrap > :is(h1,p),footer > .wrap,section.nz-bq,header nav a.sgx-hs,body.sgx-home .wrap.search #go) :is(span,b,a,summary){text-shadow:0 0 .6px rgba(6,16,34,.95),0 0 .6px rgba(6,16,34,.95),.75px 0 .4px rgba(6,16,34,.95),-.75px 0 .4px rgba(6,16,34,.95),0px .75px .4px rgba(6,16,34,.95),0px -.75px .4px rgba(6,16,34,.95),.55px .55px .4px rgba(6,16,34,.95),-.55px -.55px .4px rgba(6,16,34,.95),.55px -.55px .4px rgba(6,16,34,.95),-.55px .55px .4px rgba(6,16,34,.95),1.25px 0 .5px rgba(6,16,34,.95),-1.25px 0 .5px rgba(6,16,34,.95),0px 1.25px .5px rgba(6,16,34,.95),0px -1.25px .5px rgba(6,16,34,.95),0 0 2px rgba(6,16,34,.9)}
 /* مربع البحث في الواجهة: زجاج كحلي أكثف (كان شفاف جداً، والصورة صارت واضحة)، عشان كل نص فيه يظل 4.5:1 حتى لو مر وراه أبيض */
 html.sgx body.sgx-home .wrap.search .sbox{background:linear-gradient(180deg,rgba(10,24,46,.66),rgba(9,22,42,.72));border-color:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}
 html.sgx body.sgx-home .wrap.search :is(.sgx-field,.f.dest){background:rgba(8,18,36,.34);border-color:rgba(255,255,255,.2)}
@@ -855,3 +855,63 @@ html.sgx body.sgx-home .nz-badges span,html[data-theme=dark].sgx body.sgx-home .
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){html.sgx body.sgx-home .nz-badges span{-webkit-backdrop-filter:saturate(140%) blur(12px);backdrop-filter:saturate(140%) blur(12px)}}
 html.sgx body.sgx-home .nz-badges .nzi{color:#F1DFB4;stroke:url(#nzGoldL) #F1DFB4}
 @media (prefers-contrast:more),(forced-colors:active){html.sgx :is(.type .ic.nzic,.xt .ic.nzic,.sgx-vi,.step .n)::after{display:none}html.sgx :is(.type .ic.nzic,.xt .ic.nzic,.sgx-vi) svg,html.sgx .sgx-home .why .nz-ck{stroke:currentColor}}
+/* ===== الرئيسية الجديدة (5 ديسمبر 2026، اعتماد المالك «التصوّر ٢») =====
+   أول شاشة: الصورة كاملة، وعليها «باقتك لهذا الموسم» بخط أميري، ووجهات الموسم أيقونات زجاج شفاف على شكل قوس (صورة المدينة واسمها واضحين)،
+   وتحتها «أضف لرحلتك» بأيقونات زجاج صغيرة. شريط الحجز صار في صفحة «بحث» (#search) بعنوان «اختر حجزك»، وزره زجاج شفاف والكتابة واضحة،
+   والشارات فوق بعض. باقي الأقسام كما هي تحت أول شاشة، ما انحذف شي. للتراجع: احذف هذا القسم كامل */
+@font-face{font-family:'NZ Amiri';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/amiri-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+200C-200F}
+html.sgx body.sgx-home:not(.sgx-sv) #main > :is(.hero,.wrap.search){display:none}
+html.sgx body.sgx-home.sgx-sv #main > section{display:none}
+html.sgx body.sgx-home.sgx-sv #main{min-height:100vh;min-height:100svh}
+html.sgx .nz-bq{display:flex;flex-direction:column;align-items:center;min-height:100vh;min-height:100svh;padding:clamp(160px,33svh,300px) 16px calc(110px + env(safe-area-inset-bottom));text-align:center}
+html.sgx .nz-bq h1{margin:0 0 16px;font-family:'NZ Amiri','Playfair Display',Georgia,serif;font-weight:700;font-size:42px;line-height:1.25;letter-spacing:0;color:#fff}
+html.sgx .nz-bq h1 span{color:#EBD7A6}
+html.sgx .nz-bqg{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 10px;max-width:370px}
+html.sgx .nz-bqi{position:relative;display:block;width:82px;padding:5px 5px 8px;border-radius:41px 41px 18px 18px;text-decoration:none;color:#fff;background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -6px 14px -8px rgba(214,177,114,.45),0 12px 26px -12px rgba(0,0,0,.7)}
+html.sgx .nz-bqi::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(150deg,rgba(255,255,255,.9) 0%,rgba(233,206,150,.8) 35%,rgba(142,106,43,.65) 62%,rgba(241,223,180,.85) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+html.sgx .nz-bqi img{display:block;width:72px;height:76px;object-fit:cover;border-radius:36px 36px 13px 13px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+html.sgx .nz-bqi b{display:block;margin-top:6px;font-size:13px;line-height:1.3;font-weight:800}
+html.sgx .nz-bqi:focus-visible,html.sgx .nz-bqv:focus-visible{outline:3px solid #F1DFB4;outline-offset:3px}
+html.sgx .nz-bqi:active{transform:scale(.97)}
+html.sgx .nz-bqs{margin-top:18px}
+html.sgx .nz-bqs p{margin:0 0 10px;font-family:'NZ Amiri','Playfair Display',Georgia,serif;font-weight:700;font-size:20px;color:#EBD7A6}
+html.sgx .nz-bqsr{display:flex;justify-content:center;gap:12px;max-width:100%}
+html.sgx .nz-bqv{display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 1 60px;min-width:0;padding:0;margin:0;border:0;background:none;color:#fff;font:inherit;cursor:pointer}
+html.sgx .nz-bqv span{position:relative;display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -6px 14px -8px rgba(214,177,114,.45),0 12px 26px -12px rgba(0,0,0,.7)}
+html.sgx .nz-bqv span::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(150deg,rgba(255,255,255,.9) 0%,rgba(233,206,150,.8) 35%,rgba(142,106,43,.65) 62%,rgba(241,223,180,.85) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+html.sgx .nz-bqv svg{width:22px;height:22px;fill:none;stroke:url(#nzGoldL) #F1DFB4;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.sgx .nz-bqv b{font-size:12px;line-height:1.3;font-weight:800}
+/* شاشات ضيقة جداً (320): أربع وجهات بالصف وأيقونات الخدمات تصغر، بدون تمرير جانبي */
+@media(max-width:359px){html.sgx .nz-bqg{gap:10px 8px}html.sgx .nz-bqi{width:66px;padding:4px 4px 7px;border-radius:33px 33px 15px 15px}html.sgx .nz-bqi img{width:58px;height:62px;border-radius:29px 29px 11px 11px}html.sgx .nz-bqi b{font-size:12px}html.sgx .nz-bqsr{gap:8px}html.sgx .nz-bqv span{width:42px;height:42px}html.sgx .nz-bqv b{font-size:11px}}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){html.sgx :is(.nz-bqi,.nz-bqv span){-webkit-backdrop-filter:blur(6px) saturate(1.5);backdrop-filter:blur(6px) saturate(1.5)}}
+@media(min-width:900px){
+  html.sgx .nz-bq{padding-top:clamp(150px,26vh,260px)}
+  html.sgx .nz-bq h1{font-size:66px;margin-bottom:20px}
+  html.sgx .nz-bqg{max-width:none;flex-wrap:nowrap;gap:16px}
+  html.sgx .nz-bqi{width:122px;padding:6px 6px 10px;border-radius:61px 61px 24px 24px}
+  html.sgx .nz-bqi img{width:110px;height:118px;border-radius:55px 55px 18px 18px}
+  html.sgx .nz-bqi b{font-size:15.5px;margin-top:8px}
+  html.sgx .nz-bqs{margin-top:26px}html.sgx .nz-bqs p{font-size:24px}
+  html.sgx .nz-bqsr{gap:22px}html.sgx .nz-bqv{flex-basis:84px}html.sgx .nz-bqv span{width:58px;height:58px}html.sgx .nz-bqv svg{width:26px;height:26px}html.sgx .nz-bqv b{font-size:14px}
+}
+/* صفحة «بحث»: العنوان «اختر حجزك» بخط أميري، بدون السطر الصغير فوقه والجملة تحته، وبدون أزرار الموسم (صارت في الرئيسية) */
+html.sgx body.sgx-home .hero .wrap > :is(#sgxEye,p){display:none}
+html.sgx body.sgx-home .hero .wrap > h1{font-family:'NZ Amiri','Playfair Display',Georgia,serif;font-weight:700;font-size:clamp(52px,7.6vw,92px);line-height:1.2;letter-spacing:0;margin:0}
+html.sgx body.sgx-home .wrap.search .quick{display:none}
+/* زر البحث: زجاج شفاف بحافة ذهبية، والكتابة بيضاء واضحة (بالهالة) والعدسة ذهبية */
+html.sgx body.sgx-home .wrap.search #go{position:relative;color:#fff;border:0;background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -6px 14px -8px rgba(214,177,114,.45),0 12px 26px -12px rgba(0,0,0,.7)}
+html.sgx body.sgx-home .wrap.search #go:hover{background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,.1))}
+html.sgx body.sgx-home .wrap.search #go::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(150deg,rgba(255,255,255,.9) 0%,rgba(233,206,150,.8) 35%,rgba(142,106,43,.65) 62%,rgba(241,223,180,.85) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+html.sgx body.sgx-home .wrap.search #go svg{stroke:#F1DFB4;color:#F1DFB4}
+/* الشارات فوق بعض */
+html.sgx body.sgx-home .wrap.search > .nz-badges{flex-direction:column;flex-wrap:nowrap;align-items:center;gap:9px;overflow:visible}
+html.sgx body.sgx-home .wrap.search > .nz-badges span{min-width:248px;justify-content:center}
+/* زر «بحث» في رأس الصفحة (الكمبيوتر؛ الجوال عنده الشريط السفلي) */
+html.sgx header nav a.sgx-hs{display:none}
+@media(min-width:900px){
+  html.sgx header nav a.sgx-hs{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 16px;border-radius:999px;position:relative;color:#fff;font-weight:800;text-decoration:none;background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.05))}
+  html.sgx header nav a.sgx-hs::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(150deg,rgba(255,255,255,.9) 0%,rgba(233,206,150,.8) 35%,rgba(142,106,43,.65) 62%,rgba(241,223,180,.85) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+  html.sgx header nav a.sgx-hs svg{width:18px;height:18px;fill:none;stroke:#F1DFB4;stroke-width:2;stroke-linecap:round}
+  html.sgx body.sgx-sv header nav a.sgx-hs{background:linear-gradient(160deg,rgba(255,255,255,.32),rgba(255,255,255,.14))}
+}
+@media (prefers-contrast:more),(forced-colors:active){html.sgx :is(.nz-bqi,.nz-bqv span,body.sgx-home .wrap.search #go,header nav a.sgx-hs)::after{display:none}html.sgx .nz-bqv svg{stroke:currentColor}}
