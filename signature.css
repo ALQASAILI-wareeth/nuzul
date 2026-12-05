@@ -992,3 +992,8 @@ html.sgx:not([data-theme=dark]) .xt.on{background:var(--navy);border-color:var(-
 html:not(.nz-flagfont) .flagcred{display:none!important}
 /* روابط داخل أسطر الحقوق: نص عادي داخل الجملة مو زر (مثل سطر صورة الجسر القديم) */
 html.sgx footer .bgcred a{display:inline;padding:0;color:#fff;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+
+/* روابط «أدلة الإقامة» تحت عنوان الوجهات (5 ديسمبر 2026): سطر بلغة الموقع فقط، روابط نصية داخل الجملة */
+html[lang=en] .dguides[data-l=ar],html:not([lang=en]) .dguides[data-l=en]{display:none}
+html.sgx .dguides{margin-top:-6px}
+html.sgx .dguides a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
