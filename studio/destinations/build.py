@@ -17,7 +17,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SITE = 'https://nuzultravel.com'
 UPDATED = {'ar': '5 ديسمبر 2026', 'en': '5 December 2026'}
 ISO_UPDATED = '2026-12-05'
-CSS_V = '20261205a'
+CSS_V = '20261206a'
 
 E = lambda s: html.escape(str(s), quote=True)
 
