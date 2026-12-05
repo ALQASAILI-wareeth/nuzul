@@ -469,7 +469,11 @@
     if (navEl) navPaint();
     if (was !== s) {
       var x = s ? $('dest') : null;
-      if (!s && h.length > 1 && h !== '#top' && h !== '#fav' && h !== '#trips') { var el = D.getElementById(h.slice(1)); if (el) setTimeout(function () { el.scrollIntoView(); }, 0); }
+      // القسم اللي نوصله برابط يظهر فوراً بدون حركة الدخول (translateY)، عشان النزول يوقف على بدايته الحقيقية
+      if (!s && h.length > 1 && h !== '#top' && h !== '#fav' && h !== '#trips') { var el = D.getElementById(h.slice(1)); if (el) setTimeout(function () {
+        if (el.classList.contains('nz-rv') && !el.classList.contains('nz-in')) { el.style.transition = 'none'; el.classList.add('nz-in'); void el.offsetHeight; el.style.transition = ''; }
+        el.scrollIntoView();
+      }, 0); }
       else window.scrollTo(0, 0);
       if (x && !('ontouchstart' in window)) setTimeout(function () { x.focus({ preventScroll: true }); }, 60);
     }
