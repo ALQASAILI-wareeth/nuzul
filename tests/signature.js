@@ -348,12 +348,17 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
       reqs.length = 0;
       await pg.goto(B + url, { waitUntil: 'load' }); await sleep(900);
       const tag = 'app background ' + scheme + ' ' + w + 'x' + h + ' ' + page;
-      const g = await pg.evaluate(() => { const s = getComputedStyle(document.body, '::before'), nav = document.getElementById('sgxNav');
-        return { pos: s.position, z: s.zIndex, top: s.top, hgt: parseFloat(s.height), vh: innerHeight, nh: nav && nav.getClientRects().length ? Math.round(nav.getBoundingClientRect().height) : 0, bottom: s.bottom, size: s.backgroundSize, rep: s.backgroundRepeat, img: s.backgroundImage, anim: s.animationName, tf: s.transform,
+      const g = await pg.evaluate(() => { const s = getComputedStyle(document.body, '::before'), a = getComputedStyle(document.body, '::after'), nav = document.getElementById('sgxNav');
+        return { pos: s.position, z: s.zIndex, top: s.top, hgt: parseFloat(s.height), vh: innerHeight, nh: nav && nav.getClientRects().length ? Math.round(nav.getBoundingClientRect().height) : 0, bottom: s.bottom, bpos: s.backgroundPosition,
+          after: a.content === 'none' ? null : { size: a.backgroundSize, pos: a.backgroundPosition, mask: a.maskImage || a.webkitMaskImage, bottom: a.bottom, img: /nuzul-bg\.avif/.test(a.backgroundImage) }, size: s.backgroundSize, rep: s.backgroundRepeat, img: s.backgroundImage, anim: s.animationName, tf: s.transform,
           over: document.documentElement.scrollWidth - document.documentElement.clientWidth, html: getComputedStyle(document.documentElement).backgroundColor }; });
-      // الرئيسية (صفحات، 5 ديسمبر مساءً، «التصوّر ١»): الصورة كاملة ثابتة فوق الشريط السفلي (contain فوق نسخة ناعمة منها). باقي الصفحات: بطول الصورة وتغطي العرض
-      if (page === 'home') ok(tag + ' | one fixed layer behind everything, the whole photo (contain) over its soft copy (cover), ending on the bottom bar, no repeat, navy under it while it loads, still',
-        g.pos === 'fixed' && g.z === '-1' && g.top === '0px' && Math.abs(g.hgt - (g.vh - g.nh)) <= 1 && g.bottom === g.nh + 'px' && g.size === 'contain, cover' && /no-repeat/.test(g.rep) && g.html === 'rgb(11, 31, 58)' && g.over <= 0 && g.anim === 'none' && g.tf === 'none', JSON.stringify(g));
+      // الرئيسية (صفحات، 5 ديسمبر مساءً): الصورة بعرض الشاشة ثابتة فوق الشريط السفلي، بدون حواف (المالك 18:41).
+      // الجوال بالطول: نسختين من نفس الصورة، من فوق ومن تحت، تلتقي بالتدريج في السما بالنص؛ غيره: تغطي الشاشة من وسطها
+      const phone = w < 600 && h >= w;
+      if (page === 'home') ok(tag + ' | the photo fills the width, still, ending on the bottom bar, no soft sides' + (phone ? ': one copy from its top (map and airliner) and one from its bottom (terrace and sea), meeting in the sky' : ': it covers the screen from its centre'),
+        g.pos === 'fixed' && g.z === '-1' && g.top === '0px' && Math.abs(g.hgt - (g.vh - g.nh)) <= 1 && g.bottom === g.nh + 'px' && /no-repeat/.test(g.rep) && g.html === 'rgb(11, 31, 58)' && g.over <= 0 && g.anim === 'none' && g.tf === 'none' &&
+        (phone ? g.size === '100% auto' && /^50% 0(px|%)$/.test(g.bpos) && !!g.after && g.after.img && g.after.size === '100% auto' && g.after.pos === '50% 100%' && /linear-gradient/.test(g.after.mask) && g.after.bottom === g.nh + 'px'
+               : g.size === 'cover' && g.bpos === '50% 50%' && !g.after), JSON.stringify(g));
       else ok(tag + ' | one fixed layer behind everything, at least the screen height, cover, no repeat, navy under it while it loads; still (no movement) when the visitor asks for less motion',
         g.pos === 'fixed' && g.z === '-1' && g.top === '0px' && g.hgt >= g.vh && /cover/.test(g.size) && /no-repeat/.test(g.rep) && g.html === 'rgb(11, 31, 58)' && g.over <= 0 && g.anim === 'none' && g.tf === 'none', JSON.stringify(g));
       // بالطول: الصورة الطويلة؛ بالعرض: النسخة العريضة. ينزل ملف واحد بس (AVIF)، والثاني ما ينطلب. وما فيه أي طبقة تعتيم فوق الصورة
@@ -441,7 +446,7 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     for (let y = 0; y <= 1; y += 0.2) { await pg.evaluate(f => scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * f), y); await sleep(150); }
     await pg.evaluate(() => document.fonts.ready); await sleep(300);
     // الشريط العلوي والسفلي الثابتين نخفيهم أثناء القياس (يتحركون مع التمرير، ومو هم المقصودين)
-    await pg.addStyleTag({ content: 'html.sgx body::before{background:#fff!important;animation:none!important;transform:none!important}header,.sgx-bnav{visibility:hidden!important}.__nzh,.__nzh *{color:transparent!important;-webkit-text-fill-color:transparent!important}' });
+    await pg.addStyleTag({ content: 'html.sgx body::before,html.sgx body::after{background:#fff!important;animation:none!important;transform:none!important;-webkit-mask-image:none!important;mask-image:none!important}header,.sgx-bnav{visibility:hidden!important}.__nzh,.__nzh *{color:transparent!important;-webkit-text-fill-color:transparent!important}' });
     const list = await pg.evaluate(() => { const out = []; let i = 0; const H = s => /rgba\(6, 16, 34, 0\.95\)/.test(s);
       for (const e of document.querySelectorAll('body *')) {
         const cs = getComputedStyle(e); if (!H(cs.textShadow) || (e.parentElement && H(getComputedStyle(e.parentElement).textShadow))) continue;
@@ -647,20 +652,22 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     ok(tag + ' | no page errors', errs.length === 0, errs[0] || '');
     await ctx.close();
   }
-  // الرئيسية شاشة وحدة على كل المقاسات، والصورة كاملة ثابتة فوق الشريط السفلي (contain) والجانبين نفس الصورة ناعمة
+  // الرئيسية شاشة وحدة على كل المقاسات، والصورة بعرض الشاشة ثابتة فوق الشريط السفلي بدون حواف (الجوال: نسختين تلتقي في السما)
   for (const [w, h] of [[320, 640], [360, 740], [375, 667], [390, 844], [430, 932], [768, 1024], [1280, 640], [1366, 768], [1536, 730]]) {
     const ctx = await b.createBrowserContext(); const pg = await ctx.newPage();
     await pg.setRequestInterception(true); pg.on('request', r => r.url().startsWith(B) ? r.continue() : r.abort());
     await pg.setViewport({ width: w, height: h, hasTouch: w < 900, isMobile: w < 900 });
     await pg.goto(B + '/', { waitUntil: 'networkidle2' }); await sleep(700);
-    const r = await pg.evaluate(() => { const cs = getComputedStyle(document.body, '::before'), nav = document.getElementById('sgxNav'), nh = nav && nav.getClientRects().length ? nav.getBoundingClientRect().height : 0;
+    const r = await pg.evaluate(() => { const cs = getComputedStyle(document.body, '::before'), af = getComputedStyle(document.body, '::after'), nav = document.getElementById('sgxNav'), nh = nav && nav.getClientRects().length ? nav.getBoundingClientRect().height : 0;
       const sv = [...document.querySelectorAll('#bqSv .nz-bqv')].map(x => x.getBoundingClientRect().bottom), tiles = [...document.querySelectorAll('#bqGrid a.nz-bqi')].map(x => x.getBoundingClientRect());
       const files = performance.getEntriesByType('resource').map(e => e.name.split('/').pop().split('?')[0]).filter(n => /nuzul-bg/.test(n));
-      return { sh: document.documentElement.scrollHeight, vh: innerHeight, nh: Math.round(nh), size: cs.backgroundSize, h: Math.round(parseFloat(cs.height)), bottom: cs.bottom, anim: cs.animationName, tr: cs.transform,
+      return { sh: document.documentElement.scrollHeight, vh: innerHeight, nh: Math.round(nh), size: cs.backgroundSize, pos: cs.backgroundPosition, h: Math.round(parseFloat(cs.height)), bottom: cs.bottom, anim: cs.animationName, tr: cs.transform,
+        after: af.content === 'none' ? '' : af.backgroundSize + ' @ ' + af.backgroundPosition + ' / ' + (af.maskImage || af.webkitMaskImage || '').slice(0, 40),
         svBottom: Math.round(Math.max(...sv)), tilesIn: tiles.every(t => t.left >= 0 && t.right <= innerWidth && t.top >= 0), files }; });
-    const portrait = h >= w, fill = portrait ? 'nuzul-bg-fill.jpg' : 'nuzul-bg-wide-fill.jpg';
-    ok('pages home ' + w + 'x' + h + ' | the home fits one screen (nothing to scroll), every icon above the bottom bar, and the photo is shown whole and still (contain over the soft fill, ending on the bar)',
-      r.sh <= r.vh + 1 && r.svBottom <= r.vh - r.nh + 1 && r.tilesIn && r.size === 'contain, cover' && Math.abs(r.h - (r.vh - r.nh)) <= 1 && r.bottom === r.nh + 'px' && r.anim === 'none' && r.tr === 'none' && r.files.includes(fill), JSON.stringify(r));
+    const phone = w < 600 && h >= w, want = h >= w ? 'nuzul-bg.avif' : 'nuzul-bg-wide.avif';
+    ok('pages home ' + w + 'x' + h + ' | the home fits one screen (nothing to scroll), every icon above the bottom bar, and the photo fills the width, still, with no soft sides' + (phone ? ' (two copies of it meeting in the sky)' : ''),
+      r.sh <= r.vh + 1 && r.svBottom <= r.vh - r.nh + 1 && r.tilesIn && Math.abs(r.h - (r.vh - r.nh)) <= 1 && r.bottom === r.nh + 'px' && r.anim === 'none' && r.tr === 'none' && r.files.includes(want) && !r.files.some(f => /fill/.test(f)) &&
+      (phone ? r.size === '100% auto' && /^50% 0(px|%)$/.test(r.pos) && /^100% auto @ 50% 100% \/ linear-gradient/.test(r.after) : r.size === 'cover' && r.pos === '50% 50%' && r.after === ''), JSON.stringify(r));
     await ctx.close();
   }
   { // ١) صورة الوجهة أعلى النتائج («ال Banner»): تغطي الشريط من وسطها بدون تكرار (كانت بمقاسها الأصلي من الزاوية ومكررة)
