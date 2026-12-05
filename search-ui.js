@@ -1,4 +1,5 @@
 /* نُزُل — اقتراحات خانة الوجهة في الصفحة الرئيسية (مدن ودول، مع تحمّل اختلاف الإملاء) + زر Enter للبحث. */
+/* 6 ديسمبر 2026 (طلب المالك: «اضغط حرف يعطيني خيارات»): الاقتراحات تطلع من أول حرف مع علم كل دولة، وصارت فوق حقلي التواريخ والنزلاء (كانت تطلع وراهم) */
 (function () {
   'use strict';
   var inp = document.getElementById('dest'), SR = window.NZ_SEARCH, go = document.getElementById('go');
@@ -10,6 +11,10 @@
   inp.parentNode.appendChild(box);
   inp.setAttribute('role', 'combobox'); inp.setAttribute('aria-autocomplete', 'list'); inp.setAttribute('aria-controls', 'sg'); inp.setAttribute('aria-expanded', 'false');
   var items = [], cur = -1;
+  // أعلام الدول من قائمة مدن الصفحة الرئيسية (CITIES): علم المدينة، وإلا علم دولتها
+  var FL = {};
+  try { if (typeof CITIES !== 'undefined') CITIES.forEach(function (c) { FL['c:' + c.en] = c.f; if (!FL['k:' + c.cEn]) FL['k:' + c.cEn] = c.f; }); } catch (e) {}
+  function flagOf(o) { return (o.t === 'country' ? FL['k:' + o.en] : (FL['c:' + o.en] || FL['k:' + o.cEn])) || ''; }
   function isAr() { return document.documentElement.lang !== 'en'; }
   function close() { box.hidden = true; cur = -1; inp.setAttribute('aria-expanded', 'false'); }
   function pick(o) {
@@ -27,18 +32,29 @@
     items.forEach(function (o, i) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'sgi'; b.setAttribute('role', 'option'); b.id = 'sg' + i;
+      var fl = flagOf(o);
+      if (fl) { var f = document.createElement('i'); f.className = 'fl'; f.setAttribute('aria-hidden', 'true'); f.textContent = fl; b.appendChild(f); }
       var m = document.createElement('b'); m.textContent = ar ? o.ar : o.en;
       var s = document.createElement('span');
-      s.textContent = o.t === 'country' ? (ar ? 'دولة · ' + o.cities.length + (o.cities.length > 2 ? ' مدن' : o.cities.length === 2 ? ' مدينتين' : ' مدينة') : 'Country · ' + o.cities.length + (o.cities.length === 1 ? ' city' : ' cities')) : (ar ? o.cAr : o.cEn);
+      var nc = o.t === 'country' ? o.cities.length : 0;
+      s.textContent = o.t === 'country' ? (ar ? 'دولة · ' + (nc > 2 ? nc + ' مدن' : nc === 2 ? 'مدينتين' : 'مدينة وحدة') : 'Country · ' + nc + (nc === 1 ? ' city' : ' cities')) : (ar ? o.cAr : o.cEn);
       b.appendChild(m); b.appendChild(s);
       b.addEventListener('mousedown', function (e) { e.preventDefault(); });
       b.addEventListener('click', function () { pick(o); });
       box.appendChild(b);
     });
     cur = -1; box.hidden = false; inp.setAttribute('aria-expanded', 'true');
+    fit();
   }
+  // على الجوال الكيبورد يغطي أسفل الشاشة: القائمة تقصر على المساحة الظاهرة فوقه وتنسحب داخلها
+  function fit() {
+    var vv = window.visualViewport; if (box.hidden) return;
+    var avail = (vv ? vv.height + vv.offsetTop : window.innerHeight) - box.getBoundingClientRect().top - 12;
+    box.style.maxHeight = Math.max(150, Math.min(330, Math.round(avail))) + 'px';
+  }
+  if (window.visualViewport) { window.visualViewport.addEventListener('resize', fit); window.visualViewport.addEventListener('scroll', fit); }
   function mark() {
-    [].forEach.call(box.children, function (c, i) { c.classList.toggle('on', i === cur); });
+    [].forEach.call(box.children, function (c, i) { c.classList.toggle('on', i === cur); c.setAttribute('aria-selected', i === cur ? 'true' : 'false'); });
     if (cur >= 0) inp.setAttribute('aria-activedescendant', 'sg' + cur); else inp.removeAttribute('aria-activedescendant');
   }
   var skip = false;
