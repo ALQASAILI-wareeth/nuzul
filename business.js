@@ -306,7 +306,8 @@
 
   function blankDest() {
     var base = R && R.destinations[R.destinations.length - 1];
-    var cin = base && base.cout ? base.cout : P.addDays(new Date().toISOString().slice(0, 10), 14);
+    var t0 = new Date(), tl = t0.getFullYear() + '-' + ('0' + (t0.getMonth() + 1)).slice(-2) + '-' + ('0' + t0.getDate()).slice(-2); // تاريخ الزائر المحلي، مو غرينتش
+    var cin = base && base.cout ? base.cout : P.addDays(tl, 14);
     return { city: null, other: '', rooms: (R && R.people) || 1, adults: (R && R.people) || 1, nights: 3, cin: cin, cout: P.addDays(cin, 3), stars: R ? R.stars : null, stayType: null, cars: 0, transfers: 0 };
   }
 

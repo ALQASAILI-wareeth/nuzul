@@ -140,7 +140,8 @@
     document.getElementById('dlSub').textContent = T.sub;
     var g = document.getElementById('dlGrid');
     g.innerHTML = '';
-    var today = new Date().toISOString().slice(0, 10);
+    // «اليوم» بتوقيت دبي (UTC+4 بدون توقيت صيفي) مثل نهاية العرض في daysLeft، مو بتوقيت غرينتش
+    var today = new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10);
     var live = DEALS.filter(function (d) { return daysLeft(d.until) >= 0 && (!d.from || d.from <= today); });
     var regs = ['all', 'me', 'as', 'eu', 'af', 'am'].filter(function (r) { return r === 'all' || live.some(function (d) { return d.r === r; }); });
     if (regs.indexOf(REG) < 0) REG = 'all';

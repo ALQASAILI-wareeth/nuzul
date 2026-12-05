@@ -180,7 +180,7 @@
   .creds{margin-top:10px;font-size:12px}.creds summary{cursor:pointer;opacity:.8}.creds ul{margin:6px 0 0;padding-inline-start:18px;display:grid;gap:2px;opacity:.85}.creds p{margin-top:6px;opacity:.8}
 </style>
 <link rel="stylesheet" href="polish-r.css?v=20261127a">
-<link rel="stylesheet" href="signature.css?v=20261205e">
+<link rel="stylesheet" href="signature.css?v=20261205g">
 <meta name="color-scheme" content="light dark">
 <script id="nzTheme">/* الوضع الداكن أو الفاتح قبل أول رسم: اختيار الزائر المحفوظ، وإلا إعداد جهازه */(function(){var t;try{t=localStorage.getItem('nuzul_theme')}catch(e){}if(t!=='dark'&&t!=='light')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',t)})()</script>
 </head>
@@ -274,6 +274,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
   <div class="wrap">
     <span data-i="disc">نُزُل موقع مستقل. يتم الحجز والدفع عند مواقع الحجز نفسها مثل Booking.com و Hotels.com و Expedia، وقد نحصل على عمولة دون أي تكلفة إضافية عليك.</span>
     · <a href="/privacy.html" data-i="privacy">سياسة الخصوصية</a>
+    <span class="flagcred"> · <span data-i="flagCred">أعلام الدول على هذا الجهاز: Twemoji من تويتر والمساهمين،</span> <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></span>
     <details class="creds" id="credBox" hidden><summary data-i="credH">حقوق الصور</summary><p data-i="credP">الصور من ويكيميديا كومنز بتراخيص حرة، وكل الحقوق لأصحابها:</p><ul id="credList"></ul></details>
   </div>
 </footer>
@@ -284,7 +285,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
 <script src="hotel-ids.js?v=20261124c"></script>
 <script src="keep.js?v=20261204a"></script>
 <script src="polish-r.js?v=20261124c"></script>
-<script src="signature.js?v=20261205e"></script>
+<script src="signature.js?v=20261205g"></script>
 <script src="ptr.js?v=20261124c"></script>
 <script>
 (function(){
@@ -303,7 +304,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
       ex:{badge:'',pts:[],cta:'شوف الفنادق على Expedia',mob:'📱 على الجوال: اختر «متابعة إلى الموقع» إذا ما عندك التطبيق',sm:'تنفتح نتائج Expedia في نافذة جديدة'},
       helpP:'عندك ملاحظة أو استفسار؟ راسلنا على info@nuzultravel.com',helpB:'راسلنا',
       y1t:'✔ بدون رسوم من عندنا',y1p:'نُزُل لا يتقاضى منك أي رسوم.',y2t:'✔ الدفع عند موقع الحجز',y2p:'الحجز والدفع يتمّان في موقع الحجز نفسه.',y3t:'✔ راجع الشروط قبل الدفع',y3p:'التعديل والإلغاء عن طريق موقع الحجز، فراجع شروطه قبل الدفع.',
-      back:'→ الرجوع للصفحة الرئيسية', privacy:'سياسة الخصوصية', credH:'حقوق الصور', credP:'الصور من ويكيميديا كومنز بتراخيص حرة، وكل الحقوق لأصحابها:',
+      back:'→ الرجوع للصفحة الرئيسية', privacy:'سياسة الخصوصية', flagCred:'أعلام الدول على هذا الجهاز: Twemoji من تويتر والمساهمين،', credH:'حقوق الصور', credP:'الصور من ويكيميديا كومنز بتراخيص حرة، وكل الحقوق لأصحابها:',
       disc:'نُزُل موقع مستقل. يتم الحجز والدفع عند مواقع الحجز نفسها مثل Booking.com و Hotels.com و Expedia، وقد نحصل على عمولة دون أي تكلفة إضافية عليك.',
       mailSub:'ملاحظة من موقع نُزُل', mailBody:(n,ci,co,a)=>'السلام عليكم،\n\n\n\n(بحثي في نُزُل: '+n+'، من '+ci+' إلى '+co+'، عدد البالغين '+a+')',
       genTip:'احجز بدري قدر الإمكان، وفعّل «إلغاء مجاني» عشان تقدر تغيّر لو لقيت سعر أحسن.',
@@ -322,7 +323,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
       ex:{badge:'',pts:[],cta:'See hotels on Expedia',mob:'📱 On mobile: tap "Continue to website" if you don\'t have the app',sm:'Expedia results open in a new tab'},
       helpP:'Have feedback or a question? Email us at info@nuzultravel.com',helpB:'Email us',
       y1t:'✔ No fees from us',y1p:'NUZUL does not charge you any fees.',y2t:'✔ Pay on the booking site',y2p:'Booking and payment happen on the booking site itself.',y3t:'✔ Check the terms before you pay',y3p:'Changes and cancellations are handled by the booking site, so check its terms before you pay.',
-      back:'← Back to home', privacy:'Privacy policy', credH:'Photo credits', credP:'Photos from Wikimedia Commons under free licences; all rights belong to their authors:',
+      back:'← Back to home', privacy:'Privacy policy', flagCred:'Country flags on this device: Twemoji by Twitter and contributors,', credH:'Photo credits', credP:'Photos from Wikimedia Commons under free licences; all rights belong to their authors:',
       disc:'Nuzul is an independent website. Bookings and payments are made on the booking sites themselves, such as Booking.com, Hotels.com and Expedia, and we may earn a commission at no extra cost to you.',
       mailSub:'Feedback from the Nuzul website', mailBody:(n,ci,co,a)=>'Hello,\n\n\n\n(My Nuzul search: '+n+', '+ci+' to '+co+', adults: '+a+')',
       genTip:'Book early, and turn on "Free cancellation" so you can switch if you find a better price.',
@@ -772,7 +773,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
 
   let lang = 'ar';
   try { const s = localStorage.getItem('nuzul_lang'); if (s === 'en' || s === 'ar') lang = s; } catch(e){}
-  if (qs.get('lang') === 'en' || qs.get('lang') === 'ar') lang = qs.get('lang');
+  if (qs.get('lang') === 'en' || qs.get('lang') === 'ar') { lang = qs.get('lang'); try { localStorage.setItem('nuzul_lang', lang); } catch(e){} }
 
   // أمان: أي نص يدخل في HTML يمر على esc، وأي نص من الرابط يتنظف من الرموز المخفية ويُقص
   const esc = s => String(s == null ? '' : s).replace(/[&<>"'`]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]));
@@ -1452,7 +1453,9 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
     try { history.replaceState(null, '', '?' + u.toString()); } catch(e){}
     $('eform').classList.remove('on'); render(); window.scrollTo({top:0, behavior:'smooth'});
   };
-  $('langBtn').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('nuzul_lang', lang); } catch(e){} render(); };
+  $('langBtn').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('nuzul_lang', lang); } catch(e){}
+    try { const u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.set('lang', lang); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch(e){}
+    render(); };
   render();
 })();
 </script>

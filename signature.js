@@ -6,6 +6,32 @@
   var D = document, H = D.documentElement;
   function $(id) { return D.getElementById(id); }
   function ar() { return H.lang !== 'en'; }
+
+  // ---------- أعلام الدول على ويندوز (5 ديسمبر 2026، تجربة «زائر من كل بلد») ----------
+  // كروم وإيدج على ويندوز ما يرسمون أعلام الإيموجي، فتطلع حرفين مثل «AE» على بطاقات الوجهات.
+  // نرسم إيموجي عادي وعلم في لوحة صغيرة: إذا الإيموجي ملوّن والعلم لا، نضيف خط أعلام Twemoji من الموقع نفسه
+  // تحت أسماء خطوط الموقع ولأحرف الأعلام بس، فباقي النص ما يتغير. الأجهزة اللي ترسم الأعلام ما تنزّل شي.
+  // الخط وحقوقه: fonts/LICENSE-twemoji-country-flags.md، وسطر الحقوق في التذييل يظهر بس لما الخط مستخدم.
+  (function flags() {
+    try {
+      var cv = D.createElement('canvas'); cv.width = cv.height = 1;
+      var x = cv.getContext('2d', { willReadFrequently: true }); if (!x) return;
+      x.textBaseline = 'top';
+      x.font = '100px "Twemoji Mozilla","Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji","EmojiOne Color","Android Emoji",sans-serif';
+      x.scale(0.01, 0.01);
+      var px = function (s, c) { x.clearRect(0, 0, 100, 100); x.fillStyle = c; x.fillText(s, 0, 0); return x.getImageData(0, 0, 1, 1).data.join(','); };
+      var colour = function (s) { var w = px(s, '#fff'), k = px(s, '#000'); return k === w && k.indexOf('0,0,0,') !== 0; };
+      if (window.__nzNoFlags !== 1 && !(colour('😊') && !colour('🇨🇭'))) return;
+      var src = "url(/fonts/twemoji-country-flags.woff2) format('woff2')",
+        ur = 'U+1F1E6-1F1FF,U+1F3F4,U+E0062-E0063,U+E0065,U+E0067,U+E006C,U+E006E,U+E0073-E0074,U+E0077,U+E007F', css = '';
+      // وجه لكل وزن معرّف لخطوط الموقع: المتصفح يجمع الوجوه اللي لها نفس الوزن ويختار منها حسب الحرف
+      [['Tajawal', [400, 500, 700, 800]], ['Playfair Display', [700]], ['NZ Amiri', [700]], ['Twemoji Country Flags', [400]]].forEach(function (f) {
+        f[1].forEach(function (w) { css += "@font-face{font-family:'" + f[0] + "';font-style:normal;font-weight:" + w + ';src:' + src + ';unicode-range:' + ur + ';font-display:swap}'; });
+      });
+      var st = D.createElement('style'); st.id = 'nzFlagFont'; st.textContent = css; D.head.appendChild(st);
+      H.classList.add('nz-flagfont');
+    } catch (e) {}
+  })();
   var TX = {
     ar: { dates: 'التواريخ', pick: 'اختر التواريخ', guests: 'النزلاء والغرف', cin: 'الوصول', cout: 'المغادرة', done: 'تم', clear: 'مسح', close: 'إغلاق',
       prev: 'الشهر السابق', next: 'الشهر التالي', tonight: 'الليلة', tomorrow: 'ليلة بكرة', wknd: 'هذا الويكند', nwknd: 'الويكند الجاي',
