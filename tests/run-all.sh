@@ -14,7 +14,7 @@ sleep 1
 fail=0
 if git rev-parse --git-dir > /dev/null 2>&1; then COMMIT="$(git rev-parse HEAD)$(git diff --quiet HEAD -- . || echo ' + uncommitted changes')"; else COMMIT="not a git checkout"; fi
 # SUITES="wording unicode" tests/run-all.sh   runs only the named suites
-for s in ${SUITES:-wording functional search destinations security probes timezones unicode storage signature states visitors}; do
+for s in ${SUITES:-wording functional search destinations security probes timezones unicode storage signature states visitors guides}; do
   f="$OUT/$s.txt"
   { echo "### suite: tests/$s.js"; echo "### commit: $COMMIT"; echo "### started: $(date '+%Y-%m-%d %H:%M:%S %Z')"; } > "$f"
   if [ "$s" = "wording" ]; then node tests/wording.js "$ROOT" >> "$f" 2>&1; code=$?
