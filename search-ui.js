@@ -27,8 +27,10 @@
     var q = inp.value.trim();
     items = q ? SR.suggest(q, 6) : [];
     box.textContent = '';
-    if (!items.length) return close();
     var ar = isAr();
+    // كتب الاسم كامل ومافي غيره: ما نغطي حقل التواريخ بقائمة فيها نفس اللي كتبه
+    if (items.length === 1 && (SR.norm(items[0].ar) === SR.norm(q) || SR.norm(items[0].en) === SR.norm(q))) items = [];
+    if (!items.length) return close();
     items.forEach(function (o, i) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'sgi'; b.setAttribute('role', 'option'); b.id = 'sg' + i;
