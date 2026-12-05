@@ -539,15 +539,25 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     // صفحات (5 ديسمبر مساءً، طلب المالك): الرئيسية شاشة وحدة بس، وباقي الأقسام صفحات
     ok(tag + ' | home: one screen with the photo and «' + want1 + '» only: no search box, no old title, no other sections, no footer, nothing to scroll',
       !s0.sv && s0.bq && !s0.hero && !s0.box && s0.h1.length === 1 && s0.h1[0] === want1 && !s0.lux && !s0.dests && !s0.foot && s0.shown === 'season' && s0.oneScreen && (w > 900 || s0.nav === 'home'), JSON.stringify(s0));
-    if (lang === 'ar') ok(tag + ' | the title is in the Amiri font, loaded from the site', /NZ Amiri/.test(s0.h1font) && await pg.evaluate(() => document.fonts.check('700 42px "NZ Amiri"', 'باقتك')), s0.h1font);
+    // الخط (6 ديسمبر، طلب المالك): خط النظام في أجهزة آبل (مثل صورته)، وNoto Sans Arabic من الموقع في غيرها؛ والشعار «نُزُل» بخطه
+    const fnt = await pg.evaluate(() => ({ body: getComputedStyle(document.body).fontFamily, logo: getComputedStyle(document.querySelector('.logo [data-i=brand]')).fontFamily,
+      nz: document.fonts.check('700 38px "NZ Sans"', 'باقتك'), files: performance.getEntriesByType('resource').map(e => e.name.split('/').pop().split('?')[0]).filter(n => /woff2$/.test(n)) }));
+    ok(tag + ' | the title and the text use the site font (Apple system font first, then the site\'s Noto Sans Arabic), the logo keeps its own font, no Amiri or Playfair downloaded',
+      /^-apple-system, BlinkMacSystemFont, "NZ Sans"/.test(s0.h1font) && /^-apple-system, BlinkMacSystemFont, "NZ Sans"/.test(fnt.body) && /^Tajawal/.test(fnt.logo) && (lang === 'en' || fnt.nz) &&
+      !fnt.files.some(f => /amiri|playfair/.test(f)) && (lang === 'en' || fnt.files.some(f => /noto-sans-arabic-core-700/.test(f))), JSON.stringify({ h1: s0.h1font, ...fnt }));
     const t = await pg.evaluate(() => {
       const tiles = [...document.querySelectorAll('#bqGrid a.nz-bqi')], quick = [...document.querySelectorAll('#quick .qc')].map(q => q.textContent.trim());
-      return { n: tiles.length, names: tiles.map(a => a.textContent.trim()), same: tiles.map(a => a.textContent.trim()).join('|') === quick.join('|'),
+      const r = tiles.map(a => a.getBoundingClientRect()), add = document.querySelector('#season .nz-bqs').getBoundingClientRect();
+      return { n: tiles.length, names: tiles.map(a => a.textContent.trim()), same: tiles.map(a => a.textContent.trim()).join('|') === quick.slice(0, 3).join('|'),
+        row: r.every(x => Math.abs(x.top - r[0].top) < 1 && Math.abs(x.height - r[0].height) < 1), addUnder: add.top >= Math.max(...r.map(x => x.bottom)) && add.top - Math.max(...r.map(x => x.bottom)) < 48,
+        shineOff: tiles.every(a => getComputedStyle(a, '::before').animationName === 'none'),
         photos: tiles.every(a => { const i = a.querySelector('img'); return i && i.complete && i.naturalWidth > 0 && /\/img\/cities\/[a-z-]+\.webp$/.test(i.getAttribute('src')) && i.getAttribute('alt') === ''; }),
         hrefs: tiles.every(a => /^\/results\.html\?d=/.test(a.getAttribute('href'))), glass: tiles.every(a => /gradient/.test(getComputedStyle(a, '::after').backgroundImage)),
         sv: [...document.querySelectorAll('#bqSv button.nz-bqv')].map(x => x.textContent.trim()) }; });
-    ok(tag + ' | season icons: the same destinations as the season list (' + t.n + '), each with its city photo and name in a glass frame with a gold rim, each a link to its results',
-      t.n >= 5 && t.same && t.photos && t.hrefs && t.glass, JSON.stringify(t).slice(0, 400));
+    ok(tag + ' | season icons: three only, the first three of this month\'s season list, each with its city photo and name in a glass frame with a gold rim, each a link to its results',
+      t.n === 3 && t.same && t.photos && t.hrefs && t.glass, JSON.stringify(t).slice(0, 400));
+    ok(tag + ' | the three icons sit in one row at the same height, «add to your trip» right under them, and the shine is off when the visitor asks for less motion',
+      t.row && t.addUnder && t.shineOff, JSON.stringify({ row: t.row, addUnder: t.addUnder, shineOff: t.shineOff }));
     ok(tag + ' | «add to your trip»: five services (flights, airport transfer, car, tours, travel eSIM)', t.sv.length === 5 && (lang === 'ar' ? t.sv[0] === 'طيران' && t.sv[4] === 'إنترنت السفر' : t.sv[0] === 'Flights' && t.sv[4] === 'Travel eSIM'), JSON.stringify(t.sv));
     // الخدمة تفتح صفحة «كل ما تحتاجه لرحلتك» (#extras) وبطاقتها مفتوحة (طيران = البطاقة الثانية)
     await pg.evaluate(() => document.querySelector('#bqSv button.nz-bqv').click()); await sleep(700);
@@ -576,6 +586,11 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
       s1.sv && s1.hash === '#search' && s1.hero && s1.box && !s1.bq && !s1.lux && s1.h1.length === 1 && s1.h1[0] === want2 && (w > 900 || s1.nav === 'search'), JSON.stringify(s1));
     ok(tag + ' | search page: the search button is see-through glass with a gold rim and white text, the three badges stacked one above the other, no season row, the footer starts below the screen',
       g.goGlass && g.stacked && !g.quick && g.footerBelow, JSON.stringify(g));
+    await pg.focus('#dest'); await sleep(150);
+    const fz = await pg.evaluate(() => { const i = document.getElementById('dest'), f = i.closest('.f.dest'), ci = getComputedStyle(i), cf = getComputedStyle(f);
+      return { focused: document.activeElement === i, outline: ci.outlineStyle, border: cf.borderTopColor, ring: cf.boxShadow }; });
+    ok(tag + ' | search page: the destination field has no box drawn inside it when focused (owner, 6 Dec); the whole field gets a gold ring instead',
+      fz.focused && fz.outline === 'none' && fz.border === 'rgb(241, 223, 180)' && /rgb\(241, 223, 180\)/.test(fz.ring), JSON.stringify(fz));
     // الرجوع يرجّع للرئيسية
     await pg.goBack(); await sleep(600);
     const s2 = await st();
@@ -587,6 +602,22 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     ok(tag + ' | tapping the first season icon opens its results', /^\/results\.html\?d=/.test(u) && decodeURIComponent(u).includes(name), u + ' ' + name);
     ok(tag + ' | no page errors', errs.length === 0, errs[0] || '');
     await ctx.close();
+  }
+  { // اللمعة (6 ديسمبر، طلب المالك «ملفتة للنظر مثل لمعة»): شريط ضوء يعبر الأيقونات الثلاث وحدة بعد وحدة من بداية السطر
+    for (const lang of ['ar', 'en']) {
+      const ctx = await b.createBrowserContext(); const pg = await ctx.newPage();
+      await pg.setRequestInterception(true); pg.on('request', r => r.url().startsWith(B) ? r.continue() : r.abort());
+      await pg.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+      await pg.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true });
+      await pg.goto(B + '/' + (lang === 'en' ? '#en' : ''), { waitUntil: 'load' }); await sleep(700);
+      const sh = await pg.evaluate(() => { const an = document.getAnimations().filter(a => /^nzShine/.test(a.animationName)), tiles = [...document.querySelectorAll('#bqGrid a.nz-bqi')];
+        return { n: an.length, names: [...new Set(an.map(a => a.animationName))], delays: an.map(a => a.effect.getTiming().delay).sort((x, y) => x - y), dur: an.map(a => a.effect.getTiming().duration),
+          clipped: tiles.every(a => getComputedStyle(a).overflow === 'hidden'),
+          props: [...new Set(an.flatMap(a => a.effect.getKeyframes().flatMap(k => Object.keys(k).filter(x => !['offset', 'computedOffset', 'easing', 'composite'].includes(x)))))] }; });
+      ok('shine ' + lang + ' | each of the three icons has a light band sweeping across it, one after the other from the start of the line, moving by transform only, inside the icon',
+        sh.n === 3 && sh.names.length === 1 && sh.names[0] === (lang === 'ar' ? 'nzShineR' : 'nzShine') && sh.delays.join(',') === '0,320,640' && sh.dur.every(d => d === 4200) && sh.clipped && sh.props.join(',') === 'transform', JSON.stringify(sh));
+      await ctx.close();
+    }
   }
   { // الروابط القديمة #sform تفتح صفحة البحث، ورابط قسم (#destinations) يفتح صفحة القسم (صفحات، 5 ديسمبر مساءً)
     const ctx = await b.createBrowserContext(); const pg = await ctx.newPage();
