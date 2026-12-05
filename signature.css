@@ -749,41 +749,109 @@ html[data-theme=dark].sgx .qnote p{color:var(--ink)}
 /* لوحة التواريخ في الداكن: «الوصول/المغادرة» الصغيرة أفتح شوي، عشان تبقى فوق 4.5:1 حتى لو اللي ورا اللوحة فاتح (كانت 4.24 في أسوأ حالة) */
 html[data-theme=dark] .sgx-dh small{color:#BEC7D4}
 
-/* ===== خلفية التطبيق (تجربة 4 ديسمبر، طلب المالك): صورة نُزُل المصممة بـ ChatGPT، ثابتة خلف كل الأقسام =====
-   - طبقة ثابتة بحجم الشاشة الكبير (lvh) عشان ما «تقفز» لما يختفي شريط سفاري، وبدون تكرار ولا فواصل.
-   - فوقها طبقة تعتيم بنفس إطار الصورة (SVG): قوية فقط عند الأجزاء المضيئة (الخريطة والغروب والمسبح)،
-     وصفر في السماء الداكنة. محسوبة عشان كل نص على الخلفية يحقق 4.5:1 على الأقل.
-   - الصورة: مولّدة بواسطة ChatGPT (OpenAI) لنُزُل. التفاصيل في img/bg/CREDITS.md */
-html.sgx{background-color:#0B1F3A}
-html.sgx body,html[data-theme=dark].sgx body{background:transparent}
-html.sgx body::before{content:"";position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='724' height='2172' viewBox='0 0 724 2172' preserveAspectRatio='none'%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23070F1F' stop-opacity='0.65'/%3E%3Cstop offset='0.0208' stop-color='%23070F1F' stop-opacity='0.65'/%3E%3Cstop offset='0.0625' stop-color='%23070F1F' stop-opacity='0.65'/%3E%3Cstop offset='0.1042' stop-color='%23070F1F' stop-opacity='0.65'/%3E%3Cstop offset='0.1458' stop-color='%23070F1F' stop-opacity='0.65'/%3E%3Cstop offset='0.1875' stop-color='%23070F1F' stop-opacity='0.65'/%3E%3Cstop offset='0.2292' stop-color='%23070F1F' stop-opacity='0.65'/%3E%3Cstop offset='0.2708' stop-color='%23070F1F' stop-opacity='0.65'/%3E%3Cstop offset='0.3125' stop-color='%23070F1F' stop-opacity='0.545'/%3E%3Cstop offset='0.3542' stop-color='%23070F1F' stop-opacity='0.145'/%3E%3Cstop offset='0.3958' stop-color='%23070F1F' stop-opacity='0.02'/%3E%3Cstop offset='0.4375' stop-color='%23070F1F' stop-opacity='0.12'/%3E%3Cstop offset='0.4792' stop-color='%23070F1F' stop-opacity='0.34'/%3E%3Cstop offset='0.5208' stop-color='%23070F1F' stop-opacity='0.55'/%3E%3Cstop offset='0.5625' stop-color='%23070F1F' stop-opacity='0.55'/%3E%3Cstop offset='0.6042' stop-color='%23070F1F' stop-opacity='0.635'/%3E%3Cstop offset='0.6458' stop-color='%23070F1F' stop-opacity='0.65'/%3E%3Cstop offset='0.6875' stop-color='%23070F1F' stop-opacity='0.65'/%3E%3Cstop offset='0.7292' stop-color='%23070F1F' stop-opacity='0.65'/%3E%3Cstop offset='0.7708' stop-color='%23070F1F' stop-opacity='0.655'/%3E%3Cstop offset='0.8125' stop-color='%23070F1F' stop-opacity='0.655'/%3E%3Cstop offset='0.8542' stop-color='%23070F1F' stop-opacity='0.655'/%3E%3Cstop offset='0.8958' stop-color='%23070F1F' stop-opacity='0.655'/%3E%3Cstop offset='0.9375' stop-color='%23070F1F' stop-opacity='0.655'/%3E%3Cstop offset='0.9792' stop-color='%23070F1F' stop-opacity='0.655'/%3E%3Cstop offset='1' stop-color='%23070F1F' stop-opacity='0.655'/%3E%3C/linearGradient%3E%3Crect width='724' height='2172' fill='url(%23v)'/%3E%3C/svg%3E"),url("img/bg/nuzul-bg.jpg");background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='724' height='2172' viewBox='0 0 724 2172' preserveAspectRatio='none'%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23070F1F' stop-opacity='0.65'/%3E%3Cstop offset='0.0208' stop-color='%23070F1F' stop-opacity='0.65'/%3E%3Cstop offset='0.0625' stop-color='%23070F1F' stop-opacity='0.65'/%3E%3Cstop offset='0.1042' stop-color='%23070F1F' stop-opacity='0.65'/%3E%3Cstop offset='0.1458' stop-color='%23070F1F' stop-opacity='0.65'/%3E%3Cstop offset='0.1875' stop-color='%23070F1F' stop-opacity='0.65'/%3E%3Cstop offset='0.2292' stop-color='%23070F1F' stop-opacity='0.65'/%3E%3Cstop offset='0.2708' stop-color='%23070F1F' stop-opacity='0.65'/%3E%3Cstop offset='0.3125' stop-color='%23070F1F' stop-opacity='0.545'/%3E%3Cstop offset='0.3542' stop-color='%23070F1F' stop-opacity='0.145'/%3E%3Cstop offset='0.3958' stop-color='%23070F1F' stop-opacity='0.02'/%3E%3Cstop offset='0.4375' stop-color='%23070F1F' stop-opacity='0.12'/%3E%3Cstop offset='0.4792' stop-color='%23070F1F' stop-opacity='0.34'/%3E%3Cstop offset='0.5208' stop-color='%23070F1F' stop-opacity='0.55'/%3E%3Cstop offset='0.5625' stop-color='%23070F1F' stop-opacity='0.55'/%3E%3Cstop offset='0.6042' stop-color='%23070F1F' stop-opacity='0.635'/%3E%3Cstop offset='0.6458' stop-color='%23070F1F' stop-opacity='0.65'/%3E%3Cstop offset='0.6875' stop-color='%23070F1F' stop-opacity='0.65'/%3E%3Cstop offset='0.7292' stop-color='%23070F1F' stop-opacity='0.65'/%3E%3Cstop offset='0.7708' stop-color='%23070F1F' stop-opacity='0.655'/%3E%3Cstop offset='0.8125' stop-color='%23070F1F' stop-opacity='0.655'/%3E%3Cstop offset='0.8542' stop-color='%23070F1F' stop-opacity='0.655'/%3E%3Cstop offset='0.8958' stop-color='%23070F1F' stop-opacity='0.655'/%3E%3Cstop offset='0.9375' stop-color='%23070F1F' stop-opacity='0.655'/%3E%3Cstop offset='0.9792' stop-color='%23070F1F' stop-opacity='0.655'/%3E%3Cstop offset='1' stop-color='%23070F1F' stop-opacity='0.655'/%3E%3C/linearGradient%3E%3Crect width='724' height='2172' fill='url(%23v)'/%3E%3C/svg%3E"),image-set(url("img/bg/nuzul-bg.avif") type("image/avif"),url("img/bg/nuzul-bg.webp") type("image/webp"),url("img/bg/nuzul-bg.jpg") type("image/jpeg"));background-position:50% 38%;background-size:cover;background-repeat:no-repeat}
-html.sgx main,html[data-theme=dark].sgx main{background:transparent}
-html.sgx{--nz-appbg:1}
-/* الجوال بالطول (والتابلت بالطول): الصورة الطويلة، الطيارة والسماء أعلاها.
-   الشاشات العريضة (كمبيوتر، جوال أو تابلت بالعرض): النسخة العريضة اللي أرسلها المالك 5 ديسمبر، كاملة تقريباً وأوضح بكثير،
-   بطبقة تعتيم محسوبة لها هي (نفس القاعدة: كل نص على الخلفية 4.5:1 على الأقل فوق أفتح بكسل) */
-@media (orientation:landscape){html.sgx body::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1119' height='630' viewBox='0 0 1119 630' preserveAspectRatio='none'%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23070F1F' stop-opacity='0.67'/%3E%3Cstop offset='0.0208' stop-color='%23070F1F' stop-opacity='0.67'/%3E%3Cstop offset='0.0625' stop-color='%23070F1F' stop-opacity='0.67'/%3E%3Cstop offset='0.1042' stop-color='%23070F1F' stop-opacity='0.67'/%3E%3Cstop offset='0.1458' stop-color='%23070F1F' stop-opacity='0.665'/%3E%3Cstop offset='0.1875' stop-color='%23070F1F' stop-opacity='0.665'/%3E%3Cstop offset='0.2292' stop-color='%23070F1F' stop-opacity='0.665'/%3E%3Cstop offset='0.2708' stop-color='%23070F1F' stop-opacity='0.66'/%3E%3Cstop offset='0.3125' stop-color='%23070F1F' stop-opacity='0.66'/%3E%3Cstop offset='0.3542' stop-color='%23070F1F' stop-opacity='0.64'/%3E%3Cstop offset='0.3958' stop-color='%23070F1F' stop-opacity='0.645'/%3E%3Cstop offset='0.4375' stop-color='%23070F1F' stop-opacity='0.68'/%3E%3Cstop offset='0.4792' stop-color='%23070F1F' stop-opacity='0.68'/%3E%3Cstop offset='0.5208' stop-color='%23070F1F' stop-opacity='0.68'/%3E%3Cstop offset='0.5625' stop-color='%23070F1F' stop-opacity='0.67'/%3E%3Cstop offset='0.6042' stop-color='%23070F1F' stop-opacity='0.67'/%3E%3Cstop offset='0.6458' stop-color='%23070F1F' stop-opacity='0.68'/%3E%3Cstop offset='0.6875' stop-color='%23070F1F' stop-opacity='0.68'/%3E%3Cstop offset='0.7292' stop-color='%23070F1F' stop-opacity='0.68'/%3E%3Cstop offset='0.7708' stop-color='%23070F1F' stop-opacity='0.67'/%3E%3Cstop offset='0.8125' stop-color='%23070F1F' stop-opacity='0.67'/%3E%3Cstop offset='0.8542' stop-color='%23070F1F' stop-opacity='0.675'/%3E%3Cstop offset='0.8958' stop-color='%23070F1F' stop-opacity='0.675'/%3E%3Cstop offset='0.9375' stop-color='%23070F1F' stop-opacity='0.675'/%3E%3Cstop offset='0.9792' stop-color='%23070F1F' stop-opacity='0.675'/%3E%3Cstop offset='1' stop-color='%23070F1F' stop-opacity='0.675'/%3E%3C/linearGradient%3E%3Crect width='1119' height='630' fill='url(%23v)'/%3E%3C/svg%3E"),url("img/bg/nuzul-bg-wide.jpg");background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1119' height='630' viewBox='0 0 1119 630' preserveAspectRatio='none'%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23070F1F' stop-opacity='0.67'/%3E%3Cstop offset='0.0208' stop-color='%23070F1F' stop-opacity='0.67'/%3E%3Cstop offset='0.0625' stop-color='%23070F1F' stop-opacity='0.67'/%3E%3Cstop offset='0.1042' stop-color='%23070F1F' stop-opacity='0.67'/%3E%3Cstop offset='0.1458' stop-color='%23070F1F' stop-opacity='0.665'/%3E%3Cstop offset='0.1875' stop-color='%23070F1F' stop-opacity='0.665'/%3E%3Cstop offset='0.2292' stop-color='%23070F1F' stop-opacity='0.665'/%3E%3Cstop offset='0.2708' stop-color='%23070F1F' stop-opacity='0.66'/%3E%3Cstop offset='0.3125' stop-color='%23070F1F' stop-opacity='0.66'/%3E%3Cstop offset='0.3542' stop-color='%23070F1F' stop-opacity='0.64'/%3E%3Cstop offset='0.3958' stop-color='%23070F1F' stop-opacity='0.645'/%3E%3Cstop offset='0.4375' stop-color='%23070F1F' stop-opacity='0.68'/%3E%3Cstop offset='0.4792' stop-color='%23070F1F' stop-opacity='0.68'/%3E%3Cstop offset='0.5208' stop-color='%23070F1F' stop-opacity='0.68'/%3E%3Cstop offset='0.5625' stop-color='%23070F1F' stop-opacity='0.67'/%3E%3Cstop offset='0.6042' stop-color='%23070F1F' stop-opacity='0.67'/%3E%3Cstop offset='0.6458' stop-color='%23070F1F' stop-opacity='0.68'/%3E%3Cstop offset='0.6875' stop-color='%23070F1F' stop-opacity='0.68'/%3E%3Cstop offset='0.7292' stop-color='%23070F1F' stop-opacity='0.68'/%3E%3Cstop offset='0.7708' stop-color='%23070F1F' stop-opacity='0.67'/%3E%3Cstop offset='0.8125' stop-color='%23070F1F' stop-opacity='0.67'/%3E%3Cstop offset='0.8542' stop-color='%23070F1F' stop-opacity='0.675'/%3E%3Cstop offset='0.8958' stop-color='%23070F1F' stop-opacity='0.675'/%3E%3Cstop offset='0.9375' stop-color='%23070F1F' stop-opacity='0.675'/%3E%3Cstop offset='0.9792' stop-color='%23070F1F' stop-opacity='0.675'/%3E%3Cstop offset='1' stop-color='%23070F1F' stop-opacity='0.675'/%3E%3C/linearGradient%3E%3Crect width='1119' height='630' fill='url(%23v)'/%3E%3C/svg%3E"),image-set(url("img/bg/nuzul-bg-wide.avif") type("image/avif"),url("img/bg/nuzul-bg-wide.webp") type("image/webp"),url("img/bg/nuzul-bg-wide.jpg") type("image/jpeg"));background-position:50% 55%}}
-/* البطاقات الزجاجية في الوضع الفاتح: أبيض أكثف فوق الصورة الداكنة عشان تظل «فاتحة» والنص واضح */
-html.sgx:not([data-theme=dark]){--gl-bg:linear-gradient(180deg,rgba(255,255,255,.93),rgba(255,255,255,.86));--gl-bd:rgba(255,255,255,.8)}
-/* وفي الداكن: زجاج كحلي أكثف (كان أبيض 9%)، عشان النص الرمادي داخل البطاقة يظل 4.5:1 حتى فوق أفتح جزء من الصورة */
-html[data-theme=dark].sgx{--gl-bg:linear-gradient(180deg,rgba(17,28,48,.8),rgba(12,21,38,.74));--gl-bd:rgba(255,255,255,.14)}
+/* ===== خلفية التطبيق (تجربة 5 ديسمبر، طلب المالك: «الصورة واضحة وكاملة، والأيقونات زجاجية احترافية فخمة» و«ماريد زحمة») =====
+   الصورة مولّدة بواسطة ChatGPT (OpenAI) لنُزُل، والتفاصيل في img/bg/CREDITS.md.
+   - واضحة: بألوانها الحقيقية وبدقتها الأصلية (الطويلة 724×2172، والعريضة 1672×941)، بدون أي طبقة تعتيم فوقها.
+   - كاملة: الطبقة بطول الصورة نفسها على عرض الشاشة (الطويلة 1:3 للجوال بالطول، والعريضة 16:9 للشاشات العريضة)،
+     ومع نزول الصفحة تمر الصورة ببطء من أولها (الخريطة والطيارة) لين آخرها (الشرفة والبحر). بدون قص ثابت ولا فراغ ولا تكرار.
+     اللي طالب «تقليل الحركة» من جهازه: الصورة ثابتة.
+   - النص اللي يقع على الصورة نفسها: أبيض بهالة كحلية على حروفه (بدون صناديق)، مقاسة لو صار وراه أبيض كامل.
+   - كل سطح زجاجي فوقها (البطاقات، البحث، الحبات، التذييل) كثافته محسوبة لو مر وراه أبيض كامل أو أسود كامل. */
+html.sgx{background-color:#0B1F3A;--nz-appbg:1}
+html.sgx body,html[data-theme=dark].sgx body,html.sgx main,html[data-theme=dark].sgx main{background:transparent}
+html.sgx body::before{content:"";position:fixed;left:0;right:0;top:0;z-index:-1;pointer-events:none;height:100vh;height:100lvh;
+  background-image:url("img/bg/nuzul-bg.jpg");background-image:image-set(url("img/bg/nuzul-bg.avif") type("image/avif"),url("img/bg/nuzul-bg.webp") type("image/webp"),url("img/bg/nuzul-bg.jpg") type("image/jpeg"));
+  background-position:50% 0;background-size:cover;background-repeat:no-repeat}
+@media (orientation:portrait){html.sgx body::before{height:max(100vh,300vw);height:max(100lvh,300vw)}}
+@media (orientation:landscape){html.sgx body::before{height:max(100vh,56.28vw);height:max(100lvh,56.28vw);
+  background-image:url("img/bg/nuzul-bg-wide.jpg");background-image:image-set(url("img/bg/nuzul-bg-wide.avif") type("image/avif"),url("img/bg/nuzul-bg-wide.webp") type("image/webp"),url("img/bg/nuzul-bg-wide.jpg") type("image/jpeg"))}}
+@keyframes nzpan{to{transform:translate3d(0,calc(100vh - 100%),0);transform:translate3d(0,calc(100lvh - 100%),0)}}
+@supports (animation-timeline:scroll()){@media (prefers-reduced-motion:no-preference){html.sgx body::before{animation:nzpan linear both;animation-timeline:scroll(root block)}}}
+/* المتصفحات اللي ما تعرف الحركة المربوطة بالتمرير (فايرفوكس، وسفاري قبل 26): signature.js يعطي نسبة النزول */
+html.sgx.nz-panjs body::before{transform:translate3d(0,calc((100vh - 100%) * var(--nz-pan,0)),0);transform:translate3d(0,calc((100lvh - 100%) * var(--nz-pan,0)),0)}
+@media (prefers-reduced-motion:reduce){html.sgx body::before,html.sgx.nz-panjs body::before{height:100vh;height:100lvh;background-position:50% 38%;animation:none;transform:none}}
+@media (prefers-reduced-motion:reduce) and (orientation:landscape){html.sgx body::before,html.sgx.nz-panjs body::before{background-position:50% 55%}}
 /* الطباعة، ووضع التباين العالي، والألوان الإجبارية: بدون صورة (لون كحلي ثابت) */
 @media print{html.sgx body::before{display:none}html.sgx{background:#fff}}
 @media (prefers-contrast:more),(forced-colors:active){html.sgx body::before{display:none}}
+/* البطاقات الزجاجية: الفاتح أبيض كثيف، والداكن كحلي كثيف، عشان النص الرمادي داخلها يظل 4.5:1 حتى لو مر وراها أفتح جزء من الصورة */
+html.sgx:not([data-theme=dark]){--gl-bg:linear-gradient(180deg,rgba(255,255,255,.93),rgba(255,255,255,.86));--gl-bd:rgba(255,255,255,.8)}
+html[data-theme=dark].sgx{--gl-bg:linear-gradient(180deg,rgba(15,25,44,.88),rgba(11,20,37,.82));--gl-bd:rgba(255,255,255,.14)}
 /* سطر حقوق الخلفية في التذييل بدل سطر صورة الجسر */
 html.sgx .pcred{display:none}
 html.sgx footer .bgcred{font-size:13px;color:#d5dee8;margin-top:10px;line-height:1.7}
-/* النصوص اللي تقع مباشرة على الخلفية (العناوين والشروحات والملاحظات): فاتحة في الوضعين */
-html.sgx :is(.wrap,section.hs,section.cmp) > h2,html.sgx h2#cardsH,html.sgx h2#hsTitle{color:#fff}
-html.sgx :is(.wrap,section.hs,section.cmp) > :is(p.sub,p.note,p.hnote,p.mnote),html.sgx p.trust,html.sgx p.trust span,html.sgx details.lx-cred,html.sgx details.lx-cred :is(summary,span){color:#E6EBF2}
-html.sgx p.trust b,html.sgx details.lx-cred a{color:#fff}
-/* «كمّل من وين وقفت» عناوينه وشرحه على الخلفية مباشرة، وسطر «نقارن لك بين» أبيض كامل (كان 4.26 فوق زجاج مربع البحث) */
-html.sgx #nzkeep > :is(h2,h3),html.sgx p.trust,html.sgx p.trust span{color:#fff}
-html.sgx #nzkeep > p.hn{color:#E6EBF2}
-/* شريط التنقل السفلي في الفاتح: أبيض أكثف فوق الصورة (النص الرمادي كان 3.95) */
-@media(max-width:899px){html.sgx:not([data-theme=dark]) .sgx-bnav{background:rgba(255,255,255,.94)}}
+/* التذييل: زجاج كحلي خفيف بدل اللون المصمت، عشان آخر الصورة (الشرفة والبحر) يبان من وراه. نصوصه بنفس هالة النص اللي على الصورة،
+   وروابطه حبات زجاج كحلي */
+html.sgx footer,html[data-theme=dark].sgx footer{background:rgba(9,22,42,.4);border-top:1px solid rgba(255,255,255,.14)}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){html.sgx footer{-webkit-backdrop-filter:saturate(140%) blur(8px);backdrop-filter:saturate(140%) blur(8px)}}
+html.sgx footer .fl a{background:rgba(9,22,42,.68);border:1px solid rgba(255,255,255,.16)}
+html.sgx footer .fl a:active{background:rgba(9,22,42,.82)}
+html.sgx footer .nz-more{text-shadow:inherit}
+/* «حقوق الصور» في تذييل النتائج: بدون شفافية (كانت تخفف النص وهالته)، والسهم رمز بنفس الهالة بدل سهم المتصفح */
+html.sgx footer .creds :is(summary,ul,p){opacity:1}
+html.sgx footer .creds summary{list-style:none}
+html.sgx footer .creds summary::-webkit-details-marker{display:none}
+html.sgx footer .creds summary::before{content:"\25C2\00A0"}
+html.sgx[dir=ltr] footer .creds summary::before{content:"\25B8\00A0"}
+html.sgx footer .creds[open] > summary::before{content:"\25BE\00A0"}
+/* النصوص اللي تقع على الصورة مباشرة: فاتحة في الوضعين */
+html.sgx :is(.wrap,section.hs,section.cmp) > h2,html.sgx h2#cardsH,html.sgx h2#hsTitle,html.sgx #nzkeep > :is(h2,h3),html.sgx body.sgx-home .wrap.search > p.trust,html.sgx body.sgx-home .wrap.search > p.trust :is(span,b),html.sgx details.lx-cred a{color:#fff}
+html.sgx :is(.wrap,section.hs,section.cmp) > :is(p.sub,p.note,p.hnote,p.mnote),html.sgx #nzkeep > p.hn,html.sgx details.lx-cred,html.sgx details.lx-cred :is(summary,span){color:#EEF2F7}
 html.sgx main > a.back,html.sgx main.wrap > a.back{color:#F5E6C4}
-/* الواجهة: الخلفية الجديدة تظهر تحت العنوان والبحث بدل صورة جسر المقطع (الخيار أ) */
+/* وحولها هالة كحلية على الحروف نفسها (مثل أسماء الأماكن في الخرائط)، بدون صناديق: حافة كثيفة ملاصقة للحرف (بكسل تقريباً)
+   ثم توهّج ناعم يذوب. في السماء الداكنة ما تبان، وإذا مر ورا النص جزء فاتح (غيمة، غروب، أضواء) الحافة هي اللي تفصله عنه.
+   مقاسة على أسوأ حالة: الصورة كلها بيضاء، والتباين بين الحرف وأفتح بكسل ملاصق له */
+html.sgx :is(body.sgx-home .hero .wrap > :is(h1,p:not(.sgx-eyebrow)),.wrap.search > p.trust,main section > .wrap > :is(h2,p.sub),details.lx-cred,#nzkeep > :is(h2,h3,p.hn),section.cmp > :is(h2,p.note,p.mnote),section.hs > :is(h2,p.sub,p.hnote),main > a.back,section.top > .wrap > :is(h1,p),footer > .wrap),html.sgx :is(body.sgx-home .hero .wrap > :is(h1,p:not(.sgx-eyebrow)),.wrap.search > p.trust,main section > .wrap > :is(h2,p.sub),details.lx-cred,#nzkeep > :is(h2,h3,p.hn),section.cmp > :is(h2,p.note,p.mnote),section.hs > :is(h2,p.sub,p.hnote),main > a.back,section.top > .wrap > :is(h1,p),footer > .wrap) :is(span,b,a,summary){text-shadow:0 0 .6px rgba(6,16,34,.95),0 0 .6px rgba(6,16,34,.95),.75px 0 .4px rgba(6,16,34,.95),-.75px 0 .4px rgba(6,16,34,.95),0px .75px .4px rgba(6,16,34,.95),0px -.75px .4px rgba(6,16,34,.95),.55px .55px .4px rgba(6,16,34,.95),-.55px -.55px .4px rgba(6,16,34,.95),.55px -.55px .4px rgba(6,16,34,.95),-.55px .55px .4px rgba(6,16,34,.95),1.25px 0 .5px rgba(6,16,34,.95),-1.25px 0 .5px rgba(6,16,34,.95),0px 1.25px .5px rgba(6,16,34,.95),0px -1.25px .5px rgba(6,16,34,.95),0 0 2px rgba(6,16,34,.9),0 0 12px rgba(6,16,34,.5)}
+/* مربع البحث في الواجهة: زجاج كحلي أكثف (كان شفاف جداً، والصورة صارت واضحة)، عشان كل نص فيه يظل 4.5:1 حتى لو مر وراه أبيض */
+html.sgx body.sgx-home .wrap.search .sbox{background:linear-gradient(180deg,rgba(10,24,46,.66),rgba(9,22,42,.72));border-color:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}
+html.sgx body.sgx-home .wrap.search :is(.sgx-field,.f.dest){background:rgba(8,18,36,.34);border-color:rgba(255,255,255,.2)}
+html.sgx body.sgx-home .wrap.search :is(.sgx-field small,.f.dest label){color:rgba(255,255,255,.9)}
+html.sgx body.sgx-home .wrap.search .sgx-field b.ph,html.sgx body.sgx-home .wrap.search .f.dest input::placeholder{color:rgba(255,255,255,.88)}
+html.sgx body.sgx-home .wrap.search .quick,html.sgx body.sgx-home .wrap.search .quick > span:first-child{color:#fff}
+html.sgx body.sgx-home .wrap.search .qc{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.3)}
+html.sgx .sgx-eyebrow{background:rgba(9,22,42,.68)}
+/* الشارات في الداكن كانت تاخذ لون الحبات الشفافة (قاعدة أقوى)، فنثبتها */
+html[data-theme=dark].sgx body.sgx-home .wrap.search > .nz-badges span{background:rgba(9,22,42,.62);border-color:rgba(255,255,255,.18);color:#fff}
+/* الحبات اللي فوق الصورة مباشرة في الداكن (المناطق، العروض، «عرض كل…»، مناطق الفنادق): زجاج كحلي بدل شبه الشفاف،
+   والمختار منها ذهبي مثل ما كان مقصود (كانت قاعدة الزجاج تغطي على لونه) */
+html[data-theme=dark].sgx :is(#tabs .tab,#dlTabs button,#moreCities,#dlMore,#htabs .chip){background:rgba(12,24,44,.74);border-color:rgba(255,255,255,.16);color:var(--ink)}
+html[data-theme=dark].sgx :is(#tabs .tab.on,#dlTabs button.on,#htabs .chip.on){background:var(--sg-gold-grad);border-color:transparent;color:#0B1F3A}
+/* «ليش نُزُل» في الداكن: نفس اللوح الكحلي (كان شبه شفاف فوق الصورة) */
+html[data-theme=dark].sgx .sgx-home .why{background:radial-gradient(440px 240px at 100% 0,rgba(214,177,114,.16),transparent 70%),linear-gradient(160deg,rgba(10,22,42,.94) 0%,rgba(16,34,62,.92) 100%);border:1px solid rgba(233,220,192,.18)}
+/* أعلى صفحة النتائج: الصورة تبان (بدل الشريط الكحلي المصمت)، والعنوان بهالته، والمعلومات حبات زجاج كحلي */
+html.sgx section.top,html[data-theme=dark].sgx section.top{background:transparent}
+html.sgx section.top .meta span{background:rgba(9,22,42,.66);border-color:rgba(255,255,255,.22);color:#fff}
+/* شريط التنقل السفلي في الفاتح: أبيض أكثف فوق الصورة */
+@media(max-width:899px){html.sgx:not([data-theme=dark]) .sgx-bnav{background:rgba(255,255,255,.94)}}
+/* الواجهة: الخلفية تظهر تحت العنوان والبحث (بدل صورة جسر المقطع) */
 html.sgx body.sgx-home .hero.has-img,html.sgx body.sgx-home .hero.has-img.nz-bright,html.sgx body.sgx-home .hero{background:transparent}
 html[data-theme=dark].sgx body.sgx-home .hero.has-img,html[data-theme=dark].sgx body.sgx-home .hero.has-img.nz-bright{background:transparent}
+/* ===== أيقونات زجاجية فخمة (تجربة 5 ديسمبر، طلب المالك) =====
+   كل أيقونة قطعة زجاج: لمعة من فوق، حافة ذهبية رفيعة، ظل ناعم تحتها، والرمز نفسه بتدرّج ذهبي. نفس الرموز ونفس الأماكن، بدون أي إضافة.
+   الفاتح: زجاج شمبانيا ورمز ذهبي غامق (يحقق 3:1 وأكثر). الداكن، واللوح الكحلي، والبطاقة المختارة: زجاج دخاني ورمز ذهبي فاتح.
+   التدرّج الذهبي معرّف مرة وحدة في الصفحة (signature.js)، ولو ما انوجد يرجع الرمز للونه الذهبي العادي. */
+html.sgx :is(.type .ic.nzic,.xt .ic.nzic,.sgx-vi,.step .n){position:relative;border:0;color:#6B4E17;
+  background:radial-gradient(110% 70% at 30% 0,rgba(255,255,255,.95),rgba(255,255,255,0) 62%),linear-gradient(160deg,#FFFDF8 0%,#F7EDD8 50%,#E9D5A9 100%);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -3px 7px -3px rgba(150,110,40,.45),0 1px 2px rgba(122,91,34,.16),0 10px 20px -12px rgba(122,91,34,.7)}
+html.sgx :is(.type .ic.nzic,.xt .ic.nzic,.sgx-vi,.step .n)::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(150deg,#FFFFFF 0%,#E3C98F 34%,#A27B34 62%,#F3E2B8 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+html.sgx :is(.type .ic.nzic,.xt .ic.nzic,.sgx-vi) svg{stroke:url(#nzGoldD) #6B4E17}
+html.sgx .type .ic.nzic{width:52px;height:52px;border-radius:16px}
+html.sgx .type .ic.nzic .nzi{width:27px;height:27px}
+html.sgx .xt .ic.nzic{width:42px;height:42px;border-radius:13px}
+html.sgx .step .n{font-weight:800}
+/* الداكن، واللوح الكحلي («ليش نُزُل»)، والخدمة المختارة: زجاج دخاني */
+html[data-theme=dark].sgx :is(.type .ic.nzic,.xt .ic.nzic,.sgx-vi,.step .n),html.sgx .xt.on .ic.nzic{color:#F1DFB4;
+  background:radial-gradient(110% 70% at 30% 0,rgba(255,255,255,.26),rgba(255,255,255,0) 62%),linear-gradient(160deg,rgba(255,255,255,.15) 0%,rgba(255,255,255,.05) 55%,rgba(214,177,114,.16) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -3px 8px -3px rgba(214,177,114,.4),0 10px 22px -12px rgba(0,0,0,.8)}
+html[data-theme=dark].sgx :is(.type .ic.nzic,.xt .ic.nzic,.sgx-vi,.step .n)::after,html.sgx .xt.on .ic.nzic::after{background:linear-gradient(150deg,rgba(255,255,255,.75) 0%,#E2C48A 34%,#8E6A2B 62%,#F1DFB4 100%)}
+html[data-theme=dark].sgx :is(.type .ic.nzic,.xt .ic.nzic,.sgx-vi) svg,html.sgx .xt.on .ic.nzic svg{stroke:url(#nzGoldL) #F1DFB4}
+html.sgx .sgx-home .why .nz-ck,html[data-theme=dark].sgx .sgx-home .why .nz-ck{border:0;stroke:url(#nzGoldL) #F1DFB4;
+  background:radial-gradient(110% 70% at 30% 0,rgba(255,255,255,.26),rgba(255,255,255,0) 62%),linear-gradient(160deg,rgba(255,255,255,.15) 0%,rgba(255,255,255,.05) 55%,rgba(214,177,114,.16) 100%);
+  box-shadow:inset 0 0 0 1px rgba(233,206,150,.55),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -3px 8px -3px rgba(214,177,114,.45),0 10px 22px -12px rgba(0,0,0,.8)}
+/* شارات الواجهة (بدون رسوم، الدفع عند موقع الحجز، عربي و English): زجاج كحلي هادي بدل الأبيض المصمت، ورمزها ذهبي */
+html.sgx body.sgx-home .nz-badges span,html[data-theme=dark].sgx body.sgx-home .nz-badges span{background:rgba(9,22,42,.62);border:1px solid rgba(255,255,255,.18);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){html.sgx body.sgx-home .nz-badges span{-webkit-backdrop-filter:saturate(140%) blur(12px);backdrop-filter:saturate(140%) blur(12px)}}
+html.sgx body.sgx-home .nz-badges .nzi{color:#F1DFB4;stroke:url(#nzGoldL) #F1DFB4}
+@media (prefers-contrast:more),(forced-colors:active){html.sgx :is(.type .ic.nzic,.xt .ic.nzic,.sgx-vi,.step .n)::after{display:none}html.sgx :is(.type .ic.nzic,.xt .ic.nzic,.sgx-vi) svg,html.sgx .sgx-home .why .nz-ck{stroke:currentColor}}

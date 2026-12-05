@@ -1,7 +1,7 @@
 # App background image: source and terms
 
 **What it is.** The background behind every section of the home page and the results/hotel pages
-(trial branch `design/app-background`, 4 Dec 2026). A dusk travel scene: night-blue sky with a glowing
+(trial branch `design/app-background`, 4 and 5 Dec 2026). A dusk travel scene: night-blue sky with a glowing
 world map and flight arcs, an airliner, an Arabian arch with a lantern and palm, luggage, a hat and a
 notebook on a marble table, an infinity pool, and a coastal town at sunset.
 
@@ -29,33 +29,36 @@ airliner has no livery; the notebook has no readable emblem). The grooved alumin
 (no brand mark), but its style resembles a well-known luxury luggage design; low risk for a decorative
 background.
 
-**Files.** The original (PNG, 724 x 2172 px, 1,852,340 bytes) is kept outside this public repository.
-Only compressed copies are served; nothing was edited except compression. The darkening layer that keeps
-text readable is drawn in CSS (`signature.css`), not baked into the image.
+**Files.** The originals (PNG: tall 724 x 2172 px, 1,852,340 bytes; landscape 1672 x 941 px, 2,025,244 bytes)
+are kept outside this public repository. Only compressed copies are served, at full original resolution;
+nothing was edited except compression. Nothing is drawn over the image either (since 5 Dec 2026 there is
+no darkening layer): text placed straight on the photo carries its own navy halo, and every glass surface
+is dense enough for its text, all in CSS (`signature.css`).
 
 | File | Format | Bytes | Quality vs original |
 |---|---|---|---|
-| `nuzul-bg.avif` | AVIF, quality 68, 4:4:4 | 97,937 | SSIM 0.9775, PSNR 41.6 dB |
-| `nuzul-bg.webp` | WebP, quality 88 | 140,950 | SSIM 0.9636, PSNR 38.5 dB |
-| `nuzul-bg.jpg` | JPEG, quality 86, progressive (fallback for old browsers) | 182,887 | SSIM 0.9574, PSNR 37.5 dB |
+| `nuzul-bg.avif` | AVIF, quality 78, 4:4:4 | 123,514 | SSIM 0.981, PSNR 42.6 dB |
+| `nuzul-bg.webp` | WebP, quality 88 | 140,950 | SSIM 0.964, PSNR 38.5 dB |
+| `nuzul-bg.jpg` | JPEG, quality 86, progressive (fallback for old browsers) | 182,887 | SSIM 0.957, PSNR 37.5 dB |
+| `nuzul-bg-wide.avif` | AVIF, quality 78, 4:4:4 | 169,310 | SSIM 0.976, PSNR 41.4 dB |
+| `nuzul-bg-wide.webp` | WebP, quality 88 | 189,766 | SSIM 0.950, PSNR 36.7 dB |
+| `nuzul-bg-wide.jpg` | JPEG, quality 86, progressive | 236,961 | SSIM 0.937, PSNR 35.5 dB |
 
-Browsers pick the first format they support (`image-set()`), so most visitors download only the AVIF.
+Browsers pick the first format they support (`image-set()`), so most visitors download only one AVIF:
+the tall one on screens held upright, the landscape one on wide screens.
 
-**Landscape version (5 Dec 2026).** The owner then supplied a landscape version of the same scene (ChatGPT,
-1672 x 941, same terms and same footer credit). Wide screens (computers, phones and tablets held sideways)
-use it; portrait screens keep the tall image. The public share page only offers a 1200 x 630 preview with
-black side bars; the bars were trimmed (1119 x 630) and this is what is served until the original file is
-supplied. No other edit.
+**Landscape version (5 Dec 2026).** The owner supplied a landscape version of the same scene (ChatGPT,
+same terms and same footer credit). The first trial used the share page's 1200 x 630 preview; the full
+1672 x 941 original was then obtained from the same share page and replaced it.
 
-| File | Format | Bytes | Quality vs the preview it was made from |
-|---|---|---|---|
-| `nuzul-bg-wide.avif` | AVIF, quality 70, 4:4:4 | 77,777 | SSIM 0.981, PSNR 41.5 dB |
-| `nuzul-bg-wide.webp` | WebP, quality 88 | 92,320 | SSIM 0.972, PSNR 40.3 dB |
-| `nuzul-bg-wide.jpg` | JPEG, quality 88, progressive | 113,687 | SSIM 0.982, PSNR 41.2 dB |
+**Clear and complete (5 Dec 2026, owner's request).** The image is shown in its own colours with no
+darkening layer. The layer is as tall as the image at the screen width (3 x the width for the tall image,
+0.563 x the width for the landscape one, never less than the screen), and scrolling the page moves it from
+its top (map and airliner) to its bottom (terrace and sea), so every part of it is seen and none is cut off
+for good. Visitors who ask their device for reduced motion get a still image.
 
-**Resolution note.** The tall image (724 px wide) is enough for phones in portrait. The landscape preview is
-shown about 1.2x larger on a 1366 px laptop (1.7x at 1920 px); the original 1672 px file would remove that.
-
-**Rollback.** Delete the block marked "خلفية التطبيق" at the end of `signature.css` (and the preload
-lines in `index.html` and `results.html`): the Al Maqta Bridge hero photo and the previous backgrounds
-return on their own, because `polish.js` loads the bridge photo whenever `--nz-appbg` is not set.
+**Rollback.** Delete the blocks marked "خلفية التطبيق" and "أيقونات زجاجية فخمة" at the end of
+`signature.css` (and the preload lines in `index.html`): the Al Maqta Bridge hero photo and the previous
+backgrounds return on their own, because `polish.js` loads the bridge photo whenever `--nz-appbg` is not set.
+`pan()` and `gold()` in `signature.js` do nothing visible without those blocks. The first background trial
+(veiled image) is commit `3520426` on this branch.

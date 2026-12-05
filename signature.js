@@ -571,9 +571,31 @@
     var lb = $('langBtn'); if (lb) lb.addEventListener('click', function () { setTimeout(paint, 0); });
     window.addEventListener('hashchange', function () { setTimeout(paint, 0); });
   }
+  // خلفية التطبيق (تجربة 5 ديسمبر): الصورة تمر كاملة مع نزول الصفحة. المتصفح اللي يعرف الحركة المربوطة بالتمرير يسويها من CSS؛
+  // غيره (فايرفوكس، وسفاري قبل 26) نعطيه نسبة النزول من 0 لين 1، وإذا طالب «تقليل الحركة» تبقى ثابتة
+  function pan() {
+    if (getComputedStyle(H).getPropertyValue('--nz-appbg').trim() !== '1' || reduced()) return;
+    if (window.CSS && CSS.supports && CSS.supports('animation-timeline', 'scroll()')) return;
+    H.classList.add('nz-panjs');
+    var raf = 0, upd = function () {
+      raf = 0; var max = H.scrollHeight - window.innerHeight, p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      H.style.setProperty('--nz-pan', p.toFixed(4));
+    }, q = function () { if (!raf) raf = requestAnimationFrame(upd); };
+    window.addEventListener('scroll', q, { passive: true }); window.addEventListener('resize', q); window.addEventListener('load', q);
+    if (window.ResizeObserver) new ResizeObserver(q).observe(D.body);
+    upd();
+  }
+  // التدرّج الذهبي للأيقونات الزجاجية: يتعرّف مرة وحدة في الصفحة (غامق للفاتح، وفاتح للداكن واللوح الكحلي)
+  function gold() {
+    if ($('nzGold')) return;
+    D.body.insertAdjacentHTML('beforeend', '<svg id="nzGold" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden"><defs>' +
+      '<linearGradient id="nzGoldD" gradientUnits="userSpaceOnUse" x1="3" y1="2" x2="21" y2="22"><stop offset="0" stop-color="#9A7330"/><stop offset=".55" stop-color="#6E5018"/><stop offset="1" stop-color="#57400F"/></linearGradient>' +
+      '<linearGradient id="nzGoldL" gradientUnits="userSpaceOnUse" x1="3" y1="2" x2="21" y2="22"><stop offset="0" stop-color="#FBF0D2"/><stop offset=".5" stop-color="#EBCF92"/><stop offset="1" stop-color="#D2A65A"/></linearGradient>' +
+      '</defs></svg>');
+  }
   function start() {
     H.classList.add('sgx');
-    theme(); luxury();
+    theme(); luxury(); pan(); gold();
     if (D.body.classList.contains('sgx-home')) {
       eyebrow();
       var lb0 = $('langBtn'); if (lb0) lb0.addEventListener('click', function () { setTimeout(eyebrow, 0); });
