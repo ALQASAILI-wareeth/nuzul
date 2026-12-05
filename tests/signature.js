@@ -574,9 +574,12 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     await pg.setViewport({ width: 1366, height: 900 });
     await pg.goto(B + '/#sform', { waitUntil: 'load' }); await sleep(800);
     const a = await pg.evaluate(() => [document.body.classList.contains('sgx-sv'), !!document.getElementById('sform').getClientRects().length]);
-    await pg.evaluate(() => { location.hash = 'destinations'; }); await sleep(700);
+    // على جهاز بطيء (مثل CI) يكون القسم أحياناً معلّماً بحركة الدخول (nz-rv = translateY 18px) قبل ما يظهر، وبعد النزول يضيف مراقب الظهور nz-in؛
+    // نثبّت هالتسلسل عشان الفحص يكون نفسه كل مرة: لو النزول حسب الإزاحة، القسم يطلع فوق الشاشة 18px بعد ما تخلص الحركة
+    await pg.evaluate(() => { const s = document.getElementById('destinations'); s.classList.add('nz-rv'); s.classList.remove('nz-in'); location.hash = 'destinations'; }); await sleep(300);
+    await pg.evaluate(() => document.getElementById('destinations').classList.add('nz-in')); await sleep(800);
     const d = await pg.evaluate(() => { const r = document.getElementById('destinations').getBoundingClientRect(); return [document.body.classList.contains('sgx-sv'), Math.round(r.top)]; });
-    ok('new home | old #sform links open the search page; a section link goes back home and scrolls to it', a[0] && a[1] && !d[0] && d[1] >= -2 && d[1] < 200, JSON.stringify({ a, d }));
+    ok('new home | old #sform links open the search page; a section link goes back home and lands on the section\'s real top, even while its slide-in is pending', a[0] && a[1] && !d[0] && d[1] >= -2 && d[1] <= 2, JSON.stringify({ a, d }));
     await ctx.close();
   }
   console.log(out.join('\n')); console.log('total', out.length, 'pass', out.filter(x => x.startsWith('PASS')).length);
