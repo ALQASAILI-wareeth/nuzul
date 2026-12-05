@@ -416,7 +416,8 @@
     });
     var mo = vEl.querySelector('[data-more]'); if (mo) mo.onclick = function () { vAll = !vAll; paintView(); };
     var fd = vEl.querySelector('[data-find]');
-    if (fd && $('sform')) fd.onclick = function (e) { e.preventDefault(); closeView(); setTimeout(function () { var d = $('dest'); $('sform').scrollIntoView({ block: 'center' }); d.focus({ preventScroll: true }); }, 60); };
+    // الرئيسية الجديدة: «ابحث» من الصفحة الفاضية يفتح صفحة البحث مكان المفضلة/رحلاتي (بدل ما نرجع ثم نتنقل)
+    if (fd && $('sform')) fd.onclick = function (e) { e.preventDefault(); vPushed = false; location.replace('#search'); setTimeout(function () { var d = $('dest'); if (d) d.focus({ preventScroll: true }); }, 120); };
     else if (fd && $('eform')) fd.onclick = function (e) { e.preventDefault(); closeView(); setTimeout(function () { var f = $('eform'); if (f && !f.classList.contains('on')) $('editBtn').click(); window.scrollTo(0, 0); }, 60); };
   }
   function setInert(on) {
@@ -457,14 +458,30 @@
     if (k === 'fav' || k === 'trips') showView(k); else { vPushed = false; hideView(); }
   }
 
+  // ---------- الرئيسية الجديدة (5 ديسمبر، اعتماد المالك): أول شاشة «باقتك لهذا الموسم»، وشريط الحجز في صفحة «بحث» ----------
+  // الصفحة نفسها بوضعين: بدون #search = الرئيسية (الصورة + وجهات الموسم + باقي الأقسام تحت)، و#search = صفحة البحث.
+  // الروابط القديمة #sform تفتح صفحة البحث بعد. والرابط لقسم ثاني (#destinations مثلاً) يرجع للرئيسية وينزل له
+  function homeMode() {
+    if (!D.body.classList.contains('sgx-home')) return;
+    var h = location.hash, s = h === '#search' || h === '#sform';
+    var was = D.body.classList.contains('sgx-sv');
+    D.body.classList.toggle('sgx-sv', s);
+    if (navEl) navPaint();
+    if (was !== s) {
+      var x = s ? $('dest') : null;
+      if (!s && h.length > 1 && h !== '#top' && h !== '#fav' && h !== '#trips') { var el = D.getElementById(h.slice(1)); if (el) setTimeout(function () { el.scrollIntoView(); }, 0); }
+      else window.scrollTo(0, 0);
+      if (x && !('ontouchstart' in window)) setTimeout(function () { x.focus({ preventScroll: true }); }, 60);
+    }
+  }
   // ---------- شريط التنقل السفلي (جوال وتابلت): الرئيسية، بحث، المفضلة، رحلاتي ----------
   var navEl = null, navHome = false;
   function navPaint() {
     if (!navEl) return;
-    var n = t('nav'), cur = vKind || (navHome ? 'home' : 'search');
+    var n = t('nav'), cur = vKind || (navHome ? (D.body.classList.contains('sgx-sv') ? 'search' : 'home') : 'search');
     navEl.setAttribute('aria-label', t('navL'));
     var item = function (k, href, ic, label) { return '<a href="' + href + '" data-n="' + k + '"' + (cur === k ? ' aria-current="page"' : '') + '>' + ic + '<span>' + label + '</span></a>'; };
-    navEl.innerHTML = item('home', '/', IC.home, n[0]) + item('search', navHome ? '#sform' : '#top', IC.search, n[1]) + item('fav', '#fav', IC.heart, n[2]) + item('trips', '#trips', IC.bag, n[3]);
+    navEl.innerHTML = item('home', '/', IC.home, n[0]) + item('search', navHome ? '#search' : '#top', IC.search, n[1]) + item('fav', '#fav', IC.heart, n[2]) + item('trips', '#trips', IC.bag, n[3]);
   }
   function bottomNav(home) {
     navHome = home;
@@ -481,9 +498,15 @@
       e.preventDefault(); go(k);
     });
     function go(k) {
-      if (k === 'home') { if (home) window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' }); else location.href = '/'; return; }
+      if (k === 'home') {
+        if (!home) { location.href = '/'; return; }
+        // من صفحة البحث نرجع للرئيسية (بدون #search)
+        if (D.body.classList.contains('sgx-sv')) { history.pushState(null, '', location.pathname + location.search); homeMode(); }
+        window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' }); return;
+      }
       if (k === 'search') {
-        if (home) { var d = $('dest'); $('sform').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' }); setTimeout(function () { d.focus({ preventScroll: true }); }, 350); }
+        // الرئيسية الجديدة: شريط الحجز في صفحته (#search)، ونركّز على خانة الوجهة
+        if (home) { if (location.hash !== '#search') location.hash = 'search'; else homeMode(); window.scrollTo(0, 0); setTimeout(function () { var d = $('dest'); if (d) d.focus({ preventScroll: true }); }, 350); }
         else { var f = $('eform'); if (f && !f.classList.contains('on')) $('editBtn').click(); window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' }); setTimeout(function () { var x = $('e_dest'); if (x) x.focus({ preventScroll: true }); }, 350); }
       }
     }
@@ -596,6 +619,7 @@
   function start() {
     H.classList.add('sgx');
     theme(); luxury(); pan(); gold();
+    if (D.body.classList.contains('sgx-home')) { homeMode(); window.addEventListener('hashchange', homeMode); }
     if (D.body.classList.contains('sgx-home')) {
       eyebrow();
       var lb0 = $('langBtn'); if (lb0) lb0.addEventListener('click', function () { setTimeout(eyebrow, 0); });

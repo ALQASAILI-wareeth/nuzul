@@ -135,6 +135,7 @@ const H = { 'access-control-allow-origin': '*', 'content-type': 'application/jso
   { const pg = await page();
     try {
       await pg.goto(B + '/', { waitUntil: 'networkidle2', timeout: 45000 }); await sleep(500);
+      await pg.evaluate(() => { location.hash = 'search'; }); await sleep(400);  // شريط الحجز في صفحة «بحث» (5 ديسمبر)
       await pg.click('#dest'); await pg.type('#dest', AR + IMG, { delay: 5 }); await sleep(500);
       const s0 = await state(pg, '');
       const href = await pg.evaluate(() => { const g = document.getElementById('go'); return g ? g.getAttribute('href') || '' : ''; });

@@ -1,3 +1,4 @@
+Amiri (amiri-arabic-700-normal.woff2, bold, subset to Arabic letters, 5 Dec 2026): Copyright 2010-2022 The Amiri Project Authors (https://github.com/aliftype/amiri). No Reserved Font Name.
 Google Inc.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

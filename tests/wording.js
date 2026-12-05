@@ -16,15 +16,17 @@ const BANNED = [
   'عرض سعر للمجموعة', 'سعر مجموعة', 'group quote', 'group fare', 'الأكثر خيارات', 'Most choice', 'One Key', 'أسعار خاصة للأعضاء', 'Member-only',
   'حجز آمن', 'Secure booking', 'كثير من الغرف فيها إلغاء مجاني', 'Many rooms offer free cancellation', 'أفخم فنادق', 'بسعر معقول', 'بأسعار معقولة',
   'عادةً أقل', 'بسعر أهدأ', 'New York for less', 'نحدّثها كل أسبوع', 'updated weekly', 'كل أسبوع في قناتنا', 'بسعر ثابت', 'بأسعار واضحة',
-  '600 يورو', '€600', 'بنفس السعر', 'خدمة بالعربي', 'Arabic support', 'جهّزنا لك قائمة', 'احجز إقامتك بثقة', 'Book your stay with confidence'
+  '600 يورو', '€600', 'بنفس السعر', 'خدمة بالعربي', 'Arabic support', 'جهّزنا لك قائمة', 'احجز إقامتك بثقة', 'Book your stay with confidence',
+  // Retired on 5 Dec 2026 with the new home page (owner approval «اعتمد», mockup 2): the old two-line title above the search bar.
+  'ابحث مرة واحدة،<br>', 'Search once.<br>'
 ];
 const REQUIRED = [
   ['index.html', '<title>نُزُل — اختر فندقك وقارن بين مواقع الحجز</title>'],
-  ['index.html', 'ابحث مرة واحدة،<br>'], ['index.html', '✔ بدون رسوم من عندنا'],
+  ['index.html', 'اختر <span>حجزك</span>'], ['index.html', 'باقتك <span>لهذا الموسم</span>'], ['index.html', 'أضف لرحلتك'], ['index.html', '✔ بدون رسوم من عندنا'],
   ['index.html', 'content="نُزُل — قارن مواقع حجز الفنادق واحجز بثقة"'],
   ['index.html', 'ابحث مرة وحدة وقارن بين أشهر مواقع الحجز، بدون رسوم من عندنا.'],
   ['index.html', 'شروط كل غرفة، ومنها الإلغاء، تظهر لك في موقع الحجز قبل الدفع.'],
-  ['index.html', 'Search once.<br>'], ['index.html', '✔ No fees from us'],
+  ['index.html', 'Choose your <span>stay</span>'], ['index.html', 'Your picks <span>this season</span>'], ['index.html', '✔ No fees from us'],
   ['index.html', 'The terms of each room, including cancellation, are shown on the booking site before you pay.'],
   ['index.html', '✔ الدعم من موقع الحجز'], ['index.html', 'وطرق التواصل معها في تأكيد حجزك.'],
   ['index.html', '✔ Booking-site support'], ['index.html', 'Contact details are in your booking confirmation.'],

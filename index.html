@@ -171,7 +171,7 @@
 <link rel="stylesheet" href="polish.css?v=20261125m">
 <link rel="preload" as="image" href="img/bg/nuzul-bg.avif" type="image/avif" media="(orientation: portrait)" fetchpriority="high">
 <link rel="preload" as="image" href="img/bg/nuzul-bg-wide.avif" type="image/avif" media="(orientation: landscape)" fetchpriority="high">
-<link rel="stylesheet" href="signature.css?v=20261205b">
+<link rel="stylesheet" href="signature.css?v=20261205c">
 <meta name="color-scheme" content="light dark">
 <script id="nzTheme">/* الوضع الداكن أو الفاتح قبل أول رسم: اختيار الزائر المحفوظ، وإلا إعداد جهازه */(function(){var t;try{t=localStorage.getItem('nuzul_theme')}catch(e){}if(t!=='dark'&&t!=='light')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',t)})()</script>
 </head>
@@ -188,6 +188,7 @@
         <a href="#destinations" data-i="nav1">الوجهات</a>
         <a href="#types" data-i="nav2">أنواع الإقامة</a>
         <a href="#how" data-i="nav3">كيف نعمل</a>
+        <a href="#search" class="sgx-hs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span data-i="navS">بحث</span></a>
       </nav>
 <button class="sgx-theme" id="themeBtn" type="button" aria-pressed="false" aria-label="الوضع الداكن"><svg class="mo" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.500 6.500 0 0 0 10.500 10.500z"/></svg><svg class="su" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.500v2M4.600 4.600l1.400 1.400M18 18l1.400 1.400M2.500 12h2M19.500 12h2M4.600 19.400 6 18M18 6l1.400-1.400"/></svg></button>
       <button class="lang" id="langBtn" type="button">English</button>
@@ -196,10 +197,15 @@
 </header>
 
 <main id="main">
+<section class="nz-bq" id="season" aria-labelledby="bqH">
+  <h1 id="bqH" data-h="bqH">باقتك <span>لهذا الموسم</span></h1>
+  <div class="nz-bqg" id="bqGrid"></div>
+  <div class="nz-bqs"><p data-i="bqSvL">أضف لرحلتك</p><div class="nz-bqsr" id="bqSv"></div></div>
+</section>
 <div class="hero" id="top">
   <div class="wrap">
     <p class="sgx-eyebrow" id="sgxEye">مقارنة مواقع حجز الفنادق</p>
-    <h1 data-h="h1">ابحث مرة واحدة،<br><span>وقارن بين مواقع الحجز</span></h1>
+    <h1 data-h="h1">اختر <span>حجزك</span></h1>
     <p data-i="heroP">نفتح بحثك في أربعة مواقع حجز، وأنت تقارن وتختار.</p>
   </div>
 </div>
@@ -331,7 +337,8 @@
     ar: {
       title: 'نُزُل — اختر فندقك وقارن بين مواقع الحجز', brand: 'نُزُل', tagline: 'NUZUL', other: 'English',
       nav1: 'الوجهات', nav2: 'أنواع الإقامة', nav3: 'كيف نعمل',
-      h1: 'ابحث مرة واحدة،<br><span>وقارن بين مواقع الحجز</span>',
+      h1: 'اختر <span>حجزك</span>',
+      bqH: 'باقتك <span>لهذا الموسم</span>', bqSvL: 'أضف لرحلتك', navS: 'بحث', sv: ['طيران','توصيل المطار','سيارة','جولات','إنترنت السفر'],
       heroP: 'نفتح بحثك في أربعة مواقع حجز، وأنت تقارن وتختار.',
       destL: 'إلى أين تسافر؟', destPh: 'مثال: دبي، إسطنبول، القاهرة', cinL: 'الوصول', coutL: 'المغادرة',
       adultsL: 'البالغون', roomsL: 'الغرف', kidsL: 'الأطفال', agesL: 'عمر كل طفل وقت الوصول', ageOpt: 'العمر', age0: 'أقل من سنة', ageN: i => 'عمر الطفل ' + (['الأول','الثاني','الثالث','الرابع','الخامس','السادس'][i - 1] || i), errAges: 'اختر عمر كل طفل عشان تطلع لك الغرف والأسعار الصح.', searchB: '🔍 ابحث',
@@ -353,7 +360,8 @@
     en: {
       title: 'Nuzul — Choose your hotel and compare booking sites', brand: 'Nuzul', tagline: 'نُزُل', other: 'العربية',
       nav1: 'Destinations', nav2: 'Stay types', nav3: 'How it works',
-      h1: 'Search once.<br><span>Compare booking sites.</span>',
+      h1: 'Choose your <span>stay</span>',
+      bqH: 'Your picks <span>this season</span>', bqSvL: 'Add to your trip', navS: 'Search', sv: ['Flights','Airport transfer','Car','Tours','Travel eSIM'],
       heroP: 'We open your search on four booking sites. You compare and choose.',
       destL: 'Where are you going?', destPh: 'e.g. Paris, New York, Dubai', cinL: 'Check-in', coutL: 'Check-out',
       adultsL: 'Adults', roomsL: 'Rooms', kidsL: 'Children', agesL: 'Each child’s age at check-in', ageOpt: 'Age', age0: 'Under 1', ageN: i => 'Child ' + i + ' age', errAges: 'Please choose each child’s age so the sites show the right rooms and prices.', searchB: '🔍 Search',
@@ -611,6 +619,45 @@
       b.onclick = () => { $('dest').value = lang === 'ar' ? c.ar : c.en; update(); renderTypes(); location.href = resultsUrl($('dest').value, currentOpts()); };
       $('quick').append(b);
     });
+    renderSeason();
+  }
+  // «باقتك لهذا الموسم» (الرئيسية الجديدة، 5 ديسمبر): نفس وجهات الموسم بأيقونات زجاج (صورة المدينة واسمها)،
+  // والضغط يفتح نتائجها مثل أزرار الموسم بالضبط. وتحتها خدمات تكمّل الرحلة: كل وحدة تفتح بطاقتها في «كل ما تحتاجه لرحلتك»
+  const SVC = [
+    {x: 1, ic: '<path d="M21 3l-7.5 18-3-8-8-3L21 3z"/><path d="M10.5 13L21 3"/>'},
+    {x: 3, ic: '<path d="M9 5h6l.6 2H8.4L9 5z"/><path d="M4 14l1.6-5A2 2 0 017.5 7.6h9A2 2 0 0118.4 9L20 14v4.5h-2.5v-2h-11v2H4V14z"/><path d="M7 13.5h10"/>'},
+    {x: 2, ic: '<path d="M4 13l1.6-4.6A2 2 0 017.5 7h9a2 2 0 011.9 1.4L20 13v5h-2.5v-2h-11v2H4v-5z"/><circle cx="7.8" cy="13.6" r=".9"/><circle cx="16.2" cy="13.6" r=".9"/>'},
+    {x: 4, ic: '<path d="M4 8a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2a2 2 0 000-4V8z"/><path d="M14 7v10" stroke-dasharray="2 2"/>'},
+    {x: 0, ic: '<path d="M7 3h7l4 4v12a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z"/><rect x="8.5" y="11" width="7" height="6" rx="1"/>'}
+  ];
+  function openService(x){
+    const t0 = document.querySelectorAll('#exGrid .xt')[x]; if (!t0) return;
+    if (!t0.classList.contains('on')) t0.click();
+    const on = document.querySelectorAll('#exGrid .xt')[x], ex = document.querySelector('#exGrid .extra') || on;
+    ex.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center'});
+    if (on) on.focus({preventScroll: true});
+  }
+  function renderSeason(){
+    const g = $('bqGrid'), sv = $('bqSv'); if (!g || !sv) return;
+    g.innerHTML = '';
+    QUICK.forEach(en => {
+      const c = CITIES.find(x => x.en === en); if (!c) return;
+      const name = lang === 'ar' ? c.ar : c.en, slug = c.en.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const a = document.createElement('a'); a.className = 'nz-bqi'; a.href = resultsUrl(name, currentOpts());
+      const im = new Image(); im.src = '/img/cities/' + slug + '.webp'; im.alt = ''; im.width = 480; im.height = 400; im.decoding = 'async';
+      const b = document.createElement('b'); b.textContent = name;
+      a.append(im, b);
+      a.onclick = e => { e.preventDefault(); $('dest').value = name; update(); renderTypes(); location.href = resultsUrl(name, currentOpts()); };
+      g.append(a);
+    });
+    sv.innerHTML = '';
+    SVC.forEach((v, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'nz-bqv';
+      b.innerHTML = '<span><svg viewBox="0 0 24 24" aria-hidden="true">' + v.ic + '</svg></span><b></b>';
+      b.querySelector('b').textContent = t('sv')[i];
+      b.onclick = () => openService(v.x);
+      sv.append(b);
+    });
   }
 
   function renderTypes(){
@@ -662,4 +709,4 @@
 <script src="business.js?v=20261126c"></script>
 <script src="polish.js?v=20261205a"></script>
 <script src="ptr.js?v=20261124c"></script>
-<script src="signature.js?v=20261205b"></script>
+<script src="signature.js?v=20261205c"></script>

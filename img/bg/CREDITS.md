@@ -30,19 +30,21 @@ airliner has no livery; the notebook has no readable emblem). The grooved alumin
 background.
 
 **Files.** The originals (PNG: tall 724 x 2172 px, 1,852,340 bytes; landscape 1672 x 941 px, 2,025,244 bytes)
-are kept outside this public repository. Only compressed copies are served, at full original resolution;
-nothing was edited except compression. Nothing is drawn over the image either (since 5 Dec 2026 there is
-no darkening layer): text placed straight on the photo carries its own navy halo, and every glass surface
-is dense enough for its text, all in CSS (`signature.css`).
+are kept outside this public repository. The content of the image is not changed. At the owner's request for
+a sharper, clearer picture (5 Dec 2026), the AVIF copies are upscaled to twice the original resolution with a
+super-resolution model (OpenCV FSRCNN x2) and lightly sharpened (unsharp mask, radius 1.1, 55 %). The WebP and
+JPEG fallbacks keep the original size with a lighter sharpening (radius 0.8, 45 %). Nothing is drawn over the
+image: text placed straight on the photo carries its own navy halo, and every glass surface is dense enough
+for its text, all in CSS (`signature.css`).
 
-| File | Format | Bytes | Quality vs original |
+| File | Format | Size (px) | Bytes |
 |---|---|---|---|
-| `nuzul-bg.avif` | AVIF, quality 78, 4:4:4 | 123,514 | SSIM 0.981, PSNR 42.6 dB |
-| `nuzul-bg.webp` | WebP, quality 88 | 140,950 | SSIM 0.964, PSNR 38.5 dB |
-| `nuzul-bg.jpg` | JPEG, quality 86, progressive (fallback for old browsers) | 182,887 | SSIM 0.957, PSNR 37.5 dB |
-| `nuzul-bg-wide.avif` | AVIF, quality 78, 4:4:4 | 169,310 | SSIM 0.976, PSNR 41.4 dB |
-| `nuzul-bg-wide.webp` | WebP, quality 88 | 189,766 | SSIM 0.950, PSNR 36.7 dB |
-| `nuzul-bg-wide.jpg` | JPEG, quality 86, progressive | 236,961 | SSIM 0.937, PSNR 35.5 dB |
+| `nuzul-bg.avif` | AVIF, quality 62, 4:4:4 | 1448 x 4344 | 190,884 |
+| `nuzul-bg.webp` | WebP, quality 88 | 724 x 2172 | 153,784 |
+| `nuzul-bg.jpg` | JPEG, quality 86, progressive (fallback for old browsers) | 724 x 2172 | 192,908 |
+| `nuzul-bg-wide.avif` | AVIF, quality 62, 4:4:4 | 3344 x 1882 | 258,835 |
+| `nuzul-bg-wide.webp` | WebP, quality 88 | 1672 x 941 | 206,630 |
+| `nuzul-bg-wide.jpg` | JPEG, quality 86, progressive | 1672 x 941 | 250,351 |
 
 Browsers pick the first format they support (`image-set()`), so most visitors download only one AVIF:
 the tall one on screens held upright, the landscape one on wide screens.
@@ -57,7 +59,7 @@ darkening layer. The layer is as tall as the image at the screen width (3 x the 
 its top (map and airliner) to its bottom (terrace and sea), so every part of it is seen and none is cut off
 for good. Visitors who ask their device for reduced motion get a still image.
 
-**Rollback.** Delete the blocks marked "خلفية التطبيق" and "أيقونات زجاجية فخمة" at the end of
+**Rollback.** Delete the blocks marked "خلفية التطبيق", "أيقونات زجاجية فخمة" and "الرئيسية الجديدة" at the end of
 `signature.css` (and the preload lines in `index.html`): the Al Maqta Bridge hero photo and the previous
 backgrounds return on their own, because `polish.js` loads the bridge photo whenever `--nz-appbg` is not set.
 `pan()` and `gold()` in `signature.js` do nothing visible without those blocks. The first background trial
