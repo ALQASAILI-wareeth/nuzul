@@ -329,9 +329,10 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
       q1.get('h') === 'Atlantis The Royal' && !q1.has('c'), JSON.stringify(tr));
     ok('guide | no page errors', errs.length === 0, errs[0] || '');
     await ctx.close(); }
-  // 13) خلفية التطبيق (تجربة 4 ديسمبر، طلب المالك): صورة نُزُل ثابتة خلف كل الأقسام، بدون تكرار ولا قفز، بصيغ خفيفة،
-  //     وكل نص فوقها مباشرة يحقق 4.5:1 حتى فوق أفتح بكسل، ومصدرها مذكور، والطباعة والتباين العالي بدونها
-  for (const scheme of ['light', 'dark']) for (const [w, h] of [[390, 844], [430, 932], [768, 1024], [1366, 900], [1920, 1080]]) {
+  // 13) خلفية التطبيق (تجربة 5 ديسمبر، طلب المالك: «الصورة واضحة وكاملة، والأيقونات زجاجية فخمة، ماريد زحمة»):
+  //     الصورة بألوانها ودقتها الأصلية بدون أي تعتيم، الطبقة بطول الصورة على عرض الشاشة وتمر كاملة مع التمرير (وثابتة لمن طالب تقليل الحركة)،
+  //     كل نص على سطح زجاجي يحقق التباين حتى لو مر وراه أبيض كامل أو أسود كامل، والنص اللي على الصورة نفسها بهالة مقاسة على صورة بيضاء كاملة
+  for (const scheme of ['light', 'dark']) for (const [w, h] of [[390, 844], [430, 932], [768, 1024], [1366, 900], [1920, 1080], [844, 390]]) {
     const ctx = await b.createBrowserContext(); const pg = await ctx.newPage(); const errs = [], reqs = [];
     pg.on('pageerror', e => errs.push(e.message));
     await pg.setRequestInterception(true); pg.on('request', r => { reqs.push(r.url()); return r.url().startsWith(B) ? r.continue() : r.abort(); });
@@ -341,42 +342,157 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     for (const [page, url] of [['home', '/'], ['results', '/results.html?d=Dubai&n=%D8%AF%D8%A8%D9%8A']]) {
       reqs.length = 0;
       await pg.goto(B + url, { waitUntil: 'load' }); await sleep(900);
-      const tag = 'app background ' + scheme + ' ' + w + ' ' + page;
+      const tag = 'app background ' + scheme + ' ' + w + 'x' + h + ' ' + page;
       const g = await pg.evaluate(() => { const s = getComputedStyle(document.body, '::before');
-        return { pos: s.position, z: s.zIndex, top: s.top, hgt: parseFloat(s.height), vh: innerHeight, size: s.backgroundSize, rep: s.backgroundRepeat, img: s.backgroundImage,
+        return { pos: s.position, z: s.zIndex, top: s.top, hgt: parseFloat(s.height), vh: innerHeight, size: s.backgroundSize, rep: s.backgroundRepeat, img: s.backgroundImage, anim: s.animationName, tf: s.transform,
           over: document.documentElement.scrollWidth - document.documentElement.clientWidth, html: getComputedStyle(document.documentElement).backgroundColor }; });
-      ok(tag + ' | one fixed layer the height of the screen, cover, no repeat, behind everything, navy under it while it loads',
-        g.pos === 'fixed' && g.z === '-1' && g.top === '0px' && g.hgt >= g.vh && /cover/.test(g.size) && /no-repeat/.test(g.rep) && g.html === 'rgb(11, 31, 58)' && g.over <= 0, JSON.stringify(g));
-      // بالطول: الصورة الطويلة؛ بالعرض: النسخة العريضة. ينزل ملف واحد بس (AVIF)، والثاني ما ينطلب
+      ok(tag + ' | one fixed layer behind everything, at least the screen height, cover, no repeat, navy under it while it loads; still (no movement) when the visitor asks for less motion',
+        g.pos === 'fixed' && g.z === '-1' && g.top === '0px' && g.hgt >= g.vh && /cover/.test(g.size) && /no-repeat/.test(g.rep) && g.html === 'rgb(11, 31, 58)' && g.over <= 0 && g.anim === 'none' && g.tf === 'none', JSON.stringify(g));
+      // بالطول: الصورة الطويلة؛ بالعرض: النسخة العريضة. ينزل ملف واحد بس (AVIF)، والثاني ما ينطلب. وما فيه أي طبقة تعتيم فوق الصورة
       const want = w > h ? 'nuzul-bg-wide' : 'nuzul-bg', other = w > h ? 'nuzul-bg' : 'nuzul-bg-wide';
-      ok(tag + ' | the right photo for the screen shape (' + want + '), only its small AVIF is downloaded, the readability layer is drawn in the page, not baked in',
-        g.img.includes(want + '.avif') && /svg\+xml/.test(g.img) && reqs.some(u => u.endsWith('/img/bg/' + want + '.avif')) && !reqs.some(u => /\/img\/bg\/[\w-]+\.(webp|jpg)$/.test(u) || u.endsWith('/img/bg/' + other + '.avif')), JSON.stringify(reqs.filter(u => /img\/(bg|hero)\//.test(u))));
+      ok(tag + ' | the right photo for the screen shape (' + want + '), only its AVIF is downloaded, and nothing is laid over it (no darkening layer)',
+        g.img.includes(want + '.avif') && !/svg\+xml|gradient/.test(g.img) && reqs.some(u => u.endsWith('/img/bg/' + want + '.avif')) && !reqs.some(u => /\/img\/bg\/[\w-]+\.(webp|jpg)$/.test(u) || u.endsWith('/img/bg/' + other + '.avif')), JSON.stringify(reqs.filter(u => /img\/(bg|hero)\//.test(u))));
       if (page === 'home') {
         ok(tag + ' | the old bridge photo is not downloaded any more, and the footer says the background is AI-generated (ChatGPT, OpenAI)',
           !reqs.some(u => /img\/hero\//.test(u)) && await pg.evaluate(() => { const c = document.querySelector('footer .bgcred'), o = document.querySelector('footer .pcred');
             return !!c && c.offsetParent !== null && /ChatGPT/.test(c.textContent) && /OpenAI/.test(c.textContent) && (!o || o.offsetParent === null); }), JSON.stringify(reqs.filter(u => /img\/hero\//.test(u))));
       }
-      // أسوأ حالة: نخفي كل المحتوى ونقيس الخلفية بكل بكسل مع ألوان النص اللي تقع عليها مباشرة
-      await pg.evaluate(() => { const st = document.createElement('style'); st.id = '__bgonly'; st.textContent = 'body > *{visibility:hidden !important}'; document.head.appendChild(st); });
-      await sleep(150);
-      const shot = await pg.screenshot({ encoding: 'base64' });
-      await pg.evaluate(() => document.getElementById('__bgonly').remove());
-      const worst = await pg.evaluate(async b64 => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode();
-        const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
-        const d = x.getImageData(0, 0, c.width, c.height).data, f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
-        let mx = 0; for (let i = 0; i < d.length; i += 4) { const L = 0.2126 * f(d[i]) + 0.7152 * f(d[i + 1]) + 0.0722 * f(d[i + 2]); if (L > mx) mx = L; }
-        const txt = [['#FFFFFF', 1], ['#E6EBF2', 0.8265], ['#F5E6C4', 0.8]]; return txt.map(([n, l]) => [n, Math.round(((l + 0.05) / (mx + 0.05)) * 100) / 100]); }, shot);
-      ok(tag + ' | text placed straight on the photo stays at least 4.5:1 over its brightest pixel', worst.every(([n, r]) => r >= 4.5), JSON.stringify(worst));
+      // كل نص على سطح زجاجي (البطاقات، مربع البحث، الحبات، التذييل...) نحسبه مرة فوق أبيض كامل ومرة فوق أسود كامل، لأن الصورة تمر كلها ورا كل شي
+      for (let y = 0; y <= 1; y += 0.25) { await pg.evaluate(f => scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * f), y); await sleep(120); }
+      await pg.evaluate(() => scrollTo(0, 0)); await sleep(200);
+      const rd = await pg.evaluate(readable, 'body');
+      ok(tag + ' | every text on a glass surface is AA even with pure white or pure black passing behind it (' + rd.n + ' checked; ' + rd.halo.length + ' on the photo itself, measured below)', rd.n > 20 && rd.bad.length === 0 && rd.halo.length > 3, rd.bad.slice(0, 4).join(' ; '));
     }
-    // الطباعة ووضع التباين العالي: بدون صورة
+    // الطباعة ووضع التباين العالي: بدون صورة (على الواجهة، فيها الأيقونات الزجاجية)
+    await pg.goto(B + '/', { waitUntil: 'load' }); await sleep(600);
     await pg.emulateMediaType('print'); const pr = await pg.evaluate(() => getComputedStyle(document.body, '::before').display); await pg.emulateMediaType(null);
     // puppeteer ما يعرف prefers-contrast و forced-colors، فنطلبها من المتصفح مباشرة
     const cdp = await pg.target().createCDPSession();
-    await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-contrast', value: 'more' }] }); const hc = await pg.evaluate(() => getComputedStyle(document.body, '::before').display);
+    await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-contrast', value: 'more' }] });
+    const hc = await pg.evaluate(() => [getComputedStyle(document.body, '::before').display, getComputedStyle(document.querySelector('.xt .ic.nzic,.type .ic.nzic,.step .n') || document.body, '::after').display]);
     await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] }); const fc = await pg.evaluate(() => getComputedStyle(document.body, '::before').display);
     await cdp.send('Emulation.setEmulatedMedia', { features: [] });
-    ok('app background ' + scheme + ' ' + w + ' | hidden when printing, when the visitor asks for more contrast, and with forced colours', pr === 'none' && hc === 'none' && fc === 'none', JSON.stringify({ pr, hc, fc }));
-    ok('app background ' + scheme + ' ' + w + ' | no page errors', errs.length === 0, errs[0] || '');
+    ok('app background ' + scheme + ' ' + w + 'x' + h + ' | hidden when printing, when the visitor asks for more contrast (glass rims too), and with forced colours', pr === 'none' && hc[0] === 'none' && hc[1] === 'none' && fc === 'none', JSON.stringify({ pr, hc, fc }));
+    ok('app background ' + scheme + ' ' + w + 'x' + h + ' | no page errors', errs.length === 0, errs[0] || '');
+    await ctx.close();
+  }
+  // الصورة كاملة: الطبقة بطول الصورة على عرض الشاشة، وتمر مع التمرير من أولها (فوق) لين آخرها (تحت الشاشة بالضبط)
+  for (const [w, h, wide] of [[390, 844, 0], [768, 1024, 0], [844, 390, 1], [1366, 900, 1], [1920, 1080, 1]]) {
+    const ctx = await b.createBrowserContext(); const pg = await ctx.newPage(); const errs = [];
+    pg.on('pageerror', e => errs.push(e.message));
+    await pg.setRequestInterception(true); pg.on('request', r => r.url().startsWith(B) ? r.continue() : r.abort());
+    await pg.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+    await pg.setViewport({ width: w, height: h, hasTouch: w < 900, isMobile: w < 900 });
+    await pg.goto(B + '/', { waitUntil: 'load' }); await sleep(900);
+    const at = async f => { await pg.evaluate(f => scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * f), f); await sleep(250);
+      return pg.evaluate(() => { const s = getComputedStyle(document.body, '::before'); const m = new DOMMatrix(s.transform === 'none' ? undefined : s.transform); return { H: parseFloat(s.height), ty: Math.round(m.m42 * 10) / 10, vh: innerHeight, anim: s.animationName }; }); };
+    const t0 = await at(0), t5 = await at(0.5), t1 = await at(1);
+    const H = Math.max(h, Math.round(wide ? w * 0.5628 : w * 3)), tag = 'app background ' + w + 'x' + h;
+    ok(tag + ' | the layer is as tall as the photo at this width (' + H + 'px; at least the screen)', Math.abs(t0.H - H) <= 1.5, JSON.stringify(t0));
+    ok(tag + ' | scrolling moves the photo from its top to its very bottom: top at the start, half way in the middle, its bottom edge on the screen bottom at the end',
+      t0.anim === 'nzpan' && Math.abs(t0.ty) <= 1 && Math.abs(t5.ty - (t0.vh - t0.H) / 2) <= 3 && Math.abs(t1.ty - (t1.vh - t1.H)) <= 1.5, JSON.stringify([t0, t5, t1]));
+    ok(tag + ' | no page errors', errs.length === 0, errs[0] || '');
+    await ctx.close();
+  }
+  { // المتصفح اللي ما يعرف الحركة المربوطة بالتمرير (فايرفوكس، سفاري قبل 26): signature.js يعطي نسبة النزول
+    const ctx = await b.createBrowserContext(); const pg = await ctx.newPage();
+    await pg.evaluateOnNewDocument(() => { const f = CSS.supports.bind(CSS); CSS.supports = function (a, v) { return /animation-timeline/.test(String(a) + String(v)) ? false : f.apply(CSS, arguments); }; });
+    await pg.setRequestInterception(true); pg.on('request', r => r.url().startsWith(B) ? r.continue() : r.abort());
+    await pg.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+    await pg.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true });
+    await pg.goto(B + '/', { waitUntil: 'load' }); await sleep(800);
+    const v = async f => { await pg.evaluate(f => scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * f), f); await sleep(200); return pg.evaluate(() => [document.documentElement.classList.contains('nz-panjs'), document.documentElement.style.getPropertyValue('--nz-pan')]); };
+    const a = await v(0), m = await v(0.5), z = await v(1);
+    ok('app background | without scroll-linked animation support, the script feeds the scroll share (0 at the top, 0.5 half way, 1 at the end)', a[0] && +a[1] === 0 && Math.abs(+m[1] - 0.5) < 0.02 && +z[1] === 1, JSON.stringify([a, m, z]));
+    await pg.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); await pg.reload({ waitUntil: 'load' }); await sleep(600);
+    ok('app background | ...and does nothing when the visitor asks for less motion', !(await pg.evaluate(() => document.documentElement.classList.contains('nz-panjs'))));
+    await ctx.close();
+  }
+  { // الصور نفسها بدقتها الأصلية
+    const ctx = await b.createBrowserContext(); const pg = await ctx.newPage(); await pg.goto(B + '/privacy.html', { waitUntil: 'load' });
+    const dims = await pg.evaluate(async () => { const r = {}; for (const f of ['nuzul-bg.avif', 'nuzul-bg.webp', 'nuzul-bg.jpg', 'nuzul-bg-wide.avif', 'nuzul-bg-wide.webp', 'nuzul-bg-wide.jpg']) { const im = new Image(); im.src = '/img/bg/' + f; try { await im.decode(); r[f] = im.naturalWidth + 'x' + im.naturalHeight; } catch (e) { r[f] = 'error'; } } return r; });
+    ok('app background | the photos are the full originals in every format (tall 724x2172, wide 1672x941)', Object.entries(dims).every(([f, d]) => d === (f.includes('wide') ? '1672x941' : '724x2172')), JSON.stringify(dims));
+    await ctx.close();
+  }
+  // النص اللي على الصورة نفسها (العناوين وشروحها، سطر «نقارن لك بين»، الملاحظات، التذييل): نبدّل الصورة بأبيض كامل، أسوأ حالة ممكنة،
+  // ونقيس لون الحرف ضد أفتح بكسل ملاصق له (لين بكسل واحد حوله). لازم 4.5:1 للنص العادي و3:1 للكبير
+  for (const scheme of ['light', 'dark']) for (const [w, h] of [[390, 844], [1366, 900]]) for (const [page, url] of [['home', '/'], ['results', '/results.html?d=Dubai&n=%D8%AF%D8%A8%D9%8A']]) {
+    const ctx = await b.createBrowserContext(); const pg = await ctx.newPage(); const errs = [];
+    pg.on('pageerror', e => errs.push(e.message));
+    await pg.evaluateOnNewDocument(() => { try { localStorage.setItem('nuzul_history', JSON.stringify([{ id: 'dubai|palace downtown|2030-01-10', city: 'dubai', d: 'Dubai', cityAr: 'دبي', cn: 'Dubai', n: 'Palace Downtown', ar: 'بالاس داون تاون', ci: '2030-01-10', co: '2030-01-12', a: 2, r: 1, ts: 1 }])); } catch (e) { } });
+    await pg.setRequestInterception(true); pg.on('request', r => r.url().startsWith(B) ? r.continue() : r.abort());
+    await pg.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: 'reduce' }]);
+    await pg.setViewport({ width: w, height: h, hasTouch: w < 900, isMobile: w < 900, deviceScaleFactor: 2 });
+    await pg.goto(B + url, { waitUntil: 'load' }); await sleep(900);
+    // نمر على الصفحة كلها أول، وننتظر الخطوط، عشان ما يتغير شي أثناء القياس
+    for (let y = 0; y <= 1; y += 0.2) { await pg.evaluate(f => scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * f), y); await sleep(150); }
+    await pg.evaluate(() => document.fonts.ready); await sleep(300);
+    // الشريط العلوي والسفلي الثابتين نخفيهم أثناء القياس (يتحركون مع التمرير، ومو هم المقصودين)
+    await pg.addStyleTag({ content: 'html.sgx body::before{background:#fff!important;animation:none!important;transform:none!important}header,.sgx-bnav{visibility:hidden!important}.__nzh,.__nzh *{color:transparent!important;-webkit-text-fill-color:transparent!important}' });
+    const list = await pg.evaluate(() => { const out = []; let i = 0; const H = s => /rgba\(6, 16, 34, 0\.95\)/.test(s);
+      for (const e of document.querySelectorAll('body *')) {
+        const cs = getComputedStyle(e); if (!H(cs.textShadow) || (e.parentElement && H(getComputedStyle(e.parentElement).textShadow))) continue;
+        const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || e.closest('[hidden]')) continue;
+        let vis = true; for (let x = e; x; x = x.parentElement) { const s = getComputedStyle(x); if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity === 0) vis = false; } if (!vis) continue;
+        let lt = 1, big = true; const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+        for (const d of [e, ...e.querySelectorAll('*')]) { if (![...d.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue; const s = getComputedStyle(d);
+          const c = s.color.match(/[\d.]+/g).map(Number); lt = Math.min(lt, 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]));
+          const fs = parseFloat(s.fontSize), fw = +s.fontWeight || 400; if (!(fs >= 24 || (fs >= 18.66 && fw >= 700))) big = false; }
+        e.dataset.nzh = String(i++); out.push({ id: e.dataset.nzh, name: e.tagName.toLowerCase() + (e.id ? '#' + e.id : e.classList[0] ? '.' + e.classList[0] : ''), t: e.textContent.trim().slice(0, 24), lt, big }); }
+      return out; });
+    const bad = []; let n = 0, skip = 0;
+    for (const el of list) {
+      const sel = '[data-nzh="' + el.id + '"]';
+      // القص بإحداثيات الصفحة (مو الشاشة)، وداخل الجزء الظاهر بس
+      const rc = await pg.evaluate(s => { const e = document.querySelector(s); e.scrollIntoView({ block: 'center' }); const q = e.getBoundingClientRect(); return [q.left + scrollX, q.top + scrollY, q.width, q.height, scrollX, scrollY]; }, sel); await sleep(120);
+      const x0 = Math.max(rc[4], rc[0] - 6), y0 = Math.max(rc[5], rc[1] - 6), clip = { x: x0, y: y0, width: Math.min(rc[4] + w - x0, rc[0] + rc[2] + 6 - x0), height: Math.min(rc[5] + h - y0, rc[1] + rc[3] + 6 - y0) };
+      if (clip.width < 4 || clip.height < 4) { skip++; continue; }
+      // لقطتين للنص (قبل وبعد) لازم يتطابقن، عشان نتأكد إن الصفحة ما تحركت بين لقطة النص ولقطة الهالة لحالها
+      let A, Bm, same = false;
+      for (let k = 0; k < 4 && !same; k++) {
+        A = await pg.screenshot({ clip, encoding: 'base64', captureBeyondViewport: false });
+        await pg.evaluate(s => document.querySelector(s).classList.add('__nzh'), sel); await sleep(40);
+        Bm = await pg.screenshot({ clip, encoding: 'base64', captureBeyondViewport: false });
+        await pg.evaluate(s => document.querySelector(s).classList.remove('__nzh'), sel); await sleep(40);
+        same = A === await pg.screenshot({ clip, encoding: 'base64', captureBeyondViewport: false }); if (!same) await sleep(400);
+      }
+      if (!same) { skip++; continue; }
+      const r = await pg.evaluate(async (a, bb, lt, big) => {
+        const load = async s => { const im = new Image(); im.src = 'data:image/png;base64,' + s; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); return x.getImageData(0, 0, c.width, c.height); };
+        const IA = await load(a), IB = await load(bb), W = IA.width, Hh = IA.height, f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+        const L = d => { const o = new Float32Array(W * Hh); for (let i = 0; i < W * Hh; i++) o[i] = 0.2126 * f(d[i * 4]) + 0.7152 * f(d[i * 4 + 1]) + 0.0722 * f(d[i * 4 + 2]); return o; };
+        const LA = L(IA.data), LB = L(IB.data), core = new Uint8Array(W * Hh); let nc = 0;
+        for (let i = 0; i < W * Hh; i++) if (LA[i] - LB[i] > 0.25) { core[i] = 1; nc++; }
+        if (nc < 20) return null;
+        const ring = [];  // البكسلات الملاصقة للحرف: لين بكسلين جهاز (بكسل واحد بالقياس العادي)
+        for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (core[i]) continue; let near = false;
+          for (let dy = -2; dy <= 2 && !near; dy++) for (let dx = -2; dx <= 2; dx++) { if (Math.abs(dx) + Math.abs(dy) > 2) continue; const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < W && yy < Hh && core[yy * W + xx]) { near = true; break; } }
+          if (near) ring.push(LB[i]); }
+        ring.sort((p, q) => p - q); const lr = ring[Math.min(ring.length - 1, Math.floor(ring.length * 0.99))];
+        return { ratio: (lt + 0.05) / (lr + 0.05), need: big ? 3 : 4.5 };
+      }, A, Bm, el.lt, el.big);
+      if (!r) { skip++; continue; } n++;
+      if (r.ratio < r.need) bad.push(el.name + ' "' + el.t + '" ' + r.ratio.toFixed(2) + '/' + r.need);
+    }
+    ok('app background halo ' + scheme + ' ' + w + ' ' + page + ' | every text placed on the photo itself stays AA even if the whole photo were white (' + n + ' of ' + list.length + ' measured, letter against the pixels right around it)', n >= 3 && skip <= 1 && bad.length === 0, bad.slice(0, 4).join(' ; ') + (skip ? ' skipped ' + skip : ''));
+    ok('app background halo ' + scheme + ' ' + w + ' ' + page + ' | no page errors', errs.length === 0, errs[0] || '');
+    await ctx.close();
+  }
+  // الأيقونات الزجاجية: نفس الرموز في نفس الأماكن، قطعة زجاج بحافة ذهبية ولمعة، والرمز بتدرّج ذهبي (غامق في الفاتح وفاتح في الداكن)
+  for (const scheme of ['light', 'dark']) {
+    const ctx = await b.createBrowserContext(); const pg = await ctx.newPage();
+    await pg.setRequestInterception(true); pg.on('request', r => r.url().startsWith(B) ? r.continue() : r.abort());
+    await pg.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: 'reduce' }]);
+    await pg.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true });
+    await pg.goto(B + '/', { waitUntil: 'load' }); await sleep(900);
+    const ic = await pg.evaluate(() => { const defs = ['nzGoldD', 'nzGoldL'].every(id => { const g = document.getElementById(id); return g && g.tagName === 'linearGradient' && g.getAttribute('gradientUnits') === 'userSpaceOnUse'; });
+      const tiles = [...document.querySelectorAll('.type .ic.nzic,.xt .ic.nzic,.step .n')].map(e => { const s = getComputedStyle(e), a = getComputedStyle(e, '::after'), v = e.querySelector('svg');
+        return { rim: /gradient/.test(a.backgroundImage) && a.position === 'absolute', sheen: /radial-gradient/.test(s.backgroundImage), shadow: /inset/.test(s.boxShadow), stroke: v ? getComputedStyle(v).stroke : 'text' }; });
+      const ck = [...document.querySelectorAll('.why .nz-ck')].map(e => getComputedStyle(e).stroke);
+      return { defs, n: tiles.length, tiles, ck }; });
+    const id = scheme === 'dark' ? 'nzGoldL' : 'nzGoldD';
+    ok('glass icons ' + scheme + ' | stay types, services and steps are glass tiles (gold rim, sheen, depth), and the symbols are drawn in the ' + (scheme === 'dark' ? 'light' : 'deep') + ' gold gradient; the why-ticks in light gold',
+      ic.defs && ic.n >= 14 && ic.tiles.every(t => t.rim && t.sheen && t.shadow && (t.stroke === 'text' || t.stroke.includes('#' + id))) && ic.ck.length === 3 && ic.ck.every(s => s.includes('#nzGoldL')), JSON.stringify(ic).slice(0, 600));
     await ctx.close();
   }
   console.log(out.join('\n')); console.log('total', out.length, 'pass', out.filter(x => x.startsWith('PASS')).length);
@@ -388,7 +504,8 @@ function innerWidthOf(w) { return w; }
 // كل نص ظاهر داخل root: نسبة التباين أقل شي مع كل لون ممكن يكون وراه (WCAG AA). يتخطى: النص فوق صورة، الطبقات الشفافة الثابتة
 // فوق محتوى يتحرك، الأزرار المعطلة، والإيموجي (لونه مو لون النص).
 function readable(rootSel) {
-  const root = document.querySelector(rootSel) || document.body, SKIP = 'skip';
+  const root = document.querySelector(rootSel) || document.body, SKIP = 'skip', halo = [],
+    PHOTO = getComputedStyle(document.documentElement).getPropertyValue('--nz-appbg').trim() === '1';  // خلفية التطبيق: الصورة تمر كلها ورا كل سطح
   const parse = s => { const m = String(s).match(/rgba?\(([^)]+)\)/); if (!m) return null; const a = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number); return [a[0], a[1], a[2], a.length > 3 ? a[3] : 1]; };
   const stopsOf = s => (String(s).match(/rgba?\([^)]+\)/g) || []).map(parse);
   const blend = (t, b) => [t[0] * t[3] + b[0] * (1 - t[3]), t[1] * t[3] + b[1] * (1 - t[3]), t[2] * t[3] + b[2] * (1 - t[3]), 1];
@@ -397,6 +514,8 @@ function readable(rootSel) {
   const memo = new Map();
   const behind = x => {
     if (!x || x.nodeType !== 1) return [[255, 255, 255, 1]];
+    // الصورة ممكن يكون أي جزء منها ورا السطح (تمر مع التمرير): نحسب فوق أفتح وأغمق لون ممكن
+    if (x === document.documentElement && PHOTO) return [[255, 255, 255, 1], [0, 0, 0, 1]];
     if (memo.has(x)) return memo.get(x);
     const s = getComputedStyle(x), c = parse(s.backgroundColor) || [0, 0, 0, 0];
     // طبقات الخلفية من الأعلى للأسفل؛ تدرّج خطي كل ألوانه صلبة يغطي اللي تحته
@@ -449,11 +568,13 @@ function readable(rootSel) {
     if (gone || op < 0.05) continue;
     const tc = parse(cs.color); if (!tc || tc[3] === 0 || /rgba\(0, 0, 0, 0\)/.test(cs.webkitTextFillColor || '')) continue;
     if (parseFloat(cs.fontSize) < 1 || onPhoto(e)) continue;
+    // نص على الصورة نفسها بهالة كحلية: يُقاس بالبكسل على صورة بيضاء كاملة (القسم 13)
+    if (/rgba\(6, 16, 34, 0\.95\)/.test(cs.textShadow)) { halo.push(name(e)); continue; }
     const bg = behind(e); if (bg === SKIP) continue;
     const size = parseFloat(cs.fontSize), weight = +cs.fontWeight || 400, need = size >= 24 || (size >= 18.66 && weight >= 700) ? 3 : 4.5;
     let min = 99; for (const b of bg) { const t = blend([tc[0], tc[1], tc[2], tc[3] * op], b); min = Math.min(min, ratio(t, b)); }
     n++;
     if (min < need - 0.02) bad.push(name(e.parentElement) + ' > ' + name(e) + ' "' + text.slice(0, 24) + '" ' + min.toFixed(2) + '/' + need);
   }
-  return { n, bad };
+  return { n, bad, halo };
 }
