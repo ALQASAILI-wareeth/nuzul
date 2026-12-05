@@ -45,8 +45,6 @@ for its text, all in CSS (`signature.css`).
 | `nuzul-bg-wide.avif` | AVIF, quality 62, 4:4:4 | 3344 x 1882 | 258,835 |
 | `nuzul-bg-wide.webp` | WebP, quality 88 | 1672 x 941 | 206,630 |
 | `nuzul-bg-wide.jpg` | JPEG, quality 86, progressive | 1672 x 941 | 250,351 |
-| `nuzul-bg-fill.jpg` | JPEG, quality 74: the tall image reduced to 120 x 360, blurred (radius 7) and 18 % darker | 120 x 360 | 2,529 |
-| `nuzul-bg-wide-fill.jpg` | JPEG, quality 74: the landscape image reduced to 320 x 180, blurred (radius 8) and 18 % darker | 320 x 180 | 3,320 |
 
 Browsers pick the first format they support (`image-set()`), so most visitors download only one AVIF:
 the tall one on screens held upright, the landscape one on wide screens.
@@ -61,13 +59,16 @@ darkening layer. The layer is as tall as the image at the screen width (3 x the 
 its top (map and airliner) to its bottom (terrace and sea), so every part of it is seen and none is cut off
 for good. Visitors who ask their device for reduced motion get a still image.
 
-**Home: the whole image, still (5 Dec 2026 evening, owner's choice «التصوّر ١»).** The home page became a
-single screen, and the owner chose to see the whole image there at once. On the home page only, the image is
-drawn whole (`contain`) above the bottom bar, and the space left on its sides is filled by the two small
-`-fill` copies (the same image, blurred and slightly darker), so nothing is cropped and nothing is added.
-The other pages keep the full-width layer that moves with the scroll; since the same evening it moves from
-its top to its bottom over the first four screens of scrolling, at the same speed however long the page is,
-so it no longer jumps when the content grows.
+**Home: the whole image, still and full width (5 Dec 2026 evening).** The home page became a single
+screen, and the owner chose to see the whole image there at once and still. A first version drew it whole with
+soft blurred copies on its sides; the owner did not like the soft sides (18:41), so the image now fills the width
+with no sides at all. On phones held upright, two copies of the same image are drawn at the screen width, one
+from its top (map and airliner) and one from its bottom (arch, terrace, pool and town), and the lower one fades in
+over the plain sky in the middle (a CSS mask), so every part of the image shows on one screen without cropping
+its sides or shrinking it. Nothing is added and the image itself is not edited. On tablets and wide screens the
+image covers the screen from its centre. The other pages keep the full-width layer that moves with the scroll;
+since the same evening it moves from its top to its bottom over the first four screens of scrolling, at the
+same speed however long the page is, so it no longer jumps when the content grows.
 
 **Rollback.** Delete the blocks marked "خلفية التطبيق", "أيقونات زجاجية فخمة", "الرئيسية الجديدة" and "الرئيسية شاشة وحدة" at the end of
 `signature.css` (and the preload lines in `index.html`): the Al Maqta Bridge hero photo and the previous
