@@ -144,7 +144,7 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     await pg.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true });
     await pg.goto(B + '/', { waitUntil: 'load' }); await sleep(500);
     const nav = await pg.evaluate(() => [...document.querySelectorAll('#sgxNav a')].map(a => a.dataset.n).join(','));
-    ok('app | bottom bar: home, search, favourites, my trips', nav === 'home,search,fav,trips', nav);
+    ok('app | bottom bar: home, search, favourites, my trips, more', nav === 'home,search,fav,trips,more', nav);
     // صفحات فاضية أول مرة
     await pg.click('#sgxNav [data-n="fav"]'); await sleep(350);
     const e1 = await pg.evaluate(() => ({ open: !document.getElementById('sgxView').hidden, hash: location.hash, empty: !!document.querySelector('#sgxView .sgx-ve'), cur: document.querySelector('#sgxNav [aria-current="page"]').dataset.n, inert: document.querySelector('main').hasAttribute('inert'), icon: Math.round(document.querySelector('#sgxView .sgx-vi.big').getBoundingClientRect().width) }));
@@ -202,16 +202,17 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
       localStorage.setItem('nuzul_history', JSON.stringify([{ id: 'dubai|palace downtown|' + ci, city: 'dubai', d: 'Dubai', cityAr: 'دبي', n: 'Palace Downtown', ar: 'بالاس داون تاون', ci, co, a: 2, r: 1, ts: 1, go: true, site: 'Booking.com' }]));
     } catch (e) {} });
     const R = '/results.html?d=Dubai&n=%D8%AF%D8%A8%D9%8A';
-    for (const [name, url, open, root] of [['home', '/', '', 'body'], ['home, business form open', '/', '#business .nz-fold', '#business'], ['favourites', '/', '#sgxNav [data-n="fav"]', '#sgxView'],
+    // صفحات (5 ديسمبر مساءً): البحث وطلب الشركات صاروا صفحات (#search و#business)، والرئيسية شاشة وحدة نصها على الصورة (بالهالة) وعلى الزجاج
+    for (const [name, url, open, root] of [['home', '/', '', 'body'], ['business page, request open', '/?p=b#business', '', '#business'], ['more page', '/?p=m#more', '', '#more'], ['favourites', '/', '#sgxNav [data-n="fav"]', '#sgxView'],
       ['my trips', '/', '#sgxNav [data-n="trips"]', '#sgxView'], ['results', R, '', 'body'], ['results, edit search open', R, '#editBtn', 'body'], ['hotel page', R, '.hc + .hc', '#sh'],
       // 4 ديسمبر (مراجعة كل الحالات): لوحة التواريخ، لوحة النزلاء مع طفلين وخانات الأعمار، رسالة خطأ البحث، ووجهة غير معروفة
-      ['home, dates panel open', '/', '#sgxHD', '.sgx-panel'], ['home, guests panel with two children', '/', ['#sgxHG', '.sgx-row[data-k="kids"] button[data-s="1"]', '.sgx-row[data-k="kids"] button[data-s="1"]'], '.sgx-panel'],
-      ['home, search error shown', '/', '#go', 'body'], ['results, unknown destination', '/results.html?d=Qwxzvbnmlk', '', 'body'],
+      ['search page, dates panel open', '/?p=s#search', '#sgxHD', '.sgx-panel'], ['search page, guests panel with two children', '/?p=s#search', ['#sgxHG', '.sgx-row[data-k="kids"] button[data-s="1"]', '.sgx-row[data-k="kids"] button[data-s="1"]'], '.sgx-panel'],
+      ['search page, search error shown', '/?p=s#search', '#go', 'body'], ['results, unknown destination', '/results.html?d=Qwxzvbnmlk', '', 'body'],
       ['hotel page, around-the-hotel list open', R, ['.hc + .hc', '#pmh'], '#sh'], ['trip guide', '/guide.html#h=Palace%20Downtown&ha=%D8%A8%D8%A7%D9%84%D8%A7%D8%B3%20%D8%AF%D8%A7%D9%88%D9%86%20%D8%AA%D8%A7%D9%88%D9%86&c=Dubai&cr=%D8%AF%D8%A8%D9%8A&ci=2030-01-10&co=2030-01-13&ad=2&rm=1', '', 'body']]) {
       await pg.goto(B + url, { waitUntil: 'load' }); await sleep(900);
       for (const sel of [].concat(open || [])) { await pg.evaluate(s => document.querySelector(s).click(), sel); await sleep(700); }
       const r = await pg.evaluate(readable, root);
-      ok(scheme + ' ' + w + ' | ' + name + ' | every visible text is readable on its background (AA), ' + r.n + ' checked', r.n > 3 && r.bad.length === 0, r.bad.slice(0, 4).join(' ; '));
+      ok(scheme + ' ' + w + ' | ' + name + ' | every visible text is readable on its background (AA), ' + r.n + ' checked' + (r.halo.length ? ' (+' + r.halo.length + ' on the photo, measured by pixels)' : ''), r.n + r.halo.length > 3 && r.bad.length === 0, r.bad.slice(0, 4).join(' ; '));
     }
     ok(scheme + ' ' + w + ' | readability pages: no page errors', errs.length === 0, errs[0] || '');
     await ctx.close();
@@ -343,20 +344,24 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     await pg.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: 'reduce' }]);
     await pg.setViewport({ width: w, height: h, hasTouch: w < 900, isMobile: w < 900 });
     await pg.setCacheEnabled(false);  // كل صفحة تطلب صورتها من جديد، عشان نشوف إيش ينزل فعلاً
-    for (const [page, url] of [['home', '/'], ['search', '/?p=search#search'], ['results', '/results.html?d=Dubai&n=%D8%AF%D8%A8%D9%8A']]) {
+    for (const [page, url] of [['home', '/'], ['more', '/?p=more#more'], ['search', '/?p=search#search'], ['results', '/results.html?d=Dubai&n=%D8%AF%D8%A8%D9%8A']]) {
       reqs.length = 0;
       await pg.goto(B + url, { waitUntil: 'load' }); await sleep(900);
       const tag = 'app background ' + scheme + ' ' + w + 'x' + h + ' ' + page;
-      const g = await pg.evaluate(() => { const s = getComputedStyle(document.body, '::before');
-        return { pos: s.position, z: s.zIndex, top: s.top, hgt: parseFloat(s.height), vh: innerHeight, size: s.backgroundSize, rep: s.backgroundRepeat, img: s.backgroundImage, anim: s.animationName, tf: s.transform,
+      const g = await pg.evaluate(() => { const s = getComputedStyle(document.body, '::before'), nav = document.getElementById('sgxNav');
+        return { pos: s.position, z: s.zIndex, top: s.top, hgt: parseFloat(s.height), vh: innerHeight, nh: nav && nav.getClientRects().length ? Math.round(nav.getBoundingClientRect().height) : 0, bottom: s.bottom, size: s.backgroundSize, rep: s.backgroundRepeat, img: s.backgroundImage, anim: s.animationName, tf: s.transform,
           over: document.documentElement.scrollWidth - document.documentElement.clientWidth, html: getComputedStyle(document.documentElement).backgroundColor }; });
-      ok(tag + ' | one fixed layer behind everything, at least the screen height, cover, no repeat, navy under it while it loads; still (no movement) when the visitor asks for less motion',
+      // الرئيسية (صفحات، 5 ديسمبر مساءً، «التصوّر ١»): الصورة كاملة ثابتة فوق الشريط السفلي (contain فوق نسخة ناعمة منها). باقي الصفحات: بطول الصورة وتغطي العرض
+      if (page === 'home') ok(tag + ' | one fixed layer behind everything, the whole photo (contain) over its soft copy (cover), ending on the bottom bar, no repeat, navy under it while it loads, still',
+        g.pos === 'fixed' && g.z === '-1' && g.top === '0px' && Math.abs(g.hgt - (g.vh - g.nh)) <= 1 && g.bottom === g.nh + 'px' && g.size === 'contain, cover' && /no-repeat/.test(g.rep) && g.html === 'rgb(11, 31, 58)' && g.over <= 0 && g.anim === 'none' && g.tf === 'none', JSON.stringify(g));
+      else ok(tag + ' | one fixed layer behind everything, at least the screen height, cover, no repeat, navy under it while it loads; still (no movement) when the visitor asks for less motion',
         g.pos === 'fixed' && g.z === '-1' && g.top === '0px' && g.hgt >= g.vh && /cover/.test(g.size) && /no-repeat/.test(g.rep) && g.html === 'rgb(11, 31, 58)' && g.over <= 0 && g.anim === 'none' && g.tf === 'none', JSON.stringify(g));
       // بالطول: الصورة الطويلة؛ بالعرض: النسخة العريضة. ينزل ملف واحد بس (AVIF)، والثاني ما ينطلب. وما فيه أي طبقة تعتيم فوق الصورة
       const want = w > h ? 'nuzul-bg-wide' : 'nuzul-bg', other = w > h ? 'nuzul-bg' : 'nuzul-bg-wide';
       ok(tag + ' | the right photo for the screen shape (' + want + '), only its AVIF is downloaded, and nothing is laid over it (no darkening layer)',
-        g.img.includes(want + '.avif') && !/svg\+xml|gradient/.test(g.img) && reqs.some(u => u.endsWith('/img/bg/' + want + '.avif')) && !reqs.some(u => /\/img\/bg\/[\w-]+\.(webp|jpg)$/.test(u) || u.endsWith('/img/bg/' + other + '.avif')), JSON.stringify(reqs.filter(u => /img\/(bg|hero)\//.test(u))));
-      if (page === 'home') {
+        g.img.includes(want + '.avif') && !/svg\+xml|gradient/.test(g.img) && reqs.some(u => u.endsWith('/img/bg/' + want + '.avif')) && !reqs.some(u => /\/img\/bg\/nuzul-bg(-wide)?\.(webp|jpg)$/.test(u) || u.endsWith('/img/bg/' + other + '.avif')), JSON.stringify(reqs.filter(u => /img\/(bg|hero)\//.test(u))));
+      // التذييل صار في «المزيد» وصفحات الأقسام (الرئيسية شاشة وحدة بدونه)
+      if (page === 'more') {
         ok(tag + ' | the old bridge photo is not downloaded any more, and the footer says the background is AI-generated (ChatGPT, OpenAI)',
           !reqs.some(u => /img\/hero\//.test(u)) && await pg.evaluate(() => { const c = document.querySelector('footer .bgcred'), o = document.querySelector('footer .pcred');
             return !!c && c.offsetParent !== null && /ChatGPT/.test(c.textContent) && /OpenAI/.test(c.textContent) && (!o || o.offsetParent === null); }), JSON.stringify(reqs.filter(u => /img\/hero\//.test(u))));
@@ -365,10 +370,10 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
       for (let y = 0; y <= 1; y += 0.25) { await pg.evaluate(f => scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * f), y); await sleep(120); }
       await pg.evaluate(() => scrollTo(0, 0)); await sleep(200);
       const rd = await pg.evaluate(readable, 'body');
-      ok(tag + ' | every text on a glass surface is AA even with pure white or pure black passing behind it (' + rd.n + ' checked; ' + rd.halo.length + ' on the photo itself, measured below)', rd.n > (page === 'search' ? 5 : 20) && rd.bad.length === 0 && rd.halo.length > 3, rd.bad.slice(0, 4).join(' ; '));
+      ok(tag + ' | every text on a glass surface is AA even with pure white or pure black passing behind it (' + rd.n + ' checked; ' + rd.halo.length + ' on the photo itself, measured below)', (page === 'home' ? rd.n >= 0 : rd.n >= (page === 'search' ? 6 : page === 'more' ? 7 : 21)) && rd.bad.length === 0 && rd.halo.length > 3, rd.bad.slice(0, 4).join(' ; '));
     }
-    // الطباعة ووضع التباين العالي: بدون صورة (على الواجهة، فيها الأيقونات الزجاجية)
-    await pg.goto(B + '/', { waitUntil: 'load' }); await sleep(600);
+    // الطباعة ووضع التباين العالي: بدون صورة (صفحة أنواع الإقامة، فيها الأيقونات الزجاجية)
+    await pg.goto(B + '/?p=types#types', { waitUntil: 'load' }); await sleep(600);
     await pg.emulateMediaType('print'); const pr = await pg.evaluate(() => getComputedStyle(document.body, '::before').display); await pg.emulateMediaType(null);
     // puppeteer ما يعرف prefers-contrast و forced-colors، فنطلبها من المتصفح مباشرة
     const cdp = await pg.target().createCDPSession();
@@ -380,34 +385,37 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     ok('app background ' + scheme + ' ' + w + 'x' + h + ' | no page errors', errs.length === 0, errs[0] || '');
     await ctx.close();
   }
-  // الصورة كاملة: الطبقة بطول الصورة على عرض الشاشة، وتمر مع التمرير من أولها (فوق) لين آخرها (تحت الشاشة بالضبط)
+  // الصورة كاملة: الطبقة بطول الصورة على عرض الشاشة، وتمر مع التمرير من أولها (فوق) لين آخرها (تحت الشاشة بالضبط) خلال أول أربع شاشات،
+  // بنفس السرعة مهما طالت الصفحة (صفحات، 5 ديسمبر مساءً: ما تقفز لما يكبر المحتوى). صفحة النتائج طويلة فنقيس فيها
   for (const [w, h, wide] of [[390, 844, 0], [768, 1024, 0], [844, 390, 1], [1366, 900, 1], [1920, 1080, 1]]) {
     const ctx = await b.createBrowserContext(); const pg = await ctx.newPage(); const errs = [];
     pg.on('pageerror', e => errs.push(e.message));
     await pg.setRequestInterception(true); pg.on('request', r => r.url().startsWith(B) ? r.continue() : r.abort());
     await pg.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
     await pg.setViewport({ width: w, height: h, hasTouch: w < 900, isMobile: w < 900 });
-    await pg.goto(B + '/', { waitUntil: 'load' }); await sleep(900);
-    const at = async f => { await pg.evaluate(f => scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * f), f); await sleep(250);
-      return pg.evaluate(() => { const s = getComputedStyle(document.body, '::before'); const m = new DOMMatrix(s.transform === 'none' ? undefined : s.transform); return { H: parseFloat(s.height), ty: Math.round(m.m42 * 10) / 10, vh: innerHeight, anim: s.animationName }; }); };
-    const t0 = await at(0), t5 = await at(0.5), t1 = await at(1);
+    await pg.goto(B + '/results.html?d=Dubai&n=%D8%AF%D8%A8%D9%8A', { waitUntil: 'load' }); await sleep(900);
+    const at = async y => { const yy = await pg.evaluate(y => { scrollTo(0, y); return scrollY; }, y); await sleep(250);
+      return pg.evaluate(yy => { const s = getComputedStyle(document.body, '::before'); const m = new DOMMatrix(s.transform === 'none' ? undefined : s.transform); return { y: yy, H: parseFloat(s.height), ty: Math.round(m.m42 * 10) / 10, vh: innerHeight, anim: s.animationName }; }, yy); };
+    const max = await pg.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    const t0 = await at(0), t5 = await at(2 * h), t1 = await at(Math.min(4 * h, max)), t9 = await at(max);
+    const want = t => (t.vh - t.H) * Math.min(1, t.y / (4 * t.vh));
     const H = Math.max(h, Math.round(wide ? w * 0.5628 : w * 3)), tag = 'app background ' + w + 'x' + h;
     ok(tag + ' | the layer is as tall as the photo at this width (' + H + 'px; at least the screen)', Math.abs(t0.H - H) <= 1.5, JSON.stringify(t0));
-    ok(tag + ' | scrolling moves the photo from its top to its very bottom: top at the start, half way in the middle, its bottom edge on the screen bottom at the end',
-      t0.anim === 'nzpan' && Math.abs(t0.ty) <= 1 && Math.abs(t5.ty - (t0.vh - t0.H) / 2) <= 3 && Math.abs(t1.ty - (t1.vh - t1.H)) <= 1.5, JSON.stringify([t0, t5, t1]));
+    ok(tag + ' | scrolling moves the photo from its top to its very bottom over the first four screens: top at the start, half way after two screens, its bottom edge on the screen bottom after four, and it stays there',
+      t0.anim === 'nzpan' && Math.abs(t0.ty) <= 1 && Math.abs(t5.ty - want(t5)) <= 3 && Math.abs(t1.ty - want(t1)) <= 1.5 && Math.abs(t9.ty - want(t9)) <= 1.5 && (max < 4 * h || Math.abs(t9.ty - (t9.vh - t9.H)) <= 1.5), JSON.stringify([t0, t5, t1, t9]));
     ok(tag + ' | no page errors', errs.length === 0, errs[0] || '');
     await ctx.close();
   }
-  { // المتصفح اللي ما يعرف الحركة المربوطة بالتمرير (فايرفوكس، سفاري قبل 26): signature.js يعطي نسبة النزول
+  { // المتصفح اللي ما يعرف الحركة المربوطة بالتمرير (فايرفوكس، سفاري قبل 26): signature.js يعطي نسبة النزول بنفس القاعدة (أربع شاشات)
     const ctx = await b.createBrowserContext(); const pg = await ctx.newPage();
     await pg.evaluateOnNewDocument(() => { const f = CSS.supports.bind(CSS); CSS.supports = function (a, v) { return /animation-timeline/.test(String(a) + String(v)) ? false : f.apply(CSS, arguments); }; });
     await pg.setRequestInterception(true); pg.on('request', r => r.url().startsWith(B) ? r.continue() : r.abort());
     await pg.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
     await pg.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true });
-    await pg.goto(B + '/', { waitUntil: 'load' }); await sleep(800);
-    const v = async f => { await pg.evaluate(f => scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * f), f); await sleep(200); return pg.evaluate(() => [document.documentElement.classList.contains('nz-panjs'), document.documentElement.style.getPropertyValue('--nz-pan')]); };
-    const a = await v(0), m = await v(0.5), z = await v(1);
-    ok('app background | without scroll-linked animation support, the script feeds the scroll share (0 at the top, 0.5 half way, 1 at the end)', a[0] && +a[1] === 0 && Math.abs(+m[1] - 0.5) < 0.02 && +z[1] === 1, JSON.stringify([a, m, z]));
+    await pg.goto(B + '/results.html?d=Dubai&n=%D8%AF%D8%A8%D9%8A', { waitUntil: 'load' }); await sleep(800);
+    const v = async y => { await pg.evaluate(y => scrollTo(0, y), y); await sleep(200); return pg.evaluate(() => [document.documentElement.classList.contains('nz-panjs'), document.documentElement.style.getPropertyValue('--nz-pan'), Math.round(scrollY)]); };
+    const a = await v(0), m = await v(2 * 844), z = await v(4 * 844), e = await v(99999);
+    ok('app background | without scroll-linked animation support, the script feeds the same share (0 at the top, 0.5 after two screens, 1 after four and after)', a[0] && +a[1] === 0 && Math.abs(+m[1] - 0.5) < 0.02 && +z[1] === 1 && +e[1] === 1 && z[2] === 4 * 844, JSON.stringify([a, m, z, e]));
     await pg.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); await pg.reload({ waitUntil: 'load' }); await sleep(600);
     ok('app background | ...and does nothing when the visitor asks for less motion', !(await pg.evaluate(() => document.documentElement.classList.contains('nz-panjs'))));
     await ctx.close();
@@ -421,7 +429,7 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
   }
   // النص اللي على الصورة نفسها (العناوين وشروحها، سطر «نقارن لك بين»، الملاحظات، التذييل): نبدّل الصورة بأبيض كامل، أسوأ حالة ممكنة،
   // ونقيس لون الحرف ضد أفتح بكسل ملاصق له (لين بكسل واحد حوله). لازم 4.5:1 للنص العادي و3:1 للكبير
-  for (const scheme of ['light', 'dark']) for (const [w, h] of [[390, 844], [1366, 900]]) for (const [page, url] of [['home', '/'], ['search', '/#search'], ['results', '/results.html?d=Dubai&n=%D8%AF%D8%A8%D9%8A']]) {
+  for (const scheme of ['light', 'dark']) for (const [w, h] of [[390, 844], [1366, 900]]) for (const [page, url] of [['home', '/'], ['more', '/#more'], ['destinations', '/#destinations'], ['search', '/#search'], ['results', '/results.html?d=Dubai&n=%D8%AF%D8%A8%D9%8A']]) {
     const ctx = await b.createBrowserContext(); const pg = await ctx.newPage(); const errs = [];
     pg.on('pageerror', e => errs.push(e.message));
     await pg.evaluateOnNewDocument(() => { try { localStorage.setItem('nuzul_history', JSON.stringify([{ id: 'dubai|palace downtown|2030-01-10', city: 'dubai', d: 'Dubai', cityAr: 'دبي', cn: 'Dubai', n: 'Palace Downtown', ar: 'بالاس داون تاون', ci: '2030-01-10', co: '2030-01-12', a: 2, r: 1, ts: 1 }])); } catch (e) { } });
@@ -479,7 +487,7 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
       if (!r) { skip++; continue; } n++;
       if (r.ratio < r.need) bad.push(el.name + ' "' + el.t + '" ' + r.ratio.toFixed(2) + '/' + r.need);
     }
-    ok('app background halo ' + scheme + ' ' + w + ' ' + page + ' | every text placed on the photo itself stays AA even if the whole photo were white (' + n + ' of ' + list.length + ' measured, letter against the pixels right around it)', n >= 3 && skip <= 1 && bad.length === 0, bad.slice(0, 4).join(' ; ') + (skip ? ' skipped ' + skip : ''));
+    ok('app background halo ' + scheme + ' ' + w + ' ' + page + ' | every text placed on the photo itself stays AA even if the whole photo were white (' + n + ' of ' + list.length + ' measured, letter against the pixels right around it)', n >= (page === 'home' ? 1 : page === 'more' ? 2 : 3) && skip <= 1 && bad.length === 0, bad.slice(0, 4).join(' ; ') + (skip ? ' skipped ' + skip : ''));
     ok('app background halo ' + scheme + ' ' + w + ' ' + page + ' | no page errors', errs.length === 0, errs[0] || '');
     await ctx.close();
   }
@@ -519,12 +527,13 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
       return { sv: document.body.classList.contains('sgx-sv'), hash: location.hash, h1: h1.map(x => x.textContent.trim()), h1font: h1[0] ? getComputedStyle(h1[0]).fontFamily : '',
         bq: vis(document.getElementById('season')), hero: vis(document.querySelector('#main > .hero')), box: vis(document.getElementById('sform')),
         lux: vis(document.getElementById('luxury')), dests: vis(document.getElementById('destinations')),
-        below: (() => { const x = [...document.querySelectorAll('#main > section:not(.nz-bq), #nzkeep')].filter(vis)[0]; return x ? Math.round(x.getBoundingClientRect().top + scrollY) : -1; })(),
+        oneScreen: document.documentElement.scrollHeight <= innerHeight + 1, foot: vis(document.querySelector('footer')), shown: [...document.querySelectorAll('#main > *')].filter(vis).map(x => x.id || x.className).join(','),
         nav: (document.querySelector('#sgxNav [aria-current]') || { dataset: {} }).dataset.n || '', vh: innerHeight }; });
     const s0 = await st();
     const want1 = lang === 'ar' ? 'باقتك لهذا الموسم' : 'Your picks this season', want2 = lang === 'ar' ? 'اختر حجزك' : 'Choose your stay';
-    ok(tag + ' | home: the first screen is the photo with «' + want1 + '» only (no search box, no old title), the other sections start below it',
-      !s0.sv && s0.bq && !s0.hero && !s0.box && s0.h1.length === 1 && s0.h1[0] === want1 && s0.lux && s0.dests && s0.below >= s0.vh - 2 && (w > 900 || s0.nav === 'home'), JSON.stringify(s0));
+    // صفحات (5 ديسمبر مساءً، طلب المالك): الرئيسية شاشة وحدة بس، وباقي الأقسام صفحات
+    ok(tag + ' | home: one screen with the photo and «' + want1 + '» only: no search box, no old title, no other sections, no footer, nothing to scroll',
+      !s0.sv && s0.bq && !s0.hero && !s0.box && s0.h1.length === 1 && s0.h1[0] === want1 && !s0.lux && !s0.dests && !s0.foot && s0.shown === 'season' && s0.oneScreen && (w > 900 || s0.nav === 'home'), JSON.stringify(s0));
     if (lang === 'ar') ok(tag + ' | the title is in the Amiri font, loaded from the site', /NZ Amiri/.test(s0.h1font) && await pg.evaluate(() => document.fonts.check('700 42px "NZ Amiri"', 'باقتك')), s0.h1font);
     const t = await pg.evaluate(() => {
       const tiles = [...document.querySelectorAll('#bqGrid a.nz-bqi')], quick = [...document.querySelectorAll('#quick .qc')].map(q => q.textContent.trim());
@@ -535,11 +544,17 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     ok(tag + ' | season icons: the same destinations as the season list (' + t.n + '), each with its city photo and name in a glass frame with a gold rim, each a link to its results',
       t.n >= 5 && t.same && t.photos && t.hrefs && t.glass, JSON.stringify(t).slice(0, 400));
     ok(tag + ' | «add to your trip»: five services (flights, airport transfer, car, tours, travel eSIM)', t.sv.length === 5 && (lang === 'ar' ? t.sv[0] === 'طيران' && t.sv[4] === 'إنترنت السفر' : t.sv[0] === 'Flights' && t.sv[4] === 'Travel eSIM'), JSON.stringify(t.sv));
-    // الخدمة تفتح بطاقتها في «كل ما تحتاجه لرحلتك» (طيران = البطاقة الثانية)
-    await pg.evaluate(() => document.querySelector('#bqSv button.nz-bqv').click()); await sleep(500);
-    const ex = await pg.evaluate(() => { const on = document.querySelector('#exGrid .xt.on'), all = [...document.querySelectorAll('#exGrid .xt')], e = document.querySelector('#exGrid .extra'); const r = e ? e.getBoundingClientRect() : null;
-      return { idx: all.indexOf(on), panel: !!e, inView: !!r && r.top < innerHeight && r.bottom > 0, links: e ? e.querySelectorAll('a[href]').length : 0 }; });
-    ok(tag + ' | tapping «flights» opens the flights card in the services section, with its partner links, in view', ex.idx === 1 && ex.panel && ex.inView && ex.links >= 1, JSON.stringify(ex));
+    // الخدمة تفتح صفحة «كل ما تحتاجه لرحلتك» (#extras) وبطاقتها مفتوحة (طيران = البطاقة الثانية)
+    await pg.evaluate(() => document.querySelector('#bqSv button.nz-bqv').click()); await sleep(700);
+    const ex = await pg.evaluate(() => { const vis = x => !!x && x.getClientRects().length > 0; const on = document.querySelector('#exGrid .xt.on'), all = [...document.querySelectorAll('#exGrid .xt')], e = document.querySelector('#exGrid .extra'); const r = e ? e.getBoundingClientRect() : null;
+      return { hash: location.hash, shown: [...document.querySelectorAll('#main > *')].filter(vis).map(x => x.id).join(','), idx: all.indexOf(on), panel: !!e, inView: !!r && r.top < innerHeight && r.bottom > 0, links: e ? e.querySelectorAll('a[href]').length : 0 }; });
+    ok(tag + ' | tapping «flights» opens the services page with the flights card open, its partner links in view', ex.hash === '#extras' && ex.shown === 'extras' && ex.idx === 1 && ex.panel && ex.inView && ex.links >= 1, JSON.stringify(ex));
+    const exr = await pg.evaluate(readable, '#exGrid .xt.on');
+    ok(tag + ' | the chosen service tile is readable (it was white text on white glass in light mode)', exr.n >= 1 && exr.bad.length === 0, JSON.stringify(exr).slice(0, 300));
+    // الرجوع من صفحة الخدمات يرجّع للرئيسية
+    await pg.goBack(); await sleep(600);
+    const sb = await st();
+    ok(tag + ' | Back from the services page returns to the home screen', !sb.sv && sb.bq && sb.shown === 'season' && sb.h1[0] === want1, JSON.stringify(sb));
     // صفحة «بحث»: من الشريط السفلي (جوال) أو زر «بحث» فوق (كمبيوتر)
     await pg.evaluate(() => window.scrollTo(0, 0)); await sleep(200);
     if (w < 900) await pg.click('#sgxNav [data-n="search"]'); else await pg.click('header nav a.sgx-hs');
@@ -568,18 +583,132 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     ok(tag + ' | no page errors', errs.length === 0, errs[0] || '');
     await ctx.close();
   }
-  { // الروابط القديمة #sform تفتح صفحة البحث، ورابط قسم (#destinations) يرجّع للرئيسية وينزل له
+  { // الروابط القديمة #sform تفتح صفحة البحث، ورابط قسم (#destinations) يفتح صفحة القسم (صفحات، 5 ديسمبر مساءً)
     const ctx = await b.createBrowserContext(); const pg = await ctx.newPage();
     await pg.setRequestInterception(true); pg.on('request', r => r.url().startsWith(B) ? r.continue() : r.abort());
     await pg.setViewport({ width: 1366, height: 900 });
     await pg.goto(B + '/#sform', { waitUntil: 'load' }); await sleep(800);
     const a = await pg.evaluate(() => [document.body.classList.contains('sgx-sv'), !!document.getElementById('sform').getClientRects().length]);
-    // على جهاز بطيء (مثل CI) يكون القسم أحياناً معلّماً بحركة الدخول (nz-rv = translateY 18px) قبل ما يظهر، وبعد النزول يضيف مراقب الظهور nz-in؛
-    // نثبّت هالتسلسل عشان الفحص يكون نفسه كل مرة: لو النزول حسب الإزاحة، القسم يطلع فوق الشاشة 18px بعد ما تخلص الحركة
+    // على جهاز بطيء (مثل CI) يكون القسم أحياناً معلّماً بحركة الدخول (nz-rv = translateY 18px)؛ الصفحة تظهره فوراً بدون حركة
     await pg.evaluate(() => { const s = document.getElementById('destinations'); s.classList.add('nz-rv'); s.classList.remove('nz-in'); location.hash = 'destinations'; }); await sleep(300);
     await pg.evaluate(() => document.getElementById('destinations').classList.add('nz-in')); await sleep(800);
-    const d = await pg.evaluate(() => { const r = document.getElementById('destinations').getBoundingClientRect(); return [document.body.classList.contains('sgx-sv'), Math.round(r.top)]; });
-    ok('new home | old #sform links open the search page; a section link goes back home and lands on the section\'s real top, even while its slide-in is pending', a[0] && a[1] && !d[0] && d[1] >= -2 && d[1] <= 2, JSON.stringify({ a, d }));
+    const d = await pg.evaluate(() => { const vis = x => !!x && x.getClientRects().length > 0; const s = document.getElementById('destinations'), r = s.getBoundingClientRect();
+      return { sv: document.body.classList.contains('sgx-sv'), pg: document.body.classList.contains('nz-pg'), shown: [...document.querySelectorAll('#main > *')].filter(vis).map(x => x.id).join(','),
+        top: Math.round(r.top), y: Math.round(scrollY), tr: getComputedStyle(s).transform, back: vis(s.querySelector('.nz-pgb')) }; });
+    ok('new home | old #sform links open the search page; a section link opens that section as its own page, at the top, without the slide-in, with «‹ More» first',
+      a[0] && a[1] && !d.sv && d.pg && d.shown === 'destinations' && d.y === 0 && d.top >= 40 && d.top <= 140 && d.tr === 'none' && d.back, JSON.stringify({ a, d }));
+    await ctx.close();
+  }
+
+  // 15) صفحات (5 ديسمبر 2026 مساءً، طلب المالك: «المفروض تكون هذه الصفحة الرئيسية وعند الضغط على أي زر تتحول إلى صفحة أخرى»،
+  //     واختياره «التصوّر ١: الصورة كاملة ثابتة» وتبويب «المزيد»)، مع ملاحظاته الثلاث (17:04): صورة الوجهة في النتائج، المربع الأسود، وصفحة الشركات على الجوال
+  const SECS = ['luxury', 'destinations', 'deals', 'types', 'extras', 'business', 'how'];
+  for (const [w, h] of [[390, 844], [1366, 768]]) for (const lang of ['ar', 'en']) {
+    const ctx = await b.createBrowserContext(); const pg = await ctx.newPage(); const errs = [];
+    pg.on('pageerror', e => errs.push(e.message));
+    await pg.setRequestInterception(true); pg.on('request', r => r.url().startsWith(B) ? r.continue() : r.abort());
+    await pg.setViewport({ width: w, height: h, hasTouch: w < 900, isMobile: w < 900 });
+    await pg.goto(B + '/' + (lang === 'en' ? '#en' : ''), { waitUntil: 'load' }); await sleep(800);
+    const tag = 'pages ' + w + ' ' + lang;
+    // زر «المزيد»: آخر الشريط السفلي (جوال)، ورابط في رأس الصفحة (كمبيوتر)
+    const nv = await pg.evaluate(() => ({ items: [...document.querySelectorAll('#sgxNav a')].map(a => a.dataset.n), more: (document.querySelector('#sgxNav [data-n="more"]') || {}).textContent || '',
+      hdr: !!document.querySelector('header nav a[href="#more"]') && document.querySelector('header nav a[href="#more"]').getClientRects().length > 0 }));
+    ok(tag + ' | «More» is the fifth tab of the bottom bar' + (w > 900 ? ' and a link in the header' : ''), nv.items.join(',') === 'home,search,fav,trips,more' && nv.more === (lang === 'ar' ? 'المزيد' : 'More') && (w < 900 || nv.hdr), JSON.stringify(nv));
+    if (w < 900) await pg.click('#sgxNav [data-n="more"]'); else await pg.click('header nav a[href="#more"]');
+    await sleep(700);
+    const mo = await pg.evaluate(() => { const vis = x => !!x && x.getClientRects().length > 0;
+      const links = [...document.querySelectorAll('#more a.nz-mi')].filter(vis);
+      const title = id => { const el = document.getElementById(id), hh = id === 'business' ? document.getElementById('bzH') : el && el.querySelector('h2'); return hh ? hh.textContent.replace(/\s+/g, ' ').trim() : ''; };
+      return { hash: location.hash, shown: [...document.querySelectorAll('#main > *')].filter(vis).map(x => x.id).join(','), foot: vis(document.querySelector('footer')),
+        hrefs: links.map(a => a.getAttribute('href').slice(1)), labels: links.every(a => a.textContent.trim() === title(a.getAttribute('href').slice(1)) && a.textContent.trim().length > 2),
+        icons: links.every(a => a.querySelector('.ic svg')), nav: (document.querySelector('#sgxNav [aria-current]') || { dataset: {} }).dataset.n || '', focus: document.activeElement && document.activeElement.id }; });
+    ok(tag + ' | «More» opens its page: seven glass buttons, one per section, each named by its section title, with the footer under them',
+      mo.hash === '#more' && mo.shown === 'more' && mo.foot && mo.hrefs.join(',') === SECS.join(',') && mo.labels && mo.icons && (w > 900 || mo.nav === 'more'), JSON.stringify(mo));
+    const mr = await pg.evaluate(readable, '#more');
+    ok(tag + ' | «More» page text is AA over any part of the photo', mr.n >= 7 && mr.halo.length >= 1 && mr.bad.length === 0, JSON.stringify(mr).slice(0, 300));
+    // كل زر يفتح صفحة قسمه: القسم بس (والتذييل)، من أول الصفحة، والعنوان مركّز، و«‹ المزيد» يرجّع خطوة
+    const bad = [];
+    for (const id of SECS) {
+      await pg.click('#more a.nz-mi[href="#' + id + '"]'); await sleep(650);
+      const sp = await pg.evaluate(id => { const vis = x => !!x && x.getClientRects().length > 0; const s = document.getElementById(id), hd = id === 'business' ? document.getElementById('bzH') : s.querySelector('h2');
+        return { hash: location.hash, shown: [...document.querySelectorAll('#main > *')].filter(vis).map(x => x.id).join(','), y: Math.round(scrollY), foot: vis(document.querySelector('footer')),
+          focus: document.activeElement === hd, back: vis(s.querySelector('.nz-pgb')), open: id !== 'business' || (s.classList.contains('open') && vis(document.getElementById('bzText'))) }; }, id);
+      if (!(sp.hash === '#' + id && sp.shown === id && sp.y === 0 && sp.foot && sp.focus && sp.back && sp.open)) bad.push(id + ' ' + JSON.stringify(sp));
+      await pg.click('#' + id + ' .nz-pgb'); await sleep(550);
+      const bk = await pg.evaluate(() => [location.hash, history.length]);
+      if (bk[0] !== '#more') bad.push(id + ' back → ' + bk[0]);
+    }
+    ok(tag + ' | each button opens its section as a page (only that section and the footer, at the top, its title focused; the business request already open), and «‹ More» goes back to «More»', bad.length === 0, bad.join(' | ').slice(0, 500));
+    // الرئيسية من الشريط السفلي أو الشعار
+    if (w < 900) await pg.click('#sgxNav [data-n="home"]'); else await pg.click('header a.logo');
+    await sleep(600);
+    const hm = await pg.evaluate(() => ({ pg: document.body.classList.contains('nz-pg'), sv: document.body.classList.contains('sgx-sv'), shown: [...document.querySelectorAll('#main > *')].filter(x => x.getClientRects().length).map(x => x.id).join(',') }));
+    ok(tag + ' | «Home» returns to the one-screen home', !hm.pg && !hm.sv && hm.shown === 'season', JSON.stringify(hm));
+    ok(tag + ' | no page errors', errs.length === 0, errs[0] || '');
+    await ctx.close();
+  }
+  // الرئيسية شاشة وحدة على كل المقاسات، والصورة كاملة ثابتة فوق الشريط السفلي (contain) والجانبين نفس الصورة ناعمة
+  for (const [w, h] of [[320, 640], [360, 740], [375, 667], [390, 844], [430, 932], [768, 1024], [1280, 640], [1366, 768], [1536, 730]]) {
+    const ctx = await b.createBrowserContext(); const pg = await ctx.newPage();
+    await pg.setRequestInterception(true); pg.on('request', r => r.url().startsWith(B) ? r.continue() : r.abort());
+    await pg.setViewport({ width: w, height: h, hasTouch: w < 900, isMobile: w < 900 });
+    await pg.goto(B + '/', { waitUntil: 'networkidle2' }); await sleep(700);
+    const r = await pg.evaluate(() => { const cs = getComputedStyle(document.body, '::before'), nav = document.getElementById('sgxNav'), nh = nav && nav.getClientRects().length ? nav.getBoundingClientRect().height : 0;
+      const sv = [...document.querySelectorAll('#bqSv .nz-bqv')].map(x => x.getBoundingClientRect().bottom), tiles = [...document.querySelectorAll('#bqGrid a.nz-bqi')].map(x => x.getBoundingClientRect());
+      const files = performance.getEntriesByType('resource').map(e => e.name.split('/').pop().split('?')[0]).filter(n => /nuzul-bg/.test(n));
+      return { sh: document.documentElement.scrollHeight, vh: innerHeight, nh: Math.round(nh), size: cs.backgroundSize, h: Math.round(parseFloat(cs.height)), bottom: cs.bottom, anim: cs.animationName, tr: cs.transform,
+        svBottom: Math.round(Math.max(...sv)), tilesIn: tiles.every(t => t.left >= 0 && t.right <= innerWidth && t.top >= 0), files }; });
+    const portrait = h >= w, fill = portrait ? 'nuzul-bg-fill.jpg' : 'nuzul-bg-wide-fill.jpg';
+    ok('pages home ' + w + 'x' + h + ' | the home fits one screen (nothing to scroll), every icon above the bottom bar, and the photo is shown whole and still (contain over the soft fill, ending on the bar)',
+      r.sh <= r.vh + 1 && r.svBottom <= r.vh - r.nh + 1 && r.tilesIn && r.size === 'contain, cover' && Math.abs(r.h - (r.vh - r.nh)) <= 1 && r.bottom === r.nh + 'px' && r.anim === 'none' && r.tr === 'none' && r.files.includes(fill), JSON.stringify(r));
+    await ctx.close();
+  }
+  { // ١) صورة الوجهة أعلى النتائج («ال Banner»): تغطي الشريط من وسطها بدون تكرار (كانت بمقاسها الأصلي من الزاوية ومكررة)
+    const api = { query: { pages: { 1: { title: 'Dubai', pageimage: 'Dubai_skyline.jpg', imagerepository: 'shared', thumbnail: { source: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Dubai_skyline.jpg/1280px-Dubai_skyline.jpg', width: 1280, height: 720 },
+      imageinfo: [{ thumburl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Dubai_skyline.jpg/1280px-Dubai_skyline.jpg', width: 4000, height: 2250, mime: 'image/jpeg', extmetadata: { Artist: { value: 'Test' }, LicenseShortName: { value: 'CC BY-SA 4.0' } } }] } } } };
+    const jpg = require('fs').readFileSync(require('path').join(__dirname, '..', 'img', 'bg', 'nuzul-bg-wide.jpg'));
+    for (const [w, h, theme] of [[1280, 640, 'light'], [1536, 730, 'dark'], [390, 844, 'light']]) {
+      const ctx = await b.createBrowserContext(); const pg = await ctx.newPage();
+      await pg.setRequestInterception(true);
+      pg.on('request', r => { const u = r.url(); if (u.startsWith(B)) return r.continue();
+        if (/wikipedia\.org\/w\/api\.php/.test(u)) return r.respond({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(api) });
+        if (/upload\.wikimedia\.org/.test(u)) return r.respond({ status: 200, contentType: 'image/jpeg', headers: { 'access-control-allow-origin': '*' }, body: jpg });
+        r.abort(); });
+      await pg.setViewport({ width: w, height: h, hasTouch: w < 900, isMobile: w < 900 });
+      await pg.evaluateOnNewDocument(t => { try { localStorage.setItem('nuzul_theme', t); } catch (e) {} }, theme);
+      await pg.goto(B + '/results.html?d=Dubai&n=Dubai&ci=2026-12-10&co=2026-12-13&a=2&r=1', { waitUntil: 'networkidle2' }); await sleep(1200);
+      const t = await pg.evaluate(() => { const e = document.getElementById('top'), cs = getComputedStyle(e); return { img: /upload\.wikimedia\.org/.test(e.style.backgroundImage), size: cs.backgroundSize, pos: cs.backgroundPosition, rep: cs.backgroundRepeat }; });
+      ok('results banner ' + w + ' ' + theme + ' | the destination photo covers the banner from its centre, once (not at its own size from the corner, repeated)',
+        t.img && t.size === 'cover, cover' && t.pos === '50% 50%, 50% 50%' && t.rep === 'no-repeat, no-repeat', JSON.stringify(t));
+      await ctx.close();
+    }
+  }
+  { // ٢) «المربع الأسود»: صندوق «كمّل من وين وقفت» في الوضع الداكن صار شفاف (كان كحلي مصمت بعرض الصفحة)
+    const ctx = await b.createBrowserContext(); const pg = await ctx.newPage();
+    await pg.setRequestInterception(true); pg.on('request', r => r.url().startsWith(B) ? r.continue() : r.abort());
+    await pg.setViewport({ width: 1366, height: 768 });
+    await pg.evaluateOnNewDocument(() => { try { localStorage.setItem('nuzul_theme', 'dark'); localStorage.setItem('nuzul_last', JSON.stringify({ d: 'Madinah', n: 'Madinah', name: 'المدينة', ci: '2026-12-10', co: '2026-12-13', a: 2, r: 1, ts: Date.now() }));
+      localStorage.setItem('nuzul_history', JSON.stringify([{ id: 'x', city: 'dubai', d: 'Dubai', n: 'Atlantis The Royal', ci: '2026-12-10', co: '2026-12-13', a: 2, r: 1, ts: Date.now() }])); } catch (e) {} });
+    await pg.goto(B + '/#search', { waitUntil: 'networkidle2' }); await sleep(700);
+    const k = await pg.evaluate(() => { const e = document.getElementById('nzkeep'), cs = getComputedStyle(e); return { vis: e.getClientRects().length > 0, bg: cs.backgroundColor, img: cs.backgroundImage, cards: e.querySelectorAll('.c').length }; });
+    ok('dark box | dark mode: the «pick up where you left off» box is see-through (only its cards are glass), on the search page', k.vis && k.bg === 'rgba(0, 0, 0, 0)' && k.img === 'none' && k.cards >= 2, JSON.stringify(k));
+    await ctx.close();
+  }
+  { // ٣) طلبات الشركات على الجوال: كل خانة 16px أو أكبر (سفاري الآيفون يكبّر الصفحة ويحرّكها مع أي خانة أصغر)،
+    //    والصورة خلفها ما تتحرك لما يكبر المحتوى (تفتح الطلب أو تطلع النتيجة): مكانها يعتمد على النزول بس
+    const ctx = await b.createBrowserContext(); const pg = await ctx.newPage();
+    await pg.setRequestInterception(true); pg.on('request', r => r.url().startsWith(B) ? r.continue() : r.abort());
+    await pg.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true });
+    await pg.goto(B + '/#business', { waitUntil: 'networkidle2' }); await sleep(700);
+    const trAt = async y => { await pg.evaluate(y => window.scrollTo(0, y), y); await sleep(250); return pg.evaluate(() => { const m = getComputedStyle(document.body, '::before').transform.match(/matrix\(([^)]+)\)/); return m ? +m[1].split(',')[5] : 0; }); };
+    const sh0 = await pg.evaluate(() => document.documentElement.scrollHeight), t0 = await trAt(300);
+    await pg.evaluate(() => document.querySelector('#bzEx button').click()); await sleep(1500);
+    const sh1 = await pg.evaluate(() => document.documentElement.scrollHeight), t1 = await trAt(300);
+    const f = await pg.evaluate(() => [...document.querySelectorAll('#business input, #business select, #business textarea')].filter(e => e.getClientRects().length && e.type !== 'checkbox')
+      .map(e => (e.id || e.dataset.k || e.tagName) + ':' + parseFloat(getComputedStyle(e).fontSize)).filter(x => +x.split(':').pop() < 16));
+    const n = await pg.evaluate(() => [...document.querySelectorAll('#business input, #business select, #business textarea')].filter(e => e.getClientRects().length).length);
+    ok('business on a phone | every field is 16px or more (' + n + ' fields), so the iPhone does not zoom and shift the page when one is tapped', n >= 20 && f.length === 0, f.slice(0, 6).join(', '));
+    ok('business on a phone | the photo behind does not jump when the page grows (' + sh0 + ' → ' + sh1 + 'px): same place at the same scroll', sh1 > sh0 + 1000 && Math.abs(t1 - t0) <= 0.5 && t0 < -1, JSON.stringify({ t0, t1 }));
     await ctx.close();
   }
   console.log(out.join('\n')); console.log('total', out.length, 'pass', out.filter(x => x.startsWith('PASS')).length);

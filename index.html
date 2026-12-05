@@ -171,7 +171,7 @@
 <link rel="stylesheet" href="polish.css?v=20261125m">
 <link rel="preload" as="image" href="img/bg/nuzul-bg.avif" type="image/avif" media="(orientation: portrait)" fetchpriority="high">
 <link rel="preload" as="image" href="img/bg/nuzul-bg-wide.avif" type="image/avif" media="(orientation: landscape)" fetchpriority="high">
-<link rel="stylesheet" href="signature.css?v=20261205c">
+<link rel="stylesheet" href="signature.css?v=20261205e">
 <meta name="color-scheme" content="light dark">
 <script id="nzTheme">/* الوضع الداكن أو الفاتح قبل أول رسم: اختيار الزائر المحفوظ، وإلا إعداد جهازه */(function(){var t;try{t=localStorage.getItem('nuzul_theme')}catch(e){}if(t!=='dark'&&t!=='light')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',t)})()</script>
 </head>
@@ -188,6 +188,7 @@
         <a href="#destinations" data-i="nav1">الوجهات</a>
         <a href="#types" data-i="nav2">أنواع الإقامة</a>
         <a href="#how" data-i="nav3">كيف نعمل</a>
+        <a href="#more" data-i="navM">المزيد</a>
         <a href="#search" class="sgx-hs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span data-i="navS">بحث</span></a>
       </nav>
 <button class="sgx-theme" id="themeBtn" type="button" aria-pressed="false" aria-label="الوضع الداكن"><svg class="mo" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.500 6.500 0 0 0 10.500 10.500z"/></svg><svg class="su" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.500v2M4.600 4.600l1.400 1.400M18 18l1.400 1.400M2.500 12h2M19.500 12h2M4.600 19.400 6 18M18 6l1.400-1.400"/></svg></button>
@@ -263,7 +264,7 @@
 <section id="destinations">
   <div class="wrap">
     <h2 data-i="destH">وجهات حول العالم</h2>
-    <p class="sub" data-i="destSub">اضغط على أي مدينة لتشاهد الفنادق المتاحة فيها، أو ابحث عن أي مدينة في العالم من خانة البحث</p>
+    <p class="sub" data-i="destSub">اضغط على أي مدينة لتشاهد الفنادق المتاحة فيها، أو ابحث عن أي مدينة في العالم من صفحة «بحث»</p>
     <div class="tabs" id="tabs"></div>
     <div class="grid" id="grid"><div class="city ph" aria-hidden="true"></div><div class="city ph" aria-hidden="true"></div><div class="city ph" aria-hidden="true"></div><div class="city ph" aria-hidden="true"></div><div class="city ph" aria-hidden="true"></div><div class="city ph" aria-hidden="true"></div><div class="city ph" aria-hidden="true"></div><div class="city ph" aria-hidden="true"></div></div>
     <button type="button" class="more ph" id="moreCities" tabindex="-1" aria-hidden="true">&nbsp;</button>
@@ -273,7 +274,7 @@
 <section id="types">
   <div class="wrap">
     <h2 data-i="typesH">اختر نوع إقامتك</h2>
-    <p class="sub" data-i="typesSub">اكتب وجهتك في البحث أعلاه، ثم اختر النوع المناسب</p>
+    <p class="sub" data-i="typesSub">اكتب وجهتك في صفحة «بحث»، ثم اختر النوع المناسب</p>
     <div class="types" id="typegrid"></div>
   </div>
 </section>
@@ -338,13 +339,13 @@
       title: 'نُزُل — اختر فندقك وقارن بين مواقع الحجز', brand: 'نُزُل', tagline: 'NUZUL', other: 'English',
       nav1: 'الوجهات', nav2: 'أنواع الإقامة', nav3: 'كيف نعمل',
       h1: 'اختر <span>حجزك</span>',
-      bqH: 'باقتك <span>لهذا الموسم</span>', bqSvL: 'أضف لرحلتك', navS: 'بحث', sv: ['طيران','توصيل المطار','سيارة','جولات','إنترنت السفر'],
+      bqH: 'باقتك <span>لهذا الموسم</span>', bqSvL: 'أضف لرحلتك', navS: 'بحث', navM: 'المزيد', sv: ['طيران','توصيل المطار','سيارة','جولات','إنترنت السفر'],
       heroP: 'نفتح بحثك في أربعة مواقع حجز، وأنت تقارن وتختار.',
       destL: 'إلى أين تسافر؟', destPh: 'مثال: دبي، إسطنبول، القاهرة', cinL: 'الوصول', coutL: 'المغادرة',
       adultsL: 'البالغون', roomsL: 'الغرف', kidsL: 'الأطفال', agesL: 'عمر كل طفل وقت الوصول', ageOpt: 'العمر', age0: 'أقل من سنة', ageN: i => 'عمر الطفل ' + (['الأول','الثاني','الثالث','الرابع','الخامس','السادس'][i - 1] || i), errAges: 'اختر عمر كل طفل عشان تطلع لك الغرف والأسعار الصح.', searchB: '🔍 ابحث',
       altL: 'قارن السعر نفسه على موقع ثاني:', quickL: 'وجهات هالموسم:', trustL: 'نقارن لك بين:', showAll: n=>'عرض كل المدن ('+n+')', showLess: 'عرض أقل', errDest: 'اكتب المدينة اللي تبي تسافر لها.', errDates: 'اختر تاريخ الوصول والمغادرة.', errOrder: 'تاريخ المغادرة يجب أن يكون بعد تاريخ الوصول.', errPast: 'تاريخ الوصول راح، اختر تاريخ من اليوم وطالع.',
-      destH: 'وجهات حول العالم', destSub: 'اضغط على أي مدينة لتشاهد الفنادق المتاحة فيها، أو ابحث عن أي مدينة في العالم من خانة البحث',
-      typesH: 'اختر نوع إقامتك', typesSub: 'اكتب وجهتك في البحث أعلاه، ثم اختر النوع المناسب',
+      destH: 'وجهات حول العالم', destSub: 'اضغط على أي مدينة لتشاهد الفنادق المتاحة فيها، أو ابحث عن أي مدينة في العالم من صفحة «بحث»',
+      typesH: 'اختر نوع إقامتك', typesSub: 'اكتب وجهتك في صفحة «بحث»، ثم اختر النوع المناسب',
       howH: 'كيف تحجز معنا؟', howSub: 'ثلاث خطوات بسيطة',
       s1t: 'ابحث', s1p: 'اكتب المدينة والتواريخ وعدد الأشخاص.',
       s2t: 'قارن واختر', s2p: 'نفتح بحثك على Hotels.com و Expedia و Booking.com و Agoda بالوجهة والتواريخ والنزلاء، وتقارن بنفسك.',
@@ -361,13 +362,13 @@
       title: 'Nuzul — Choose your hotel and compare booking sites', brand: 'Nuzul', tagline: 'نُزُل', other: 'العربية',
       nav1: 'Destinations', nav2: 'Stay types', nav3: 'How it works',
       h1: 'Choose your <span>stay</span>',
-      bqH: 'Your picks <span>this season</span>', bqSvL: 'Add to your trip', navS: 'Search', sv: ['Flights','Airport transfer','Car','Tours','Travel eSIM'],
+      bqH: 'Your picks <span>this season</span>', bqSvL: 'Add to your trip', navS: 'Search', navM: 'More', sv: ['Flights','Airport transfer','Car','Tours','Travel eSIM'],
       heroP: 'We open your search on four booking sites. You compare and choose.',
       destL: 'Where are you going?', destPh: 'e.g. Paris, New York, Dubai', cinL: 'Check-in', coutL: 'Check-out',
       adultsL: 'Adults', roomsL: 'Rooms', kidsL: 'Children', agesL: 'Each child’s age at check-in', ageOpt: 'Age', age0: 'Under 1', ageN: i => 'Child ' + i + ' age', errAges: 'Please choose each child’s age so the sites show the right rooms and prices.', searchB: '🔍 Search',
       altL: 'Compare the same stay on another site:', quickL: 'In season now:', trustL: 'We compare:', showAll: n=>'Show all cities ('+n+')', showLess: 'Show less', errDest: 'Type the city you want to visit.', errDates: 'Choose your check-in and check-out dates.', errOrder: 'Check-out must be after check-in.', errPast: 'That check-in date has passed. Please pick today or later.',
-      destH: 'Destinations around the world', destSub: 'Tap any city to see available hotels, or search any city in the world above',
-      typesH: 'Choose your type of stay', typesSub: 'Type your destination in the search above, then pick a stay type',
+      destH: 'Destinations around the world', destSub: 'Tap any city to see available hotels, or search any city in the world on the Search page',
+      typesH: 'Choose your type of stay', typesSub: 'Type your destination on the Search page, then pick a stay type',
       howH: 'How to book with us', howSub: 'Three simple steps',
       s1t: 'Search', s1p: 'Enter your city, dates and number of guests.',
       s2t: 'Compare and choose', s2p: 'We open your search on Hotels.com, Expedia, Booking.com and Agoda with your destination, dates and guests, and you compare.',
@@ -630,12 +631,17 @@
     {x: 4, ic: '<path d="M4 8a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2a2 2 0 000-4V8z"/><path d="M14 7v10" stroke-dasharray="2 2"/>'},
     {x: 0, ic: '<path d="M7 3h7l4 4v12a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z"/><rect x="8.5" y="11" width="7" height="6" rx="1"/>'}
   ];
+  // «أضف لرحلتك»: الخدمة تفتح صفحة «كل ما تحتاجه لرحلتك» (#extras) وبطاقتها مفتوحة (صفحات، 5 ديسمبر مساءً)
   function openService(x){
-    const t0 = document.querySelectorAll('#exGrid .xt')[x]; if (!t0) return;
-    if (!t0.classList.contains('on')) t0.click();
-    const on = document.querySelectorAll('#exGrid .xt')[x], ex = document.querySelector('#exGrid .extra') || on;
-    ex.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center'});
-    if (on) on.focus({preventScroll: true});
+    const show = () => {
+      const t0 = document.querySelectorAll('#exGrid .xt')[x]; if (!t0) return;
+      if (!t0.classList.contains('on')) t0.click();
+      const on = document.querySelectorAll('#exGrid .xt')[x], ex = document.querySelector('#exGrid .extra') || on;
+      setTimeout(() => { ex.scrollIntoView({behavior: 'auto', block: 'center'}); if (on) on.focus({preventScroll: true}); }, 90);
+    };
+    if (location.hash === '#extras') { show(); return; }
+    window.addEventListener('hashchange', show, {once: true});
+    location.hash = 'extras';
   }
   function renderSeason(){
     const g = $('bqGrid'), sv = $('bqSv'); if (!g || !sv) return;
@@ -709,4 +715,4 @@
 <script src="business.js?v=20261126c"></script>
 <script src="polish.js?v=20261205a"></script>
 <script src="ptr.js?v=20261124c"></script>
-<script src="signature.js?v=20261205c"></script>
+<script src="signature.js?v=20261205e"></script>
