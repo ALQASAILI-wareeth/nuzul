@@ -138,6 +138,13 @@
   .shx{position:absolute;top:10px;inset-inline-end:10px;z-index:3;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.94);box-shadow:0 2px 8px rgba(6,47,82,.18);font-size:20px;color:var(--navy);cursor:pointer}
   .shi{position:relative;aspect-ratio:16/9;max-height:210px;width:100%;background:#E6EEF4;overflow:hidden}.shi img{width:100%;height:100%;object-fit:cover;display:block}
   .shi .lab{position:absolute;bottom:8px;inset-inline-start:8px;background:rgba(10,37,64,.78);color:#fff;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px}
+  /* صور Expedia Group: الصورة كلها رابط لصفحة الفندق في Hotels.com، وعليها شارة تقول وين تفتح */
+  .hc .hi.eg .egl,.shi.eg .egl{position:absolute;inset:0;display:block;color:inherit;text-decoration:none}
+  .hc .hi.eg .egl:focus-visible,.shi.eg .egl:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+  .hc .hi .egb,.shi .egb{position:absolute;bottom:8px;inset-inline-start:8px;z-index:1;background:rgba(10,37,64,.82);color:#fff;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;direction:ltr;unicode-bidi:isolate;pointer-events:none}
+  .shi.eg .egb{bottom:14px}
+  @media(max-width:560px){.hc .hi .egb{font-size:10.5px;padding:2px 6px;bottom:6px;inset-inline-start:6px}}
+  @media(forced-colors:active){.hc .hi .egb,.shi .egb{border:1px solid CanvasText}}
   .shb{padding:12px 16px 4px}.shb h3{font-size:20px;font-weight:800;color:var(--navy);line-height:1.35;margin:0}
   .shb .he{font-size:13px;color:var(--muted);direction:ltr;text-align:start}
   .shb .hm{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;margin:8px 0}.shb .hm span{background:#F1F6FA;border-radius:999px;padding:3px 9px}.shb .hm .st{background:#FFF4DC;color:#9A6400;font-weight:800}.shb .hm .vv{background:#E5F7EE;color:#137A47;font-weight:800}
@@ -237,7 +244,7 @@
     <p class="sub" data-i="hsSub">اضغط على الفندق عشان تقارن السعر لتواريخك على مواقع الحجز.</p>
     <div class="htabs" id="htabs"></div>
     <div class="hl" id="hl"></div>
-    <p class="hnote" data-i="hsNote">* المسافات ووقت المشي تقريبية. السعر النهائي يظهر في موقع الحجز. الصور من ويكيميديا كومنز بحقوق أصحابها، و«صورة المنطقة» تعني إن الصورة للمنطقة مو للفندق نفسه.</p>
+    <p class="hnote" data-i="hsNote">* المسافات ووقت المشي تقريبية. السعر النهائي يظهر في موقع الحجز. الصور اللي عليها «Hotels.com» هي صور الفندق نفسه من Hotels.com وExpedia، والضغط عليها يفتح الفندق هناك. باقي الصور من ويكيميديا كومنز بحقوق أصحابها، و«صورة المنطقة» تعني إن الصورة للمنطقة مو للفندق نفسه.</p>
   </section>
   <script>
   // يشتغل قبل أول رسم للصفحة: حالة لوحة الفلاتر، وإظهار قسم الفنادق المقترحة مبكراً (عشان الصفحة ما تقفز)
@@ -308,7 +315,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
       disc:'نُزُل موقع مستقل. يتم الحجز والدفع عند مواقع الحجز نفسها مثل Booking.com و Hotels.com و Expedia، وقد نحصل على عمولة دون أي تكلفة إضافية عليك.',
       mailSub:'ملاحظة من موقع نُزُل', mailBody:(n,ci,co,a)=>'السلام عليكم،\n\n\n\n(بحثي في نُزُل: '+n+'، من '+ci+' إلى '+co+'، عدد البالغين '+a+')',
       genTip:'احجز بدري قدر الإمكان، وفعّل «إلغاء مجاني» عشان تقدر تغيّر لو لقيت سعر أحسن.',
-      hsSub:'اضغط على الفندق عشان تقارن السعر لتواريخك على مواقع الحجز.',hsNote:'* المسافات ووقت المشي تقريبية. السعر النهائي يظهر في موقع الحجز. الصور من ويكيميديا كومنز بحقوق أصحابها، و«صورة المنطقة» تعني إن الصورة للمنطقة مو للفندق نفسه.',
+      hsSub:'اضغط على الفندق عشان تقارن السعر لتواريخك على مواقع الحجز.',hsNote:'* المسافات ووقت المشي تقريبية. السعر النهائي يظهر في موقع الحجز. الصور اللي عليها «Hotels.com» هي صور الفندق نفسه من Hotels.com وExpedia، والضغط عليها يفتح الفندق هناك. باقي الصور من ويكيميديا كومنز بحقوق أصحابها، و«صورة المنطقة» تعني إن الصورة للمنطقة مو للفندق نفسه.', egB:'Hotels.com ↗', egAria:n=>'صور '+n+' في Hotels.com (تفتح صفحة جديدة)',
       cardsAll:n=>'شوف كل فنادق '+n+' على مواقع الحجز', all:'الكل', walk:'🚶 ', cheaper:'💲 اقتصادي', cheaperB:'💲 اقتصادي', areaPic:'📷 صورة المنطقة', cmp:'شوف الأسعار ←', shQ:'شوف السعر لتواريخك على:', shGo:'شوف السعر', shClose:'إغلاق', shNote:'السعر يختلف بين المواقع، فقارن بينها قبل ما تحجز. الحجز والدفع يتمان عند الموقع اللي تختاره. على الجوال: اختر «متابعة إلى الموقع» إذا ما عندك تطبيقهم.', favTab:n=>'♥ مفضلتي ('+n+')', favAdd:'أضف للمفضلة', favRm:'حذف من المفضلة', chH:'🔔 العروض توصلك أول بأول', chP:'عروض الفنادق والمواسم في قناتنا، بدون إزعاج.', chWa:'قناة واتساب', chTg:'تيليجرام', noH:'ما فيه فنادق مختارة تطابق الفلاتر. شوف كل الفنادق تحت 👇'},
     en:{brand:'Nuzul',tagline:'نُزُل',other:'العربية',edit:'✏️ Edit search',update:'Update',destL:'Destination',cinL:'Check-in',coutL:'Check-out',adultsL:'Adults',roomsL:'Rooms',
       title:n=>'Hotels in '+n, nights:n=>n+(n===1?' night':' nights'), adults:n=>n+' adults', kids:n=>n+(n===1?' child':' children'), kidsL:'Children', agesL:'Each child’s age at check-in', ageOpt:'Age', age0:'Under 1', ageN:i=>'Child '+i+' age', rooms:n=>n+(n===1?' room':' rooms'),
@@ -327,7 +334,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
       disc:'Nuzul is an independent website. Bookings and payments are made on the booking sites themselves, such as Booking.com, Hotels.com and Expedia, and we may earn a commission at no extra cost to you.',
       mailSub:'Feedback from the Nuzul website', mailBody:(n,ci,co,a)=>'Hello,\n\n\n\n(My Nuzul search: '+n+', '+ci+' to '+co+', adults: '+a+')',
       genTip:'Book early, and turn on "Free cancellation" so you can switch if you find a better price.',
-      hsSub:'Tap a hotel to compare its price for your dates across the booking sites.',hsNote:'* Distances and walking times are approximate. The final price shows on the booking site. Photos from Wikimedia Commons, credited to their authors; "Area photo" means the photo shows the area, not the hotel itself.',
+      hsSub:'Tap a hotel to compare its price for your dates across the booking sites.',hsNote:'* Distances and walking times are approximate. The final price shows on the booking site. Photos marked "Hotels.com" show the hotel itself and come from Hotels.com and Expedia; tapping one opens the hotel there. Other photos are from Wikimedia Commons, credited to their authors; "Area photo" means the photo shows the area, not the hotel itself.', egB:'Hotels.com ↗', egAria:n=>'Photos of '+n+' on Hotels.com (opens a new page)',
       cardsAll:n=>'See all hotels in '+n+' on the booking sites', all:'All', walk:'🚶 ', cheaper:'💲 Budget', cheaperB:'💲 Budget', areaPic:'📷 Area photo', cmp:'See prices →', shQ:'See the price for your dates on:', shGo:'See price', shClose:'Close', shNote:'Prices differ between sites, so compare them before you book. Booking and payment happen on the site you choose. On mobile, pick “Continue to site” if you do not have their app.', favTab:n=>'♥ My favourites ('+n+')', favAdd:'Add to favourites', favRm:'Remove from favourites', chH:'🔔 Get deals first', chP:'Hotel and season deals in our channel. No spam.', chWa:'WhatsApp channel', chTg:'Telegram', noH:'No hand-picked hotels match these filters. See all hotels below 👇'}
   };
   // معلومات الوجهات: اسم عربي، نصيحة، ومَعلم للقرب
@@ -510,6 +517,11 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
     is_bomonti:['Hilton İstanbul Hotel.jpg','Hello40339','CC BY-SA 4.0'],
     is_zorlu:['Zorlu Center from Zincirlikuyu, Istanbul, 4 August 2026.jpg','FingerWiki','CC BY-SA 4.0']
   };
+  // صور الفنادق نفسها من مواقع Expedia Group (Hotels.com وExpedia)، بإذن برنامج Expedia Group Travel Creator اللي نُزُل عضو فيه.
+  // شرطهم: الصورة تودّي الزائر يحجز نفس الفندق من موقع تابع لـ Expedia Group، فالصورة رابط لصفحة الفندق في Hotels.com.
+  // الرقم = رقم الفندق عند Expedia (نفسه في hotel-ids.js). الملفات في img/hotels/eg/ ومصادرها في img/hotels/eg/CREDITS.md
+  const EGP = new Set([3800117, 5293767, 4423727, 16249642, 10487328, 6282080, 36772421, 483184, 20175738,
+    9093635, 2770302, 2537849, 4143410, 903564, 124784, 19710557, 6622541]);
   // فنادق مختارة (تحقّقت من وجودها على Booking نوفمبر 2026) — g: المنطقة، s: نجوم مؤكدة، img: صورة الفندق نفسه، v: خيار أوفر
   const HG = {
     makkah:{ city:'Mecca', title:{ar:'🕋 فنادق مختارة قرب الحرم',en:'🕋 Hand-picked hotels near the Haram'}, groups:{
@@ -972,6 +984,15 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
       (isArea ? '<span class="lab">' + L.areaPic + '</span>' : '') + '</div>';
   }
 
+  // صورة الفندق من Expedia Group: الصورة كلها رابط لصفحة الفندق في Hotels.com (شرطهم)، وعليها شارة واضحة إنها تفتح Hotels.com.
+  // ما تدخل قائمة حقوق ويكيميديا تحت، لأن مصدرها Expedia Group (مكتوب في ملاحظة القائمة).
+  function egImgHtml(eid, alt, href){
+    const L = T[lang], p = '/img/hotels/eg/';
+    return '<div class="hi eg"><a class="egl" target="_blank" rel="noopener sponsored" href="' + esc(href) + '" aria-label="' + esc(L.egAria(alt)) + '">' +
+      '<picture><source media="(max-width:560px)" srcset="' + p + 'm/' + eid + '.webp"><img loading="lazy" decoding="async" width="640" height="360" src="' + p + eid + '.webp" srcset="' + p + 's/' + eid + '.webp 400w, ' + p + eid + '.webp 640w" sizes="(max-width:700px) 100vw, (max-width:1000px) 50vw, 320px" data-full="' + p + eid + '.webp" data-eg="1" alt="" onerror="this.closest(\'.hi\').classList.add(\'noimg\')"></picture>' +
+      '<span class="egb" aria-hidden="true">' + L.egB + '</span></a></div>';
+  }
+
   // صور من ويكيبيديا (تراخيص حرة فقط) للفنادق اللي ما لها صورة محفوظة: صورة الفندق، وإلا صورة المنطقة
   const WIKI = {};
   // صور ما تصلح كصورة وجهة: أعلام وشعارات وخرائط
@@ -1182,7 +1203,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
       const ef = h.f || {hotel: h.n}, rf = h.f ? 'pick' : 'hotel';
       const bk = h.f ? NUZUL.bookingUrl(H.city, o, h.f, lang) : NUZUL.bookingHotelUrl(h.c || H.city, h.n, o, lang), eid = h.f ? 0 : (window.NZ_EID || {})[h.n], hc = eid ? NUZUL.hotelsHotelUrl(eid, o) : NUZUL.hotelsUrl(h.c || H.city, o, ef, rf), ex = eid ? NUZUL.expediaHotelUrl(eid, o) : NUZUL.expediaUrl(h.c || H.city, o, ef, rf), ag = h.f ? '' : NUZUL.agodaHotelUrl(h.c || H.city, h.n, o, lang);
       const gi = h.info || g.info; const extra = g.walk ? '<span>' + L.walk + esc(g.walk[lang]) + '</span>' : (gi ? '<span>✨ ' + esc(gi[lang]) + '</span>' : '');
-      const im = imgHtml(h.img, (lang === 'ar' ? h.ar : h.n), !!h.area) || wikiHtml(h, g, H); if (!im) c.classList.add('noi');
+      const im = (eid && EGP.has(eid) ? egImgHtml(eid, (lang === 'ar' ? h.ar : h.n), hc) : '') || imgHtml(h.img, (lang === 'ar' ? h.ar : h.n), !!h.area) || wikiHtml(h, g, H); if (!im) c.classList.add('noi');
       const on = !!(window.NZKEEP && NZKEEP.isFav(k, h.n));
       c.innerHTML = im +
         '<div class="hx"><div class="hr"><div><div class="hn"></div>' + (lang === 'ar' ? '<div class="he"></div>' : '') + '</div>' +
@@ -1193,7 +1214,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
       if (lang === 'ar') c.querySelector('.he').textContent = h.f ? '' : h.n;
       // البطاقة نفسها تنفتح بالضغط، ومن الكيبورد عن طريق زر «قارن» اللي داخلها (بدون عناصر تفاعلية متداخلة)
       const open = () => openSheet(c, {h:h, g:g, city:(h.c || H.city), extra:extra, im:c.querySelector('.hi img'), hc:hc, ex:ex, bk:bk, ag:ag});
-      c.onclick = e => { if (e.target.closest('.fv')) return; open(); };
+      c.onclick = e => { if (e.target.closest('.fv') || e.target.closest('.egl')) return; open(); };
       c.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === c) { e.preventDefault(); open(); } };
       const fb = c.querySelector('.fv');
       if (fb) fb.onclick = () => { NZKEEP.toggleFav({city:k, d:S.d, cityAr:DEST[k] ? DEST[k].ar : '', n:h.n, ar:h.ar}); if (HTAB === '_f' && !NZKEEP.favCount(k)) HTAB = ''; renderHotels(); };
@@ -1256,7 +1277,8 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
     const ctaHtml = '<div class="shcta" id="shcta"><span>' + (AR ? 'قارن على مواقع الحجز' : 'Compare on the booking sites') + '</span><button type="button" id="shgo">' + (AR ? 'اختر موقع الحجز' : 'Choose a booking site') + '</button></div>';
     $('shp').innerHTML = '<div class="shg" aria-hidden="true"><i></i></div><button type="button" class="shx" id="shx" aria-label="' + L.shClose + '">✕</button>' +
       (h.f || !window.NZKEEP ? '' : '<button type="button" class="shfv" id="shfv" aria-pressed="false" aria-label="' + L.favAdd + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 3.9 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.3 0 5.6 3.1 4.4 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/></svg></button>') +
-      (src ? '<div class="shi"><img alt="" src="' + esc(src) + '">' + ((h.area || (d.im && d.im.dataset.area)) ? '<span class="lab">' + L.areaPic + '</span>' : '') + '</div>' : '') +
+      (src && d.im.dataset.eg ? '<div class="shi eg"><a class="egl" target="_blank" rel="noopener sponsored" href="' + esc(d.hc) + '" aria-label="' + esc(L.egAria(lang === 'ar' ? h.ar : h.n)) + '"><img alt="" src="' + esc(src) + '"><span class="egb" aria-hidden="true">' + L.egB + '</span></a></div>' :
+       src ? '<div class="shi"><img alt="" src="' + esc(src) + '">' + ((h.area || (d.im && d.im.dataset.area)) ? '<span class="lab">' + L.areaPic + '</span>' : '') + '</div>' : '') +
       '<div class="shb"><h3 id="shN"></h3>' + (lang === 'ar' ? '<div class="he" id="shE"></div>' : '') +
       '<div class="hm">' + (h.s ? '<span class="st">' + '★'.repeat(h.s) + '</span>' : '') + (h.v ? '<span class="vv">' + L.cheaperB + '</span>' : '') + '<span>📍 ' + esc(d.g[lang]) + '</span>' + d.extra + '</div>' +
       sumHtml +
@@ -1283,6 +1305,8 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
       if (bar && q && 'IntersectionObserver' in window) { shIO = new IntersectionObserver(es => { const e = es[0]; bar.classList.toggle('hide', e.isIntersecting || (e.rootBounds && e.boundingClientRect.top < e.rootBounds.top)); }, {root: $('shp'), rootMargin: '0px 0px -140px 0px'}); shIO.observe(q); }
     }
     $('shp').querySelectorAll('.sha').forEach(x => x.addEventListener('click', () => { sh.dataset.went = '1'; if (window.NZKEEP && !h.f) NZKEEP.markBooked(trip, x.querySelector('span') ? x.querySelector('span').textContent : ''); }));
+    // صورة الفندق من Hotels.com تفتح صفحته هناك، فنعاملها مثل زر Hotels.com
+    $('shp').querySelectorAll('.shi .egl').forEach(x => x.addEventListener('click', () => { sh.dataset.went = '1'; if (window.NZKEEP && !h.f) NZKEEP.markBooked(trip, 'Hotels.com'); }));
     sh.hidden = false; document.body.classList.add('shlock');
     // زر الرجوع في الجوال يسكّر اللوحة بدل ما يطلع من الصفحة
     if (!(history.state && history.state.nzSheet)) { try { history.pushState(Object.assign({}, history.state, {nzSheet: 1}), ''); } catch(e){} }

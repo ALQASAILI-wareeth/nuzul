@@ -108,5 +108,41 @@ for(const u of ['/#destinations','/results.html?d=Dubai']){const pg=await page('
 // E) desktop
 for(const u of ['/','/results.html?d=Tokyo']){const pg=await page('lead',{width:1366,height:800});await pg.goto(B+u,{waitUntil:'networkidle2'});await sleep(1200);
  const r=await pg.evaluate(()=>({sw:document.documentElement.scrollWidth,w:innerWidth}));ok('desktop '+u+': no overflow, no errors',r.sw<=r.w&&pg._errs.length===0,JSON.stringify(r)+pg._errs.join('|'));await pg.close();}
+// F) صور الفنادق من Expedia Group (6 ديسمبر، طلب المالك): مكة والمدينة. شرطهم: الصورة توديه يحجز نفس الفندق من موقعهم،
+//    فالصورة رابط لصفحة الفندق في Hotels.com، وعليها شارة، وما عليها «صورة المنطقة»، والضغط عليها ما يفتح لوحة المقارنة. بدون أسعار.
+{const fs=require('fs'),path=require('path');const dir=path.join(__dirname,'..','img','hotels','eg');
+ const ids=fs.readdirSync(dir).filter(f=>/^\d+\.webp$/.test(f)).map(f=>+f.replace('.webp',''));
+ const miss=ids.filter(i=>!fs.existsSync(path.join(dir,'s',i+'.webp'))||!fs.existsSync(path.join(dir,'m',i+'.webp')));
+ ok('eg photos: '+ids.length+' hotels, each has 640, 400 and phone files',ids.length>=17&&miss.length===0,miss.join(','));
+ const cr=fs.readFileSync(path.join(dir,'CREDITS.md'),'utf8');ok('eg photos: every file is listed in its credits file with the permission link',ids.every(i=>cr.includes('| '+i+' |'))&&cr.includes('help.creator.expediagroup.com/hc/en-us/articles/19734900423703'));
+ const PRICE=/(\d[\d,.]*\s?(AED|USD|SAR|درهم|ريال|دولار))|((\$|€|£)\s?\d)/;
+ for(const [city,vw,lng] of [['Makkah',null,'ar'],['Madinah',null,'ar'],['Makkah',{width:1280,height:900},'en']]){
+  const pg=await page('none',vw);await pg.goto(B+'/results.html?d='+city+'&ci=2026-12-26&co=2026-12-29&a=2&r=1&lang='+lng,{waitUntil:'networkidle2'});await sleep(900);
+  await pg.evaluate(async()=>{for(let y=0;y<document.documentElement.scrollHeight;y+=400){window.scrollTo(0,y);await new Promise(r=>setTimeout(r,60));}});await sleep(600);
+  const r=await pg.evaluate(ids=>{const E=window.NZ_EID||{};return [...document.querySelectorAll('#hl .hc')].map(c=>{const n=c.querySelector('.he')?c.querySelector('.he').textContent:c.querySelector('.hn').textContent;const a=c.querySelector('.hi.eg a.egl'),im=c.querySelector('.hi.eg img');
+   return {n,eid:E[n]||0,want:ids.includes(E[n]),eg:!!a,href:a?a.href:'',t:a?a.target:'',rel:a?a.rel:'',aria:a?a.getAttribute('aria-label'):'',badge:(c.querySelector('.hi.eg .egb')||{}).textContent||'',lab:!!c.querySelector('.hi.eg .lab'),loaded:im?(im.complete&&im.naturalWidth>0):null,src:im?im.currentSrc:'',txt:c.textContent};});},ids);
+  const tag='eg photos '+city+' '+lng+(vw?' desktop':' phone')+': ';
+  ok(tag+'photo shown exactly for the hotels that have one',r.length>=10&&r.every(x=>x.eg===x.want)&&r.some(x=>x.eg),JSON.stringify(r.filter(x=>x.eg!==x.want).map(x=>x.n)));
+  const eg=r.filter(x=>x.eg);
+  ok(tag+'each photo links to the same hotel on Hotels.com with our tag, new tab, sponsored',eg.every(x=>x.href.startsWith('https://www.hotels.com/affiliate?')&&decodeURIComponent(x.href).includes('/h'+x.eid+'.Hotel-Information')&&x.href.includes('camref=1011l6vPKX')&&x.t==='_blank'&&/sponsored/.test(x.rel)&&/noopener/.test(x.rel)),JSON.stringify(eg.filter(x=>!x.href.includes('camref')).map(x=>x.n)));
+  ok(tag+'badge "Hotels.com ↗", spoken name says Hotels.com, no "area photo" label',eg.every(x=>x.badge==='Hotels.com ↗'&&/Hotels\.com/.test(x.aria)&&x.aria.length>16&&!x.lab));
+  ok(tag+'photos load, phone gets the phone file',eg.every(x=>x.loaded&&(vw?/\/img\/hotels\/eg\/(s\/)?\d+\.webp$/:/\/img\/hotels\/eg\/m\/\d+\.webp$/).test(x.src)),JSON.stringify(eg.filter(x=>!x.loaded).map(x=>x.src)));
+  ok(tag+'no prices on the cards',r.every(x=>!PRICE.test(x.txt)),JSON.stringify(r.filter(x=>PRICE.test(x.txt)).map(x=>x.n)));
+  // الضغط على الصورة يفتح Hotels.com (نمنع التنقل في الاختبار) وما يفتح لوحة المقارنة
+  await pg.evaluate(()=>{document.addEventListener('click',e=>{if(e.target.closest('a.egl'))e.preventDefault();},true);document.querySelector('#hl .hi.eg a.egl img').click();});await sleep(500);
+  const sh1=await pg.evaluate(()=>document.getElementById('sh').hidden);ok(tag+'tapping the photo does not open the compare sheet',sh1===true);
+  // الضغط على اسم الفندق يفتح اللوحة وصورتها نفس الرابط
+  await pg.evaluate(()=>{const c=document.querySelector('#hl .hi.eg').closest('.hc');window.__egH=c.querySelector('a.egl').href;c.querySelector('.hn').click();});await sleep(900);
+  const sh=await pg.evaluate(()=>{const s=document.querySelector('#shp .shi');const a=s&&s.querySelector('a.egl');return {open:!document.getElementById('sh').hidden,eg:!!(s&&s.classList.contains('eg')),same:!!a&&a.href===window.__egH,badge:(s&&s.querySelector('.egb')||{}).textContent||'',lab:!!(s&&s.querySelector('.lab')),buttons:[...document.querySelectorAll('#shp .sha span')].map(x=>x.textContent),txt:document.getElementById('shp').textContent};});
+  ok(tag+'sheet: photo links to the same Hotels.com page, badge shown, no area label, all four sites still offered',sh.open&&sh.eg&&sh.same&&sh.badge==='Hotels.com ↗'&&!sh.lab&&['Hotels.com','Expedia','Booking.com','Agoda'].every(x=>sh.buttons.includes(x)),JSON.stringify({...sh,txt:undefined}));
+  ok(tag+'sheet: no prices',!PRICE.test(sh.txt));
+  const note=await pg.evaluate(()=>document.querySelector('[data-i="hsNote"]').textContent);ok(tag+'list note says these photos come from Hotels.com and Expedia',/Hotels\.com/.test(note)&&/Expedia/.test(note),note);
+  ok(tag+'no JS errors, no missing files',pg._errs.length===0&&pg._404.length===0,pg._errs.join('|')+pg._404.join(','));await pg.close();}
+ // سطر الصفحة الرئيسية: وعد صادق بدل «نقارن لك بين»
+ for(const [lng,want] of [['','فنادق مختارة، والحجز من الموقع الرسمي:'],['#en','Hand-picked hotels, booked on the official site:']]){
+  const pg=await page('none');await pg.goto(B+'/'+lng,{waitUntil:'networkidle2'});await pg.evaluate(l=>{try{localStorage.setItem('nuzul_lang',l);}catch(e){}},lng?'en':'ar');
+  await pg.goto('about:blank');await pg.goto(B+'/'+lng,{waitUntil:'networkidle2'});await sleep(700);await pg.evaluate(()=>{location.hash='search';});await sleep(400);
+  const t=await pg.evaluate(()=>document.querySelector('.wrap.search > .trust').textContent.replace(/\s+/g,' ').trim());
+  ok('home line '+(lng||'#ar')+': honest promise, then the four sites',t.startsWith(want)&&/Hotels\.com · Expedia · Booking\.com · Agoda$/.test(t)&&!/نقارن لك|We compare/.test(t),t);await pg.close();}}
 console.log(out.filter(x=>x.startsWith('FAIL')).join('\n')||'NO FAILURES');console.log('total',out.length,'pass',out.filter(x=>x.startsWith('PASS')).length);if(out.some(x=>x.startsWith('FAIL')))process.exitCode=1;
 if (process.env.OUT) require('fs').writeFileSync(process.env.OUT,out.join('\n'));await b.close();})();
