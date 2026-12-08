@@ -14,15 +14,33 @@ https://help.creator.expediagroup.com/hc/en-us/articles/19734900423703
 - Condition: the images may only be used to refer the audience to book **that property** via an Expedia Group site.
   Any other use is prohibited.
 
-How the site keeps to the condition:
+## What Expedia Group creator support told us (case 00046491)
+
+We asked on 6 Dec 2026 (from info@nuzultravel.com to creatorsupport@expediagroup.com) whether a hotel card that
+shows one of these photos may also offer Booking.com and Agoda. Their answer of 7 Dec 2026, in short:
+
+- A card that uses an Expedia Group image and also links to competitor sites such as Booking.com or Agoda is
+  **not acceptable**.
+- Cards that feature their imagery should link **only to Expedia Group brands**. Linking those cards only to
+  Hotels.com and Expedia is an acceptable and compliant solution.
+- They recommend the Creator Toolbox for authorised imagery and correctly formatted affiliate links.
+
+How the site keeps to the condition (changed on 8 Dec 2026 after that answer):
 
 - Each photo is a link to the same hotel's page on Hotels.com (our existing Hotels.com affiliate link for that hotel).
-- Each photo carries a visible "Hotels.com ↗" badge, and the hotel-list note says these photos come from Hotels.com and Expedia.
+- Each photo carries a visible "Hotels.com ↗" badge, and the hotel-list note says these photos come from Hotels.com
+  and Expedia and that these hotels link to the two only.
+- A hotel that shows one of these photos offers **Hotels.com and Expedia only** in its hotel page: no Booking.com,
+  no Agoda, and no other sponsored link (the attraction-tickets link is left out there too). One line on the page
+  tells the visitor why. The map links (no commission) and the link to our own trip-guide page stay.
+- A hotel with no Expedia Group photo is unchanged: its own or area photo, and all four booking sites.
 - The photos are not used anywhere else (no social posts, no other pages, no other hotels).
+- `tests/functional.js` (section F) checks all of this on Makkah and Madinah, phone and desktop, Arabic and English.
 
-**Open question before publishing (needs the owner's approval to send):** the hotel card and the hotel sheet that show
-one of these photos also offer the other booking sites (Booking.com, Agoda) in their compare buttons. We ask Expedia Group
-creator support in writing whether that layout is acceptable before this goes live.
+**Still open (a follow-up question needs the owner's approval to send):** the results page also has a separate
+section, outside the hotel cards, that sends the visitor's whole search to each booking site (including Booking.com
+and Agoda). Our question to Expedia described the hotel card and its panel, not that section. Their answer speaks
+about the cards, so we treat the section as allowed, but it has not been confirmed in writing.
 
 ## Files
 

@@ -110,7 +110,9 @@ for(const u of ['/','/results.html?d=Tokyo']){const pg=await page('lead',{width:
  const r=await pg.evaluate(()=>({sw:document.documentElement.scrollWidth,w:innerWidth}));ok('desktop '+u+': no overflow, no errors',r.sw<=r.w&&pg._errs.length===0,JSON.stringify(r)+pg._errs.join('|'));await pg.close();}
 // F) صور الفنادق من Expedia Group (6 ديسمبر، طلب المالك): مكة والمدينة. شرطهم: الصورة توديه يحجز نفس الفندق من موقعهم،
 //    فالصورة رابط لصفحة الفندق في Hotels.com، وعليها شارة، وما عليها «صورة المنطقة»، والضغط عليها ما يفتح لوحة المقارنة. بدون أسعار.
-{const fs=require('fs'),path=require('path');const dir=path.join(__dirname,'..','img','hotels','eg');
+//    8 ديسمبر: رد دعم Expedia (الطلب 00046491) إن البطاقة اللي فيها صورتهم تودّي لمواقعهم فقط. فلوحة هالفنادق فيها Hotels.com وExpedia
+//    بس، بدون Booking.com أو Agoda أو رابط التذاكر المدعوم. والفندق اللي ما له صورة منهم يبقى على المواقع الأربعة.
+{const fs=require('fs'),path=require('path');const dir=path.join(__dirname,'..','img','hotels','eg');let seenPlain=0;
  const ids=fs.readdirSync(dir).filter(f=>/^\d+\.webp$/.test(f)).map(f=>+f.replace('.webp',''));
  const miss=ids.filter(i=>!fs.existsSync(path.join(dir,'s',i+'.webp'))||!fs.existsSync(path.join(dir,'m',i+'.webp')));
  ok('eg photos: '+ids.length+' hotels, each has 640, 400 and phone files',ids.length>=17&&miss.length===0,miss.join(','));
@@ -133,11 +135,22 @@ for(const u of ['/','/results.html?d=Tokyo']){const pg=await page('lead',{width:
   const sh1=await pg.evaluate(()=>document.getElementById('sh').hidden);ok(tag+'tapping the photo does not open the compare sheet',sh1===true);
   // الضغط على اسم الفندق يفتح اللوحة وصورتها نفس الرابط
   await pg.evaluate(()=>{const c=document.querySelector('#hl .hi.eg').closest('.hc');window.__egH=c.querySelector('a.egl').href;c.querySelector('.hn').click();});await sleep(900);
-  const sh=await pg.evaluate(()=>{const s=document.querySelector('#shp .shi');const a=s&&s.querySelector('a.egl');return {open:!document.getElementById('sh').hidden,eg:!!(s&&s.classList.contains('eg')),same:!!a&&a.href===window.__egH,badge:(s&&s.querySelector('.egb')||{}).textContent||'',lab:!!(s&&s.querySelector('.lab')),buttons:[...document.querySelectorAll('#shp .sha span')].map(x=>x.textContent),txt:document.getElementById('shp').textContent};});
-  ok(tag+'sheet: photo links to the same Hotels.com page, badge shown, no area label, all four sites still offered',sh.open&&sh.eg&&sh.same&&sh.badge==='Hotels.com ↗'&&!sh.lab&&['Hotels.com','Expedia','Booking.com','Agoda'].every(x=>sh.buttons.includes(x)),JSON.stringify({...sh,txt:undefined}));
+  const sh=await pg.evaluate(()=>{const s=document.querySelector('#shp .shi');const a=s&&s.querySelector('a.egl');return {open:!document.getElementById('sh').hidden,eg:!!(s&&s.classList.contains('eg')),same:!!a&&a.href===window.__egH,badge:(s&&s.querySelector('.egb')||{}).textContent||'',lab:!!(s&&s.querySelector('.lab')),buttons:[...document.querySelectorAll('#shp .sha span')].map(x=>x.textContent),txt:document.getElementById('shp').textContent,
+    out:[...document.querySelectorAll('#shp a[href]')].map(x=>x.href).filter(u=>!u.startsWith(location.origin)),own:[...document.querySelectorAll('#shp a[href]')].map(x=>x.getAttribute('href')).filter(u=>u.startsWith('/')),
+    ego:(document.getElementById('shego')||{}).textContent||'',cta:(document.querySelector('#shcta span')||{}).textContent||''};});
+  ok(tag+'sheet: photo links to the same Hotels.com page, badge shown, no area label, only Hotels.com and Expedia offered',sh.open&&sh.eg&&sh.same&&sh.badge==='Hotels.com ↗'&&!sh.lab&&sh.buttons.join('|')==='Hotels.com|Expedia',JSON.stringify({...sh,txt:undefined,out:undefined}));
+  const EGOK=u=>/^https:\/\/www\.(hotels|expedia)\.com\/affiliate\?/.test(u)||/^https:\/\/www\.google\.com\/maps\//.test(u);
+  ok(tag+'sheet: every outside link goes to Hotels.com, Expedia or the map (no Booking.com, Agoda, Stay22 or tickets link); our guide page stays',sh.out.length>=9&&sh.out.every(EGOK)&&sh.own.length===1&&sh.own[0].startsWith('/guide.html#'),JSON.stringify(sh.out.filter(u=>!EGOK(u)).concat(sh.own)).slice(0,300));
+  ok(tag+'sheet: one line tells the visitor why there are two sites, and the bottom bar names them',/Hotels\.com/.test(sh.ego)&&/Expedia/.test(sh.ego)&&/Hotels\.com/.test(sh.cta)&&/Expedia/.test(sh.cta),sh.ego+' | '+sh.cta);
   ok(tag+'sheet: no prices',!PRICE.test(sh.txt));
-  const note=await pg.evaluate(()=>document.querySelector('[data-i="hsNote"]').textContent);ok(tag+'list note says these photos come from Hotels.com and Expedia',/Hotels\.com/.test(note)&&/Expedia/.test(note),note);
+  const note=await pg.evaluate(()=>document.querySelector('[data-i="hsNote"]').textContent);ok(tag+'list note says these photos come from Hotels.com and Expedia, and that these hotels link to the two only',/Hotels\.com/.test(note)&&/Expedia/.test(note)&&/(و Expedia فقط|and Expedia only)/.test(note),note);
+  // فندق بدون صورة من Expedia في نفس الصفحة: يبقى على المواقع الأربعة ورابط التذاكر
+  await pg.keyboard.press('Escape');await sleep(600);
+  const ne=await pg.evaluate(async()=>{const c=[...document.querySelectorAll('#hl .hc')].find(x=>!x.querySelector('.hi.eg')&&x.querySelector('.fv'));if(!c)return null;c.querySelector('.hn').click();await new Promise(r=>setTimeout(r,800));
+   return {name:document.getElementById('shN').textContent,open:!document.getElementById('sh').hidden,buttons:[...document.querySelectorAll('#shp .sha span')].map(x=>x.textContent),ego:!!document.getElementById('shego'),eg:!!document.querySelector('#shp .shi.eg'),tk:!!document.querySelector('#shp .shnr a.tk'),cta:(document.querySelector('#shcta span')||{}).textContent||''};});
+  if(ne){seenPlain++;ok(tag+'a hotel without an Expedia photo keeps all four sites and the tickets link',ne.open&&!ne.eg&&!ne.ego&&ne.tk&&ne.buttons.join('|')==='Hotels.com|Expedia|Booking.com|Agoda'&&!/Expedia/.test(ne.cta),JSON.stringify(ne));}
   ok(tag+'no JS errors, no missing files',pg._errs.length===0&&pg._404.length===0,pg._errs.join('|')+pg._404.join(','));await pg.close();}
+ ok('eg photos: at least one page also had a hotel without an Expedia photo, checked on four sites',seenPlain>=1,String(seenPlain));
  // سطر الصفحة الرئيسية: وعد صادق بدل «نقارن لك بين»
  for(const [lng,want] of [['','فنادق مختارة، والحجز من الموقع الرسمي:'],['#en','Hand-picked hotels, booked on the official site:']]){
   const pg=await page('none');await pg.goto(B+'/'+lng,{waitUntil:'networkidle2'});await pg.evaluate(l=>{try{localStorage.setItem('nuzul_lang',l);}catch(e){}},lng?'en':'ar');

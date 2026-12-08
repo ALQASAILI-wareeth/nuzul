@@ -28,7 +28,7 @@ Optional: `CHROME=/path/to/chrome`, `OUT=results.txt`. Each script exits with co
 
 | Script | Checks | Covers |
 |---|---|---|
-| `functional.js` | 62 | Photos under 8 network conditions, filters, tabs, compare sheet, tracking parameters, favourites, language switch, edit search, home search, links and images, pull-to-refresh, desktop layout |
+| `functional.js` | 106 | Photos under 8 network conditions, filters, tabs, compare sheet, tracking parameters, favourites, language switch, edit search, home search, links and images, pull-to-refresh, desktop layout, and the Expedia Group hotel photos in Makkah and Madinah (photo links to the same hotel on Hotels.com; those hotels offer Hotels.com and Expedia only; other hotels keep all four sites; no prices) |
 | `destinations.js` | 164 | Every home-page and deal destination shows a hotel list (English name, typed Arabic name, English UI) |
 | `security.js` | 29 | Script injection through every URL parameter and the edit-search field, hidden-character and length handling, hostile Wikipedia responses, poisoned localStorage, `rel=noopener` on new-tab links, Content-Security-Policy |
 | `probes.js` | 36 | Numbered injection probes (R01–R20 results page, E01–E04 edit field, H01–H12 home page) from the 24 Nov 2026 closure review: encoded and split payloads, attribute break-outs, saved data, typed search, company request box |
