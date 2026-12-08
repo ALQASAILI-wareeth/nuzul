@@ -28,7 +28,7 @@ Optional: `CHROME=/path/to/chrome`, `OUT=results.txt`. Each script exits with co
 
 | Script | Checks | Covers |
 |---|---|---|
-| `functional.js` | 62 | Photos under 8 network conditions, filters, tabs, compare sheet, tracking parameters, favourites, language switch, edit search, home search, links and images, pull-to-refresh, desktop layout |
+| `functional.js` | 80 | Photos under 8 network conditions, filters, tabs, compare sheet, tracking parameters, favourites, language switch, edit search, home search, links and images, pull-to-refresh, desktop layout, real hotel photos and their credits |
 | `destinations.js` | 164 | Every home-page and deal destination shows a hotel list (English name, typed Arabic name, English UI) |
 | `security.js` | 29 | Script injection through every URL parameter and the edit-search field, hidden-character and length handling, hostile Wikipedia responses, poisoned localStorage, `rel=noopener` on new-tab links, Content-Security-Policy |
 | `probes.js` | 36 | Numbered injection probes (R01–R20 results page, E01–E04 edit field, H01–H12 home page) from the 24 Nov 2026 closure review: encoded and split payloads, attribute break-outs, saved data, typed search, company request box |
@@ -54,3 +54,16 @@ Static check, no browser. NUZUL shows no prices, so the pages must not promise a
 - `unicode.js` is the regression test for F-3 (a cut inside an emoji broke the results page).
 - `storage.js` is the regression test for F-2 and F-4 (saved values written without checking their type).
 - `probes.js` keeps the numbered cases used in the review reports, so a case number means the same thing in every report.
+
+## Added on 9 Dec 2026 (real hotel photos)
+
+`functional.js` gained section F, 18 checks, for the four Makkah and Madinah hotels that show the hotel itself instead of an area photo (sources and evidence: `img/hotels/CREDITS.md`).
+
+- Each of the four cards shows its own photo with no «صورة المنطقة» label, and the three sizes of the file exist (640×360, 400×225, 320×360).
+- Each photo is credited by author and licence, with a link to the photo's own page.
+- The other hotels still carry the area label: 10 in Makkah and 11 in Madinah.
+- Every credit link is https to Wikimedia Commons or Unsplash and opens in a new tab with `rel=noopener`.
+- The page names both photo sources, in Arabic and in English.
+- Only `https://unsplash.com` is accepted as a photo's own link. The page is served with four hostile links in place of the real ones (plain http, a look-alike host, `javascript:`, a user-name trick) and each must fall back to the Wikimedia Commons address.
+
+When a photo is added or replaced, update the expected values at the top of section F.
