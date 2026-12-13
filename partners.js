@@ -53,7 +53,7 @@
 
   function egSearch(host, place, o = {}, f = {}) {
     const p = new URLSearchParams();
-    const HC_NAME = { Makkah: 'Mecca', Madinah: 'Medina' };
+    const HC_NAME = Object.assign(Object.create(null), { Makkah: 'Mecca', Madinah: 'Medina' });
     p.set('destination', HC_NAME[place] || place);
     if (o.cin) p.set('startDate', o.cin);
     if (o.cout) p.set('endDate', o.cout);
@@ -114,7 +114,9 @@
   // Stay22 (Allez): روابط Booking.com بعمولة. نبنيها يدوياً بدون سكربت Stay22.
   // المرجع: https://dev.stay22.com/docs/allez/parameters
   const S22 = { aid: 'nuzul' };
-  const S22_CITY = { Makkah: 'Mecca Saudi Arabia', Madinah: 'Medina Saudi Arabia' };
+  // قوائم الفنادق المختارة تمرّر Mecca/Medina، والبحث يمرّر Makkah/Madinah: الاثنين يروحون لنفس العنوان الكامل،
+  // عشان ما يلتبس مع مدن بنفس الاسم في أمريكا (Mecca في كاليفورنيا، Medina في أوهايو وواشنطن)
+  const S22_CITY = Object.assign(Object.create(null), { Makkah: 'Mecca Saudi Arabia', Madinah: 'Medina Saudi Arabia', Mecca: 'Mecca Saudi Arabia', Medina: 'Medina Saudi Arabia' });
   // provider = 'booking' أو 'agoda'. الفلاتر (النجوم والسعر والترتيب) ما تنتقل عبر Stay22، ولا رابط link= يحفظ التواريخ
   function s22(params, o = {}, lang = 'ar', campaign = 'site', provider = 'booking') {
     const p = new URLSearchParams({ aid: S22.aid });

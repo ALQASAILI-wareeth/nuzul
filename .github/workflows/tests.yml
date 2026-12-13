@@ -1,7 +1,7 @@
 # NUZUL — automatic tests (T1, approved 25 Nov 2026).
-# Runs the nine test suites in tests/ on every pull request to main or dev, on every push to dev,
+# Runs every test suite in tests/ on every pull request to main or dev, on every push to dev,
 # and on demand. It only reads the repository: it does not deploy, publish, or change anything.
-# The single check named "tests" passes only when all nine suites pass; that is the name to use
+# The single check named "tests" passes only when every suite passes; that is the name to use
 # later as a required status check for main.
 name: tests
 
@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [wording, functional, search, destinations, security, probes, timezones, unicode, storage, signature, states]
+        suite: [wording, csp, functional, search, destinations, security, probes, timezones, unicode, storage, signature, states, visitors, audit]
     steps:
       - name: Check out the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -73,7 +73,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: All nine suites must pass
+      - name: All suites must pass
         run: |
-          echo "Result of the nine suites: ${{ needs.suite.result }}"
+          echo "Result of the suites: ${{ needs.suite.result }}"
           test "${{ needs.suite.result }}" = "success"

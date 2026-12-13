@@ -21,6 +21,8 @@ const H = { 'access-control-allow-origin': '*', 'content-type': 'application/jso
     await pg.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
     await pg.setRequestInterception(true);
     pg.on('request', r => { const u = r.url();
+      // 14 Dec 2026: unlisted destinations need a place article (coordinates) before any Wikipedia photo, so the hostile photo responses below are still exercised
+      if (wiki && /prop=coordinates/.test(u)) return r.respond({ status: 200, headers: H, body: JSON.stringify({ query: { pages: { 1: { title: 'X', coordinates: [{ lat: 1, lon: 1 }] } } } }) });
       if (/wikipedia\.org\/w\/api|commons\.wikimedia\.org\/w\/api/.test(u)) { if (wiki) return r.respond({ status: 200, headers: H, body: JSON.stringify(wiki(u)) }); return r.abort(); }
       if (/wikimedia|cloudflareinsights|evil\.example/.test(u)) { if (/evil\.example/.test(u)) pg._evil = 1; return r.abort(); }
       r.continue(); });
@@ -135,6 +137,7 @@ const H = { 'access-control-allow-origin': '*', 'content-type': 'application/jso
       await pg.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
       await pg.setRequestInterception(true);
       pg.on('request', r => { const u = r.url();
+        if (/prop=coordinates/.test(u)) return r.respond({ status: 200, headers: H, body: JSON.stringify({ query: { pages: { 1: { title: 'X', coordinates: [{ lat: 1, lon: 1 }] } } } }) });
         if (/wikipedia\.org\/w\/api|commons\.wikimedia\.org\/w\/api/.test(u)) {
           if (u.includes('generator=images')) { const pages = {}; list.forEach((f, i) => pages[i + 1] = { title: 'File:' + f, imagerepository: 'shared', imageinfo: [{ thumburl: T(f.replace(/ /g, '_')), width: 2000, height: 1300, mime: 'image/jpeg', extmetadata: { Artist: { value: 'A' }, LicenseShortName: { value: 'CC BY 4.0' } } }] });
             return r.respond({ status: 200, headers: H, body: JSON.stringify({ query: { pages } }) }); }

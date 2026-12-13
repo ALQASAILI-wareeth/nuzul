@@ -188,7 +188,8 @@
         return a + (p || '') + ' 2 ' + d[1];
       });
     });
-    s = s.replace(/\s+/g, ' ');
+    // نوحّد المسافات ونخلي سطر جديد فاصل: طلب مكتوب سطر لكل مدينة يتقسم مثل الفاصلة
+    s = s.replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n');
     return s;
   }
 
@@ -200,7 +201,9 @@
       var cand = new Date(y, m - 1, d);
       if (cand < new Date(today.getFullYear(), today.getMonth(), today.getDate())) y += 1;
     } else if (y < 100) y += 2000;
-    return iso(new Date(y, m - 1, d));
+    // يوم ما يوجد (29/2 في سنة عادية، 31/4): false بدل null، عشان findDates يعرف إن الزائر كتب تاريخ غلط
+    var dt = new Date(y, m - 1, d); if (dt.getMonth() !== m - 1) return false;
+    return iso(dt);
   }
 
   function findDates(c, today) {
@@ -247,6 +250,9 @@
       var ins2 = used.some(function (u) { return m.index >= u[0] && m.index < u[1]; });
       if (!ins2) out.push({ i: m.index, d: mkDate(m[4] ? +m[4] : 0, MONTH_NUM[m[2]], +m[3], today) });
     }
+    // تاريخ مكتوب ما يوجد في التقويم: ما نخمّن (لا نحوّله لتاريخ ثاني ولا ناخذ التاريخ الثاني بداله)،
+    // نعامل الطلب كأنه بدون تواريخ، فتظهر ملاحظة «التواريخ مفترضة» ويقدر الزائر يعدّلها
+    if (out.some(function (x) { return x.d === false; })) return [];
     out = out.filter(function (x) { return x.d; }).sort(function (a, b) { return a.i - b.i; });
     var seen = {}, res = [];
     out.forEach(function (x) { if (!seen[x.d]) { seen[x.d] = 1; res.push(x.d); } });
@@ -400,7 +406,9 @@
       if (q.ticket != null) R.tickets = (R.tickets || 0) + q.ticket;
       if (q.people != null) R.people = Math.max(R.people || 0, q.people);
 
-      var group = dests.length ? dests.map(function (x) { return dest(x.city); }) : null;
+      // نفس المدينة مذكورة مرتين في نفس الجملة («5 غرف في دبي قرب دبي مول») تنحسب مرة وحدة
+      var seenCity = {}, uniq = dests.filter(function (x) { if (seenCity[x.city.en]) return false; seenCity[x.city.en] = 1; return true; });
+      var group = uniq.length ? uniq.map(function (x) { return dest(x.city); }) : null;
       var target = group || (perCity ? null : (lastGroup && !perCity ? lastGroup : null));
       if (group) lastGroup = group;
 

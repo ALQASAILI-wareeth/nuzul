@@ -1,5 +1,5 @@
 /* نُزُل — قوائم فنادق مختارة لباقي الوجهات.
-   كل فندق: [الاسم للبحث, الاسم بالعربي, المنطقة, النجوم (0 = بدون), اقتصادي 0/1, عنوان مقال ويكيبيديا للصورة (اختياري)]
+   كل فندق: [الاسم للبحث, الاسم بالعربي, المنطقة, النجوم (0 = بدون), اقتصادي 0/1, عنوان مقال ويكيبيديا للصورة (اختياري), مدينة البحث في مواقع الحجز إذا الفندق خارج المدينة (اختياري)]
    الصور تُجلب وقت العرض من ويكيبيديا بتراخيص حرة فقط، وإذا ما توفرت صورة الفندق تظهر صورة المنطقة. */
 (function () {
   'use strict';
@@ -198,9 +198,9 @@
         ['Hotel Krebs Interlaken', 'فندق كريبس إنترلاكن', 'town', 4, 0],
         ['Hotel Du Nord', 'فندق دو نورد', 'town', 4, 1],
         ['Hotel Bernerhof Interlaken', 'فندق بيرنرهوف إنترلاكن', 'town', 3, 1],
-        ['Romantik Hotel Schweizerhof Grindelwald', 'شفايزرهوف جريندلفالد', 'grind', 5, 0],
-        ['Hotel Belvedere Grindelwald', 'بلفيدير جريندلفالد', 'grind', 4, 0],
-        ['Hotel Silberhorn', 'فندق سيلبرهورن', 'lauter', 3, 0]
+        ['Romantik Hotel Schweizerhof Grindelwald', 'شفايزرهوف جريندلفالد', 'grind', 5, 0, '', 'Grindelwald'],
+        ['Hotel Belvedere Grindelwald', 'بلفيدير جريندلفالد', 'grind', 4, 0, '', 'Grindelwald'],
+        ['Hotel Silberhorn', 'فندق سيلبرهورن', 'lauter', 3, 0, '', 'Lauterbrunnen']
       ] },
     'munich': { ar: 'ميونخ', city: 'Munich', flag: '🇩🇪',
       tip: ['ما بين مارين بلاتز والمحطة الرئيسية أفضل موقع، وحول المحطة مطاعم عربية كثيرة. أيام المعارض ومهرجان الخريف ترفع الأسعار كثير.', 'Between Marienplatz and the main station is ideal; many Arabic restaurants near the station. Trade fairs and the autumn festival push prices up.'],
@@ -278,7 +278,7 @@
       tip: ['ميونغ دونغ أفضل للسياح: تسوق وأكل وقريب من القصور. إيتايوان فيها المسجد والمطاعم الحلال. غانغنام أحدث وأبعد شوي.', 'Myeong-dong is best for visitors: shopping, food, near the palaces. Itaewon has the mosque and halal restaurants. Gangnam is newer and a bit further out.'],
       groups: { myeong: ['ميونغ دونغ ووسط المدينة', 'Myeong-dong & centre', 'تسوق وقريب من القصور', 'Shopping, near the palaces', 'Myeong-dong'], nam: ['نامسان وإيتايوان', 'Namsan & Itaewon', 'قريب من المسجد والمطاعم الحلال', 'Near the mosque and halal food', 'N Seoul Tower'], gang: ['غانغنام', 'Gangnam', 'مولات وأبراج حديثة', 'Malls and modern towers', 'Gangnam District'], val: ['اقتصادي', 'Budget', 'أسعار أوفر وقريب من المترو', 'Lower prices, near the subway', 'Seoul'] },
       list: [
-        ['LOTTE HOTEL SEOUL', 'فندق لوتي سيول', 'myeong', 5, 0, 'Lotte Hotel Seoul'],
+        ['The Grand Lotte Seoul', 'ذا جراند لوتي سيول', 'myeong', 5, 0, 'Lotte Hotel Seoul'],
         ['The Westin Josun Seoul', 'ويستن جوسون سيول', 'myeong', 5, 0],
         ['Four Seasons Hotel Seoul', 'فورسيزونز سيول', 'myeong', 5, 0],
         ['Grand Hyatt Seoul', 'جراند حياة سيول', 'nam', 5, 0, 'Grand Hyatt Seoul'],
@@ -327,7 +327,7 @@
         ['Mövenpick Hotel du Lac Tunis', 'موفنبيك البحيرة تونس', 'lac', 5, 0],
         ['Novotel Tunis Lac', 'نوفوتيل تونس البحيرة', 'lac', 4, 0],
         ['Sheraton Tunis Hotel', 'شيراتون تونس', 'city', 5, 0],
-        ['Laico Tunis', 'لايكو تونس', 'city', 5, 0],
+        ['Radisson Blu Hotel & Convention Center, Tunis', 'راديسون بلو تونس', 'city', 5, 0],
         ['Dar El Jeld Hotel and Spa', 'دار الجلد', 'city', 5, 0],
         ['ibis Tunis', 'إيبيس تونس', 'city', 3, 1]
       ] },
@@ -352,7 +352,7 @@
       list: [
         ['One&Only Cape Town', 'ون آند أونلي كيب تاون', 'water', 5, 0],
         ['Cape Grace, A Fairmont Managed Hotel', 'كيب غريس', 'water', 5, 0],
-        ['The Table Bay Hotel', 'فندق تيبل باي', 'water', 5, 0, 'Table Bay Hotel'],
+        ['InterContinental Table Bay Cape Town', 'إنتركونتيننتال تيبل باي كيب تاون', 'water', 5, 0, 'Table Bay Hotel'],
         ['Victoria & Alfred Hotel', 'فندق فيكتوريا وألفريد', 'water', 4, 0],
         ['Mount Nelson, A Belmond Hotel, Cape Town', 'ماونت نيلسون بلموند', 'city', 5, 0, 'Mount Nelson Hotel'],
         ['Taj Cape Town', 'تاج كيب تاون', 'city', 5, 0],
@@ -384,7 +384,7 @@
         ['The Hollywood Roosevelt', 'هوليوود روزفلت', 'holly', 4, 0, 'The Hollywood Roosevelt Hotel'],
         ['Loews Hollywood Hotel', 'لويز هوليوود', 'holly', 4, 0],
         ['Fairmont Miramar Hotel & Bungalows', 'فيرمونت ميرامار سانتا مونيكا', 'sm', 5, 0],
-        ['Loews Santa Monica Beach Hotel', 'لويز سانتا مونيكا بيتش', 'sm', 4, 0],
+        ['Regent Santa Monica Beach', 'ريجنت سانتا مونيكا بيتش', 'sm', 4, 0],
         ['InterContinental Los Angeles Downtown', 'إنتركونتيننتال لوس أنجلوس', 'dt', 4, 0, 'Wilshire Grand Center'],
         ['The Biltmore Los Angeles', 'بيلتمور لوس أنجلوس', 'dt', 4, 0, 'Millennium Biltmore Hotel']
       ] },
@@ -417,7 +417,7 @@
         ['Novotel Toronto Centre', 'نوفوتيل تورونتو سنتر', 'val', 3, 1]
       ] },
     'cancun': { ar: 'كانكون', city: 'Cancun', flag: '🇲🇽',
-      tip: ['منطقة الفنادق شريط طويل على البحر، والجهة الشمالية بحرها أهدأ للأطفال. أغلب المنتجعات «شامل كليًا». موسم الأعاصير من أغسطس لأكتوبر.', 'The Hotel Zone is a long beach strip; the north side has calmer water for kids. Most resorts are all-inclusive. Hurricane season is August–October.'],
+      tip: ['منطقة الفنادق شريط طويل على البحر، والجهة الشمالية بحرها أهدأ للأطفال. أغلب المنتجعات «شامل كليًا». موسم الأعاصير من يونيو إلى نوفمبر، وذروته من أغسطس لأكتوبر.', 'The Hotel Zone is a long beach strip; the north side has calmer water for kids. Most resorts are all-inclusive. Hurricane season runs June–November, peaking August–October.'],
       groups: { zone: ['منطقة الفنادق', 'Hotel Zone', 'على الشاطئ وقريب من المولات', 'On the beach, near the malls', 'Cancún'], muj: ['بلايا موخيريس والجنوب', 'Playa Mujeres & south', 'منتجعات هادئة وواسعة', 'Quiet, spacious resorts', 'Cancún'], val: ['اقتصادي', 'Budget', 'أسعار أوفر', 'Lower prices', 'Cancún'] },
       list: [
         ['Kempinski Hotel Cancún', 'كمبينسكي كانكون', 'zone', 5, 0],
@@ -515,7 +515,7 @@
     });
     dest[k] = { ar: c.ar, tip: { ar: '<b>نصيحة ' + c.ar + ':</b> ' + c.tip[0], en: '<b>' + c.city + ' tip:</b> ' + c.tip[1] } };
     hg[k] = { city: c.city, title: { ar: c.flag + ' فنادق مختارة في ' + c.ar, en: c.flag + ' Hand-picked hotels in ' + c.city }, groups: groups,
-      list: c.list.map(function (h) { var o = { n: h[0], ar: h[1], g: h[2] }; if (h[3]) o.s = h[3]; if (h[4]) o.v = 1; if (h[5]) o.w = h[5]; return o; }) };
+      list: c.list.map(function (h) { var o = { n: h[0], ar: h[1], g: h[2] }; if (h[3]) o.s = h[3]; if (h[4]) o.v = 1; if (h[5]) o.w = h[5]; if (h[6]) o.c = h[6]; return o; }) };
     alias[c.ar] = k;
     alias[c.ar.replace(/[ًٌٍَُِّْ]/g, '')] = k;
   });

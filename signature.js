@@ -669,7 +669,9 @@
     // يكمل الرابط بتواريخ ونزلاء البحث الحالي إذا الزائر اختارها
     rail.addEventListener('click', function (e) {
       var x = e.target.closest('.lx'); if (!x) return;
-      var g = $('go'), href = g && g.getAttribute('href'); if (!href || href === '#') return;
+      var g = $('go'), href = g && g.getAttribute('href');
+      // ما كتب الزائر وجهة بعد: نبني الرابط من تواريخه ونزلائه مباشرة (دوال الصفحة الرئيسية)
+      if (!href || href === '#') { if (typeof resultsUrl !== 'function' || typeof currentOpts !== 'function') return; try { href = resultsUrl(x.getAttribute('data-en'), currentOpts()); } catch (e3) { return; } }
       try { var u = new URL(href, location.href), p = new URLSearchParams(u.search); p.set('d', x.getAttribute('data-en')); p.delete('n'); p.delete('t'); x.href = '/results.html?' + p.toString(); } catch (e2) {}
     });
     rail.addEventListener('keydown', function (e) {

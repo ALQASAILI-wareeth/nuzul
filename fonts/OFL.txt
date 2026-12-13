@@ -1,5 +1,5 @@
 Amiri (amiri-arabic-700-normal.woff2, bold, subset to Arabic letters, 5 Dec 2026): Copyright 2010-2022 The Amiri Project Authors (https://github.com/aliftype/amiri). No Reserved Font Name.
-Google Inc.
+Tajawal (tajawal-arabic-*.woff2 and tajawal-latin-*.woff2, the site's main font): Copyright 2018 Boutros International. (http://www.boutrosfonts.com) — notice as published with the font in github.com/google/fonts (ofl/tajawal/OFL.txt).
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

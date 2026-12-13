@@ -63,6 +63,15 @@ for (const f of ['studio/scripts/videos.json', 'studio/scripts/overlays.py',
     if (s.includes(b)) fails.push(f + ' still contains retired wording: ' + b); else pass++;
   }
 }
+// Second layer (audit of 14 Dec 2026): the core rule in EVERY published page and script, ignoring letter case and
+// the hamza spelling, so "Best Price", "LOWEST PRICE", «ارخص» or a claim in a file outside FILES cannot slip through.
+const PUBLISHED = fs.readdirSync(root).filter(f => /\.(html|js|webmanifest)$/.test(f)).sort();
+const PATTERNS = [/[أا]رخص/, /[أا]قل (سعر|ال[أا]سعار)/, /cheapest/i, /lowest\s+price/i, /best\s+price/i, /price\s+guarantee/i,
+  /official\s+partner/i, /شريك (ال)?رسمي|الشريك الرسمي/];
+for (const f of PUBLISHED) {
+  const s = read(f);
+  for (const re of PATTERNS) { if (re.test(s)) fails.push(f + ' contains a claim NUZUL does not make: ' + re); else pass++; }
+}
 fails.forEach(x => console.log('FAIL', x));
-console.log('total', FILES.length * BANNED.length + REQUIRED.length + 2 + 6 + extra, 'pass', pass);
+console.log('total', FILES.length * BANNED.length + REQUIRED.length + 2 + 6 + extra + PUBLISHED.length * PATTERNS.length, 'pass', pass);
 if (fails.length) process.exitCode = 1;

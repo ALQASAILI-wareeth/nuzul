@@ -64,10 +64,11 @@
     (root || D).querySelectorAll('.extra > b').forEach(function (el) {
       var t = el.textContent, sp = t.indexOf(' ');
       var k = sp > 0 ? t.slice(0, sp).trim() : '';
-      if (MAP[k] && !el.querySelector('svg')) el.innerHTML = svg(MAP[k]) + '<span>' + t.slice(sp + 1) + '</span>';
+      // النص يرجع كنص (textContent)، مو كـ HTML
+      if (MAP[k] && !el.querySelector('svg')) { el.innerHTML = svg(MAP[k]) + '<span></span>'; el.lastChild.textContent = t.slice(sp + 1); }
     });
     var go = D.getElementById('go');
-    if (go && go.textContent.indexOf('🔍') >= 0) go.innerHTML = svg('search') + '<span>' + go.textContent.replace('🔍', '').trim() + '</span>';
+    if (go && go.textContent.indexOf('🔍') >= 0) { var gt = go.textContent.replace('🔍', '').trim(); go.innerHTML = svg('search') + '<span></span>'; go.lastChild.textContent = gt; }
   }
 
   // ---------- 4) تواريخ مقروءة ----------

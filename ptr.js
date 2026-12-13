@@ -12,9 +12,12 @@
   }
   function top() { return (window.pageYOffset || D.documentElement.scrollTop || 0) <= 0; }
   function blocked(t) {
-    if (D.body.classList.contains('shlock')) return true;
+    // لوحة مفتوحة (لوحة الفندق، أو لوحة التواريخ والنزلاء اللي تثبّت الصفحة): السحب لتحت يسكّر اللوحة، ما يحدّث الصفحة
+    var bc = D.body.classList;
+    if (bc.contains('shlock') || bc.contains('sgx-lock') || bc.contains('sgx-sheet')) return true;
     for (var n = t; n && n !== D.body; n = n.parentNode) {
       if (n.nodeType !== 1) continue;
+      if (n.getAttribute('aria-modal') === 'true') return true;
       if (n.tagName === 'INPUT' || n.tagName === 'SELECT' || n.tagName === 'TEXTAREA') return true;
       var s = getComputedStyle(n);
       if ((s.overflowY === 'auto' || s.overflowY === 'scroll') && n.scrollTop > 0) return true;
