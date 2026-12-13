@@ -278,7 +278,7 @@
       tip: ['ميونغ دونغ أفضل للسياح: تسوق وأكل وقريب من القصور. إيتايوان فيها المسجد والمطاعم الحلال. غانغنام أحدث وأبعد شوي.', 'Myeong-dong is best for visitors: shopping, food, near the palaces. Itaewon has the mosque and halal restaurants. Gangnam is newer and a bit further out.'],
       groups: { myeong: ['ميونغ دونغ ووسط المدينة', 'Myeong-dong & centre', 'تسوق وقريب من القصور', 'Shopping, near the palaces', 'Myeong-dong'], nam: ['نامسان وإيتايوان', 'Namsan & Itaewon', 'قريب من المسجد والمطاعم الحلال', 'Near the mosque and halal food', 'N Seoul Tower'], gang: ['غانغنام', 'Gangnam', 'مولات وأبراج حديثة', 'Malls and modern towers', 'Gangnam District'], val: ['اقتصادي', 'Budget', 'أسعار أوفر وقريب من المترو', 'Lower prices, near the subway', 'Seoul'] },
       list: [
-        ['The Grand Lotte Seoul', 'ذا جراند لوتي سيول', 'myeong', 5, 0, 'Lotte Hotel Seoul'],
+        ['LOTTE HOTEL SEOUL', 'فندق لوتي سيول', 'myeong', 5, 0, 'Lotte Hotel Seoul'],
         ['The Westin Josun Seoul', 'ويستن جوسون سيول', 'myeong', 5, 0],
         ['Four Seasons Hotel Seoul', 'فورسيزونز سيول', 'myeong', 5, 0],
         ['Grand Hyatt Seoul', 'جراند حياة سيول', 'nam', 5, 0, 'Grand Hyatt Seoul'],

@@ -63,7 +63,6 @@
   var RENAMED = Object.assign(Object.create(null), {
     'Loews Santa Monica Beach Hotel': ['Regent Santa Monica Beach', 'ريجنت سانتا مونيكا بيتش'],
     'The Table Bay Hotel': ['InterContinental Table Bay Cape Town', 'إنتركونتيننتال تيبل باي كيب تاون'],
-    'LOTTE HOTEL SEOUL': ['The Grand Lotte Seoul', 'ذا جراند لوتي سيول'],
     'Laico Tunis': ['Radisson Blu Hotel & Convention Center, Tunis', 'راديسون بلو تونس']
   });
   function renamed(x) { var r = RENAMED[x.n]; if (r) { x.n = r[0]; x.ar = r[1]; x.id = ''; } return x; }
