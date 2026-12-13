@@ -59,11 +59,19 @@
 
   /* ---------- المفضلة ---------- */
   // المفضلة بعد التنظيف: نتجاهل أي عنصر مو كائن أو ناقص الاسم/المعرّف/الوجهة، والباقي يرجع نصوص فقط
+  // فنادق تغيّر اسمها (علامة تجارية جديدة، تدقيق 14 ديسمبر 2026): المفضلة والرحلات المحفوظة بالاسم القديم تنقرأ بالاسم الجديد
+  var RENAMED = Object.assign(Object.create(null), {
+    'Loews Santa Monica Beach Hotel': ['Regent Santa Monica Beach', 'ريجنت سانتا مونيكا بيتش'],
+    'The Table Bay Hotel': ['InterContinental Table Bay Cape Town', 'إنتركونتيننتال تيبل باي كيب تاون'],
+    'LOTTE HOTEL SEOUL': ['The Grand Lotte Seoul', 'ذا جراند لوتي سيول'],
+    'Laico Tunis': ['Radisson Blu Hotel & Convention Center, Tunis', 'راديسون بلو تونس']
+  });
+  function renamed(x) { var r = RENAMED[x.n]; if (r) { x.n = r[0]; x.ar = r[1]; x.id = ''; } return x; }
   function favs() {
     var f = get(K_FAV, []);
     if (!Array.isArray(f)) return [];
     return f.filter(function (x) { return x && typeof x === 'object' && !Array.isArray(x) && str(x.id) && str(x.n) && str(x.d); })
-      .map(function (x) { return {id: x.id, city: str(x.city), d: x.d, cityAr: str(x.cityAr), n: x.n, ar: str(x.ar), ts: num(x.ts, 0, 9e15, 0)}; });
+      .map(function (x) { var o = renamed({id: x.id, city: str(x.city), d: x.d, cityAr: str(x.cityAr), n: x.n, ar: str(x.ar), ts: num(x.ts, 0, 9e15, 0)}); if (!o.id) o.id = favId(o.city, o.n); return o; });
   }
   function favId(city, hotel) { return (city + '|' + hotel).toLowerCase(); }
   function isFav(city, hotel) { var id = favId(city, hotel); return favs().some(function (f) { return f.id === id; }); }
@@ -83,8 +91,8 @@
     var h = get(K_HIST, []);
     if (!Array.isArray(h)) return [];
     return h.filter(function (x) { return x && typeof x === 'object' && !Array.isArray(x) && str(x.n) && str(x.d); })
-      .map(function (x) { return {id: str(x.id), city: str(x.city), d: x.d, cityAr: str(x.cityAr), cn: str(x.cn).slice(0, 60), n: x.n, ar: str(x.ar), ci: isYmd(x.ci) ? x.ci : '', co: isYmd(x.co) ? x.co : '',
-        a: num(x.a, 1, 10, 2), r: num(x.r, 1, 5, 1), k: kids(x.k), ts: num(x.ts, 0, 9e15, 0), go: x.go === true, site: str(x.site).slice(0, 30)}; })
+      .map(function (x) { var o = renamed({id: str(x.id), city: str(x.city), d: x.d, cityAr: str(x.cityAr), cn: str(x.cn).slice(0, 60), n: x.n, ar: str(x.ar), ci: isYmd(x.ci) ? x.ci : '', co: isYmd(x.co) ? x.co : '',
+        a: num(x.a, 1, 10, 2), r: num(x.r, 1, 5, 1), k: kids(x.k), ts: num(x.ts, 0, 9e15, 0), go: x.go === true, site: str(x.site).slice(0, 30)}); if (!o.id) o.id = histKey(o); return o; })
       .slice(0, HIST_MAX);
   }
   // نفس الفندق بنفس تاريخ الدخول = نفس الرحلة: نحدّثها وننقلها لفوق بدل ما نكررها

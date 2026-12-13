@@ -13,7 +13,12 @@ const CASES = [
   ['Atlantis The Palm','hotel'],['العنوان داون تاون','hotel'],['Address Downtown','hotel'],['Fairmont Makkah','hotel'],['فيرمونت مكة','hotel'],
   ['هيلتون','hotels'],['Rove','hotels'],['Hilton Makkah','hotels'],
   ['Dubay','mean:دبي'],['Dubia','mean:دبي'],['istambul','mean:إسطنبول'],['عمان','mean:عمّان'],
-  ['Zzzland','none'],['١٢٣','none'],['Zurich','none']
+  ['Zzzland','none'],['١٢٣','none'],['Zurich','none'],
+  // Audit 14 Dec 2026: two-letter city names inside hotel names ("La" = Los Angeles), Arabic country names,
+  // the Arabic «جبل عمر» for all Jabal Omar hotels, and built-in JavaScript property names as the destination
+  ['Shangri-La hotel Jeddah','hotel'],['La Mamounia Marrakech','hotel'],['Shangri-La KL','hotel'],['LA','city:لوس'],
+  ['تايلاند','country:2'],['جورجيا','country:2'],['جبل عمر','hotels'],
+  ['constructor','none'],['__proto__','none'],['toString','none']
 ];
 (async () => {
   const b = await p.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox']});

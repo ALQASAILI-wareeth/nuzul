@@ -312,9 +312,13 @@
   }
 
   // ---------- الإخراج ----------
+  // تبديل اللغة يعيد رسم القسم: نحفظ الاسم والشركة والتواصل والملاحظات اللي كتبها الزائر قبل إعادة الرسم ونرجّعها بعده
+  var SEND_KEPT = null;
+  function readSend() { var k = {}; ['bzName', 'bzCo', 'bzContact', 'bzExtra'].forEach(function (id) { var e = $(id); if (e && e.value) k[id] = e.value; }); return k; }
   function renderOut() {
     var T = tx();
     var out = $('bzOut');
+    SEND_KEPT = readSend();
     out.style.display = 'block';
     out.innerHTML =
       '<div class="bz-card" id="bzUnd"></div>' +
@@ -395,7 +399,8 @@
       renderDests(); refresh();
     };
   }
-  function fld(label, input) { return '<div class="bz-f"><label>' + esc(label) + '</label>' + input + '</div>'; }
+  // اسم مقروء لقارئ الشاشة على الخانة نفسها (العنوان الظاهر ما كان مربوط بها)
+  function fld(label, input) { return '<div class="bz-f"><label>' + esc(label) + '</label>' + String(input).replace(/^<(input|select|textarea)\b/, '<$1 aria-label="' + esc(label) + '"') + '</div>'; }
 
   function renderFlightsForm() {
     var T = tx();
@@ -427,6 +432,7 @@
     var T = tx();
     var c = $('bzSend');
     var canMail = !!NUZUL_EMAIL;
+    var kept = SEND_KEPT || readSend(); SEND_KEPT = null;
     c.innerHTML = '<h3>' + esc(T.send) + '</h3><p>' + esc(T.sendSub) + '</p>' +
       '<div class="bz-row">' +
       fld(T.name, '<input type="text" id="bzName">') +
@@ -437,7 +443,7 @@
       (canMail ? '<a class="bz-btn sand" id="bzMail">' + esc(T.mail) + '</a>' : '') +
       '<button class="bz-btn ghost" type="button" id="bzCopy">' + esc(T.copy) + '</button>' +
       '</div>' + (!canMail ? '<p class="bz-small" style="color:#c9d3dd">' + esc(T.noContact) + '</p>' : '');
-    ['bzName', 'bzCo', 'bzContact', 'bzExtra'].forEach(function (id) { $(id).oninput = refreshSend; });
+    ['bzName', 'bzCo', 'bzContact', 'bzExtra'].forEach(function (id) { if (kept[id]) $(id).value = kept[id]; $(id).oninput = refreshSend; });
     $('bzCopy').onclick = function () {
       var txt = summary(), b = this;
       function done() { b.textContent = tx().copied; setTimeout(function () { b.textContent = tx().copy; }, 1800); }

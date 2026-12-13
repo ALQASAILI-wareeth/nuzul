@@ -81,13 +81,25 @@
   function lang() { return document.documentElement.lang === 'en' ? 'en' : 'ar'; }
   // العروض تروح لـ Hotels.com (شراكة فعّالة). Booking يرجع بعد موافقة برنامج العمولة.
   var EGC = { camref: '1011l6vPKX', creativeref: '1011l66481' };
+  // تاريخ دخول العرض إذا صار ماضي (العرض يبقى ظاهر لين نهايته): نفس عدد الليالي من بكرة، مثل صفحة النتائج،
+  // عشان ما يوصل الزائر لموقع الحجز بتاريخ قديم
+  function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function noon(s) { var p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 12); }
+  function dealDates(cin, cout) {
+    var now = new Date();
+    if (!cin || cin >= ymd(now)) return [cin, cout];
+    var n = Math.min(30, Math.max(1, Math.round((noon(cout) - noon(cin)) / 864e5) || 1));
+    var s = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12);
+    return [ymd(s), ymd(new Date(s.getFullYear(), s.getMonth(), s.getDate() + n, 12))];
+  }
   function dealUrl(u) {
     var p = new URLSearchParams();
     if (u.kind === 'expedia-deals') return 'https://www.expedia.com/affiliate?' + new URLSearchParams({ landingPage: 'https://www.expedia.com/deals', camref: '1101l6yQPk', adref: 'deals' }).toString();
     var landing = 'https://www.hotels.com/';
     if (u.kind === 'search') {
-      p.set('destination', u.city === 'Makkah' ? 'Mecca' : u.city);
-      p.set('startDate', u.cin); p.set('endDate', u.cout);
+      p.set('destination', u.city === 'Makkah' ? 'Mecca' : u.city === 'Madinah' ? 'Medina' : u.city);
+      var dd = dealDates(u.cin, u.cout);
+      p.set('startDate', dd[0]); p.set('endDate', dd[1]);
       p.set('adults', '2'); p.set('rooms', '1');
       landing = 'https://www.hotels.com/Hotel-Search?' + p.toString();
     }

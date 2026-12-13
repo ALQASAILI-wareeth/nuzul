@@ -2,8 +2,9 @@
 <html lang="ar" dir="rtl" class="sgx">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBKvZ8jh3n2uHQa0tcFBbjG/n3lkZZjDZlzlD/KpEjk=' 'sha256-eix94LM3jt66pGHm5R3WhGj3lHcegvsnoeyaBPi54G0=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="impact-site-verification" value="e70efbce-08eb-4a74-a3d6-affe7361c895">
 <title>نُزُل — اختر فندقك وقارن بين مواقع الحجز</title>
 <meta name="description" content="نُزُل: ابحث مرة وحدة وقارن بين أشهر مواقع حجز الفنادق والشقق والمنتجعات في دبي ومكة وإسطنبول وحول العالم، بدون رسوم من عندنا. تذاكر طيران، سيارات، eSIM وجولات.">
@@ -212,7 +213,7 @@
 </div>
 
 <div class="wrap search">
-  <form class="sbox sgx-form" id="sform" onsubmit="return false">
+  <form class="sbox sgx-form" id="sform">
     <div class="f dest">
       <label for="dest" data-i="destL">إلى أين تسافر؟</label>
       <input id="dest" list="cities" data-ph="destPh" placeholder="مثال: دبي، إسطنبول، القاهرة" autocomplete="off">
@@ -302,7 +303,7 @@
     <b style="color:#fff" data-i="brand">نُزُل</b> — © <span id="yr"></span> <span data-i="rights">جميع الحقوق محفوظة.</span>
     <p class="bgcred" data-i="bgCred">خلفية التطبيق: صورة مولّدة بالذكاء الاصطناعي (ChatGPT من OpenAI) خصيصاً لنُزُل.</p>
     <p class="pcred"><span data-i="heroCred">صورة الواجهة: جسر المقطع، أبوظبي — تصوير</span> <a href="https://commons.wikimedia.org/wiki/File:At_sunrise_bridge.jpg" target="_blank" rel="noopener">Sa7er90</a>، <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> <span data-i="heroCredM">(قُصّت وهُدّئت ألوانها)</span></p>
-    <p class="bgcred"><span data-i="cityCred">صور الوجهات من موقعَي Pexels و Unsplash برخصهما المجانية</span> — <a href="/img/cities/CREDITS.md" data-i="cityCredL">مصدر كل صورة</a></p>
+    <p class="bgcred"><span data-i="cityCred">صور الوجهات من موقعَي Pexels و Unsplash برخصهما المجانية</span> — <a href="/img/cities/CREDITS.md" target="_blank" rel="noopener" data-i="cityCredL">مصدر كل صورة</a></p>
     <p class="bgcred flagcred"><span data-i="flagCred">أعلام الدول على هذا الجهاز: Twemoji من تويتر والمساهمين،</span> <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
     <div class="fl">
       <b data-i="contact">تواصل معنا:</b>
@@ -328,8 +329,10 @@
   </div>
 </footer>
 
-<script src="search.js?v=20261124c"></script>
+<script src="search.js?v=20261214a"></script>
 <script>
+  // النموذج ما يُرسل لأي مكان: البحث يشتغل بالسكربت (بدل onsubmit داخل الـ HTML، عشان سياسة الأمان CSP)
+  document.getElementById('sform').addEventListener('submit', e => e.preventDefault());
   // ===== الإعدادات =====
   // ضع هنا رقم الشريك (Affiliate ID) بعد التسجيل في برنامج العمولة
   const AID = '';
@@ -450,21 +453,6 @@
     if (hit) return hit.en;
     const r = window.NZ_SEARCH ? NZ_SEARCH.resolve(s) : null;   // إملاء مختلف لنفس المدينة
     return (r && r.t === 'city') ? r.en : s;
-  }
-
-  function bookingUrl(place, opts = {}){
-    const p = new URLSearchParams();
-    p.set('ss', place);
-    if (opts.cin) p.set('checkin', opts.cin);
-    if (opts.cout) p.set('checkout', opts.cout);
-    p.set('group_adults', opts.adults || 2);
-    p.set('no_rooms', opts.rooms || 1);
-    p.set('group_children', 0);
-    if (opts.filter) p.set('nflt', opts.filter);
-    const bl = lang === 'ar' ? 'ar' : 'en-gb';
-    p.set('lang', bl);
-    if (AID) p.set('aid', AID);
-    return 'https://www.booking.com/searchresults.' + bl + '.html?' + p.toString();
   }
 
   function hotelsUrl(place, opts = {}, ref = 'site-search'){
@@ -595,6 +583,8 @@
       a.innerHTML = '<div class="flag">' + c.f + '</div><b>' + name + '</b><span>' + sub + '</span>';
       a.addEventListener('mouseenter', () => a.href = resultsUrl(lang === 'ar' ? c.ar : c.en, currentOpts()));
       a.addEventListener('touchstart', () => a.href = resultsUrl(lang === 'ar' ? c.ar : c.en, currentOpts()), {passive:true});
+      // بالكيبورد (Enter) أو قارئ الشاشة ما فيه mouseenter ولا touchstart: نحدّث الرابط وقت الضغط نفسه بتواريخ الزائر ونزلائه
+      a.addEventListener('click', () => a.href = resultsUrl(lang === 'ar' ? c.ar : c.en, currentOpts()));
       $('grid').append(a);
     });
   }
@@ -700,12 +690,15 @@
   $('langBtn').addEventListener('click', () => {
     lang = lang === 'ar' ? 'en' : 'ar';
     try { localStorage.setItem('nuzul_lang', lang); } catch (e) {}
-    try { history.replaceState(null, '', '#' + lang); } catch (e) {}
+    // نكتب #ar أو #en فقط إذا ما كان الزائر في قسم ثاني (#search، #business…)، عشان التحديث يرجّعه لنفس المكان
+    try { if (!location.hash || /^#(ar|en)$/.test(location.hash)) history.replaceState(null, '', '#' + lang); } catch (e) {}
     applyLang();
   });
   window.addEventListener('hashchange', () => {
     if (location.hash === '#en' || location.hash === '#ar') { lang = location.hash.slice(1); try { localStorage.setItem('nuzul_lang', lang); } catch (e) {} applyLang(); }
   });
+  // رجوع بزر «السابق» بعد تغيير اللغة في صفحة ثانية: المتصفح يرجّع الصفحة من الذاكرة باللغة القديمة، فنطبّق اللغة المحفوظة
+  window.addEventListener('pageshow', e => { if (!e.persisted) return; let s = ''; try { s = localStorage.getItem('nuzul_lang'); } catch (x) {} if ((s === 'en' || s === 'ar') && s !== lang) { lang = s; applyLang(); } });
 
   applyLang();
 </script>
@@ -713,11 +706,11 @@
 </body>
 </html>
 <script src="search-ui.js?v=20261206b"></script>
-<script src="keep.js?v=20261204a"></script>
+<script src="keep.js?v=20261214a"></script>
 <script src="extras.js?v=20261126c"></script>
-<script src="home.js?v=20261205g"></script>
-<script src="business-parser.js?v=20261124c"></script>
-<script src="business.js?v=20261205g"></script>
-<script src="polish.js?v=20261205a"></script>
-<script src="ptr.js?v=20261124c"></script>
-<script src="signature.js?v=20261206b"></script>
+<script src="home.js?v=20261214a"></script>
+<script src="business-parser.js?v=20261214a"></script>
+<script src="business.js?v=20261214a"></script>
+<script src="polish.js?v=20261214a"></script>
+<script src="ptr.js?v=20261214a"></script>
+<script src="signature.js?v=20261214a"></script>

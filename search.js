@@ -64,8 +64,11 @@
     'Maldives': ['Male','جزر المالديف','مالديف']
   };
 
+  // قواميس بدون prototype: كلمة مثل constructor أو __proto__ أو toString ما تنقرأ كمدينة أو دولة
+  function nullMap(o) { return Object.assign(Object.create(null), o || {}); }
+
   // أسماء إضافية للدول، بالاسم الإنجليزي المستخدم في القائمة
-  var COUNTRY_ALIAS = {
+  var COUNTRY_ALIAS = nullMap({
     'UAE': ['United Arab Emirates','Emirates','الامارات العربية المتحدة','الامارات العربيه المتحده'],
     'Saudi Arabia': ['Saudi','KSA','Kingdom of Saudi Arabia','المملكة العربية السعودية','المملكة'],
     'Türkiye': ['Turkey','Turkiye'],
@@ -90,9 +93,9 @@
     'Brazil': ['Brasil'],
     'Mexico': ['México'],
     'Malaysia': ['ماليزيه']
-  };
+  });
 
-  var STOP = { 'فندق':1,'فنادق':1,'منتجع':1,'منتجعات':1,'شقق':1,'شقه':1,'في':1,'مدينه':1,'hotel':1,'hotels':1,'resort':1,'resorts':1,'in':1,'the':1,'at':1,'city':1,'and':1,'by':1,'a':1 };
+  var STOP = nullMap({ 'فندق':1,'فنادق':1,'منتجع':1,'منتجعات':1,'شقق':1,'شقه':1,'في':1,'مدينه':1,'hotel':1,'hotels':1,'resort':1,'resorts':1,'in':1,'the':1,'at':1,'city':1,'and':1,'by':1,'a':1 });
 
   // توحيد الكتابة: كلمة واحدة
   function normWord(w) {
@@ -114,7 +117,7 @@
   // وجهات لها قوائم فنادق في صفحة النتائج وليست في شبكة الصفحة الرئيسية
   var EXTRA = [['صلالة','Salalah','عُمان','Oman'],['باتومي','Batumi','جورجيا','Georgia']];
   var cities = RAW.concat(EXTRA).map(function (r) { return { ar: r[0], en: r[1], cAr: r[2], cEn: r[3], key: r[1].toLowerCase() }; });
-  var cityByKey = {}, cityIdx = {}, countryIdx = {}, countries = {};
+  var cityByKey = nullMap(), cityIdx = nullMap(), countryIdx = nullMap(), countries = nullMap();
   function addCityName(name, c) { var n = norm(name); if (n && !cityIdx[n]) cityIdx[n] = c; }
   cities.forEach(function (c) {
     cityByKey[c.key] = c;
@@ -129,12 +132,14 @@
   });
 
   // فنادق: تُسجَّل من صفحة النتائج
-  var hotels = [];
+  var hotels = [], hotelTok = nullMap();
   function addHotels(cityKey, list) {
     var c = cityByKey[cityKey]; if (!c || !list) return;
     list.forEach(function (h) {
       if (!h || !h.n || h.f) return;
-      hotels.push({ n: h.n, ar: h.ar || '', city: c, tk: tokens(h.n).concat(tokens(h.ar)).filter(function (x) { return !STOP[x]; }), nn: [norm(h.n), norm(h.ar)] });
+      var tk = tokens(h.n).concat(tokens(h.ar)).filter(function (x) { return !STOP[x]; });
+      tk.forEach(function (x) { hotelTok[x] = 1; });
+      hotels.push({ n: h.n, ar: h.ar || '', city: c, tk: tk, nn: [norm(h.n), norm(h.ar)] });
     });
   }
   function addAlias(name, cityKey) { var c = cityByKey[cityKey]; if (c) addCityName(name, c); }
@@ -172,28 +177,40 @@
     if (!hotels.length) return null;
     var n = norm(q), i;
     for (i = 0; i < hotels.length; i++) if (hotels[i].nn[0] === n || (hotels[i].nn[1] && hotels[i].nn[1] === n)) return { t: 'hotel', hotel: hotels[i], city: hotels[i].city };
-    var tk = tokens(q).filter(function (x) { return !STOP[x]; }), city = null, rest = [];
-    // مدينة مذكورة ضمن البحث (كلمة أو كلمتين متتاليتين)
-    for (i = 0; i < tk.length; i++) {
-      var two = i + 1 < tk.length ? cityIdx[tk[i] + tk[i + 1]] : null;
-      if (two) { city = city || two; i++; continue; }
-      if (cityIdx[tk[i]]) { city = city || cityIdx[tk[i]]; continue; }
-      rest.push(tk[i]);
+    var tk = tokens(q).filter(function (x) { return !STOP[x]; });
+    // مدينة مذكورة ضمن البحث (كلمة أو كلمتين متتاليتين).
+    // كلمة من حرفين تكون اسم مدينة وجزء من اسم فندق (مثل «La» في Shangri-La وLa Mamounia = لوس أنجلس):
+    // نجربها أول كجزء من اسم الفندق، وإذا ما طلع شي نرجع نعاملها كمدينة
+    function scan(shortAsWord) {
+      var city = null, rest = [], amb = false;
+      for (var j = 0; j < tk.length; j++) {
+        var two = j + 1 < tk.length ? cityIdx[tk[j] + tk[j + 1]] : null;
+        if (two) { city = city || two; j++; continue; }
+        var c = cityIdx[tk[j]];
+        if (c && tk[j].length <= 2 && hotelTok[tk[j]]) { amb = true; if (shortAsWord) { rest.push(tk[j]); continue; } }
+        if (c) { city = city || c; continue; }
+        rest.push(tk[j]);
+      }
+      return { city: city, rest: rest, amb: amb };
     }
-    if (!rest.length || rest.join('').length < 3) return null;
-    var found = hotels.filter(function (h) {
-      if (city && h.city !== city) return false;
-      return rest.every(function (r) { return h.tk.some(function (x) { return x === r || (r.length >= 4 && x.indexOf(r) === 0); }); });
-    });
+    function pick(sc) {
+      if (!sc.rest.length || sc.rest.join('').length < 3) return [];
+      return hotels.filter(function (h) {
+        if (sc.city && h.city !== sc.city) return false;
+        return sc.rest.every(function (r) { return h.tk.some(function (x) { return x === r || (r.length >= 4 && x.indexOf(r) === 0); }); });
+      });
+    }
+    var sc = scan(true), found = pick(sc);
+    if (!found.length && sc.amb) { sc = scan(false); found = pick(sc); }
     if (!found.length) return null;
     if (found.length === 1) return { t: 'hotel', hotel: found[0], city: found[0].city };
-    return { t: 'hotels', list: found.slice(0, 6), city: city, more: found.length > 6 };
+    return { t: 'hotels', list: found.slice(0, 6), city: sc.city, more: found.length > 6 };
   }
 
   function fuzzy(q, limit) {
     var n = normNoStop(q) || norm(q);
     if (n.length < 4) return [];
-    var max = n.length >= 7 ? 2 : 1, out = [], seen = {};
+    var max = n.length >= 7 ? 2 : 1, out = [], seen = nullMap();
     function scan(idx, kind) {
       Object.keys(idx).forEach(function (k) {
         if (k.length < 4) return;
@@ -231,7 +248,7 @@
   function suggest(q, limit) {
     var n = normNoStop(q) || norm(q); limit = limit || 6;
     if (!n) return [];
-    var out = [], seen = {};
+    var out = [], seen = nullMap();
     function push(o) { var id = o.t + o.en; if (!seen[id] && out.length < limit) { seen[id] = 1; out.push(o); } }
     function asCity(c) { return { t: 'city', city: c, en: c.en, ar: c.ar, cEn: c.cEn, cAr: c.cAr, key: c.key }; }
     function asCountry(co) { return { t: 'country', en: co.en, ar: co.ar, cities: co.cities }; }

@@ -1,0 +1,245 @@
+// NUZUL — regression checks for the deep audit of 14 Dec 2026 (each check names the audit finding it guards).
+// Usage: PUPPETEER=<path to puppeteer-core> CHROME=<chrome binary> BASE=http://localhost:8765 node tests/audit.js
+// Every request outside the local server is aborted, so nothing reaches partners, Wikipedia or analytics.
+const p = require(process.env.PUPPETEER || 'puppeteer-core');
+const B = process.env.BASE || 'http://localhost:8765';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let pass = 0; const fails = [];
+const ok = (name, cond, extra) => { if (cond) pass++; else fails.push(name + (extra ? ' :: ' + extra : '')); };
+// A fixed clock (Asia/Dubai) for the date checks: the Date constructor and Date.now() return this moment.
+const clockAt = iso => `(() => { const T = new Date(${JSON.stringify(iso)}).getTime(), R = Date;
+  class D extends R { constructor(...a) { if (a.length) super(...a); else super(T); } static now() { return T; } }
+  window.Date = D; })();`;
+(async () => {
+  const b = await p.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  async function page(opts = {}) {
+    const cx = await (b.createBrowserContext ? b.createBrowserContext() : b.createIncognitoBrowserContext());
+    const pg = await cx.newPage(); pg._e = []; pg._csp = [];
+    pg.on('pageerror', e => pg._e.push(e.message));
+    pg.on('console', m => { if (/Content Security Policy|Content-Security-Policy/.test(m.text())) pg._csp.push(m.text()); });
+    await pg.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+    if (opts.tz) await pg.emulateTimezone(opts.tz);
+    if (opts.clock) await pg.evaluateOnNewDocument(clockAt(opts.clock));
+    await pg.setRequestInterception(true);
+    pg.on('request', r => r.url().startsWith(B) ? r.continue() : r.abort());
+    return pg;
+  }
+  const done = pg => pg.browserContext().close();
+
+  // B-04 / B-05 / B-20: the business request parser (no browser needed)
+  { const P = require(require('path').join(__dirname, '..', 'business-parser.js')), T = { today: '2026-12-14T10:00:00' };
+    const sum = t => P.parse(t, T).destinations.map(d => d.city.en + ' ' + d.cin + '>' + d.cout + ' r' + d.rooms + ' c' + (d.cars || 0)).join(' ; ');
+    const lines = sum('دبي: 5 غرف من 10/1 إلى 14/1\nإسطنبول: 3 غرف من 14/1 إلى 18/1'), commas = sum('دبي: 5 غرف من 10/1 إلى 14/1، إسطنبول: 3 غرف من 14/1 إلى 18/1');
+    ok('B-04 a request written one city per line is understood like the same request with commas', lines === commas && /Istanbul 2027-01-14>2027-01-18 r3/.test(lines), lines + ' | ' + commas);
+    const en = sum('Dubai: 5 rooms from 10/1 to 14/1\nIstanbul: 3 rooms from 14/1 to 18/1\n2 cars in Istanbul');
+    ok('B-04 English, three lines: each city keeps its own rooms, dates and cars', /Dubai 2027-01-10>2027-01-14 r5 c0/.test(en) && /Istanbul 2027-01-14>2027-01-18 r3 c2/.test(en), en);
+    for (const [t, want] of [['5 rooms in Dubai near Dubai Mall', 'r5'], ['4 غرف في دبي قرب دبي مول', 'r4'], ['10 غرف في مكة قريب من برج الساعة مكة', 'r10'], ['3 rooms in Istanbul with a car in Istanbul', 'r3']]) {
+      const x = sum(t); ok('B-05 a city named twice in one sentence is counted once: "' + t + '"', x.split(' ; ').length === 1 && x.includes(' ' + want + ' '), x);
+    }
+    for (const t of ['5 rooms in Dubai 29/2 to 3/3', 'غرفتين في دبي من 31/4 الى 3/5']) {
+      const R = P.parse(t, T); ok('B-20 an impossible date ("' + t + '") is not turned into another date: dates are marked as assumed', !!(R.assumed && R.assumed.dates), JSON.stringify(R.assumed) + ' ' + sum(t));
+    }
+    const leap = sum('2 rooms Paris 29/2/2028 - 2/3/2028');
+    ok('B-20 a real leap day (29/2/2028) is still accepted', /2028-02-29>2028-03-02/.test(leap), leap);
+  }
+
+  // A-01: built-in JavaScript property names as the destination must not break the results page
+  for (const d of ['constructor', '__proto__', 'toString', 'hasOwnProperty', 'valueOf']) {
+    const pg = await page();
+    await pg.goto(B + '/results.html?d=' + encodeURIComponent(d), { waitUntil: 'networkidle2' }); await sleep(500);
+    const r = await pg.evaluate(() => ({ cards: document.querySelectorAll('#cards .pc').length, title: (document.getElementById('title') || {}).textContent || '' }));
+    ok('A-01 results.html?d=' + d + ' opens without errors and with the 4 booking-site cards', !pg._e.length && r.cards === 4, JSON.stringify({ errors: pg._e.slice(0, 2), r }));
+    await done(pg);
+  }
+  { const pg = await page();
+    await pg.goto(B + '/', { waitUntil: 'domcontentloaded' });
+    const href = await pg.evaluate(() => { const d = document.getElementById('dest'); d.value = 'constructor'; d.dispatchEvent(new Event('input', { bubbles: true })); return document.getElementById('go').getAttribute('href') || ''; });
+    ok('A-01 home: typing "constructor" builds a search link without d=undefined', /[?&]d=constructor\b/.test(href) && !/d=undefined/.test(href), href);
+    await done(pg); }
+
+  // C-01 / D-01: a deal whose check-in date has passed sends tomorrow's date (same nights), never a past date
+  for (const clock of ['2026-12-14T10:00:00+04:00', '2027-01-20T23:30:00+04:00']) {
+    const pg = await page({ tz: 'Asia/Dubai', clock });
+    await pg.goto(B + '/#deals', { waitUntil: 'networkidle2' }); await sleep(600);
+    const r = await pg.evaluate(() => {
+      const more = document.getElementById('dlMore'); if (more && !more.hidden) more.click();
+      const today = (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
+      const out = [];
+      document.querySelectorAll('#dlGrid a').forEach(a => {
+        let land = ''; try { land = new URL(a.href).searchParams.get('landingPage') || ''; } catch (e) {}
+        const m = land && new URL(land).searchParams;
+        if (m && m.get('startDate')) out.push({ s: m.get('startDate'), e: m.get('endDate'), dest: m.get('destination') });
+      });
+      return { today, out };
+    });
+    const bad = r.out.filter(x => x.s < r.today || x.e <= x.s);
+    ok('C-01 deals at ' + clock + ': every deal link has check-in today or later and check-out after it', r.out.length > 0 && !bad.length, JSON.stringify({ today: r.today, n: r.out.length, bad: bad.slice(0, 3) }));
+    ok('D-17 deals at ' + clock + ': Hotels.com destination is Mecca/Medina, never Makkah/Madinah', !r.out.some(x => /^(Makkah|Madinah)$/.test(x.dest)), JSON.stringify(r.out.map(x => x.dest)));
+    await done(pg);
+  }
+
+  // A-05: a link that names a hotel opens its sheet, but adds a "My trips" entry only after the visitor's own click
+  { const pg = await page();
+    await pg.goto(B + '/results.html?d=' + encodeURIComponent('Raffles Makkah Palace') + '&ci=2027-03-01&co=2027-03-05&a=2', { waitUntil: 'networkidle2' }); await sleep(1200);
+    const r = await pg.evaluate(() => ({ open: !!document.querySelector('#sh.on, .sh.on'), hist: localStorage.getItem('nuzul_history') }));
+    ok('A-05 hotel named in the link: the sheet opens by itself', r.open, JSON.stringify(r));
+    ok('A-05 hotel named in the link: no "My trips" entry without a click', !r.hist || r.hist === '[]', r.hist);
+    // the visitor then taps a booking site in that sheet: the trip is recorded (the link itself is not followed)
+    const r2 = await pg.evaluate(() => { const a = document.querySelector('#shp .sha'); if (!a) return 'no partner link';
+      a.addEventListener('click', e => e.preventDefault(), { once: true }); a.click();
+      const h = JSON.parse(localStorage.getItem('nuzul_history') || '[]'); return h.length === 1 && h[0].go === true ? 'ok' : JSON.stringify(h); });
+    ok('A-05 after the visitor taps a booking site in the auto-opened sheet, the trip is saved as visited', r2 === 'ok', r2);
+    await done(pg); }
+  { const pg = await page();
+    await pg.goto(B + '/results.html?d=Makkah&ci=2027-03-01&co=2027-03-05&a=2', { waitUntil: 'networkidle2' }); await sleep(600);
+    await pg.evaluate(() => { const c = document.querySelector('#hl > .hc'); if (c) c.click(); }); await sleep(400);
+    const h = await pg.evaluate(() => JSON.parse(localStorage.getItem('nuzul_history') || '[]').length);
+    ok('A-05 a hotel the visitor opens by hand is still saved in "My trips"', h === 1, 'entries=' + h);
+    await done(pg); }
+
+  // A-02: with hashes instead of 'unsafe-inline', normal use causes no CSP violation, and broken hotel photos still fall back
+  { const pg = await page();
+    for (const u of ['/', '/#search', '/results.html?d=Dubai', '/results.html?d=Zzzland', '/privacy.html', '/guide.html#h=Hilton&c=Dubai', '/no-such-page']) {
+      await pg.goto(B + u, { waitUntil: 'networkidle2' }); await sleep(300);
+    }
+    ok('A-02 no CSP violation on home, search, results, privacy, guide and 404', !pg._csp.length, pg._csp.slice(0, 2).join(' | '));
+    await done(pg); }
+  { const pg = await page();
+    await pg.setRequestInterception(false); await pg.setRequestInterception(true);
+    pg.removeAllListeners('request');
+    pg.on('request', r => (r.url().startsWith(B) && !/\/img\/hotels\//.test(r.url())) ? r.continue() : r.abort());
+    await pg.goto(B + '/results.html?d=Makkah', { waitUntil: 'networkidle2' });
+    await pg.evaluate(async () => { for (const i of document.querySelectorAll('#hl .hi img')) { i.loading = 'eager'; i.scrollIntoView(); await new Promise(r => setTimeout(r, 30)); } });
+    await sleep(800);
+    const r = await pg.evaluate(() => { const imgs = [...document.querySelectorAll('#hl .hi img[data-fb]')]; return { n: imgs.length, fell: imgs.filter(i => i.closest('.hi').classList.contains('noimg')).length }; });
+    ok('A-02 hotel photos that fail to load still get the plain background (no broken-image icon)', r.n > 0 && r.fell === r.n, JSON.stringify(r));
+    await done(pg); }
+
+  // V-C-N1: an unlisted destination shows Wikipedia photos only when its article is a place (has coordinates),
+  // so a link naming any article (a painting, a person) cannot put that article's images on a NUZUL page
+  for (const place of [false, true]) {
+    const pg = await page(); const asked = [];
+    pg.removeAllListeners('request');
+    pg.on('request', r => { const u = r.url();
+      if (u.startsWith(B)) return r.continue();
+      if (/wikipedia\.org\/w\/api\.php/.test(u)) {
+        if (/prop=coordinates/.test(u)) return r.respond({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
+          body: JSON.stringify({ query: { pages: { 1: place ? { title: 'X', coordinates: [{ lat: 1, lon: 1 }] } : { title: 'X' } } } }) });
+        asked.push(u); return r.respond({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: '{"query":{"pages":{}}}' });
+      }
+      r.abort(); });
+    await pg.goto(B + '/results.html?d=' + encodeURIComponent('The Birth of Venus'), { waitUntil: 'networkidle2' }); await sleep(1500);
+    const photoAsks = asked.filter(u => /pageimages|generator=images/.test(u)).length;
+    if (place) ok('V-C-N1 a destination whose article is a place still asks Wikipedia for photos', photoAsks > 0, 'photo requests=' + photoAsks);
+    else ok('V-C-N1 a link naming a non-place article asks Wikipedia for no photo at all', photoAsks === 0 && !pg._e.length, 'photo requests=' + photoAsks + ' errors=' + pg._e.join('|'));
+    await done(pg);
+  }
+
+  // B-02: swiping a dates/guests panel down (to close it) or dragging inside the calendar never reloads the page; pulling from the top still does
+  async function drag(pg, x, y0, dist, steps = 12) {
+    const c = await pg.target().createCDPSession();
+    await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: y0 }] });
+    for (let i = 1; i <= steps; i++) { await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y0 + dist * i / steps }] }); await sleep(16); }
+    await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await c.detach();
+  }
+  const centre = (pg, sel) => pg.evaluate(q => { const e = document.querySelector(q); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + Math.min(r.height / 2, 20) }; }, sel);
+  for (const k of [
+    { name: 'dates panel handle', open: '#sgxHD', handle: '.sgx-panel .sgx-grab' },
+    { name: 'guests panel title', open: '#sgxHG', handle: '.sgx-panel .sgx-top h2' },
+    { name: 'inside the calendar', open: '#sgxHD', handle: '.sgx-panel .sgx-cal' }]) {
+    const pg = await page();
+    await pg.goto(B + '/#search', { waitUntil: 'networkidle2' }); await sleep(500);
+    await pg.evaluate(() => { const d = document.getElementById('dest'); d.value = 'London'; d.dispatchEvent(new Event('input', { bubbles: true })); window.__mark = 1; });
+    await pg.evaluate(q => { const e = document.querySelector(q); if (e) e.click(); }, k.open); await sleep(500);
+    const r = await centre(pg, k.handle);
+    if (!r) { ok('B-02 ' + k.name + ': found', false, 'no element'); await done(pg); continue; }
+    await drag(pg, r.x, r.y, 250); await sleep(1300);
+    const s = await pg.evaluate(() => ({ reloaded: window.__mark !== 1, dest: (document.getElementById('dest') || {}).value }));
+    ok('B-02 swipe 250px on the ' + k.name + ': no reload, the typed destination stays', !s.reloaded && s.dest === 'London', JSON.stringify(s));
+    await done(pg);
+  }
+  { const pg = await page();
+    await pg.goto(B + '/', { waitUntil: 'networkidle2' }); await sleep(500);
+    await pg.evaluate(() => { window.__mark = 1; window.scrollTo(0, 0); });
+    await drag(pg, 195, 140, 260); await sleep(1800);
+    const reloaded = await pg.evaluate(() => window.__mark !== 1);
+    ok('B-02 pulling down from the top of the page (no panel open) still refreshes', reloaded, 'reloaded=' + reloaded);
+    await done(pg); }
+
+  // B-03: switching language keeps the name, company, contact and notes typed in the business request
+  { const pg = await page();
+    await pg.goto(B + '/#business', { waitUntil: 'networkidle2' }); await sleep(600);
+    const r = await pg.evaluate(async () => {
+      const t = document.getElementById('bzText'); t.value = '5 rooms in Dubai from 10/1 to 14/1'; document.getElementById('bzGo').click();
+      await new Promise(r => setTimeout(r, 400));
+      const set = (id, v) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); };
+      set('bzName', 'Sara'); set('bzCo', 'ACME'); set('bzContact', 'sara@example.com'); set('bzExtra', 'Near the metro');
+      document.getElementById('langBtn').click(); await new Promise(r => setTimeout(r, 500));
+      const g = id => (document.getElementById(id) || {}).value, m = (document.getElementById('bzMail') || {}).href || '';
+      return { lang: document.documentElement.lang, name: g('bzName'), co: g('bzCo'), contact: g('bzContact'), extra: g('bzExtra'), mailHasName: decodeURIComponent(m).includes('Sara') };
+    });
+    ok('B-03 business request: language switch keeps the four contact fields and the email still carries them', r.name === 'Sara' && r.co === 'ACME' && r.contact === 'sara@example.com' && r.extra === 'Near the metro' && r.mailHasName, JSON.stringify(r));
+    await done(pg); }
+
+  // B-06 / B-08: city cards opened by keyboard, and luxury hotels with no destination typed, carry the visitor's dates and guests
+  async function pickDatesGuests(pg) {
+    await pg.evaluate(() => { location.hash = 'search'; }); await sleep(400);
+    await pg.evaluate(() => document.getElementById('sgxHD').click()); await sleep(300);
+    await pg.evaluate(() => { document.querySelector('[data-d="2027-01-20"]').click(); document.querySelector('[data-d="2027-01-25"]').click(); document.querySelector('[data-done]').click(); }); await sleep(300);
+    await pg.evaluate(() => document.getElementById('sgxHG').click()); await sleep(300);
+    await pg.evaluate(() => { document.querySelector('.sgx-row[data-k="adults"] [data-s="1"]').click(); document.querySelector('[data-done]').click(); }); await sleep(300);
+  }
+  const qp = h => { try { return Object.fromEntries(new URL(h, B).searchParams); } catch (e) { return {}; } };
+  { const pg = await page({ tz: 'Asia/Dubai', clock: '2026-12-14T10:00:00+04:00' });
+    await pg.setViewport({ width: 1366, height: 900 });
+    await pg.goto(B + '/', { waitUntil: 'networkidle2' }); await sleep(400);
+    await pickDatesGuests(pg);
+    await pg.evaluate(() => { location.hash = 'destinations'; }); await sleep(500);
+    await pg.focus('#grid a.city');
+    const nav = pg.waitForNavigation({ waitUntil: 'domcontentloaded' }).catch(() => {}); await pg.keyboard.press('Enter'); await nav;
+    const c = qp(await pg.evaluate(() => location.href));
+    ok('B-06 city card opened with the keyboard: the results carry the picked dates and adults', c.ci === '2027-01-20' && c.co === '2027-01-25' && c.a === '3', JSON.stringify(c));
+    await done(pg); }
+  { const pg = await page({ tz: 'Asia/Dubai', clock: '2026-12-14T10:00:00+04:00' });
+    await pg.goto(B + '/', { waitUntil: 'networkidle2' }); await sleep(400);
+    await pickDatesGuests(pg);
+    await pg.evaluate(() => { location.hash = 'luxury'; }); await sleep(500);
+    const nav = pg.waitForNavigation({ waitUntil: 'domcontentloaded' }).catch(() => {}); await pg.tap('#lxRail a.lx'); await nav;
+    const l = qp(await pg.evaluate(() => location.href));
+    ok('B-08 luxury hotel tapped with no destination typed: the results carry the picked dates and adults', l.ci === '2027-01-20' && l.co === '2027-01-25' && l.a === '3' && !!l.d, JSON.stringify(l));
+    await done(pg); }
+
+  // B-09: switching language on the Search page keeps #search in the address
+  { const pg = await page();
+    await pg.goto(B + '/#search', { waitUntil: 'networkidle2' }); await sleep(500);
+    await pg.evaluate(() => document.getElementById('langBtn').click()); await sleep(300);
+    const h = await pg.evaluate(() => location.hash);
+    ok('B-09 language switch on #search keeps #search', h === '#search', h);
+    await done(pg); }
+
+  // B-11 / B-12 / N2: impossible dates from a link are ignored, "1 adult" in English, rooms never above adults
+  { const pg = await page();
+    await pg.goto(B + '/results.html?d=Dubai&ci=2027-02-29&co=2027-03-03&a=1&r=5&lang=en', { waitUntil: 'networkidle2' }); await sleep(600);
+    const r = await pg.evaluate(() => {
+      const hc = [...document.querySelectorAll('#cards a')].map(a => a.href).find(h => /hotels\.com/.test(h)) || '';
+      let land = ''; try { land = new URL(hc).searchParams.get('landingPage') || ''; } catch (e) {}
+      const m = land ? new URL(land).searchParams : new URLSearchParams();
+      return { text: document.body.innerText, start: m.get('startDate'), rooms: m.get('rooms') };
+    });
+    ok('B-11 a link with 2027-02-29 (no such day) does not reach the booking sites', r.start !== '2027-02-29', 'startDate=' + r.start);
+    ok('B-12 English results say "1 adult", never "1 adults"', !/\b1 adults\b/.test(r.text), (r.text.match(/\d+ adults?/) || [''])[0]);
+    ok('N2 a link with more rooms than adults (a=1&r=5) sends 1 room', r.rooms === '1', 'rooms=' + r.rooms);
+    await done(pg); }
+
+  // V-D-N1: a favourite saved under a hotel's former name still shows after the rename
+  { const pg = await page();
+    await pg.evaluateOnNewDocument(() => { try { localStorage.setItem('nuzul_favs', JSON.stringify([{ id: 'cape town|the table bay hotel', city: 'cape town', d: 'Cape Town', cityAr: 'كيب تاون', n: 'The Table Bay Hotel', ar: 'فندق تيبل باي', ts: 1 }])); } catch (e) {} });
+    await pg.goto(B + '/results.html?d=Cape%20Town&fav=1', { waitUntil: 'networkidle2' }); await sleep(700);
+    const r = await pg.evaluate(() => [...document.querySelectorAll('#hl > .hc')].map(c => c.textContent).filter(t => /InterContinental Table Bay|تيبل باي/.test(t)).length);
+    ok('V-D-N1 a favourite saved as "The Table Bay Hotel" shows as the renamed hotel in the favourites tab', r === 1, 'cards=' + r);
+    await done(pg); }
+
+  fails.forEach(f => console.log('FAIL', f));
+  console.log('total', pass + fails.length, 'pass', pass);
+  await b.close(); if (fails.length) process.exitCode = 1;
+})();
