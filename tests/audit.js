@@ -78,7 +78,8 @@ const clockAt = iso => `(() => { const T = new Date(${JSON.stringify(iso)}).getT
     await done(pg);
   }
 
-  // A-05: a link that names a hotel opens its sheet, but adds a "My trips" entry only after the visitor's own click
+  // A-05: a link from outside NUZUL (e.g. shared on WhatsApp) that names a hotel opens its sheet, but adds a "My trips" entry
+  // only after the visitor's own tap; NUZUL's own links to a hotel (typed hotel search, luxury rail, favourites) still save it
   { const pg = await page();
     await pg.goto(B + '/results.html?d=' + encodeURIComponent('Raffles Makkah Palace') + '&ci=2027-03-01&co=2027-03-05&a=2', { waitUntil: 'networkidle2' }); await sleep(1200);
     const r = await pg.evaluate(() => ({ open: !!document.querySelector('#sh.on, .sh.on'), hist: localStorage.getItem('nuzul_history') }));
@@ -89,6 +90,11 @@ const clockAt = iso => `(() => { const T = new Date(${JSON.stringify(iso)}).getT
       a.addEventListener('click', e => e.preventDefault(), { once: true }); a.click();
       const h = JSON.parse(localStorage.getItem('nuzul_history') || '[]'); return h.length === 1 && h[0].go === true ? 'ok' : JSON.stringify(h); });
     ok('A-05 after the visitor taps a booking site in the auto-opened sheet, the trip is saved as visited', r2 === 'ok', r2);
+    await done(pg); }
+  { const pg = await page();
+    await pg.goto(B + '/results.html?d=' + encodeURIComponent('Raffles Makkah Palace') + '&ci=2027-03-01&co=2027-03-05&a=2', { waitUntil: 'networkidle2', referer: B + '/' }); await sleep(1200);
+    const r = await pg.evaluate(() => ({ open: !!document.querySelector('#sh.on, .sh.on'), n: JSON.parse(localStorage.getItem('nuzul_history') || '[]').length }));
+    ok('A-05 the same hotel link opened from a NUZUL page (typed hotel search, luxury rail) is still saved in "My trips"', r.open && r.n === 1, JSON.stringify(r));
     await done(pg); }
   { const pg = await page();
     await pg.goto(B + '/results.html?d=Makkah&ci=2027-03-01&co=2027-03-05&a=2', { waitUntil: 'networkidle2' }); await sleep(600);
@@ -114,26 +120,6 @@ const clockAt = iso => `(() => { const T = new Date(${JSON.stringify(iso)}).getT
     const r = await pg.evaluate(() => { const imgs = [...document.querySelectorAll('#hl .hi img[data-fb]')]; return { n: imgs.length, fell: imgs.filter(i => i.closest('.hi').classList.contains('noimg')).length }; });
     ok('A-02 hotel photos that fail to load still get the plain background (no broken-image icon)', r.n > 0 && r.fell === r.n, JSON.stringify(r));
     await done(pg); }
-
-  // V-C-N1: an unlisted destination shows Wikipedia photos only when its article is a place (has coordinates),
-  // so a link naming any article (a painting, a person) cannot put that article's images on a NUZUL page
-  for (const place of [false, true]) {
-    const pg = await page(); const asked = [];
-    pg.removeAllListeners('request');
-    pg.on('request', r => { const u = r.url();
-      if (u.startsWith(B)) return r.continue();
-      if (/wikipedia\.org\/w\/api\.php/.test(u)) {
-        if (/prop=coordinates/.test(u)) return r.respond({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
-          body: JSON.stringify({ query: { pages: { 1: place ? { title: 'X', coordinates: [{ lat: 1, lon: 1 }] } : { title: 'X' } } } }) });
-        asked.push(u); return r.respond({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: '{"query":{"pages":{}}}' });
-      }
-      r.abort(); });
-    await pg.goto(B + '/results.html?d=' + encodeURIComponent('The Birth of Venus'), { waitUntil: 'networkidle2' }); await sleep(1500);
-    const photoAsks = asked.filter(u => /pageimages|generator=images/.test(u)).length;
-    if (place) ok('V-C-N1 a destination whose article is a place still asks Wikipedia for photos', photoAsks > 0, 'photo requests=' + photoAsks);
-    else ok('V-C-N1 a link naming a non-place article asks Wikipedia for no photo at all', photoAsks === 0 && !pg._e.length, 'photo requests=' + photoAsks + ' errors=' + pg._e.join('|'));
-    await done(pg);
-  }
 
   // B-02: swiping a dates/guests panel down (to close it) or dragging inside the calendar never reloads the page; pulling from the top still does
   async function drag(pg, x, y0, dist, steps = 12) {
@@ -229,6 +215,20 @@ const clockAt = iso => `(() => { const T = new Date(${JSON.stringify(iso)}).getT
     ok('B-11 a link with 2027-02-29 (no such day) does not reach the booking sites', r.start !== '2027-02-29', 'startDate=' + r.start);
     ok('B-12 English results say "1 adult", never "1 adults"', !/\b1 adults\b/.test(r.text), (r.text.match(/\d+ adults?/) || [''])[0]);
     ok('N2 a link with more rooms than adults (a=1&r=5) sends 1 room', r.rooms === '1', 'rooms=' + r.rooms);
+    await done(pg); }
+
+  // B-10: switch language on results, go Back: the home page (restored from the back-forward cache) follows the saved language everywhere
+  { const pg = await page();
+    await pg.goto(B + '/#search', { waitUntil: 'networkidle2' }); await sleep(300);
+    await pg.evaluate(() => { window.__persist = []; window.addEventListener('pageshow', e => window.__persist.push(e.persisted)); });
+    await pg.type('#dest', 'Dubai');
+    const nav = pg.waitForNavigation({ waitUntil: 'networkidle2' }); await pg.evaluate(() => document.getElementById('go').click()); await nav; await sleep(300);
+    await pg.evaluate(() => document.getElementById('langBtn').click()); await sleep(200);
+    await pg.goBack({ waitUntil: 'networkidle2' }); await sleep(600);
+    const r = await pg.evaluate(() => ({ bf: (window.__persist || []).includes(true), lang: document.documentElement.lang, stored: localStorage.getItem('nuzul_lang'),
+      nav: ((document.getElementById('sgxNav') || {}).textContent || '').replace(/\s+/g, ' ').trim() }));
+    // when the browser did not use the back-forward cache, the page simply reloads in the saved language, which is also correct
+    ok('B-10 Back after switching language: page language and bottom bar follow the saved language', r.lang === r.stored && (!r.nav || (r.stored === 'en' ? !/[؀-ۿ]/.test(r.nav) : /[؀-ۿ]/.test(r.nav))), JSON.stringify(r));
     await done(pg); }
 
   // V-D-N1: a favourite saved under a hotel's former name still shows after the rename

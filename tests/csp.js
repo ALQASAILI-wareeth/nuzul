@@ -29,12 +29,12 @@ function inlineScripts(html) {
     if (/\bsrc\s*=/.test(attrs)) continue;
     const t = (attrs.match(/\btype\s*=\s*["']?([^"'\s>]+)/i) || [])[1];
     if (t && !/^(text\/javascript|module|application\/javascript)$/i.test(t)) continue;
-    out.push(m[2]);
+    out.push(m[2].replace(/\r\n?/g, '\n'));   // the HTML parser turns CRLF/CR into LF before the browser hashes the script
   }
   return out;
 }
 const HANDLER_ATTR = /<[a-z][^>]*\son[a-z]+\s*=/gi;                 // onclick= … inside a tag
-const HANDLER_STR = /\bon(?:abort|blur|change|click|dblclick|error|focus|input|key\w+|load|mouse\w+|pointer\w+|submit|touch\w+|toggle|transitionend|animationend)\s*=\s*\\?["']/g; // built in a JS string
+const HANDLER_STR = /\bon[a-z]{3,}\s*=\s*\\?["']/g;  // any on…=" or on…=' written as text, e.g. onerror=\"…\" built in a JS string
 let pass = 0; const fails = []; const ok = (cond, msg) => { if (cond) pass++; else fails.push(msg); };
 for (const f of PAGES) {
   const file = path.join(root, f);

@@ -422,7 +422,7 @@
     var curOpt = CUR_LIST.map(function (k) { return '<option value="' + k + '"' + (R.budgetEdit.cur === k ? ' selected' : '') + '>' + esc(curName(k)) + '</option>'; }).join('');
     c.innerHTML = '<h3>💰 ' + esc(T.budget) + '</h3><div class="bz-row">' +
       fld(T.amount, '<input type="number" id="bzAmt" min="0" step="100" value="' + esc(R.budgetEdit.amount) + '">') +
-      fld('', '<select id="bzCur">' + curOpt + '</select>') +
+      fld('', '<select id="bzCur" aria-label="' + esc(lang() === 'en' ? 'Currency' : 'العملة') + '">' + curOpt + '</select>') +
       '</div><div id="bzBudOut"></div>';
     $('bzAmt').oninput = function () { R.budgetEdit.amount = this.value; refresh(); };
     $('bzCur').onchange = function () { R.budgetEdit.cur = this.value; refresh(); };
@@ -438,7 +438,7 @@
       fld(T.name, '<input type="text" id="bzName">') +
       fld(T.company, '<input type="text" id="bzCo">') +
       fld(T.contact, '<input type="text" id="bzContact">') +
-      '</div><div class="bz-f" style="margin-top:8px"><label>' + esc(T.extra) + '</label><textarea id="bzExtra"></textarea></div>' +
+      '</div><div class="bz-f" style="margin-top:8px"><label for="bzExtra">' + esc(T.extra) + '</label><textarea id="bzExtra"></textarea></div>' +
       '<div class="bz-actions">' +
       (canMail ? '<a class="bz-btn sand" id="bzMail">' + esc(T.mail) + '</a>' : '') +
       '<button class="bz-btn ghost" type="button" id="bzCopy">' + esc(T.copy) + '</button>' +
