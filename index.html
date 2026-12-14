@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" class="sgx">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBKvZ8jh3n2uHQa0tcFBbjG/n3lkZZjDZlzlD/KpEjk=' 'sha256-eix94LM3jt66pGHm5R3WhGj3lHcegvsnoeyaBPi54G0=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBKvZ8jh3n2uHQa0tcFBbjG/n3lkZZjDZlzlD/KpEjk=' 'sha256-k6J1JGdi/wVnK+APLRrY7v2dcGsNegaIkXBBE3kEs30=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="impact-site-verification" value="e70efbce-08eb-4a74-a3d6-affe7361c895">
@@ -698,7 +698,7 @@
     if (location.hash === '#en' || location.hash === '#ar') { lang = location.hash.slice(1); try { localStorage.setItem('nuzul_lang', lang); } catch (e) {} applyLang(); }
   });
   // رجوع بزر «السابق» بعد تغيير اللغة في صفحة ثانية: المتصفح يرجّع الصفحة من الذاكرة باللغة القديمة، فنطبّق اللغة المحفوظة
-  window.addEventListener('pageshow', e => { if (!e.persisted) return; let s = ''; try { s = localStorage.getItem('nuzul_lang'); } catch (x) {} if ((s === 'en' || s === 'ar') && s !== lang) { lang = s; applyLang(); } });
+  window.addEventListener('pageshow', e => { if (!e.persisted) return; let s = ''; try { s = localStorage.getItem('nuzul_lang'); } catch (x) {} if ((s === 'en' || s === 'ar') && s !== lang) document.getElementById('langBtn').click(); });
 
   applyLang();
 </script>
@@ -710,7 +710,7 @@
 <script src="extras.js?v=20261126c"></script>
 <script src="home.js?v=20261214a"></script>
 <script src="business-parser.js?v=20261214a"></script>
-<script src="business.js?v=20261214a"></script>
+<script src="business.js?v=20261214b"></script>
 <script src="polish.js?v=20261214a"></script>
 <script src="ptr.js?v=20261214a"></script>
 <script src="signature.js?v=20261214a"></script>

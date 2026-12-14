@@ -67,7 +67,7 @@ for (const f of ['studio/scripts/videos.json', 'studio/scripts/overlays.py',
 // the hamza spelling, so "Best Price", "LOWEST PRICE", «ارخص» or a claim in a file outside FILES cannot slip through.
 const PUBLISHED = fs.readdirSync(root).filter(f => /\.(html|js|webmanifest)$/.test(f)).sort();
 const PATTERNS = [/[أا]رخص/, /[أا]قل (سعر|ال[أا]سعار)/, /cheapest/i, /lowest\s+price/i, /best\s+price/i, /price\s+guarantee/i,
-  /official\s+partner/i, /شريك (ال)?رسمي|الشريك الرسمي/];
+  /official\s+partner/i, /شريك (ال)?رسمي|الشريك الرسمي/, /official\s+site/i, /الموقع الرسمي/];
 for (const f of PUBLISHED) {
   const s = read(f);
   for (const re of PATTERNS) { if (re.test(s)) fails.push(f + ' contains a claim NUZUL does not make: ' + re); else pass++; }

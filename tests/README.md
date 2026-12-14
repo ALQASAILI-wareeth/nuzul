@@ -69,3 +69,8 @@ Static check, no browser. NUZUL shows no prices, so the pages must not promise a
 - Only `https://unsplash.com` is accepted as a photo's own link. The page is served with four hostile links in place of the real ones (plain http, a look-alike host, `javascript:`, a user-name trick) and each must fall back to the Wikimedia Commons address.
 
 When a photo is added or replaced, update the expected values at the top of section F.
+
+## Added on 14 Dec 2026 (deep audit)
+
+- `audit.js`: one check per finding fixed in the 14 Dec 2026 audit (deal dates, pull-to-refresh, crafted links, business requests, language and Back, the "My trips" rule for shared hotel links, renamed hotels, privacy text, licences).
+- `csp.js`: the pages allow their inline scripts by sha256 hash, not `'unsafe-inline'`. **Any edit to an inline `<script>` (including a quick edit on github.com) changes its hash**: run `node tests/csp.js --write` before committing. If you forget, the browser blocks that script on the live site, so the `csp` suite fails the pull request and the required `tests` check stops the merge. The hash covers the exact text, so keep Cloudflare's Rocket Loader and HTML minification off if the Cloudflare proxy is ever turned on.
