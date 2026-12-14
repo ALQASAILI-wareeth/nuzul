@@ -400,7 +400,8 @@
     };
   }
   // اسم مقروء لقارئ الشاشة على الخانة نفسها (العنوان الظاهر ما كان مربوط بها)
-  function fld(label, input) { return '<div class="bz-f"><label>' + esc(label) + '</label>' + String(input).replace(/^<(input|select|textarea)\b/, '<$1 aria-label="' + esc(label) + '"') + '</div>'; }
+  // الاسم المسموع للحقل من عنوانه؛ إذا ما له عنوان (مثل العملة) نخلي الاسم اللي داخل الحقل نفسه
+  function fld(label, input) { return '<div class="bz-f"><label>' + esc(label) + '</label>' + (label ? String(input).replace(/^<(input|select|textarea)\b/, '<$1 aria-label="' + esc(label) + '"') : String(input)) + '</div>'; }
 
   function renderFlightsForm() {
     var T = tx();
