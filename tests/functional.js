@@ -112,7 +112,7 @@ for(const u of ['/','/results.html?d=Tokyo']){const pg=await page('lead',{width:
 {const pg=await page('ok',{width:1280,height:900});
  const WANT={Mecca:{area:10,pics:{mk_hilton_hotel:['أجنحة هيلتون جبل عمر مكة','https://unsplash.com/photos/ornate-multi-story-buildings-towering-under-a-bright-blue-sky-R35seYCxiKw','Sikiru Salami · Unsplash License'],mk_address_hotel:['العنوان جبل عمر مكة','https://unsplash.com/photos/a-view-of-a-city-with-tall-buildings-7eJfnb8gPzA','Ishan @seefromthesky · Unsplash License']}},
   Medina:{area:11,pics:{md_taqwa_hotel:['فندق دار التقوى','https://unsplash.com/photos/a-group-of-people-standing-in-front-of-a-tall-building-Jkc0crNVFC8','Afif Ramdhasuma · Unsplash License'],md_hijra_hotel:['إنتركونتيننتال دار الهجرة','https://commons.wikimedia.org/wiki/File:Darul_Hijrah_Hotel_-_panoramio.jpg','khadim-un-nabi Rao · CC BY-SA 3.0']}}};
- const SRC=/ويكيميديا كومنز و Unsplash بتراخيص|ويكيميديا كومنز و Unsplash بحقوق/, HOSTS=['https://commons.wikimedia.org','https://unsplash.com'];
+ const SRC=/ويكيميديا كومنز و Unsplash و Pexels بتراخيص|ويكيميديا كومنز و Unsplash و Pexels بحقوق/, HOSTS=['https://commons.wikimedia.org','https://unsplash.com'];
  for(const d of Object.keys(WANT)){await pg.goto(B+'/results.html?d='+d,{waitUntil:'networkidle2'});await sleep(700);
   const r=await pg.evaluate(async W=>{const o={area:document.querySelectorAll('#hl .hi .lab').length,pics:{}};
    const size=u=>fetch(u).then(x=>x.ok?x.blob():Promise.reject(x.status)).then(b=>createImageBitmap(b)).then(i=>i.width+'x'+i.height).catch(e=>'ERR '+e);
@@ -126,10 +126,10 @@ for(const u of ['/','/results.html?d=Tokyo']){const pg=await page('lead',{width:
    ok('free photos '+d+': '+k+' is credited with a link to its own page',x.cred.includes(WANT[d].pics[k][2]),x.cred||'no credit line with that link');}
   ok('free photos '+d+': '+WANT[d].area+' hotels still carry the area label',r.area===WANT[d].area,String(r.area));
   ok('free photos '+d+': every credit link is https to Wikimedia Commons or Unsplash and opens in a new tab with noopener',r.links.length>0&&r.links.every(l=>(/license/.test(l.rel)?['https://creativecommons.org','https://unsplash.com'].includes(l.h):HOSTS.includes(l.h))&&/noopener/.test(l.rel)&&l.t==='_blank'),JSON.stringify(r.links.filter(l=>!(/license/.test(l.rel)?['https://creativecommons.org','https://unsplash.com']:HOSTS).includes(l.h))));
-  ok('free photos '+d+': the page names the two photo sources',SRC.test(r.credP)&&SRC.test(r.note),r.credP+' / '+r.note.slice(-90));}
+  ok('free photos '+d+': the page names the photo sources (Wikimedia Commons, Unsplash, Pexels)',SRC.test(r.credP)&&SRC.test(r.note),r.credP+' / '+r.note.slice(-90));}
  await pg.goto(B+'/results.html?d=Medina&lang=en',{waitUntil:'networkidle2'});await sleep(600);
  const en=await pg.evaluate(()=>({p:document.querySelector('[data-i=credP]').textContent,n:document.querySelector('[data-i=hsNote]').textContent}));
- ok('free photos: English wording names the two photo sources',/Wikimedia Commons and Unsplash/.test(en.p)&&/Wikimedia Commons and Unsplash/.test(en.n),en.p);
+ ok('free photos: English wording names the photo sources (Wikimedia Commons, Unsplash, Pexels)',/Wikimedia Commons, Unsplash and Pexels/.test(en.p)&&/Wikimedia Commons, Unsplash and Pexels/.test(en.n),en.p);
  ok('free photos: no JS errors, no missing files',pg._errs.length===0&&pg._404.length===0,pg._errs.join('|')+pg._404.join(','));await pg.close();
  // only https://unsplash.com may be used as a photo's own link: the page is served with hostile links in place of the real ones, and each must fall back to the Wikimedia Commons address
  for(const bad of [['http://unsplash.com/photos/x','https://unsplash.com.evil.example/photos/x'],['javascript:alert(1)','https://unsplash.com@evil.example/photos/x']]){
