@@ -17,9 +17,14 @@ const CASES = [
   // Audit 14 Dec 2026: two-letter city names inside hotel names ("La" = Los Angeles), Arabic country names,
   // the Arabic «جبل عمر» for all Jabal Omar hotels, and built-in JavaScript property names as the destination
   ['Shangri-La hotel Jeddah','hotel'],['La Mamounia Marrakech','hotel'],['Shangri-La KL','hotel'],['LA','city:لوس'],
-  ['تايلاند','country:2'],['جورجيا','country:2'],['جبل عمر','hotels'],
-  ['constructor','none'],['__proto__','none'],['toString','none']
+  ['تايلاند','country:2'],['جورجيا','country:2'],['جبل عمر','set:JO'],
+  ['constructor','none'],['__proto__','none'],['toString','none'],
+  // hotels renamed on 14 Dec 2026 are still found by their former names (search only; data and IDs unchanged)
+  ['Laico Tunis','open:Radisson Blu Hotel & Convention Center, Tunis'],['لايكو تونس','open:Radisson Blu Hotel & Convention Center, Tunis'],
+  ['Loews Santa Monica','open:Regent Santa Monica Beach'],['The Table Bay Hotel','open:InterContinental Table Bay Cape Town']
 ];
+// «جبل عمر» must offer every Jabal Omar hotel, not just any two
+const SETS = { JO: ['Conrad Jabal Omar Makkah', 'Jabal Omar Hyatt Regency Makkah', 'Jumeirah Jabal Omar Makkah', 'Hilton Suites Jabal Omar Makkah', 'Address Jabal Omar Makkah', 'DoubleTree by Hilton Jabal Omar Makkah'] };
 (async () => {
   const b = await p.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox']});
   const pg = await b.newPage(); await pg.setViewport({width: 390, height: 844, isMobile: true});
@@ -34,12 +39,16 @@ const CASES = [
     const r = await pg.evaluate(() => { const q = document.getElementById('qnote'); return {
       title: document.getElementById('hsTitle').textContent, rows: document.querySelectorAll('#hl > .hc').length,
       note: q && !q.hidden ? q.querySelector('p').textContent : '', chips: q && !q.hidden ? [...q.querySelectorAll('.qc')].map(a => a.textContent) : [],
+      chipD: q && !q.hidden ? [...q.querySelectorAll('.qc')].map(a => new URL(a.href).searchParams.get('d')) : [], open: new URLSearchParams(location.search).get('d') || '',
+      shText: (document.getElementById('sh') || {}).textContent || '',
       sheet: !!document.querySelector('.sheet.on,#sheet.on,.sh.on') }; });
     const [kind, arg] = exp.split(':'); let ok = false;
     if (kind === 'city') ok = r.title.includes(arg) && !r.note && !r.sheet;
     if (kind === 'country') ok = r.chips.length === +arg && /قوائم/.test(r.note);
     if (kind === 'hotel') ok = r.sheet && !r.note;
     if (kind === 'hotels') ok = r.chips.length >= 2 && /تطابق/.test(r.note);
+    if (kind === 'set') ok = /تطابق/.test(r.note) && r.chipD.length === SETS[arg].length && SETS[arg].every(n => r.chipD.includes(n));
+    if (kind === 'open') ok = r.sheet && !r.note && r.shText.includes(arg);
     if (kind === 'mean') ok = /هل تقصد/.test(r.note) && r.chips.includes(arg);
     if (kind === 'none') ok = /ما عندنا/.test(r.note) && r.chips.length === 6;
     if (ok) pass++; else fails.push(typed + ' => expected ' + exp + ' got ' + JSON.stringify(r).slice(0, 200));
