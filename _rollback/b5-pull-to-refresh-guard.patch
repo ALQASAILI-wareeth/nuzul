@@ -1,0 +1,28 @@
+NUZUL rollback tier (b): b5-pull-to-refresh-guard
+What it does: Pull-to-refresh no longer ignores drags while the dates/guests panel or a dialog is open
+Reverts (PR #43, 875f240..700ce63): B-02 (ptr.js)
+Keeps: every security fix (A-01 null-prototype maps, A-02 CSP hashes and listeners, A-07 referrer, A-10 textContent).
+Base: main = 700ce63e01a27c2e344cc8ee5dbe32dadda0efdf. Code-only diff: no ?v= bump and no CSP hash in this file.
+Apply:  git switch -c rollback/b5-pull-to-refresh-guard origin/main && git apply --3way <this file> && bash finish-branch.sh
+Expected audit.js failures after applying (by design): B-02 swipe on dates handle, guests title, calendar (3); 'still refreshes' should pass
+Prepared by E1 on 2026-12-14T05:39:27Z; see E1/ROLLBACK-RUNBOOK.md. Never merge without the owner's approval.
+Measured 15 Dec: audit 36/39 (fails: B-02 swipe x3; 'still refreshes' passes), functional 80/80, csp 53/53, wording 797/797
+
+diff --git a/ptr.js b/ptr.js
+index 2cd404e..a8e21f3 100644
+--- a/ptr.js
++++ b/ptr.js
+@@ -12,12 +12,9 @@
+   }
+   function top() { return (window.pageYOffset || D.documentElement.scrollTop || 0) <= 0; }
+   function blocked(t) {
+-    // لوحة مفتوحة (لوحة الفندق، أو لوحة التواريخ والنزلاء اللي تثبّت الصفحة): السحب لتحت يسكّر اللوحة، ما يحدّث الصفحة
+-    var bc = D.body.classList;
+-    if (bc.contains('shlock') || bc.contains('sgx-lock') || bc.contains('sgx-sheet')) return true;
++    if (D.body.classList.contains('shlock')) return true;
+     for (var n = t; n && n !== D.body; n = n.parentNode) {
+       if (n.nodeType !== 1) continue;
+-      if (n.getAttribute('aria-modal') === 'true') return true;
+       if (n.tagName === 'INPUT' || n.tagName === 'SELECT' || n.tagName === 'TEXTAREA') return true;
+       var s = getComputedStyle(n);
+       if ((s.overflowY === 'auto' || s.overflowY === 'scroll') && n.scrollTop > 0) return true;

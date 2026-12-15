@@ -1,0 +1,1492 @@
+From 726f17509d3de638d93d8935893add48a5688b0e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 14 Dec 2026 09:40:12 +0400
+Subject: [PATCH] Revert PR #43 (875f240..700ce63): last-resort full rollback
+ to 875f240
+
+Reverts 700ce63, 8afd9be, d5d4bc9 and dc82ce0 in one commit. The tree equals 875f240's tree. This REINTRODUCES the known issues fixed by PR #43, including the security hardening (A-01 crafted-link crash, A-02 CSP 'unsafe-inline'); see E1/ROLLBACK-RUNBOOK.md. Prepared by E1 (local scratch branch, not pushed). Never merge without the owner's explicit approval.
+---
+ .github/workflows/tests.yml |  10 +-
+ 404.html                    |   3 +-
+ business-parser.js          |  14 +--
+ business.js                 |  15 +--
+ fonts/OFL.txt               |   2 +-
+ guide.html                  |   4 +-
+ guide.js                    |   2 +-
+ home.js                     |  16 +--
+ hotel-ids.js                |   2 +-
+ hotels-more.js              |  18 +--
+ index.html                  |  47 ++++---
+ keep.js                     |  13 +-
+ partners.js                 |   6 +-
+ polish.js                   |   5 +-
+ privacy.html                |  27 ++--
+ ptr.js                      |   5 +-
+ results.html                |  89 +++++--------
+ search.js                   |  59 ++++-----
+ signature.js                |   4 +-
+ tests/README.md             |   9 +-
+ tests/audit.js              | 245 ------------------------------------
+ tests/csp.js                |  72 -----------
+ tests/functional.js         |   8 +-
+ tests/run-all.sh            |   4 +-
+ tests/search.js             |   7 +-
+ tests/wording.js            |  11 +-
+ 26 files changed, 138 insertions(+), 559 deletions(-)
+ delete mode 100644 tests/audit.js
+ delete mode 100644 tests/csp.js
+
+diff --git a/.github/workflows/tests.yml b/.github/workflows/tests.yml
+index 7d168a9..934e2bb 100644
+--- a/.github/workflows/tests.yml
++++ b/.github/workflows/tests.yml
+@@ -1,7 +1,7 @@
+ # NUZUL — automatic tests (T1, approved 25 Nov 2026).
+-# Runs every test suite in tests/ on every pull request to main or dev, on every push to dev,
++# Runs the nine test suites in tests/ on every pull request to main or dev, on every push to dev,
+ # and on demand. It only reads the repository: it does not deploy, publish, or change anything.
+-# The single check named "tests" passes only when every suite passes; that is the name to use
++# The single check named "tests" passes only when all nine suites pass; that is the name to use
+ # later as a required status check for main.
+ name: tests
+ 
+@@ -27,7 +27,7 @@ jobs:
+     strategy:
+       fail-fast: false
+       matrix:
+-        suite: [wording, csp, functional, search, destinations, security, probes, timezones, unicode, storage, signature, states, visitors, audit]
++        suite: [wording, functional, search, destinations, security, probes, timezones, unicode, storage, signature, states]
+     steps:
+       - name: Check out the code
+         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+@@ -73,7 +73,7 @@ jobs:
+     runs-on: ubuntu-24.04
+     timeout-minutes: 5
+     steps:
+-      - name: All suites must pass
++      - name: All nine suites must pass
+         run: |
+-          echo "Result of the suites: ${{ needs.suite.result }}"
++          echo "Result of the nine suites: ${{ needs.suite.result }}"
+           test "${{ needs.suite.result }}" = "success"
+diff --git a/404.html b/404.html
+index 49729a0..414bab6 100644
+--- a/404.html
++++ b/404.html
+@@ -2,9 +2,8 @@
+ <html lang="ar" dir="rtl">
+ <head>
+ <meta charset="UTF-8">
+-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
++<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+-<meta name="referrer" content="strict-origin-when-cross-origin">
+ <title>الصفحة غير موجودة — نُزُل</title>
+ <meta name="robots" content="noindex">
+ <meta name="theme-color" content="#0B1F3A">
+diff --git a/business-parser.js b/business-parser.js
+index 4515e57..4e16271 100644
+--- a/business-parser.js
++++ b/business-parser.js
+@@ -188,8 +188,7 @@
+         return a + (p || '') + ' 2 ' + d[1];
+       });
+     });
+-    // نوحّد المسافات ونخلي سطر جديد فاصل: طلب مكتوب سطر لكل مدينة يتقسم مثل الفاصلة
+-    s = s.replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n');
++    s = s.replace(/\s+/g, ' ');
+     return s;
+   }
+ 
+@@ -201,9 +200,7 @@
+       var cand = new Date(y, m - 1, d);
+       if (cand < new Date(today.getFullYear(), today.getMonth(), today.getDate())) y += 1;
+     } else if (y < 100) y += 2000;
+-    // يوم ما يوجد (29/2 في سنة عادية، 31/4): false بدل null، عشان findDates يعرف إن الزائر كتب تاريخ غلط
+-    var dt = new Date(y, m - 1, d); if (dt.getMonth() !== m - 1) return false;
+-    return iso(dt);
++    return iso(new Date(y, m - 1, d));
+   }
+ 
+   function findDates(c, today) {
+@@ -250,9 +247,6 @@
+       var ins2 = used.some(function (u) { return m.index >= u[0] && m.index < u[1]; });
+       if (!ins2) out.push({ i: m.index, d: mkDate(m[4] ? +m[4] : 0, MONTH_NUM[m[2]], +m[3], today) });
+     }
+-    // تاريخ مكتوب ما يوجد في التقويم: ما نخمّن (لا نحوّله لتاريخ ثاني ولا ناخذ التاريخ الثاني بداله)،
+-    // نعامل الطلب كأنه بدون تواريخ، فتظهر ملاحظة «التواريخ مفترضة» ويقدر الزائر يعدّلها
+-    if (out.some(function (x) { return x.d === false; })) return [];
+     out = out.filter(function (x) { return x.d; }).sort(function (a, b) { return a.i - b.i; });
+     var seen = {}, res = [];
+     out.forEach(function (x) { if (!seen[x.d]) { seen[x.d] = 1; res.push(x.d); } });
+@@ -406,9 +400,7 @@
+       if (q.ticket != null) R.tickets = (R.tickets || 0) + q.ticket;
+       if (q.people != null) R.people = Math.max(R.people || 0, q.people);
+ 
+-      // نفس المدينة مذكورة مرتين في نفس الجملة («5 غرف في دبي قرب دبي مول») تنحسب مرة وحدة
+-      var seenCity = {}, uniq = dests.filter(function (x) { if (seenCity[x.city.en]) return false; seenCity[x.city.en] = 1; return true; });
+-      var group = uniq.length ? uniq.map(function (x) { return dest(x.city); }) : null;
++      var group = dests.length ? dests.map(function (x) { return dest(x.city); }) : null;
+       var target = group || (perCity ? null : (lastGroup && !perCity ? lastGroup : null));
+       if (group) lastGroup = group;
+ 
+diff --git a/business.js b/business.js
+index 914a51c..8ad5fdd 100644
+--- a/business.js
++++ b/business.js
+@@ -312,13 +312,9 @@
+   }
+ 
+   // ---------- الإخراج ----------
+-  // تبديل اللغة يعيد رسم القسم: نحفظ الاسم والشركة والتواصل والملاحظات اللي كتبها الزائر قبل إعادة الرسم ونرجّعها بعده
+-  var SEND_KEPT = null;
+-  function readSend() { var k = {}; ['bzName', 'bzCo', 'bzContact', 'bzExtra'].forEach(function (id) { var e = $(id); if (e && e.value) k[id] = e.value; }); return k; }
+   function renderOut() {
+     var T = tx();
+     var out = $('bzOut');
+-    SEND_KEPT = readSend();
+     out.style.display = 'block';
+     out.innerHTML =
+       '<div class="bz-card" id="bzUnd"></div>' +
+@@ -399,9 +395,7 @@
+       renderDests(); refresh();
+     };
+   }
+-  // اسم مقروء لقارئ الشاشة على الخانة نفسها (العنوان الظاهر ما كان مربوط بها)
+-  // الاسم المسموع للحقل من عنوانه؛ إذا ما له عنوان (مثل العملة) نخلي الاسم اللي داخل الحقل نفسه
+-  function fld(label, input) { return '<div class="bz-f"><label>' + esc(label) + '</label>' + (label ? String(input).replace(/^<(input|select|textarea)\b/, '<$1 aria-label="' + esc(label) + '"') : String(input)) + '</div>'; }
++  function fld(label, input) { return '<div class="bz-f"><label>' + esc(label) + '</label>' + input + '</div>'; }
+ 
+   function renderFlightsForm() {
+     var T = tx();
+@@ -423,7 +417,7 @@
+     var curOpt = CUR_LIST.map(function (k) { return '<option value="' + k + '"' + (R.budgetEdit.cur === k ? ' selected' : '') + '>' + esc(curName(k)) + '</option>'; }).join('');
+     c.innerHTML = '<h3>💰 ' + esc(T.budget) + '</h3><div class="bz-row">' +
+       fld(T.amount, '<input type="number" id="bzAmt" min="0" step="100" value="' + esc(R.budgetEdit.amount) + '">') +
+-      fld('', '<select id="bzCur" aria-label="' + esc(lang() === 'en' ? 'Currency' : 'العملة') + '">' + curOpt + '</select>') +
++      fld('', '<select id="bzCur">' + curOpt + '</select>') +
+       '</div><div id="bzBudOut"></div>';
+     $('bzAmt').oninput = function () { R.budgetEdit.amount = this.value; refresh(); };
+     $('bzCur').onchange = function () { R.budgetEdit.cur = this.value; refresh(); };
+@@ -433,18 +427,17 @@
+     var T = tx();
+     var c = $('bzSend');
+     var canMail = !!NUZUL_EMAIL;
+-    var kept = SEND_KEPT || readSend(); SEND_KEPT = null;
+     c.innerHTML = '<h3>' + esc(T.send) + '</h3><p>' + esc(T.sendSub) + '</p>' +
+       '<div class="bz-row">' +
+       fld(T.name, '<input type="text" id="bzName">') +
+       fld(T.company, '<input type="text" id="bzCo">') +
+       fld(T.contact, '<input type="text" id="bzContact">') +
+-      '</div><div class="bz-f" style="margin-top:8px"><label for="bzExtra">' + esc(T.extra) + '</label><textarea id="bzExtra"></textarea></div>' +
++      '</div><div class="bz-f" style="margin-top:8px"><label>' + esc(T.extra) + '</label><textarea id="bzExtra"></textarea></div>' +
+       '<div class="bz-actions">' +
+       (canMail ? '<a class="bz-btn sand" id="bzMail">' + esc(T.mail) + '</a>' : '') +
+       '<button class="bz-btn ghost" type="button" id="bzCopy">' + esc(T.copy) + '</button>' +
+       '</div>' + (!canMail ? '<p class="bz-small" style="color:#c9d3dd">' + esc(T.noContact) + '</p>' : '');
+-    ['bzName', 'bzCo', 'bzContact', 'bzExtra'].forEach(function (id) { if (kept[id]) $(id).value = kept[id]; $(id).oninput = refreshSend; });
++    ['bzName', 'bzCo', 'bzContact', 'bzExtra'].forEach(function (id) { $(id).oninput = refreshSend; });
+     $('bzCopy').onclick = function () {
+       var txt = summary(), b = this;
+       function done() { b.textContent = tx().copied; setTimeout(function () { b.textContent = tx().copy; }, 1800); }
+diff --git a/fonts/OFL.txt b/fonts/OFL.txt
+index b326e41..2391b28 100644
+--- a/fonts/OFL.txt
++++ b/fonts/OFL.txt
+@@ -1,5 +1,5 @@
+ Amiri (amiri-arabic-700-normal.woff2, bold, subset to Arabic letters, 5 Dec 2026): Copyright 2010-2022 The Amiri Project Authors (https://github.com/aliftype/amiri). No Reserved Font Name.
+-Tajawal (tajawal-arabic-*.woff2 and tajawal-latin-*.woff2, the site's main font): Copyright 2018 Boutros International. (http://www.boutrosfonts.com) — notice as published with the font in github.com/google/fonts (ofl/tajawal/OFL.txt).
++Google Inc.
+ 
+ This Font Software is licensed under the SIL Open Font License, Version 1.1.
+ This license is copied below, and is also available with a FAQ at:
+diff --git a/guide.html b/guide.html
+index 1ea0a12..f136552 100644
+--- a/guide.html
++++ b/guide.html
+@@ -2,7 +2,7 @@
+ <html lang="ar" dir="rtl">
+ <head>
+ <meta charset="UTF-8">
+-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBKvZ8jh3n2uHQa0tcFBbjG/n3lkZZjDZlzlD/KpEjk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
++<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+ <title>دليل رحلتك — نُزُل</title>
+ <meta name="description" content="دليل رحلتك من نُزُل: أقرب المطاعم الحلال والمقاهي والحدائق وأماكن العائلة والمساجد حول فندقك على الخريطة، وتذاكر المعالم والأنشطة.">
+@@ -122,6 +122,6 @@
+   </section>
+ </main>
+ <footer id="gFoot"></footer>
+-<script src="guide.js?v=20261214a"></script>
++<script src="guide.js?v=20261204a"></script>
+ </body>
+ </html>
+diff --git a/guide.js b/guide.js
+index 0cbd817..e871318 100644
+--- a/guide.js
++++ b/guide.js
+@@ -72,7 +72,7 @@
+       med: 'المستشفيات والصيدليات للمعلومات فقط، وهي مو خدمة طوارئ. في الطوارئ اتصل بالإسعاف المحلي على طول.',
+       nocity: 'ما عندنا مدينة الفندق، فالخرائط تبحث باسمه بس. تأكد إن النتائج قريبة من فندقك.',
+       tk: 'تذاكر وأنشطة', tkP: function (c) { return 'تذاكر المعالم والجولات والأنشطة' + (c ? ' في ' + c : '') + '. الأسعار والحجز في موقع الشريك.'; },
+-      disc: 'قد نحصل على عمولة من الحجز عبر هذه الروابط، بدون أي تكلفة إضافية عليك.',
++      disc: 'قد نحصل على عمولة من الحجز عبر هذه الروابط، بدون أي تكلفة عليك.',
+       back: 'ارجع لفندقك في نُزُل', home: 'ابحث عن فندق في نُزُل',
+       emptyH: 'افتح الدليل من صفحة الفندق', emptyP: 'دليل رحلتك يطلع لكل فندق تفتحه في نُزُل: من صفحة الفندق، أو من «رحلاتي».',
+       foot: 'روابط الخرائط تفتح خرائط Google وتخضع لسياسة الخصوصية الخاصة بها.', priv: 'سياسة الخصوصية',
+diff --git a/home.js b/home.js
+index 870a263..6ced97f 100644
+--- a/home.js
++++ b/home.js
+@@ -81,25 +81,13 @@
+   function lang() { return document.documentElement.lang === 'en' ? 'en' : 'ar'; }
+   // العروض تروح لـ Hotels.com (شراكة فعّالة). Booking يرجع بعد موافقة برنامج العمولة.
+   var EGC = { camref: '1011l6vPKX', creativeref: '1011l66481' };
+-  // تاريخ دخول العرض إذا صار ماضي (العرض يبقى ظاهر لين نهايته): نفس عدد الليالي من بكرة، مثل صفحة النتائج،
+-  // عشان ما يوصل الزائر لموقع الحجز بتاريخ قديم
+-  function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+-  function noon(s) { var p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 12); }
+-  function dealDates(cin, cout) {
+-    var now = new Date();
+-    if (!cin || cin >= ymd(now)) return [cin, cout];
+-    var n = Math.min(30, Math.max(1, Math.round((noon(cout) - noon(cin)) / 864e5) || 1));
+-    var s = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12);
+-    return [ymd(s), ymd(new Date(s.getFullYear(), s.getMonth(), s.getDate() + n, 12))];
+-  }
+   function dealUrl(u) {
+     var p = new URLSearchParams();
+     if (u.kind === 'expedia-deals') return 'https://www.expedia.com/affiliate?' + new URLSearchParams({ landingPage: 'https://www.expedia.com/deals', camref: '1101l6yQPk', adref: 'deals' }).toString();
+     var landing = 'https://www.hotels.com/';
+     if (u.kind === 'search') {
+-      p.set('destination', u.city === 'Makkah' ? 'Mecca' : u.city === 'Madinah' ? 'Medina' : u.city);
+-      var dd = dealDates(u.cin, u.cout);
+-      p.set('startDate', dd[0]); p.set('endDate', dd[1]);
++      p.set('destination', u.city === 'Makkah' ? 'Mecca' : u.city);
++      p.set('startDate', u.cin); p.set('endDate', u.cout);
+       p.set('adults', '2'); p.set('rooms', '1');
+       landing = 'https://www.hotels.com/Hotel-Search?' + p.toString();
+     }
+diff --git a/hotel-ids.js b/hotel-ids.js
+index 4df3a41..5d716a5 100644
+--- a/hotel-ids.js
++++ b/hotel-ids.js
+@@ -1,2 +1,2 @@
+ /* نُزُل — رقم كل فندق عند Expedia (نفس الرقم لـ Hotels.com). يفتح صفحة الفندق مباشرة بدل نتائج البحث. */
+-window.NZ_EID = {"Makkah Clock Royal Tower, A Fairmont Hotel":4039860,"Raffles Makkah Palace":3800117,"Swissotel Makkah":5293767,"Zamzam Pullman Makkah":4423727,"Swissotel Al Maqam Makkah":16249642,"Conrad Jabal Omar Makkah":11439879,"Jabal Omar Hyatt Regency Makkah":10487328,"Hilton Suites Jabal Omar Makkah":6282080,"DoubleTree by Hilton Jabal Omar Makkah":36772421,"Anjum Makkah Hotel":7347737,"Manazel Ajyad Hotel":483184,"Sheraton Makkah Jabal Al Kaaba Hotel":20175738,"Zamzam Pullman Madina":9093635,"Anwar Al Madinah Mövenpick":2770302,"InterContinental Dar Al Iman Madinah by IHG":2537849,"Sofitel Shahd Al Madinah":4143410,"Madinah Hilton Hotel":903564,"InterContinental Dar Al Hijra Madinah by IHG":124784,"SAJA By Warwick Madinah Hotel":19710557,"Dallah Taibah Hotel":6622541,"Al Manakha Rotana Madinah":105779680,"Taiba Front Hotel":92398198,"Shaza Regency Plaza Al Madinah":99931263,"Elaf Al Taqwa Hotel":82793828,"Address Downtown":2224974,"Palace Downtown":1725259,"Rove Downtown":13561574,"Atlantis, The Palm":2235336,"Atlantis The Royal":39014655,"Jumeirah Zabeel Saray":3957319,"Sofitel Dubai The Palm":5914122,"Jumeirah Beach Hotel":527498,"Jumeirah Al Qasr":1198022,"Address Beach Resort":57821246,"Hilton Dubai Jumeirah":559080,"Rove Dubai Marina":22779634,"Rove City Walk":68997818,"Premier Inn Dubai Ibn Battuta Mall":129956542,"Hyatt Place Dubai Jumeirah":38742260,"Four Seasons Hotel Istanbul at Sultanahmet":443490,"Sura Hagia Sophia Hotel":8046669,"Hotel Amira Istanbul":3546734,"Sirkeci Mansion":1700782,"Ciragan Palace Kempinski Istanbul":12238140,"Four Seasons Hotel Istanbul at the Bosphorus":1856092,"Shangri-La Bosphorus, Istanbul":6009094,"Swissotel The Bosphorus Istanbul":889869,"CVK Park Bosphorus Hotel Istanbul":6055713,"The Marmara Taksim":26048,"Pera Palace Hotel":20555,"Hilton Istanbul Bomonti":6226720,"Raffles Istanbul":8273536,"Emirates Palace Mandarin Oriental, Abu Dhabi":1162753,"Conrad Abu Dhabi Etihad Towers":4399777,"Rosewood Abu Dhabi":5429274,"Le Royal Meridien Abu Dhabi":570648,"Shangri-La Qaryat Al Beri, Abu Dhabi":1680104,"Fairmont Bab Al Bahr":2933393,"Premier Inn Abu Dhabi Capital Centre":4587081,"W Abu Dhabi - Yas Island":2976113,"Hilton Abu Dhabi Yas Island":54478690,"Saadiyat Rotana Resort and Villas":21120875,"The Dorchester - Dorchester Collection":21208,"Mandarin Oriental Hyde Park, London":4026,"Royal Lancaster London":518026,"Hilton London Hyde Park":436269,"Hilton London Metropole":26134,"The Langham London":22099,"Corinthia London":3849185,"Shangri-La The Shard, London":8035714,"Park Plaza London Westminster Bridge":3113039,"citizenM London Bankside":5244458,"Four Seasons Hotel Baku":4865001,"JW Marriott Absheron Baku":4732176,"Hilton Baku":4583757,"Baku Marriott Hotel Boulevard":11288160,"Fairmont Baku Flame Towers":5184961,"The Ritz-Carlton Baku":85530831,"Hyatt Regency Baku":251719,"Holiday Inn Baku":9604288,"Mandarin Oriental, Kuala Lumpur":200564,"Four Seasons Hotel Kuala Lumpur":21122615,"Grand Hyatt Kuala Lumpur":5232813,"Shangri-La Kuala Lumpur":20634,"The RuMa Hotel and Residences":31929867,"Ascott Star KLCC Kuala Lumpur":74595055,"Pavilion Hotel Kuala Lumpur Managed by Banyan Tree":31618683,"The Westin Kuala Lumpur":970684,"Hotel Stripes Kuala Lumpur, Autograph Collection":17352205,"ibis Kuala Lumpur City Centre":23533486,"Holiday Inn Express Kuala Lumpur City Centre":13117977,"Zorlu Grand Hotel Trabzon":917518,"Radisson Blu Hotel Trabzon":26955722,"Novotel Trabzon":2232439,"Park Dedeman Trabzon":15381559,"Usta Park Hotel":3764198,"Ayder Doga Resort":12320552,"Four Seasons Hotel Cairo at Nile Plaza":1083214,"The Nile Ritz-Carlton, Cairo":5261,"Kempinski Nile Hotel, Cairo":3050071,"Fairmont Nile City":2949575,"Sofitel Cairo Nile El Gezirah":11072,"The St. Regis Cairo":32911300,"Novotel Cairo El Borg":2253278,"Marriott Mena House, Cairo":17162680,"Steigenberger Hotel El Tahrir Cairo":15378385,"The Biltmore Tbilisi Hotel":15835033,"Paragraph Freedom Square, a Luxury Collection Hotel, Tbilisi":97861553,"Tbilisi Marriott Hotel":794136,"Courtyard by Marriott Tbilisi":916376,"Radisson Blu Iveria Hotel":2614694,"Stamba Hotel":24035619,"Rooms Hotel Tbilisi":9240454,"Sheraton Grand Tbilisi Metechi Palace":2665,"Wyndham Grand Tbilisi":36505388,"Holiday Inn Tbilisi":4015794,"Sheraton Batumi Hotel":3534360,"Hilton Batumi":8156676,"Radisson Blu Hotel Batumi":4382292,"Le Meridien Batumi":45541408,"Wyndham Batumi":16499924,"Colosseum Marina Hotel":17691998,"Euphoria Hotel Batumi":16106682,"Conrad Maldives Rangali Island":564176,"Niva Kurumba Maldives":1118581,"Sun Siyam Iru Fushi":2802766,"Centara Ras Fushi Resort & Spa Maldives":5714044,"Sheraton Maldives Full Moon Resort & Spa":1326412,"Hilton Maldives Amingiri Resort & Spa":71554884,"Hard Rock Hotel Maldives":31994718,"Hotel Ocean Grand at Hulhumale":9645915,"Arena Beach Hotel":12456376,"Al Baleed Resort Salalah by Anantara":15758173,"Crowne Plaza Resort Salalah":8666,"Hilton Salalah Resort":564177,"Salalah Rotana Resort":6974251,"Fanar Hotel & Residences":13300563,"Juweira Boutique Hotel":129652033,"Millennium Resort Salalah":27523883,"Salalah Gardens Hotel":6703238,"Mandarin Oriental, Bangkok":13953,"The Peninsula Bangkok":81071,"Centara Grand at CentralWorld":1847345,"Siam Kempinski Hotel Bangkok":3135840,"Grand Hyatt Erawan Bangkok":15239,"Novotel Bangkok Platinum Pratunam":4608400,"JW Marriott Hotel Bangkok":54653,"The Landmark Bangkok":20211,"Four Seasons Hotel Riyadh At Kingdom Centre":907151,"Mandarin Oriental Al Faisaliah Riyadh":399789,"Hyatt Regency Riyadh Olaya":16292453,"Narcissus Hotel and Spa Riyadh":7115895,"The Ritz-Carlton, Riyadh":4718588,"Fairmont Riyadh":30623690,"Novotel Riyadh Al Anoud":2232437,"Holiday Inn Riyadh Al Qasr":1844925,"The Ritz-Carlton Jeddah":16339476,"Rosewood Jeddah":1157438,"Waldorf Astoria Jeddah - Qasr Al Sharq":2211850,"Jeddah Hilton":699323,"Park Hyatt Jeddah Marina Club and Spa":2674194,"Shangri-La Jeddah":71748526,"Assila, a Luxury Collection Hotel, Jeddah":12710854,"Centro Shaheen Jeddah by Rotana":15445713,"ibis Jeddah City Center":48642112,"Sheraton Grand Doha Resort & Convention Hotel":21879,"Four Seasons Hotel Doha":1209380,"The St. Regis Doha":4789950,"The Ritz-Carlton, Doha":802832,"Souq Waqif Boutique Hotels by Tivoli":13563514,"Al Najada Doha Hotel by Tivoli":27337956,"Mandarin Oriental, Doha":18302148,"Marsa Malaz Kempinski, The Pearl - Doha":9435950,"Premier Inn Doha Education City":19296417,"Holiday Inn Doha - The Business Park":17059772,"Al Bustan Palace, a Ritz-Carlton Hotel":4234,"The Chedi Muscat":916380,"Kempinski Hotel Muscat":23125215,"W Muscat":34773508,"Grand Hyatt Muscat":81759,"Crowne Plaza Muscat":519895,"Centara Muscat Hotel Oman":18143382,"ibis Muscat":2936574,"Four Seasons Hotel Bahrain Bay":9119508,"Wyndham Grand Manama":20214378,"The Diplomat Radisson Blu Hotel, Residence & Spa":545855,"The Ritz-Carlton, Bahrain":910602,"Gulf Hotel Bahrain Convention & Spa":890748,"Sofitel Bahrain Zallaq Thalassa Sea & Spa":3534356,"ibis Seef Manama":9604302,"Four Seasons Hotel Kuwait at Burj Alshaya":17128224,"Waldorf Astoria Kuwait":66541220,"JW Marriott Hotel Kuwait City":909836,"Sheraton Kuwait, a Luxury Collection Hotel":1040788,"ibis Sharq":3844005,"Amman Rotana":14888991,"The Ritz-Carlton, Amman":75764138,"Four Seasons Hotel Amman":904225,"The St. Regis Amman":37222188,"InterContinental Jordan":521131,"ibis Amman":2733069,"InterContinental Phoenicia Beirut":13207394,"Four Seasons Hotel Beirut":3074231,"Kempinski Summerland Hotel & Resort Beirut":15267600,"Mövenpick Hotel Beirut":892220,"Raouche Arjaan by Rotana":3177280,"Lancaster Plaza Beirut":15455449,"Radisson Blu Martinez Hotel, Beirut":910585,"Gefinor Rotana":698858,"Four Seasons Hotel George V Paris":6642,"Hôtel Plaza Athénée":27528,"Shangri-La Paris":4028607,"Pullman Paris Tour Eiffel":10872,"Novotel Paris Centre Tour Eiffel":17725,"Mercure Paris Centre Tour Eiffel":564660,"ibis Paris Tour Eiffel Cambronne 15ème":16049,"Hotel Hassler Roma":24004,"Hotel de Russie, a Rocco Forte Hotel":523751,"Hotel Eden - Dorchester Collection":16311,"The St. Regis Rome":23489,"Hotel Artemide":45856,"Hotel Quirinale":1058,"Rome Cavalieri, A Waldorf Astoria Hotel":14941,"NH Collection Roma Fori Imperiali":36872416,"The Hive Hotel":24463268,"Mandarin Oriental, Barcelona":3013270,"Majestic Hotel & Spa Barcelona":5002,"W Barcelona":2578680,"Hotel Arts Barcelona":3780,"H10 Marina Barcelona":918838,"Hotel 1898":1281487,"Hotel Jazz":1052256,"Travelodge Barcelona Poblenou":5484193,"DoubleTree by Hilton Amsterdam Centraal Station":3977985,"Park Plaza Victoria Amsterdam":19430,"Waldorf Astoria Amsterdam":7008795,"Pulitzer Amsterdam":18813,"InterContinental Amstel Amsterdam":24514,"Hotel Okura Amsterdam":17578,"Motel One Amsterdam":11229106,"ibis Amsterdam Centre":25525,"Hotel Sacher Wien":25831,"Hotel Imperial, a Luxury Collection Hotel, Vienna":352,"Hotel Bristol, a Luxury Collection Hotel, Vienna":21197,"Grand Hotel Wien":23687,"The Ritz-Carlton, Vienna":5308703,"Park Hyatt Vienna":8024414,"Hilton Vienna Park":1103,"Motel One Wien-Staatsoper":8679675,"ibis Wien Mariahilf":890,"Victoria-Jungfrau Grand Hotel & Spa":16233,"Hotel Royal St Georges Interlaken - MGallery":991304,"Hotel Interlaken":25074,"Hotel Krebs Interlaken":971666,"Hotel Du Nord":971664,"Hotel Bernerhof Interlaken":13604,"Hotel Vier Jahreszeiten Kempinski München":6047,"Mandarin Oriental, Munich":1111,"Sofitel Munich Bayerpost":992639,"Le Méridien München":805766,"Eden Hotel Wolff":14069,"Hilton Munich City":16226,"Motel One München-Sendlinger Tor":2498235,"ibis München City":5070329,"The St. Regis Bali Resort":2076186,"Grand Hyatt Bali":11469,"W Bali - Seminyak":3927638,"The Legian Seminyak, Bali":54019,"AYANA Resort Bali":76745,"Four Seasons Resort Bali at Jimbaran Bay":22185,"Padma Resort Ubud":11080109,"Kamandalu Ubud":522935,"Amari Phuket":68751,"Phuket Marriott Resort & Spa, Merlin Beach":1594141,"Holiday Inn Resort Phuket":4977,"Centara Grand Beach Resort Phuket":4303775,"Katathani Phuket Beach Resort":1087505,"Le Méridien Phuket Beach Resort":4475285,"Banyan Tree Phuket":22639,"Angsana Laguna Phuket":21296,"InterContinental Phuket Resort":34182531,"Park Hyatt Tokyo":969939,"Keio Plaza Hotel Tokyo":15215,"Hotel Gracery Shinjuku":9104481,"The Peninsula Tokyo":1631412,"Imperial Hotel Tokyo":11063,"The Tokyo Station Hotel":428366,"Mandarin Oriental, Tokyo":1340774,"Cerulean Tower Tokyu Hotel":661016,"Shibuya Stream Hotel":28858266,"Marina Bay Sands":3231105,"The Fullerton Hotel Singapore":892940,"Raffles Singapore":20409,"Mandarin Oriental, Singapore":328784,"PARKROYAL COLLECTION Pickering, Singapore":5400381,"Shangri-La Singapore":22322,"Hilton Singapore Orchard":19078,"Shangri-La Rasa Sentosa, Singapore":6519,"YOTEL Singapore Orchard Road":19073868,"ibis Singapore on Bencoolen":2330793,"LOTTE HOTEL SEOUL":445260,"The Westin Josun Seoul":24908,"Four Seasons Hotel Seoul":11918302,"Grand Hyatt Seoul":21727,"The Shilla Seoul":15031,"Grand InterContinental Seoul Parnas":22529,"SIGNIEL SEOUL":18060379,"Park Hyatt Seoul":1200015,"L7 Myeongdong by LOTTE":12511672,"Naama Bay Promenade Beach Resort":46223577,"Four Seasons Resort Sharm El Sheikh":885065,"Savoy Sharm El Sheikh":1355156,"Sunrise Arabian Beach Resort":5526562,"Reef Oasis Beach Resort":1562903,"Rixos Premium Seagate":9757310,"Steigenberger Alcazar":13211731,"Baron Resort Sharm El Sheikh":1355764,"La Mamounia":438418,"Royal Mansour Marrakech":3411146,"Es Saadi Marrakech Resort - Hotel":897963,"Mövenpick Hotel Mansour Eddahbi Marrakech":564721,"Savoy Le Grand Hotel Marrakech":12430665,"Four Seasons Resort Marrakech":4270690,"Mandarin Oriental, Marrakech":10351187,"ibis Marrakech Centre Gare":564686,"Four Seasons Hotel Tunis":20253839,"The Residence Tunis":581215,"Mövenpick Hotel du Lac Tunis":23125936,"Novotel Tunis Lac":70049881,"Sheraton Tunis Hotel":22700,"Radisson Blu Hotel & Convention Center, Tunis":996016,"Dar El Jeld Hotel and Spa":27187143,"ibis Tunis":4735928,"Hotel Riu Palace Zanzibar":5361523,"Royal Zanzibar Beach Resort":5563953,"Zuri Zanzibar":20217090,"Gold Zanzibar Beach House & Spa":5388856,"Meliá Zanzibar":1407257,"The Residence Zanzibar":4261204,"Baraza Resort & Spa Zanzibar":10042688,"Park Hyatt Zanzibar":9854453,"Zanzibar Serena Hotel":83951,"Tembo House Hotel":8977778,"One&Only Cape Town":2442736,"Cape Grace, A Fairmont Managed Hotel":541970,"InterContinental Table Bay Cape Town":375613,"Victoria & Alfred Hotel":46797,"Mount Nelson, A Belmond Hotel, Cape Town":19437,"Taj Cape Town":3016361,"The Twelve Apostles Hotel and Spa":548889,"The Bay Hotel":18132,"Radisson RED Hotel V&A Waterfront Cape Town":18644202,"New York Marriott Marquis":15838,"New York Hilton Midtown":19768,"Lotte New York Palace":4818,"The St. Regis New York":6365,"The Peninsula New York":23855,"Conrad New York Downtown":423480,"citizenM New York Times Square":8356903,"Pod 51":5358,"The Beverly Hills Hotel":1115,"The Hollywood Roosevelt":34142,"Loews Hollywood Hotel":790158,"InterContinental Los Angeles Downtown":11567151,"The Biltmore Los Angeles":25715,"Four Seasons Resort Orlando at Walt Disney World Resort":7374428,"Loews Portofino Bay Hotel at Universal Orlando":201033,"Loews Royal Pacific Resort at Universal Orlando":856706,"Hyatt Regency Orlando":9574,"Rosen Shingle Creek":1460425,"Avanti International Resort":3832,"Fairmont Royal York":17289,"The Ritz-Carlton, Toronto":4027173,"Shangri-La Toronto":5178153,"Sheraton Centre Toronto Hotel":23541,"The Omni King Edward Hotel":25713,"Four Seasons Hotel Toronto":14358,"Park Hyatt Toronto":21270,"Chelsea Hotel, Toronto":27994,"Novotel Toronto Centre":12735,"JW Marriott Cancun Resort & Spa":582720,"Grand Fiesta Americana Coral Beach Cancun":12689,"Hyatt Ziva Cancun":11669114,"Hard Rock Hotel Cancun":5279045,"Moon Palace Cancun":428588,"Dreams Playa Mujeres Golf & Spa Resort":13363267,"Krystal Cancun":23809,"Copacabana Palace, A Belmond Hotel, Rio de Janeiro":7130,"Fairmont Rio de Janeiro Copacabana":174198,"Hilton Rio de Janeiro Copacabana":4100177,"JW Marriott Hotel Rio de Janeiro":564457,"Hotel Fasano Rio de Janeiro":1542064,"Sofitel Rio de Janeiro Ipanema":443313,"Sheraton Grand Rio Hotel & Resort":10581,"Windsor Barra Hotel":1363050,"Arena Copacabana Hotel":3094577,"Park Hyatt Sydney":23356,"Four Seasons Hotel Sydney":2220,"Shangri-La Sydney":11974,"InterContinental Sydney":9035,"The Langham, Sydney":13927,"Sofitel Sydney Darling Harbour":16464052,"Hyatt Regency Sydney":15886,"QT Sydney":5094788,"ibis Sydney Darling Harbour":43522,"Park Hyatt Melbourne":450947,"Grand Hyatt Melbourne":23775,"Sofitel Melbourne On Collins":17742,"The Hotel Windsor":11362,"W Melbourne":55365550,"The Langham, Melbourne":2112,"Pan Pacific Melbourne":2432787,"Novotel Melbourne on Collins":15740,"ibis Melbourne Central":29367557,"Park Hyatt Auckland":38874278,"Sofitel Auckland Viaduct Harbour":1665023,"Hilton Auckland":579309,"M Social Auckland":5465,"Grand Millennium Auckland":408966,"Travelodge Hotel Auckland Wynyard Quarter":48652636,"ibis budget Auckland Central":3062124,"Sofitel Fiji Resort & Spa":1486309,"Hilton Fiji Beach Resort and Spa":1453687,"Sheraton Fiji Golf & Beach Resort":13884,"Radisson Blu Resort Fiji Denarau Island":1749373,"InterContinental Fiji Golf Resort & Spa":2667058,"Shangri-La Yanuca Island, Fiji":2611,"Outrigger Fiji Beach Resort":564500,"Warwick Fiji":664202,"Malolo Island Resort":1099259,"Castaway Island, Fiji":1618373};
++window.NZ_EID = {"Makkah Clock Royal Tower, A Fairmont Hotel":4039860,"Raffles Makkah Palace":3800117,"Swissotel Makkah":5293767,"Zamzam Pullman Makkah":4423727,"Swissotel Al Maqam Makkah":16249642,"Conrad Jabal Omar Makkah":11439879,"Jabal Omar Hyatt Regency Makkah":10487328,"Hilton Suites Jabal Omar Makkah":6282080,"DoubleTree by Hilton Jabal Omar Makkah":36772421,"Anjum Makkah Hotel":7347737,"Manazel Ajyad Hotel":483184,"Sheraton Makkah Jabal Al Kaaba Hotel":20175738,"Zamzam Pullman Madina":9093635,"Anwar Al Madinah Mövenpick":2770302,"InterContinental Dar Al Iman Madinah by IHG":2537849,"Sofitel Shahd Al Madinah":4143410,"Madinah Hilton Hotel":903564,"InterContinental Dar Al Hijra Madinah by IHG":124784,"SAJA By Warwick Madinah Hotel":19710557,"Dallah Taibah Hotel":6622541,"Al Manakha Rotana Madinah":105779680,"Taiba Front Hotel":92398198,"Shaza Regency Plaza Al Madinah":99931263,"Elaf Al Taqwa Hotel":82793828,"Address Downtown":2224974,"Palace Downtown":1725259,"Rove Downtown":13561574,"Atlantis, The Palm":2235336,"Atlantis The Royal":39014655,"Jumeirah Zabeel Saray":3957319,"Sofitel Dubai The Palm":5914122,"Jumeirah Beach Hotel":527498,"Jumeirah Al Qasr":1198022,"Address Beach Resort":57821246,"Hilton Dubai Jumeirah":559080,"Rove Dubai Marina":22779634,"Rove City Walk":68997818,"Premier Inn Dubai Ibn Battuta Mall":129956542,"Hyatt Place Dubai Jumeirah":38742260,"Four Seasons Hotel Istanbul at Sultanahmet":443490,"Sura Hagia Sophia Hotel":8046669,"Hotel Amira Istanbul":3546734,"Sirkeci Mansion":1700782,"Ciragan Palace Kempinski Istanbul":12238140,"Four Seasons Hotel Istanbul at the Bosphorus":1856092,"Shangri-La Bosphorus, Istanbul":6009094,"Swissotel The Bosphorus Istanbul":889869,"CVK Park Bosphorus Hotel Istanbul":6055713,"The Marmara Taksim":26048,"Pera Palace Hotel":20555,"Hilton Istanbul Bomonti":6226720,"Raffles Istanbul":8273536,"Emirates Palace Mandarin Oriental, Abu Dhabi":1162753,"Conrad Abu Dhabi Etihad Towers":4399777,"Rosewood Abu Dhabi":5429274,"Le Royal Meridien Abu Dhabi":570648,"Shangri-La Qaryat Al Beri, Abu Dhabi":1680104,"Fairmont Bab Al Bahr":2933393,"Premier Inn Abu Dhabi Capital Centre":4587081,"W Abu Dhabi - Yas Island":2976113,"Hilton Abu Dhabi Yas Island":54478690,"Saadiyat Rotana Resort and Villas":21120875,"The Dorchester - Dorchester Collection":21208,"Mandarin Oriental Hyde Park, London":4026,"Royal Lancaster London":518026,"Hilton London Hyde Park":436269,"Hilton London Metropole":26134,"The Langham London":22099,"Corinthia London":3849185,"Shangri-La The Shard, London":8035714,"Park Plaza London Westminster Bridge":3113039,"citizenM London Bankside":5244458,"Four Seasons Hotel Baku":4865001,"JW Marriott Absheron Baku":4732176,"Hilton Baku":4583757,"Baku Marriott Hotel Boulevard":11288160,"Fairmont Baku Flame Towers":5184961,"The Ritz-Carlton Baku":85530831,"Hyatt Regency Baku":251719,"Holiday Inn Baku":9604288,"Mandarin Oriental, Kuala Lumpur":200564,"Four Seasons Hotel Kuala Lumpur":21122615,"Grand Hyatt Kuala Lumpur":5232813,"Shangri-La Kuala Lumpur":20634,"The RuMa Hotel and Residences":31929867,"Ascott Star KLCC Kuala Lumpur":74595055,"Pavilion Hotel Kuala Lumpur Managed by Banyan Tree":31618683,"The Westin Kuala Lumpur":970684,"Hotel Stripes Kuala Lumpur, Autograph Collection":17352205,"ibis Kuala Lumpur City Centre":23533486,"Holiday Inn Express Kuala Lumpur City Centre":13117977,"Zorlu Grand Hotel Trabzon":917518,"Radisson Blu Hotel Trabzon":26955722,"Novotel Trabzon":2232439,"Park Dedeman Trabzon":15381559,"Usta Park Hotel":3764198,"Ayder Doga Resort":12320552,"Four Seasons Hotel Cairo at Nile Plaza":1083214,"The Nile Ritz-Carlton, Cairo":5261,"Kempinski Nile Hotel, Cairo":3050071,"Fairmont Nile City":2949575,"Sofitel Cairo Nile El Gezirah":11072,"The St. Regis Cairo":32911300,"Novotel Cairo El Borg":2253278,"Marriott Mena House, Cairo":17162680,"Steigenberger Hotel El Tahrir Cairo":15378385,"The Biltmore Tbilisi Hotel":15835033,"Paragraph Freedom Square, a Luxury Collection Hotel, Tbilisi":97861553,"Tbilisi Marriott Hotel":794136,"Courtyard by Marriott Tbilisi":916376,"Radisson Blu Iveria Hotel":2614694,"Stamba Hotel":24035619,"Rooms Hotel Tbilisi":9240454,"Sheraton Grand Tbilisi Metechi Palace":2665,"Wyndham Grand Tbilisi":36505388,"Holiday Inn Tbilisi":4015794,"Sheraton Batumi Hotel":3534360,"Hilton Batumi":8156676,"Radisson Blu Hotel Batumi":4382292,"Le Meridien Batumi":45541408,"Wyndham Batumi":16499924,"Colosseum Marina Hotel":17691998,"Euphoria Hotel Batumi":16106682,"Conrad Maldives Rangali Island":564176,"Niva Kurumba Maldives":1118581,"Sun Siyam Iru Fushi":2802766,"Centara Ras Fushi Resort & Spa Maldives":5714044,"Sheraton Maldives Full Moon Resort & Spa":1326412,"Hilton Maldives Amingiri Resort & Spa":71554884,"Hard Rock Hotel Maldives":31994718,"Hotel Ocean Grand at Hulhumale":9645915,"Arena Beach Hotel":12456376,"Al Baleed Resort Salalah by Anantara":15758173,"Crowne Plaza Resort Salalah":8666,"Hilton Salalah Resort":564177,"Salalah Rotana Resort":6974251,"Fanar Hotel & Residences":13300563,"Juweira Boutique Hotel":129652033,"Millennium Resort Salalah":27523883,"Salalah Gardens Hotel":6703238,"Mandarin Oriental, Bangkok":13953,"The Peninsula Bangkok":81071,"Centara Grand at CentralWorld":1847345,"Siam Kempinski Hotel Bangkok":3135840,"Grand Hyatt Erawan Bangkok":15239,"Novotel Bangkok Platinum Pratunam":4608400,"JW Marriott Hotel Bangkok":54653,"The Landmark Bangkok":20211,"Four Seasons Hotel Riyadh At Kingdom Centre":907151,"Mandarin Oriental Al Faisaliah Riyadh":399789,"Hyatt Regency Riyadh Olaya":16292453,"Narcissus Hotel and Spa Riyadh":7115895,"The Ritz-Carlton, Riyadh":4718588,"Fairmont Riyadh":30623690,"Novotel Riyadh Al Anoud":2232437,"Holiday Inn Riyadh Al Qasr":1844925,"The Ritz-Carlton Jeddah":16339476,"Rosewood Jeddah":1157438,"Waldorf Astoria Jeddah - Qasr Al Sharq":2211850,"Jeddah Hilton":699323,"Park Hyatt Jeddah Marina Club and Spa":2674194,"Shangri-La Jeddah":71748526,"Assila, a Luxury Collection Hotel, Jeddah":12710854,"Centro Shaheen Jeddah by Rotana":15445713,"ibis Jeddah City Center":48642112,"Sheraton Grand Doha Resort & Convention Hotel":21879,"Four Seasons Hotel Doha":1209380,"The St. Regis Doha":4789950,"The Ritz-Carlton, Doha":802832,"Souq Waqif Boutique Hotels by Tivoli":13563514,"Al Najada Doha Hotel by Tivoli":27337956,"Mandarin Oriental, Doha":18302148,"Marsa Malaz Kempinski, The Pearl - Doha":9435950,"Premier Inn Doha Education City":19296417,"Holiday Inn Doha - The Business Park":17059772,"Al Bustan Palace, a Ritz-Carlton Hotel":4234,"The Chedi Muscat":916380,"Kempinski Hotel Muscat":23125215,"W Muscat":34773508,"Grand Hyatt Muscat":81759,"Crowne Plaza Muscat":519895,"Centara Muscat Hotel Oman":18143382,"ibis Muscat":2936574,"Four Seasons Hotel Bahrain Bay":9119508,"Wyndham Grand Manama":20214378,"The Diplomat Radisson Blu Hotel, Residence & Spa":545855,"The Ritz-Carlton, Bahrain":910602,"Gulf Hotel Bahrain Convention & Spa":890748,"Sofitel Bahrain Zallaq Thalassa Sea & Spa":3534356,"ibis Seef Manama":9604302,"Four Seasons Hotel Kuwait at Burj Alshaya":17128224,"Waldorf Astoria Kuwait":66541220,"JW Marriott Hotel Kuwait City":909836,"Sheraton Kuwait, a Luxury Collection Hotel":1040788,"ibis Sharq":3844005,"Amman Rotana":14888991,"The Ritz-Carlton, Amman":75764138,"Four Seasons Hotel Amman":904225,"The St. Regis Amman":37222188,"InterContinental Jordan":521131,"ibis Amman":2733069,"InterContinental Phoenicia Beirut":13207394,"Four Seasons Hotel Beirut":3074231,"Kempinski Summerland Hotel & Resort Beirut":15267600,"Mövenpick Hotel Beirut":892220,"Raouche Arjaan by Rotana":3177280,"Lancaster Plaza Beirut":15455449,"Radisson Blu Martinez Hotel, Beirut":910585,"Gefinor Rotana":698858,"Four Seasons Hotel George V Paris":6642,"Hôtel Plaza Athénée":27528,"Shangri-La Paris":4028607,"Pullman Paris Tour Eiffel":10872,"Novotel Paris Centre Tour Eiffel":17725,"Mercure Paris Centre Tour Eiffel":564660,"ibis Paris Tour Eiffel Cambronne 15ème":16049,"Hotel Hassler Roma":24004,"Hotel de Russie, a Rocco Forte Hotel":523751,"Hotel Eden - Dorchester Collection":16311,"The St. Regis Rome":23489,"Hotel Artemide":45856,"Hotel Quirinale":1058,"Rome Cavalieri, A Waldorf Astoria Hotel":14941,"NH Collection Roma Fori Imperiali":36872416,"The Hive Hotel":24463268,"Mandarin Oriental, Barcelona":3013270,"Majestic Hotel & Spa Barcelona":5002,"W Barcelona":2578680,"Hotel Arts Barcelona":3780,"H10 Marina Barcelona":918838,"Hotel 1898":1281487,"Hotel Jazz":1052256,"Travelodge Barcelona Poblenou":5484193,"DoubleTree by Hilton Amsterdam Centraal Station":3977985,"Park Plaza Victoria Amsterdam":19430,"Waldorf Astoria Amsterdam":7008795,"Pulitzer Amsterdam":18813,"InterContinental Amstel Amsterdam":24514,"Hotel Okura Amsterdam":17578,"Motel One Amsterdam":11229106,"ibis Amsterdam Centre":25525,"Hotel Sacher Wien":25831,"Hotel Imperial, a Luxury Collection Hotel, Vienna":352,"Hotel Bristol, a Luxury Collection Hotel, Vienna":21197,"Grand Hotel Wien":23687,"The Ritz-Carlton, Vienna":5308703,"Park Hyatt Vienna":8024414,"Hilton Vienna Park":1103,"Motel One Wien-Staatsoper":8679675,"ibis Wien Mariahilf":890,"Victoria-Jungfrau Grand Hotel & Spa":16233,"Hotel Royal St Georges Interlaken - MGallery":991304,"Hotel Interlaken":25074,"Hotel Krebs Interlaken":971666,"Hotel Du Nord":971664,"Hotel Bernerhof Interlaken":13604,"Hotel Vier Jahreszeiten Kempinski München":6047,"Mandarin Oriental, Munich":1111,"Sofitel Munich Bayerpost":992639,"Le Méridien München":805766,"Eden Hotel Wolff":14069,"Hilton Munich City":16226,"Motel One München-Sendlinger Tor":2498235,"ibis München City":5070329,"The St. Regis Bali Resort":2076186,"Grand Hyatt Bali":11469,"W Bali - Seminyak":3927638,"The Legian Seminyak, Bali":54019,"AYANA Resort Bali":76745,"Four Seasons Resort Bali at Jimbaran Bay":22185,"Padma Resort Ubud":11080109,"Kamandalu Ubud":522935,"Amari Phuket":68751,"Phuket Marriott Resort & Spa, Merlin Beach":1594141,"Holiday Inn Resort Phuket":4977,"Centara Grand Beach Resort Phuket":4303775,"Katathani Phuket Beach Resort":1087505,"Le Méridien Phuket Beach Resort":4475285,"Banyan Tree Phuket":22639,"Angsana Laguna Phuket":21296,"InterContinental Phuket Resort":34182531,"Park Hyatt Tokyo":969939,"Keio Plaza Hotel Tokyo":15215,"Hotel Gracery Shinjuku":9104481,"The Peninsula Tokyo":1631412,"Imperial Hotel Tokyo":11063,"The Tokyo Station Hotel":428366,"Mandarin Oriental, Tokyo":1340774,"Cerulean Tower Tokyu Hotel":661016,"Shibuya Stream Hotel":28858266,"Marina Bay Sands":3231105,"The Fullerton Hotel Singapore":892940,"Raffles Singapore":20409,"Mandarin Oriental, Singapore":328784,"PARKROYAL COLLECTION Pickering, Singapore":5400381,"Shangri-La Singapore":22322,"Hilton Singapore Orchard":19078,"Shangri-La Rasa Sentosa, Singapore":6519,"YOTEL Singapore Orchard Road":19073868,"ibis Singapore on Bencoolen":2330793,"LOTTE HOTEL SEOUL":445260,"The Westin Josun Seoul":24908,"Four Seasons Hotel Seoul":11918302,"Grand Hyatt Seoul":21727,"The Shilla Seoul":15031,"Grand InterContinental Seoul Parnas":22529,"SIGNIEL SEOUL":18060379,"Park Hyatt Seoul":1200015,"L7 Myeongdong by LOTTE":12511672,"Naama Bay Promenade Beach Resort":46223577,"Four Seasons Resort Sharm El Sheikh":885065,"Savoy Sharm El Sheikh":1355156,"Sunrise Arabian Beach Resort":5526562,"Reef Oasis Beach Resort":1562903,"Rixos Premium Seagate":9757310,"Steigenberger Alcazar":13211731,"Baron Resort Sharm El Sheikh":1355764,"La Mamounia":438418,"Royal Mansour Marrakech":3411146,"Es Saadi Marrakech Resort - Hotel":897963,"Mövenpick Hotel Mansour Eddahbi Marrakech":564721,"Savoy Le Grand Hotel Marrakech":12430665,"Four Seasons Resort Marrakech":4270690,"Mandarin Oriental, Marrakech":10351187,"ibis Marrakech Centre Gare":564686,"Four Seasons Hotel Tunis":20253839,"The Residence Tunis":581215,"Mövenpick Hotel du Lac Tunis":23125936,"Novotel Tunis Lac":70049881,"Sheraton Tunis Hotel":22700,"Laico Tunis":996016,"Dar El Jeld Hotel and Spa":27187143,"ibis Tunis":4735928,"Hotel Riu Palace Zanzibar":5361523,"Royal Zanzibar Beach Resort":5563953,"Zuri Zanzibar":20217090,"Gold Zanzibar Beach House & Spa":5388856,"Meliá Zanzibar":1407257,"The Residence Zanzibar":4261204,"Baraza Resort & Spa Zanzibar":10042688,"Park Hyatt Zanzibar":9854453,"Zanzibar Serena Hotel":83951,"Tembo House Hotel":8977778,"One&Only Cape Town":2442736,"Cape Grace, A Fairmont Managed Hotel":541970,"The Table Bay Hotel":375613,"Victoria & Alfred Hotel":46797,"Mount Nelson, A Belmond Hotel, Cape Town":19437,"Taj Cape Town":3016361,"The Twelve Apostles Hotel and Spa":548889,"The Bay Hotel":18132,"Radisson RED Hotel V&A Waterfront Cape Town":18644202,"New York Marriott Marquis":15838,"New York Hilton Midtown":19768,"Lotte New York Palace":4818,"The St. Regis New York":6365,"The Peninsula New York":23855,"Conrad New York Downtown":423480,"citizenM New York Times Square":8356903,"Pod 51":5358,"The Beverly Hills Hotel":1115,"The Hollywood Roosevelt":34142,"Loews Hollywood Hotel":790158,"InterContinental Los Angeles Downtown":11567151,"The Biltmore Los Angeles":25715,"Four Seasons Resort Orlando at Walt Disney World Resort":7374428,"Loews Portofino Bay Hotel at Universal Orlando":201033,"Loews Royal Pacific Resort at Universal Orlando":856706,"Hyatt Regency Orlando":9574,"Rosen Shingle Creek":1460425,"Avanti International Resort":3832,"Fairmont Royal York":17289,"The Ritz-Carlton, Toronto":4027173,"Shangri-La Toronto":5178153,"Sheraton Centre Toronto Hotel":23541,"The Omni King Edward Hotel":25713,"Four Seasons Hotel Toronto":14358,"Park Hyatt Toronto":21270,"Chelsea Hotel, Toronto":27994,"Novotel Toronto Centre":12735,"JW Marriott Cancun Resort & Spa":582720,"Grand Fiesta Americana Coral Beach Cancun":12689,"Hyatt Ziva Cancun":11669114,"Hard Rock Hotel Cancun":5279045,"Moon Palace Cancun":428588,"Dreams Playa Mujeres Golf & Spa Resort":13363267,"Krystal Cancun":23809,"Copacabana Palace, A Belmond Hotel, Rio de Janeiro":7130,"Fairmont Rio de Janeiro Copacabana":174198,"Hilton Rio de Janeiro Copacabana":4100177,"JW Marriott Hotel Rio de Janeiro":564457,"Hotel Fasano Rio de Janeiro":1542064,"Sofitel Rio de Janeiro Ipanema":443313,"Sheraton Grand Rio Hotel & Resort":10581,"Windsor Barra Hotel":1363050,"Arena Copacabana Hotel":3094577,"Park Hyatt Sydney":23356,"Four Seasons Hotel Sydney":2220,"Shangri-La Sydney":11974,"InterContinental Sydney":9035,"The Langham, Sydney":13927,"Sofitel Sydney Darling Harbour":16464052,"Hyatt Regency Sydney":15886,"QT Sydney":5094788,"ibis Sydney Darling Harbour":43522,"Park Hyatt Melbourne":450947,"Grand Hyatt Melbourne":23775,"Sofitel Melbourne On Collins":17742,"The Hotel Windsor":11362,"W Melbourne":55365550,"The Langham, Melbourne":2112,"Pan Pacific Melbourne":2432787,"Novotel Melbourne on Collins":15740,"ibis Melbourne Central":29367557,"Park Hyatt Auckland":38874278,"Sofitel Auckland Viaduct Harbour":1665023,"Hilton Auckland":579309,"M Social Auckland":5465,"Grand Millennium Auckland":408966,"Travelodge Hotel Auckland Wynyard Quarter":48652636,"ibis budget Auckland Central":3062124,"Sofitel Fiji Resort & Spa":1486309,"Hilton Fiji Beach Resort and Spa":1453687,"Sheraton Fiji Golf & Beach Resort":13884,"Radisson Blu Resort Fiji Denarau Island":1749373,"InterContinental Fiji Golf Resort & Spa":2667058,"Shangri-La Yanuca Island, Fiji":2611,"Outrigger Fiji Beach Resort":564500,"Warwick Fiji":664202,"Malolo Island Resort":1099259,"Castaway Island, Fiji":1618373};
+diff --git a/hotels-more.js b/hotels-more.js
+index 8f2d7f8..f5d01f1 100644
+--- a/hotels-more.js
++++ b/hotels-more.js
+@@ -1,5 +1,5 @@
+ /* نُزُل — قوائم فنادق مختارة لباقي الوجهات.
+-   كل فندق: [الاسم للبحث, الاسم بالعربي, المنطقة, النجوم (0 = بدون), اقتصادي 0/1, عنوان مقال ويكيبيديا للصورة (اختياري), مدينة البحث في مواقع الحجز إذا الفندق خارج المدينة (اختياري)]
++   كل فندق: [الاسم للبحث, الاسم بالعربي, المنطقة, النجوم (0 = بدون), اقتصادي 0/1, عنوان مقال ويكيبيديا للصورة (اختياري)]
+    الصور تُجلب وقت العرض من ويكيبيديا بتراخيص حرة فقط، وإذا ما توفرت صورة الفندق تظهر صورة المنطقة. */
+ (function () {
+   'use strict';
+@@ -198,9 +198,9 @@
+         ['Hotel Krebs Interlaken', 'فندق كريبس إنترلاكن', 'town', 4, 0],
+         ['Hotel Du Nord', 'فندق دو نورد', 'town', 4, 1],
+         ['Hotel Bernerhof Interlaken', 'فندق بيرنرهوف إنترلاكن', 'town', 3, 1],
+-        ['Romantik Hotel Schweizerhof Grindelwald', 'شفايزرهوف جريندلفالد', 'grind', 5, 0, '', 'Grindelwald'],
+-        ['Hotel Belvedere Grindelwald', 'بلفيدير جريندلفالد', 'grind', 4, 0, '', 'Grindelwald'],
+-        ['Hotel Silberhorn', 'فندق سيلبرهورن', 'lauter', 3, 0, '', 'Lauterbrunnen']
++        ['Romantik Hotel Schweizerhof Grindelwald', 'شفايزرهوف جريندلفالد', 'grind', 5, 0],
++        ['Hotel Belvedere Grindelwald', 'بلفيدير جريندلفالد', 'grind', 4, 0],
++        ['Hotel Silberhorn', 'فندق سيلبرهورن', 'lauter', 3, 0]
+       ] },
+     'munich': { ar: 'ميونخ', city: 'Munich', flag: '🇩🇪',
+       tip: ['ما بين مارين بلاتز والمحطة الرئيسية أفضل موقع، وحول المحطة مطاعم عربية كثيرة. أيام المعارض ومهرجان الخريف ترفع الأسعار كثير.', 'Between Marienplatz and the main station is ideal; many Arabic restaurants near the station. Trade fairs and the autumn festival push prices up.'],
+@@ -327,7 +327,7 @@
+         ['Mövenpick Hotel du Lac Tunis', 'موفنبيك البحيرة تونس', 'lac', 5, 0],
+         ['Novotel Tunis Lac', 'نوفوتيل تونس البحيرة', 'lac', 4, 0],
+         ['Sheraton Tunis Hotel', 'شيراتون تونس', 'city', 5, 0],
+-        ['Radisson Blu Hotel & Convention Center, Tunis', 'راديسون بلو تونس', 'city', 5, 0],
++        ['Laico Tunis', 'لايكو تونس', 'city', 5, 0],
+         ['Dar El Jeld Hotel and Spa', 'دار الجلد', 'city', 5, 0],
+         ['ibis Tunis', 'إيبيس تونس', 'city', 3, 1]
+       ] },
+@@ -352,7 +352,7 @@
+       list: [
+         ['One&Only Cape Town', 'ون آند أونلي كيب تاون', 'water', 5, 0],
+         ['Cape Grace, A Fairmont Managed Hotel', 'كيب غريس', 'water', 5, 0],
+-        ['InterContinental Table Bay Cape Town', 'إنتركونتيننتال تيبل باي كيب تاون', 'water', 5, 0, 'Table Bay Hotel'],
++        ['The Table Bay Hotel', 'فندق تيبل باي', 'water', 5, 0, 'Table Bay Hotel'],
+         ['Victoria & Alfred Hotel', 'فندق فيكتوريا وألفريد', 'water', 4, 0],
+         ['Mount Nelson, A Belmond Hotel, Cape Town', 'ماونت نيلسون بلموند', 'city', 5, 0, 'Mount Nelson Hotel'],
+         ['Taj Cape Town', 'تاج كيب تاون', 'city', 5, 0],
+@@ -384,7 +384,7 @@
+         ['The Hollywood Roosevelt', 'هوليوود روزفلت', 'holly', 4, 0, 'The Hollywood Roosevelt Hotel'],
+         ['Loews Hollywood Hotel', 'لويز هوليوود', 'holly', 4, 0],
+         ['Fairmont Miramar Hotel & Bungalows', 'فيرمونت ميرامار سانتا مونيكا', 'sm', 5, 0],
+-        ['Regent Santa Monica Beach', 'ريجنت سانتا مونيكا بيتش', 'sm', 4, 0],
++        ['Loews Santa Monica Beach Hotel', 'لويز سانتا مونيكا بيتش', 'sm', 4, 0],
+         ['InterContinental Los Angeles Downtown', 'إنتركونتيننتال لوس أنجلوس', 'dt', 4, 0, 'Wilshire Grand Center'],
+         ['The Biltmore Los Angeles', 'بيلتمور لوس أنجلوس', 'dt', 4, 0, 'Millennium Biltmore Hotel']
+       ] },
+@@ -417,7 +417,7 @@
+         ['Novotel Toronto Centre', 'نوفوتيل تورونتو سنتر', 'val', 3, 1]
+       ] },
+     'cancun': { ar: 'كانكون', city: 'Cancun', flag: '🇲🇽',
+-      tip: ['منطقة الفنادق شريط طويل على البحر، والجهة الشمالية بحرها أهدأ للأطفال. أغلب المنتجعات «شامل كليًا». موسم الأعاصير من يونيو إلى نوفمبر، وذروته من أغسطس لأكتوبر.', 'The Hotel Zone is a long beach strip; the north side has calmer water for kids. Most resorts are all-inclusive. Hurricane season runs June–November, peaking August–October.'],
++      tip: ['منطقة الفنادق شريط طويل على البحر، والجهة الشمالية بحرها أهدأ للأطفال. أغلب المنتجعات «شامل كليًا». موسم الأعاصير من أغسطس لأكتوبر.', 'The Hotel Zone is a long beach strip; the north side has calmer water for kids. Most resorts are all-inclusive. Hurricane season is August–October.'],
+       groups: { zone: ['منطقة الفنادق', 'Hotel Zone', 'على الشاطئ وقريب من المولات', 'On the beach, near the malls', 'Cancún'], muj: ['بلايا موخيريس والجنوب', 'Playa Mujeres & south', 'منتجعات هادئة وواسعة', 'Quiet, spacious resorts', 'Cancún'], val: ['اقتصادي', 'Budget', 'أسعار أوفر', 'Lower prices', 'Cancún'] },
+       list: [
+         ['Kempinski Hotel Cancún', 'كمبينسكي كانكون', 'zone', 5, 0],
+@@ -515,7 +515,7 @@
+     });
+     dest[k] = { ar: c.ar, tip: { ar: '<b>نصيحة ' + c.ar + ':</b> ' + c.tip[0], en: '<b>' + c.city + ' tip:</b> ' + c.tip[1] } };
+     hg[k] = { city: c.city, title: { ar: c.flag + ' فنادق مختارة في ' + c.ar, en: c.flag + ' Hand-picked hotels in ' + c.city }, groups: groups,
+-      list: c.list.map(function (h) { var o = { n: h[0], ar: h[1], g: h[2] }; if (h[3]) o.s = h[3]; if (h[4]) o.v = 1; if (h[5]) o.w = h[5]; if (h[6]) o.c = h[6]; return o; }) };
++      list: c.list.map(function (h) { var o = { n: h[0], ar: h[1], g: h[2] }; if (h[3]) o.s = h[3]; if (h[4]) o.v = 1; if (h[5]) o.w = h[5]; return o; }) };
+     alias[c.ar] = k;
+     alias[c.ar.replace(/[ًٌٍَُِّْ]/g, '')] = k;
+   });
+diff --git a/index.html b/index.html
+index 1ba9da5..7cb2b4b 100644
+--- a/index.html
++++ b/index.html
+@@ -2,9 +2,8 @@
+ <html lang="ar" dir="rtl" class="sgx">
+ <head>
+ <meta charset="UTF-8">
+-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBKvZ8jh3n2uHQa0tcFBbjG/n3lkZZjDZlzlD/KpEjk=' 'sha256-k6J1JGdi/wVnK+APLRrY7v2dcGsNegaIkXBBE3kEs30=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
++<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+-<meta name="referrer" content="strict-origin-when-cross-origin">
+ <meta name="impact-site-verification" value="e70efbce-08eb-4a74-a3d6-affe7361c895">
+ <title>نُزُل — اختر فندقك وقارن بين مواقع الحجز</title>
+ <meta name="description" content="نُزُل: ابحث مرة وحدة وقارن بين أشهر مواقع حجز الفنادق والشقق والمنتجعات في دبي ومكة وإسطنبول وحول العالم، بدون رسوم من عندنا. تذاكر طيران، سيارات، eSIM وجولات.">
+@@ -213,7 +212,7 @@
+ </div>
+ 
+ <div class="wrap search">
+-  <form class="sbox sgx-form" id="sform">
++  <form class="sbox sgx-form" id="sform" onsubmit="return false">
+     <div class="f dest">
+       <label for="dest" data-i="destL">إلى أين تسافر؟</label>
+       <input id="dest" list="cities" data-ph="destPh" placeholder="مثال: دبي، إسطنبول، القاهرة" autocomplete="off">
+@@ -303,7 +302,7 @@
+     <b style="color:#fff" data-i="brand">نُزُل</b> — © <span id="yr"></span> <span data-i="rights">جميع الحقوق محفوظة.</span>
+     <p class="bgcred" data-i="bgCred">خلفية التطبيق: صورة مولّدة بالذكاء الاصطناعي (ChatGPT من OpenAI) خصيصاً لنُزُل.</p>
+     <p class="pcred"><span data-i="heroCred">صورة الواجهة: جسر المقطع، أبوظبي — تصوير</span> <a href="https://commons.wikimedia.org/wiki/File:At_sunrise_bridge.jpg" target="_blank" rel="noopener">Sa7er90</a>، <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> <span data-i="heroCredM">(قُصّت وهُدّئت ألوانها)</span></p>
+-    <p class="bgcred"><span data-i="cityCred">صور الوجهات من موقعَي Pexels و Unsplash برخصهما المجانية</span> — <a href="/img/cities/CREDITS.md" target="_blank" rel="noopener" data-i="cityCredL">مصدر كل صورة</a></p>
++    <p class="bgcred"><span data-i="cityCred">صور الوجهات من موقعَي Pexels و Unsplash برخصهما المجانية</span> — <a href="/img/cities/CREDITS.md" data-i="cityCredL">مصدر كل صورة</a></p>
+     <p class="bgcred flagcred"><span data-i="flagCred">أعلام الدول على هذا الجهاز: Twemoji من تويتر والمساهمين،</span> <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
+     <div class="fl">
+       <b data-i="contact">تواصل معنا:</b>
+@@ -329,10 +328,8 @@
+   </div>
+ </footer>
+ 
+-<script src="search.js?v=20261214a"></script>
++<script src="search.js?v=20261124c"></script>
+ <script>
+-  // النموذج ما يُرسل لأي مكان: البحث يشتغل بالسكربت (بدل onsubmit داخل الـ HTML، عشان سياسة الأمان CSP)
+-  document.getElementById('sform').addEventListener('submit', e => e.preventDefault());
+   // ===== الإعدادات =====
+   // ضع هنا رقم الشريك (Affiliate ID) بعد التسجيل في برنامج العمولة
+   const AID = '';
+@@ -455,6 +452,21 @@
+     return (r && r.t === 'city') ? r.en : s;
+   }
+ 
++  function bookingUrl(place, opts = {}){
++    const p = new URLSearchParams();
++    p.set('ss', place);
++    if (opts.cin) p.set('checkin', opts.cin);
++    if (opts.cout) p.set('checkout', opts.cout);
++    p.set('group_adults', opts.adults || 2);
++    p.set('no_rooms', opts.rooms || 1);
++    p.set('group_children', 0);
++    if (opts.filter) p.set('nflt', opts.filter);
++    const bl = lang === 'ar' ? 'ar' : 'en-gb';
++    p.set('lang', bl);
++    if (AID) p.set('aid', AID);
++    return 'https://www.booking.com/searchresults.' + bl + '.html?' + p.toString();
++  }
++
+   function hotelsUrl(place, opts = {}, ref = 'site-search'){
+     const p = new URLSearchParams();
+     p.set('destination', place);
+@@ -583,8 +595,6 @@
+       a.innerHTML = '<div class="flag">' + c.f + '</div><b>' + name + '</b><span>' + sub + '</span>';
+       a.addEventListener('mouseenter', () => a.href = resultsUrl(lang === 'ar' ? c.ar : c.en, currentOpts()));
+       a.addEventListener('touchstart', () => a.href = resultsUrl(lang === 'ar' ? c.ar : c.en, currentOpts()), {passive:true});
+-      // بالكيبورد (Enter) أو قارئ الشاشة ما فيه mouseenter ولا touchstart: نحدّث الرابط وقت الضغط نفسه بتواريخ الزائر ونزلائه
+-      a.addEventListener('click', () => a.href = resultsUrl(lang === 'ar' ? c.ar : c.en, currentOpts()));
+       $('grid').append(a);
+     });
+   }
+@@ -690,15 +700,12 @@
+   $('langBtn').addEventListener('click', () => {
+     lang = lang === 'ar' ? 'en' : 'ar';
+     try { localStorage.setItem('nuzul_lang', lang); } catch (e) {}
+-    // نكتب #ar أو #en فقط إذا ما كان الزائر في قسم ثاني (#search، #business…)، عشان التحديث يرجّعه لنفس المكان
+-    try { if (!location.hash || /^#(ar|en)$/.test(location.hash)) history.replaceState(null, '', '#' + lang); } catch (e) {}
++    try { history.replaceState(null, '', '#' + lang); } catch (e) {}
+     applyLang();
+   });
+   window.addEventListener('hashchange', () => {
+     if (location.hash === '#en' || location.hash === '#ar') { lang = location.hash.slice(1); try { localStorage.setItem('nuzul_lang', lang); } catch (e) {} applyLang(); }
+   });
+-  // رجوع بزر «السابق» بعد تغيير اللغة في صفحة ثانية: المتصفح يرجّع الصفحة من الذاكرة باللغة القديمة، فنطبّق اللغة المحفوظة
+-  window.addEventListener('pageshow', e => { if (!e.persisted) return; let s = ''; try { s = localStorage.getItem('nuzul_lang'); } catch (x) {} if ((s === 'en' || s === 'ar') && s !== lang) document.getElementById('langBtn').click(); });
+ 
+   applyLang();
+ </script>
+@@ -706,11 +713,11 @@
+ </body>
+ </html>
+ <script src="search-ui.js?v=20261206b"></script>
+-<script src="keep.js?v=20261214a"></script>
++<script src="keep.js?v=20261204a"></script>
+ <script src="extras.js?v=20261126c"></script>
+-<script src="home.js?v=20261214a"></script>
+-<script src="business-parser.js?v=20261214a"></script>
+-<script src="business.js?v=20261214c"></script>
+-<script src="polish.js?v=20261214a"></script>
+-<script src="ptr.js?v=20261214a"></script>
+-<script src="signature.js?v=20261214a"></script>
++<script src="home.js?v=20261205g"></script>
++<script src="business-parser.js?v=20261124c"></script>
++<script src="business.js?v=20261205g"></script>
++<script src="polish.js?v=20261205a"></script>
++<script src="ptr.js?v=20261124c"></script>
++<script src="signature.js?v=20261206b"></script>
+diff --git a/keep.js b/keep.js
+index 1c25317..e94ac96 100644
+--- a/keep.js
++++ b/keep.js
+@@ -59,18 +59,11 @@
+ 
+   /* ---------- المفضلة ---------- */
+   // المفضلة بعد التنظيف: نتجاهل أي عنصر مو كائن أو ناقص الاسم/المعرّف/الوجهة، والباقي يرجع نصوص فقط
+-  // فنادق تغيّر اسمها (علامة تجارية جديدة، تدقيق 14 ديسمبر 2026): المفضلة والرحلات المحفوظة بالاسم القديم تنقرأ بالاسم الجديد
+-  var RENAMED = Object.assign(Object.create(null), {
+-    'Loews Santa Monica Beach Hotel': ['Regent Santa Monica Beach', 'ريجنت سانتا مونيكا بيتش'],
+-    'The Table Bay Hotel': ['InterContinental Table Bay Cape Town', 'إنتركونتيننتال تيبل باي كيب تاون'],
+-    'Laico Tunis': ['Radisson Blu Hotel & Convention Center, Tunis', 'راديسون بلو تونس']
+-  });
+-  function renamed(x) { var r = RENAMED[x.n]; if (r) { x.n = r[0]; x.ar = r[1]; x.id = ''; } return x; }
+   function favs() {
+     var f = get(K_FAV, []);
+     if (!Array.isArray(f)) return [];
+     return f.filter(function (x) { return x && typeof x === 'object' && !Array.isArray(x) && str(x.id) && str(x.n) && str(x.d); })
+-      .map(function (x) { var o = renamed({id: x.id, city: str(x.city), d: x.d, cityAr: str(x.cityAr), n: x.n, ar: str(x.ar), ts: num(x.ts, 0, 9e15, 0)}); if (!o.id) o.id = favId(o.city, o.n); return o; });
++      .map(function (x) { return {id: x.id, city: str(x.city), d: x.d, cityAr: str(x.cityAr), n: x.n, ar: str(x.ar), ts: num(x.ts, 0, 9e15, 0)}; });
+   }
+   function favId(city, hotel) { return (city + '|' + hotel).toLowerCase(); }
+   function isFav(city, hotel) { var id = favId(city, hotel); return favs().some(function (f) { return f.id === id; }); }
+@@ -90,8 +83,8 @@
+     var h = get(K_HIST, []);
+     if (!Array.isArray(h)) return [];
+     return h.filter(function (x) { return x && typeof x === 'object' && !Array.isArray(x) && str(x.n) && str(x.d); })
+-      .map(function (x) { var o = renamed({id: str(x.id), city: str(x.city), d: x.d, cityAr: str(x.cityAr), cn: str(x.cn).slice(0, 60), n: x.n, ar: str(x.ar), ci: isYmd(x.ci) ? x.ci : '', co: isYmd(x.co) ? x.co : '',
+-        a: num(x.a, 1, 10, 2), r: num(x.r, 1, 5, 1), k: kids(x.k), ts: num(x.ts, 0, 9e15, 0), go: x.go === true, site: str(x.site).slice(0, 30)}); if (!o.id) o.id = histKey(o); return o; })
++      .map(function (x) { return {id: str(x.id), city: str(x.city), d: x.d, cityAr: str(x.cityAr), cn: str(x.cn).slice(0, 60), n: x.n, ar: str(x.ar), ci: isYmd(x.ci) ? x.ci : '', co: isYmd(x.co) ? x.co : '',
++        a: num(x.a, 1, 10, 2), r: num(x.r, 1, 5, 1), k: kids(x.k), ts: num(x.ts, 0, 9e15, 0), go: x.go === true, site: str(x.site).slice(0, 30)}; })
+       .slice(0, HIST_MAX);
+   }
+   // نفس الفندق بنفس تاريخ الدخول = نفس الرحلة: نحدّثها وننقلها لفوق بدل ما نكررها
+diff --git a/partners.js b/partners.js
+index 939cc83..f54d755 100644
+--- a/partners.js
++++ b/partners.js
+@@ -53,7 +53,7 @@
+ 
+   function egSearch(host, place, o = {}, f = {}) {
+     const p = new URLSearchParams();
+-    const HC_NAME = Object.assign(Object.create(null), { Makkah: 'Mecca', Madinah: 'Medina' });
++    const HC_NAME = { Makkah: 'Mecca', Madinah: 'Medina' };
+     p.set('destination', HC_NAME[place] || place);
+     if (o.cin) p.set('startDate', o.cin);
+     if (o.cout) p.set('endDate', o.cout);
+@@ -114,9 +114,7 @@
+   // Stay22 (Allez): روابط Booking.com بعمولة. نبنيها يدوياً بدون سكربت Stay22.
+   // المرجع: https://dev.stay22.com/docs/allez/parameters
+   const S22 = { aid: 'nuzul' };
+-  // قوائم الفنادق المختارة تمرّر Mecca/Medina، والبحث يمرّر Makkah/Madinah: الاثنين يروحون لنفس العنوان الكامل،
+-  // عشان ما يلتبس مع مدن بنفس الاسم في أمريكا (Mecca في كاليفورنيا، Medina في أوهايو وواشنطن)
+-  const S22_CITY = Object.assign(Object.create(null), { Makkah: 'Mecca Saudi Arabia', Madinah: 'Medina Saudi Arabia', Mecca: 'Mecca Saudi Arabia', Medina: 'Medina Saudi Arabia' });
++  const S22_CITY = { Makkah: 'Mecca Saudi Arabia', Madinah: 'Medina Saudi Arabia' };
+   // provider = 'booking' أو 'agoda'. الفلاتر (النجوم والسعر والترتيب) ما تنتقل عبر Stay22، ولا رابط link= يحفظ التواريخ
+   function s22(params, o = {}, lang = 'ar', campaign = 'site', provider = 'booking') {
+     const p = new URLSearchParams({ aid: S22.aid });
+diff --git a/polish.js b/polish.js
+index bb0c5eb..98e0f26 100644
+--- a/polish.js
++++ b/polish.js
+@@ -64,11 +64,10 @@
+     (root || D).querySelectorAll('.extra > b').forEach(function (el) {
+       var t = el.textContent, sp = t.indexOf(' ');
+       var k = sp > 0 ? t.slice(0, sp).trim() : '';
+-      // النص يرجع كنص (textContent)، مو كـ HTML
+-      if (MAP[k] && !el.querySelector('svg')) { el.innerHTML = svg(MAP[k]) + '<span></span>'; el.lastChild.textContent = t.slice(sp + 1); }
++      if (MAP[k] && !el.querySelector('svg')) el.innerHTML = svg(MAP[k]) + '<span>' + t.slice(sp + 1) + '</span>';
+     });
+     var go = D.getElementById('go');
+-    if (go && go.textContent.indexOf('🔍') >= 0) { var gt = go.textContent.replace('🔍', '').trim(); go.innerHTML = svg('search') + '<span></span>'; go.lastChild.textContent = gt; }
++    if (go && go.textContent.indexOf('🔍') >= 0) go.innerHTML = svg('search') + '<span>' + go.textContent.replace('🔍', '').trim() + '</span>';
+   }
+ 
+   // ---------- 4) تواريخ مقروءة ----------
+diff --git a/privacy.html b/privacy.html
+index a83ad9d..08e3b8a 100644
+--- a/privacy.html
++++ b/privacy.html
+@@ -2,9 +2,8 @@
+ <html lang="ar" dir="rtl">
+ <head>
+ <meta charset="UTF-8">
+-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
++<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+-<meta name="referrer" content="strict-origin-when-cross-origin">
+ <title>سياسة الخصوصية — نُزُل</title>
+ <meta name="description" content="سياسة الخصوصية لموقع نُزُل للفنادق والسفر: ما البيانات التي نجمعها، وكيف تعمل روابط الحجز، وكيف تتواصل معنا.">
+ <link rel="canonical" href="https://nuzultravel.com/privacy.html">
+@@ -45,22 +44,22 @@
+ <main>
+   <div class="card">
+     <h1>سياسة الخصوصية</h1>
+-    <p class="upd">آخر تحديث: 14 ديسمبر 2026</p>
++    <p class="upd">آخر تحديث: 27 نوفمبر 2026</p>
+ 
+     <p>نُزُل (nuzultravel.com) موقع مستقل يساعدك تقارن خيارات الفنادق والسفر، ثم ينقلك إلى مواقع الحجز لإتمام الحجز. هذه الصفحة توضح ما يحدث لبياناتك عند استخدام الموقع.</p>
+ 
+     <h2>البيانات التي نجمعها</h2>
+     <ul>
+       <li><b>لا نطلب منك إنشاء حساب</b> ولا نحفظ اسمك أو بيانات الدفع على خوادمنا.</li>
+-      <li><b>البحث وطلبات الشركات:</b> ما تكتبه في قسم «للشركات» يُعالج داخل متصفحك، ولا يصلنا إلا إذا اخترت بنفسك إرساله لنا عبر البريد الإلكتروني. أما تفاصيل البحث (الوجهة والتواريخ وعدد البالغين والغرف، وأعمار الأطفال إذا أضفتهم) فتُكتب في رابط صفحة النتائج، فتصل مع طلب الصفحة إلى خدمة استضافة الموقع GitHub Pages (من شركة GitHub)، وهي تسجّل عنوان الإنترنت (IP) للزوار لأغراض الأمان حسب سياسة الخصوصية الخاصة بها. نحن لا نستلم هذه السجلات.</li>
+-      <li><b>آخر بحث والمفضلة ورحلاتي السابقة:</b> نحفظ آخر بحث لك (بما فيه أعمار الأطفال إذا أضفتهم)، والفنادق اللي تضيفها للمفضلة، وسجل «رحلاتي السابقة» (الفنادق اللي فتحتها وتواريخها وعدد البالغين والغرف وأعمار الأطفال، ووقت فتحها، وموقع الحجز إذا فتحته منها، بحد أقصى 300 رحلة تبقى لين تحذفها)، ولغة العرض والوضع الداكن أو الفاتح، وعدد زياراتك، وإذا أغلقت اقتراح «أضف للشاشة الرئيسية»، على جهازك فقط (في متصفحك)، عشان تلقاها لما ترجع. ونحفظ علامتين مؤقتتين تنمسح لما تسكّر الصفحة (احتساب الزيارة، والتوقف المؤقت عن طلب الصور). لا تُرسل لنا ولا لأي جهة، وتقدر تحذف أي رحلة بسحبها في صفحة البحث، أو تمسح كل شي بمسح بيانات الموقع من متصفحك.</li>
++      <li><b>البحث وطلبات الشركات:</b> ما تكتبه في خانة البحث أو في قسم «للشركات» يُعالج داخل متصفحك فقط. لا يصلنا إلا إذا اخترت بنفسك إرساله لنا عبر البريد الإلكتروني.</li>
++      <li><b>آخر بحث والمفضلة ورحلاتي السابقة:</b> نحفظ آخر بحث لك (بما فيه أعمار الأطفال إذا أضفتهم)، والفنادق اللي تضيفها للمفضلة، وسجل «رحلاتي السابقة» (الفنادق اللي فتحتها وتواريخها، وإذا فتحت موقع حجز منها)، ولغة العرض، على جهازك فقط (في متصفحك)، عشان تلقاها لما ترجع. لا تُرسل لنا ولا لأي جهة، وتقدر تحذف أي رحلة بسحبها في الصفحة الرئيسية، أو تمسح كل شي بمسح بيانات الموقع من متصفحك.</li>
+       <li><b>إحصاءات الزيارات:</b> نستخدم Cloudflare Web Analytics لمعرفة عدد الزيارات والصفحات الأكثر زيارة بشكل إجمالي. هذه الخدمة لا تستخدم ملفات تعريف الارتباط (الكوكيز) ولا تتبعك بين المواقع.</li>
+-      <li><b>خدمات تُحمَّل مع الصفحة:</b> خط الكتابة مستضاف على موقعنا نفسه ولا يُحمَّل من أي جهة خارجية. أما صور الوجهات وبعض صور الفنادق في صفحة النتائج تُجلب من ويكيبيديا وويكيميديا كومنز. عند تحميلها يصل لهذه الجهات عنوان الإنترنت (IP) لجهازك ونوع متصفحك، وفي حالة ويكيبيديا اسم الوجهة أو الفندق المعروض. لا نرسل لها اسمك ولا أي بيانات شخصية أخرى. ولتقليل هذه الطلبات نحفظ في متصفحك لمدة 7 أيام روابط الصور اللي ظهرت لك وأسماء أصحابها، مع أسماء الوجهات اللي بحثت عنها (عشان نعرف أي صورة تخص أي بحث). هذي تبقى على جهازك ولا تُرسل لنا.</li>
++      <li><b>خدمات تُحمَّل مع الصفحة:</b> خط الكتابة مستضاف على موقعنا نفسه ولا يُحمَّل من أي جهة خارجية. أما صور الوجهات وبعض صور الفنادق في صفحة النتائج تُجلب من ويكيبيديا وويكيميديا كومنز. عند تحميلها يصل لهذه الجهات عنوان الإنترنت (IP) لجهازك ونوع متصفحك، وفي حالة ويكيبيديا اسم الوجهة أو الفندق المعروض. لا نرسل لها اسمك ولا أي بيانات شخصية أخرى. ولتقليل هذه الطلبات نحفظ في متصفحك لمدة 7 أيام روابط الصور اللي ظهرت لك وأسماء أصحابها، وما فيها أي بيانات عنك.</li>
+       <li><b>روابط الخرائط:</b> أزرار «حول الفندق» تفتح خرائط Google في نافذة جديدة فقط إذا ضغطت عليها، وتخضع لسياسة الخصوصية الخاصة بـ Google.</li>
+     </ul>
+ 
+     <h2>روابط الحجز والعمولة</h2>
+-    <p>عند الضغط على روابط الحجز تنتقل إلى مواقع الحجز، مثل Booking.com و Agoda و Hotels.com و Expedia و Aviasales و Kiwi.com و Airalo و Yesim و Klook و Tiqets و Localrent و GetTransfer وغيرها من مزوّدي الطيران والسيارات والتوصيل والجولات وشرائح eSIM، بعضها عبر شبكات Travelpayouts و CJ (Commission Junction) و Partnerize و Stay22، وبعضها عبر برامج إحالة مباشرة مثل Bounce لحفظ الأمتعة. قد نحصل على عمولة من الحجوزات التي تتم عبر روابطنا، دون أي تكلفة إضافية عليك. رابط الحجز يحمل تفاصيل بحثك (الوجهة والتواريخ وعدد البالغين والغرف، وعدد الأطفال وأعمارهم إذا أضفتهم) عشان يفتح الموقع على نفس البحث. هذه المواقع قد تستخدم ملفات تعريف الارتباط لتسجيل أن الحجز جاء من نُزُل، وتخضع لسياسات الخصوصية الخاصة بها، فننصحك بالاطلاع عليها قبل الحجز.</p>
++    <p>عند الضغط على روابط الحجز تنتقل إلى مواقع الحجز، مثل Booking.com و Hotels.com و Expedia و Aviasales و Kiwi.com و Airalo و Yesim و Klook و Tiqets و Localrent و GetTransfer وغيرها من مزوّدي الطيران والسيارات والتوصيل والجولات وشرائح eSIM، بعضها عبر شبكات Travelpayouts و CJ (Commission Junction) و Partnerize و Stay22، وبعضها عبر برامج إحالة مباشرة مثل Bounce لحفظ الأمتعة. قد نحصل على عمولة من الحجوزات التي تتم عبر روابطنا، دون أي تكلفة إضافية عليك. رابط الحجز يحمل تفاصيل بحثك (الوجهة والتواريخ وعدد البالغين والغرف، وعدد الأطفال وأعمارهم إذا أضفتهم) عشان يفتح الموقع على نفس البحث. هذه المواقع قد تستخدم ملفات تعريف الارتباط لتسجيل أن الحجز جاء من نُزُل، وتخضع لسياسات الخصوصية الخاصة بها، فننصحك بالاطلاع عليها قبل الحجز.</p>
+ 
+     <h2>الحجز والدفع</h2>
+     <p>نُزُل لا يستلم أي مدفوعات. يتم الحجز والدفع والإلغاء مباشرة مع موقع الحجز الذي تحجز عنده، وهو المسؤول عن تنفيذ الحجز وخدمة العملاء المتعلقة به.</p>
+@@ -73,25 +72,23 @@
+ 
+     <div class="en" lang="en" dir="ltr">
+       <h1>Privacy policy</h1>
+-      <p class="upd">Last updated: 14 December 2026</p>
++      <p class="upd">Last updated: 27 November 2026</p>
+       <p>Nuzul (nuzultravel.com) is an independent site that helps you compare hotels and travel options and then sends you to booking sites to book.</p>
+       <h2>What we collect</h2>
+       <ul>
+         <li>We do not ask you to create an account, and we do not store your name or payment details.</li>
+-        <li>What you type in the business section is processed in your browser and reaches us only if you choose to email it. Your search details (destination, dates, adults and rooms, and children’s ages if you added them) are placed in the address of the results page, so they travel with the page request to our host, GitHub Pages (GitHub), which logs visitors’ IP addresses for security under its own privacy statement. We do not receive those logs.</li>
+-        <li>Your last search (including children’s ages if you added them), favourite hotels, your "My past trips" history (hotels you opened with their dates, adults, rooms and children’s ages, when you opened them, and the booking site you opened from them; up to 300 trips, kept until you delete them), display language, light or dark mode, a visit count, and whether you closed the "add to home screen" tip are saved on your device only (in your browser) so you can find them when you return. Two temporary flags (visit counted, photo requests paused) are cleared when you close the page. They are not sent to us or anyone else. You can delete any trip by swiping it on the Search page, or remove everything by clearing the site's data in your browser.</li>
++        <li>Searches and business requests are processed in your browser. They reach us only if you choose to send them by email.</li>
++        <li>Your last search (including children’s ages if you added them), favourite hotels, your "My past trips" history (hotels you opened, their dates, and whether you opened a booking site from them) and display language are saved on your device only (in your browser) so you can find them when you return. They are not sent to us or anyone else. You can delete any trip by swiping it on the home page, or remove everything by clearing the site's data in your browser.</li>
+         <li>We use Cloudflare Web Analytics for aggregate visit counts. It does not use cookies or track you across sites.</li>
+-        <li>Services loaded with the page: the typeface is hosted on our own site and is not loaded from any third party. Destination photos and some hotel photos on the results page are fetched from Wikipedia and Wikimedia Commons. When they load, these services receive your device's IP address and browser type and, for Wikipedia, the name of the destination or hotel shown. We do not send them your name or any other personal data. To make fewer of these requests, your browser keeps the addresses and credits of the photos you were shown for 7 days, together with the destination names you searched (to match photos to searches). This stays on your device and is not sent to us.</li>
++        <li>Services loaded with the page: the typeface is hosted on our own site and is not loaded from any third party. Destination photos and some hotel photos on the results page are fetched from Wikipedia and Wikimedia Commons. When they load, these services receive your device's IP address and browser type and, for Wikipedia, the name of the destination or hotel shown. We do not send them your name or any other personal data. To make fewer of these requests, your browser keeps the addresses and credits of the photos you were shown for 7 days; this contains no data about you.</li>
+         <li>Map links: the "Around the hotel" buttons open Google Maps in a new tab only when you tap them, and Google's own privacy policy applies.</li>
+       </ul>
+       <h2>Booking links and commissions</h2>
+-      <p>Booking links take you to booking sites such as Booking.com, Agoda, Hotels.com, Expedia, Aviasales, Kiwi.com, Airalo, Yesim, Klook, Tiqets, Localrent, GetTransfer and other flight, car, transfer, tour and eSIM providers, some through the Travelpayouts, CJ (Commission Junction), Partnerize and Stay22 networks, and some through direct referral programmes such as Bounce for luggage storage. We may earn a commission at no extra cost to you. Each booking link carries your search details (destination, dates, adults and rooms, and children’s number and ages if you added them) so the site opens on the same search. These sites may use cookies to record that a booking came from Nuzul, and their own privacy policies apply.</p>
++      <p>Booking links take you to booking sites such as Booking.com, Hotels.com, Expedia, Aviasales, Kiwi.com, Airalo, Yesim, Klook, Tiqets, Localrent, GetTransfer and other flight, car, transfer, tour and eSIM providers, some through the Travelpayouts, CJ (Commission Junction), Partnerize and Stay22 networks, and some through direct referral programmes such as Bounce for luggage storage. We may earn a commission at no extra cost to you. Each booking link carries your search details (destination, dates, adults and rooms, and children’s number and ages if you added them) so the site opens on the same search. These sites may use cookies to record that a booking came from Nuzul, and their own privacy policies apply.</p>
+       <h2>Bookings and payments</h2>
+       <p>Nuzul does not take payments. Bookings, payments and cancellations are handled directly by the site you book with.</p>
+       <h2>Contact</h2>
+-      <p>For any question about this policy or your data: <a href="mailto:info@nuzultravel.com">info@nuzultravel.com</a></p>
+-      <h2>Changes</h2>
+-      <p>We may update this policy from time to time; the date at the top shows the latest update.</p>
++      <p><a href="mailto:info@nuzultravel.com">info@nuzultravel.com</a></p>
+     </div>
+   </div>
+ </main>
+diff --git a/ptr.js b/ptr.js
+index 2cd404e..a8e21f3 100644
+--- a/ptr.js
++++ b/ptr.js
+@@ -12,12 +12,9 @@
+   }
+   function top() { return (window.pageYOffset || D.documentElement.scrollTop || 0) <= 0; }
+   function blocked(t) {
+-    // لوحة مفتوحة (لوحة الفندق، أو لوحة التواريخ والنزلاء اللي تثبّت الصفحة): السحب لتحت يسكّر اللوحة، ما يحدّث الصفحة
+-    var bc = D.body.classList;
+-    if (bc.contains('shlock') || bc.contains('sgx-lock') || bc.contains('sgx-sheet')) return true;
++    if (D.body.classList.contains('shlock')) return true;
+     for (var n = t; n && n !== D.body; n = n.parentNode) {
+       if (n.nodeType !== 1) continue;
+-      if (n.getAttribute('aria-modal') === 'true') return true;
+       if (n.tagName === 'INPUT' || n.tagName === 'SELECT' || n.tagName === 'TEXTAREA') return true;
+       var s = getComputedStyle(n);
+       if ((s.overflowY === 'auto' || s.overflowY === 'scroll') && n.scrollTop > 0) return true;
+diff --git a/results.html b/results.html
+index 6267071..c551427 100644
+--- a/results.html
++++ b/results.html
+@@ -2,10 +2,9 @@
+ <html lang="ar" dir="rtl" class="sgx">
+ <head>
+ <meta charset="UTF-8">
+-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBKvZ8jh3n2uHQa0tcFBbjG/n3lkZZjDZlzlD/KpEjk=' 'sha256-+mGkUgQuisFx6auUb/ezUTDpfG6ZYGxvtN4kLu+/LLY=' 'sha256-sJx76hSNo6bAYHSXWSJwrszP4Qk7qok2uu24e6S4WuA=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
++<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+ <script src="dir.js?v=20261201a"></script>
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+-<meta name="referrer" content="strict-origin-when-cross-origin">
+ <title>نُزُل — قارن مواقع حجز الفنادق</title>
+ <meta name="description" content="قارن بين Booking.com و Hotels.com و Expedia و Agoda من مكان واحد، مع فلاتر للميزانية والنجوم ونوع الإقامة.">
+ <meta name="robots" content="noindex,follow">
+@@ -201,7 +200,7 @@
+     <h1 id="title"></h1>
+     <div class="meta" id="meta"></div>
+     <button class="edit" id="editBtn" type="button" data-i="edit" aria-expanded="false" aria-controls="eform">✏️ تعديل البحث</button>
+-    <form class="eform" id="eform">
++    <form class="eform" id="eform" onsubmit="return false">
+       <div class="d"><label for="e_dest" data-i="destL">الوجهة</label><input id="e_dest" autocomplete="off"></div>
+       <div class="dt"><label for="e_cin" data-i="cinL">الوصول</label><input id="e_cin" type="date"></div>
+       <div class="dt"><label for="e_cout" data-i="coutL">المغادرة</label><input id="e_cout" type="date"></div>
+@@ -280,18 +279,16 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
+   </div>
+ </footer>
+ 
+-<script src="search.js?v=20261214a"></script>
+-<script src="partners.js?v=20261214a"></script>
+-<script src="hotels-more.js?v=20261214a"></script>
+-<script src="hotel-ids.js?v=20261214a"></script>
+-<script src="keep.js?v=20261214a"></script>
++<script src="search.js?v=20261124c"></script>
++<script src="partners.js?v=20261127a"></script>
++<script src="hotels-more.js?v=20261124c"></script>
++<script src="hotel-ids.js?v=20261124c"></script>
++<script src="keep.js?v=20261204a"></script>
+ <script src="polish-r.js?v=20261124c"></script>
+-<script src="signature.js?v=20261214a"></script>
+-<script src="ptr.js?v=20261214a"></script>
++<script src="signature.js?v=20261206b"></script>
++<script src="ptr.js?v=20261124c"></script>
+ <script>
+ (function(){
+-  // نموذج تعديل البحث ما يُرسل لأي مكان (بدل onsubmit داخل الـ HTML، عشان سياسة الأمان CSP)
+-  document.getElementById('eform').addEventListener('submit', e => e.preventDefault());
+   const MAIL = 'info@nuzultravel.com';
+   const T = {
+     ar:{brand:'نُزُل',tagline:'NUZUL',other:'English',edit:'✏️ تعديل البحث',update:'تحديث',destL:'الوجهة',cinL:'الوصول',coutL:'المغادرة',adultsL:'البالغون',roomsL:'الغرف',
+@@ -312,9 +309,9 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
+       mailSub:'ملاحظة من موقع نُزُل', mailBody:(n,ci,co,a)=>'السلام عليكم،\n\n\n\n(بحثي في نُزُل: '+n+'، من '+ci+' إلى '+co+'، عدد البالغين '+a+')',
+       genTip:'احجز بدري قدر الإمكان، وفعّل «إلغاء مجاني» عشان تقدر تغيّر لو لقيت سعر أحسن.',
+       hsSub:'اضغط على الفندق عشان تقارن السعر لتواريخك على مواقع الحجز.',hsNote:'* المسافات ووقت المشي تقريبية. السعر النهائي يظهر في موقع الحجز. الصور من ويكيميديا كومنز و Unsplash بحقوق أصحابها، و«صورة المنطقة» تعني إن الصورة للمنطقة مو للفندق نفسه.',
+-      cardsAll:n=>'شوف كل فنادق '+n+' على مواقع الحجز', all:'الكل', walk:'🚶 ', cheaper:'💲 اقتصادي', cheaperB:'💲 اقتصادي', areaPic:'📷 صورة المنطقة', cmp:'شوف الأسعار ←', shQ:'شوف السعر لتواريخك على:', shGo:'شوف السعر', shClose:'إغلاق', shNote:'السعر يختلف بين المواقع، فقارن بينها قبل ما تحجز. الحجز والدفع يتمان عند الموقع اللي تختاره. على الجوال: اختر «متابعة إلى الموقع» إذا ما عندك تطبيقهم. قد نحصل على عمولة من الحجز عبر هذه الروابط، بدون أي تكلفة إضافية عليك.', favTab:n=>'♥ مفضلتي ('+n+')', favAdd:'أضف للمفضلة', favRm:'حذف من المفضلة', chH:'🔔 العروض توصلك أول بأول', chP:'عروض الفنادق والمواسم في قناتنا، بدون إزعاج.', chWa:'قناة واتساب', chTg:'تيليجرام', noH:'ما فيه فنادق مختارة تطابق الفلاتر. شوف كل الفنادق تحت 👇'},
++      cardsAll:n=>'شوف كل فنادق '+n+' على مواقع الحجز', all:'الكل', walk:'🚶 ', cheaper:'💲 اقتصادي', cheaperB:'💲 اقتصادي', areaPic:'📷 صورة المنطقة', cmp:'شوف الأسعار ←', shQ:'شوف السعر لتواريخك على:', shGo:'شوف السعر', shClose:'إغلاق', shNote:'السعر يختلف بين المواقع، فقارن بينها قبل ما تحجز. الحجز والدفع يتمان عند الموقع اللي تختاره. على الجوال: اختر «متابعة إلى الموقع» إذا ما عندك تطبيقهم.', favTab:n=>'♥ مفضلتي ('+n+')', favAdd:'أضف للمفضلة', favRm:'حذف من المفضلة', chH:'🔔 العروض توصلك أول بأول', chP:'عروض الفنادق والمواسم في قناتنا، بدون إزعاج.', chWa:'قناة واتساب', chTg:'تيليجرام', noH:'ما فيه فنادق مختارة تطابق الفلاتر. شوف كل الفنادق تحت 👇'},
+     en:{brand:'Nuzul',tagline:'نُزُل',other:'العربية',edit:'✏️ Edit search',update:'Update',destL:'Destination',cinL:'Check-in',coutL:'Check-out',adultsL:'Adults',roomsL:'Rooms',
+-      title:n=>'Hotels in '+n, nights:n=>n+(n===1?' night':' nights'), adults:n=>n+(n===1?' adult':' adults'), kids:n=>n+(n===1?' child':' children'), kidsL:'Children', agesL:'Each child’s age at check-in', ageOpt:'Age', age0:'Under 1', ageN:i=>'Child '+i+' age', rooms:n=>n+(n===1?' room':' rooms'),
++      title:n=>'Hotels in '+n, nights:n=>n+(n===1?' night':' nights'), adults:n=>n+' adults', kids:n=>n+(n===1?' child':' children'), kidsL:'Children', agesL:'Each child’s age at check-in', ageOpt:'Age', age0:'Under 1', ageN:i=>'Child '+i+' age', rooms:n=>n+(n===1?' room':' rooms'),
+       qH:'Compare prices on:',fH:'🎯 Narrow it down (optional)',fNear:'Location',fType:'Stay type',fBudget:'Budget/night',fStars:'Stars',fMore:'Extras',fSort:'Sort by',
+       any:'Any', types:{hotel:'🏨 Hotel',apartment:'🏢 Apartment',resort:'🏝️ Resort',villa:'🏡 Villa'},
+       budget:{eco:'💲 Under $100',mid:'💲💲 $100–250',lux:'💎 $250+'}, stars:{3:'3★ & up',4:'4★ & up',5:'5★ only'},
+@@ -331,7 +328,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
+       mailSub:'Feedback from the Nuzul website', mailBody:(n,ci,co,a)=>'Hello,\n\n\n\n(My Nuzul search: '+n+', '+ci+' to '+co+', adults: '+a+')',
+       genTip:'Book early, and turn on "Free cancellation" so you can switch if you find a better price.',
+       hsSub:'Tap a hotel to compare its price for your dates across the booking sites.',hsNote:'* Distances and walking times are approximate. The final price shows on the booking site. Photos from Wikimedia Commons and Unsplash, credited to their authors; "Area photo" means the photo shows the area, not the hotel itself.',
+-      cardsAll:n=>'See all hotels in '+n+' on the booking sites', all:'All', walk:'🚶 ', cheaper:'💲 Budget', cheaperB:'💲 Budget', areaPic:'📷 Area photo', cmp:'See prices →', shQ:'See the price for your dates on:', shGo:'See price', shClose:'Close', shNote:'Prices differ between sites, so compare them before you book. Booking and payment happen on the site you choose. On mobile, pick “Continue to site” if you do not have their app. We may earn a commission on bookings made through these links, at no extra cost to you.', favTab:n=>'♥ My favourites ('+n+')', favAdd:'Add to favourites', favRm:'Remove from favourites', chH:'🔔 Get deals first', chP:'Hotel and season deals in our channel. No spam.', chWa:'WhatsApp channel', chTg:'Telegram', noH:'No hand-picked hotels match these filters. See all hotels below 👇'}
++      cardsAll:n=>'See all hotels in '+n+' on the booking sites', all:'All', walk:'🚶 ', cheaper:'💲 Budget', cheaperB:'💲 Budget', areaPic:'📷 Area photo', cmp:'See prices →', shQ:'See the price for your dates on:', shGo:'See price', shClose:'Close', shNote:'Prices differ between sites, so compare them before you book. Booking and payment happen on the site you choose. On mobile, pick “Continue to site” if you do not have their app.', favTab:n=>'♥ My favourites ('+n+')', favAdd:'Add to favourites', favRm:'Remove from favourites', chH:'🔔 Get deals first', chP:'Hotel and season deals in our channel. No spam.', chWa:'WhatsApp channel', chTg:'Telegram', noH:'No hand-picked hotels match these filters. See all hotels below 👇'}
+   };
+   // معلومات الوجهات: اسم عربي، نصيحة، ومَعلم للقرب
+   const DEST = {
+@@ -381,7 +378,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
+     bt_wyndham:['Batumi skyline from beach promenade.jpg','Erez.Gt','CC BY 4.0',1],
+     bt_euphoria:['Batumi. Piazza Square.jpg','Aleksey Muhranoff','CC BY-SA 3.0',1],
+     bt_lemeridien:['Alphabet Tower, Batumi.jpg','Andrew Milligan sumo','CC BY 2.0',1],
+-    bt_colosseum:['Batumi Boulevard From Above.jpg','Zviad Avaliani','Attribution',1],
++    bt_colosseum:['Batumi Boulevard From Above.jpg','Zviad Avaliani','CC BY',1],
+     mv_sunsiyam:['Maldives - aerial view3.jpg','Hotel Kaesong','CC BY-SA 2.0',1],
+     mv_kurumba:['Maldives - Kurumba Island.jpg','PalawanOz','Public domain',1],
+     mv_centara:['Beach and pier. Eriyadu, Maldives.jpg','Ввласенко','CC BY-SA 3.0',1],
+@@ -531,10 +528,10 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
+         {n:'Zamzam Pullman Makkah',ar:'بولمان زمزم مكة',g:'abraj',s:5,img:'mk_pullman',area:1},
+         {n:'Mövenpick Hotel & Residences Hajar Tower Makkah',ar:'موفنبيك برج هاجر مكة',g:'abraj',s:5,img:'mk_hajar',area:1},
+         {n:'Swissotel Al Maqam Makkah',ar:'سويس أوتيل المقام مكة',g:'abraj',s:5,img:'mk_maqam',area:1},
+-        {n:'Conrad Jabal Omar Makkah',ar:'كونراد جبل عمر مكة',g:'jo',s:5,img:'mk_conrad'},
++        {n:'Conrad Jabal Omar Makkah',ar:'كونراد مكة',g:'jo',s:5,img:'mk_conrad'},
+         {n:'Jabal Omar Hyatt Regency Makkah',ar:'حياة ريجنسي جبل عمر مكة',g:'jo',s:5,img:'mk_jo',area:1},
+         {n:'Jumeirah Jabal Omar Makkah',ar:'جميرا جبل عمر مكة',g:'jo',s:5,img:'mk_jumeirah',area:1},
+-        {n:'Hilton Suites Jabal Omar Makkah',ar:'أجنحة هيلتون جبل عمر مكة',g:'jo',s:5,img:'mk_hilton_hotel'},
++        {n:'Hilton Suites Jabal Omar Makkah',ar:'أجنحة هيلتون مكة',g:'jo',s:5,img:'mk_hilton_hotel'},
+         {n:'Address Jabal Omar Makkah',ar:'العنوان جبل عمر مكة',g:'jo',s:5,img:'mk_address_hotel'},
+         {n:'DoubleTree by Hilton Jabal Omar Makkah',ar:'دبل تري باي هيلتون جبل عمر مكة',g:'jo',img:'mk_dtree',area:1},
+         {n:'Anjum Makkah Hotel',ar:'فندق أنجم مكة',g:'val',img:'mk_anjum'},
+@@ -692,7 +689,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
+         {n:'Sofitel Cairo Nile El Gezirah',ar:'سوفيتيل الجزيرة',g:'nile',s:5,img:'cr_sofitel'},
+         {n:'The St. Regis Cairo',ar:'سانت ريجيس القاهرة',g:'nile',s:5,img:'cr_stregis',area:1},
+         {n:'Novotel Cairo El Borg',ar:'نوفوتيل البرج',g:'nile',v:1,img:'cr_novotel',area:1},
+-        {n:'Marriott Mena House, Cairo',ar:'ماريوت مينا هاوس',g:'pyr',s:5,img:'cr_mena',area:1},
++        {n:'Marriott Mena House, Cairo',ar:'ماريوت مينا هاوس',g:'pyr',s:5,img:'cr_mena'},
+         {n:'Steigenberger Hotel El Tahrir Cairo',ar:'شتايجنبرجر التحرير',g:'down',v:1,img:'cr_steig',area:1}
+       ]},
+     'tbilisi':{ city:'Tbilisi', title:{ar:'🇬🇪 فنادق مختارة في تبليسي',en:'🇬🇪 Hand-picked hotels in Tbilisi'}, groups:{
+@@ -767,10 +764,8 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
+       ]}
+   };
+   let HTAB = /[?&]fav=1/.test(location.search) ? '_f' : '';
+-  const ALIAS = {'mecca':'makkah','مكة':'makkah','مكة المكرمة':'makkah','medina':'madinah','المدينة':'madinah','المدينة المنورة':'madinah','دبي':'dubai','أبوظبي':'abu dhabi','إسطنبول':'istanbul','اسطنبول':'istanbul','طرابزون':'trabzon','لندن':'london','باكو':'baku','كوالالمبور':'kuala lumpur','القاهرة':'cairo','تبليسي':'tbilisi','باتومي':'batumi','المالديف':'maldives','جزر المالديف':'maldives','صلالة':'salalah','بانكوك':'bangkok'};
++  const ALIAS = {'mecca':'makkah','مكة':'makkah','مكة المكرمة':'makkah','medina':'madinah','المدينة':'madinah','المدينة المنورة':'madinah','دبي':'dubai','أبوظبي':'abu dhabi','إسطنبول':'istanbul','اسطنبول':'istanbul','طرابزون':'trabzon','لندن':'london','باكو':'baku','كوالالمبور':'kuala lumpur','القاهرة':'cairo','تبليسي':'tbilisi','جورجيا':'tbilisi','باتومي':'batumi','المالديف':'maldives','جزر المالديف':'maldives','صلالة':'salalah','بانكوك':'bangkok','تايلاند':'bangkok'};
+   if (window.NZ_MORE) { Object.assign(DEST, NZ_MORE.dest); Object.assign(HG, NZ_MORE.hg); Object.assign(ALIAS, NZ_MORE.alias); }
+-  // بدون prototype: d=constructor أو __proto__ أو toString في الرابط ما يكسر الصفحة
+-  [DEST, HG, ALIAS].forEach(o => Object.setPrototypeOf(o, null));
+ 
+   const $ = id => document.getElementById(id);
+   const qs = new URLSearchParams(location.search);
+@@ -802,8 +797,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
+   };
+   const wholeChars = s => { let o = ''; for (const ch of s) { if (ch.length === 1 && ch >= '\uD800' && ch <= '\uDFFF') continue; o += ch; } return o; };
+   const clean = s => wholeChars(cutText(String(s == null ? '' : s).replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, '').replace(/\s+/g, ' ').trim(), 80)).trim();
+-  // تاريخ حقيقي فقط (2027-02-30 مرفوض، مو يتحوّل لـ 2 مارس) وسنته ما تتجاوز السنة الحالية + 2
+-  const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '') && fmt(localDay(s)) === s && +s.slice(0, 4) <= new Date().getFullYear() + 2;
++  const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '') && !isNaN(new Date(s + 'T12:00:00'));
+   // صور خارجية: نقبل فقط خوادم ويكيميديا عبر https
+   // ويكيميديا صارت تخدم الصور المصغّرة من thumb.wikimedia.org (الأصلية تبقى على upload)
+   const IMG_HOSTS = ['upload.wikimedia.org', 'thumb.wikimedia.org'];
+@@ -836,15 +830,13 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
+     // أعمار الأطفال من ca (0–17، حد أقصى 6). العدد = عدد الأعمار الصحيحة، وما نخترع عمر ناقص
+     ages: (qs.get('ca') || '').split(',').map(x => x.trim()).filter(x => /^\d{1,2}$/.test(x) && +x <= 17).map(Number).slice(0, 6)
+   };
+-  // غرف أكثر من البالغين في رابط معدّل يدوياً (a=1&r=5): كل غرفة فيها بالغ واحد على الأقل، مثل نموذج البحث
+-  S.rooms = Math.min(S.rooms, S.adults);
+   if (S.cout <= S.cin) S.cout = fmt(addDays(localDay(S.cin),1));
+   // تواريخ صارت ماضية في الرابط (رابط محفوظ، رحلة سابقة، أو تاريخ مكتوب يدوياً): ما نرسلها لمواقع الحجز.
+   // نخلي نفس عدد الليالي ونبدأ من بكرة، ونعرض سطر يوضح للزائر، ونحدّث الرابط.
+   let datesMoved = false;
+   if (S.cin < fmt(today)) {
+-    const n0 = Math.max(1, Math.round((localDay(S.cout) - localDay(S.cin)) / 864e5)), n = Math.min(30, n0);
+-    S.cin = fmt(addDays(today, 1)); S.cout = fmt(addDays(localDay(S.cin), n)); datesMoved = n0 > 30 ? 'cut' : true;
++    const n = Math.min(30, Math.max(1, Math.round((localDay(S.cout) - localDay(S.cin)) / 864e5)));
++    S.cin = fmt(addDays(today, 1)); S.cout = fmt(addDays(localDay(S.cin), n)); datesMoved = true;
+     try { const u = new URLSearchParams(location.search); u.set('ci', S.cin); u.set('co', S.cout); history.replaceState(history.state, '', '?' + u.toString()); } catch(e){}
+   }
+   function renderDNote(){
+@@ -857,11 +849,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
+     $('dnx').onclick = () => { box.hidden = true; box.dataset.closed = '1'; };
+     $('dnx').setAttribute('aria-label', lang === 'ar' ? 'إغلاق' : 'Close');
+     if (!box.dataset.timer) box.dataset.timer = setTimeout(() => { box.hidden = true; box.dataset.closed = '1'; }, 12000);
+-    box.querySelector('p').textContent = datesMoved === 'cut'
+-      ? (lang === 'ar'
+-        ? 'التواريخ صارت قديمة، فعرضنا 30 ليلة من بكرة (رحلتك كانت أطول). تقدر تغيّرها من «تعديل البحث».'
+-        : 'Those dates had passed, so we show 30 nights from tomorrow (your trip was longer). Change them in “Edit search”.')
+-      : datesMoved
++    box.querySelector('p').textContent = datesMoved
+       ? (lang === 'ar'
+         ? 'التواريخ صارت قديمة، فعرضنا نفس عدد الليالي من بكرة. تقدر تغيّرها من «تعديل البحث».'
+         : 'Those dates had passed, so we show the same nights from tomorrow. Change them in “Edit search”.')
+@@ -909,7 +897,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
+     if (!Q.open) return; const nm = Q.open; Q.open = '';
+     const k = key(), H = HG[k]; if (!H) return;
+     const i = H.list.findIndex(h => h.n === nm); const c = i >= 0 ? $('hl').children[i] : null;
+-    if (c && c.classList.contains('hc') && c.textContent.indexOf(nm) >= 0) setTimeout(() => { c.scrollIntoView({block:'center'}); autoOpen = fromOutside; try { c.click(); } finally { autoOpen = false; } }, 350);
++    if (c && c.classList.contains('hc') && c.textContent.indexOf(nm) >= 0) setTimeout(() => { c.scrollIntoView({block:'center'}); c.click(); }, 350);
+   }
+   const t = k => T[lang][k];
+   const nights = () => Math.max(1, Math.round((new Date(S.cout) - new Date(S.cin)) / 864e5));
+@@ -979,21 +967,18 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
+     $('cards').append(card('', '#1F2D5C', 'a', 'Agoda', L.ag, NUZUL.agodaCityUrl(p, o, lang), 0));
+   }
+ 
+-  // صورة فندق ما تحمّلت: نخفيها بدل أيقونة الصورة المكسورة. مستمع واحد بدل onerror داخل الـ HTML،
+-  // عشان سياسة الأمان (CSP) تمنع أي سكربت مضمّن في الصفحة ما نعرفه
+-  document.addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'IMG' && t.hasAttribute('data-fb')) { const b = t.closest('.hi'); if (b) b.classList.add('noimg'); } }, true);
+   function imgHtml(k, alt, isArea){
+     const im = IMG[k]; if (!im) return '';
+     const L = T[lang]; credit(im[0], im[1], im[2], im[4]);
+     // صور فنادقنا: على الجوال نرسل الجزء الظاهر فقط من الصورة (قصّة 320×360 من الوسط، نفس اللي يبيّن بالضبط)، وعلى الكمبيوتر نسخة 400 أو 640 حسب الشاشة
+-    if (!im[3]) return '<div class="hi"><picture><source media="(max-width:560px)" srcset="/img/hotels/m/' + k + '.webp"><img loading="lazy" decoding="async" width="640" height="360" src="/img/hotels/' + k + '.webp" srcset="/img/hotels/s/' + k + '.webp 400w, /img/hotels/' + k + '.webp 640w" sizes="(max-width:700px) 100vw, (max-width:1000px) 50vw, 320px" data-full="/img/hotels/' + k + '.webp" alt="' + esc(alt) + '" data-fb="1"></picture>' +
++    if (!im[3]) return '<div class="hi"><picture><source media="(max-width:560px)" srcset="/img/hotels/m/' + k + '.webp"><img loading="lazy" decoding="async" width="640" height="360" src="/img/hotels/' + k + '.webp" srcset="/img/hotels/s/' + k + '.webp 400w, /img/hotels/' + k + '.webp 640w" sizes="(max-width:700px) 100vw, (max-width:1000px) 50vw, 320px" data-full="/img/hotels/' + k + '.webp" alt="' + esc(alt) + '" onerror="this.closest(\'.hi\').classList.add(\'noimg\')"></picture>' +
+       (isArea ? '<span class="lab">' + L.areaPic + '</span>' : '') + '</div>';
+-    return '<div class="hi"><img loading="lazy" decoding="async" width="640" height="360" src="' + (im[3] ? 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(im[0].replace(/ /g,'_')) + '?width=640' : '/img/hotels/' + k + '.webp') + '" alt="' + esc(alt) + '" data-fb="1">' +
++    return '<div class="hi"><img loading="lazy" decoding="async" width="640" height="360" src="' + (im[3] ? 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(im[0].replace(/ /g,'_')) + '?width=640' : '/img/hotels/' + k + '.webp') + '" alt="' + esc(alt) + '" onerror="this.parentNode.classList.add(\'noimg\')">' +
+       (isArea ? '<span class="lab">' + L.areaPic + '</span>' : '') + '</div>';
+   }
+ 
+   // صور من ويكيبيديا (تراخيص حرة فقط) للفنادق اللي ما لها صورة محفوظة: صورة الفندق، وإلا صورة المنطقة
+-  const WIKI = Object.create(null);
++  const WIKI = {};
+   // صور ما تصلح كصورة وجهة: أعلام وشعارات وخرائط
+   const badPic = f => /علم|شعار|خريطة|flag|coat[ _]of[ _]arms|emblem|logo|seal[ _]of|locator|[ _]map|map[ _]|orthographic|\.svg/i.test(String(f || ''));
+   // صور ما تناسب موقع فنادق كصورة عامة للوجهة: مستشفيات وحروب وعسكر وكوارث ومقابر وسجون، ولوحات ورسومات وبطاقات وعملات قديمة
+@@ -1023,7 +1008,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
+     im.src = '/img/cities/' + decodeURIComponent(String(city)).toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.webp';
+   }
+   // تنويع الصور في «الاختيارات الجاهزة»: صور مختلفة من صفحة السياحة/الوجهة بدل تكرار نفس الصورة
+-  const GAL = Object.create(null), NOPIC = Object.create(null);
++  const GAL = {}, NOPIC = {};
+   // بحث ما له أي صورة (مثل اسم فندق أو سلسلة): نشيل خانة الصورة ونخلي العنوان عام
+   function collapse(b){
+     const c = b.closest('.hc'); if (c) c.classList.add('noi'); b.remove();
+@@ -1226,10 +1211,6 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
+ 
+   // لوحة المقارنة: تطلع من تحت فوق نفس الصفحة وفيها مواقع الحجز
+   let shFrom = null, shIO = null;
+-  // فتح الفندق تلقائياً من رابط جاي من خارج نُزُل (مثلاً رابط في واتساب): ما ينحسب «رحلة» إلا إذا الزائر نفسه ضغط موقع حجز.
+-  // روابط نُزُل نفسها (بحث فندق، المجموعة الفاخرة، المفضلة) تنحفظ مثل قبل
+-  let autoOpen = false;
+-  const fromOutside = (() => { try { return !document.referrer || new URL(document.referrer).origin !== location.origin; } catch (e) { return true; } })();
+   // حول الفندق: روابط خرائط لأقرب مطاعم وكوفيهات وحدائق ومساجد (بدون عمولة)
+   function nearHtml(h, city){
+     const ar = lang === 'ar';
+@@ -1266,7 +1247,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
+   window.addEventListener('pageshow', backFromBooking);
+   window.addEventListener('focus', backFromBooking);
+   function openSheet(from, d){
+-    const L = T[lang], h = d.h, sh = $('sh'), auto = autoOpen;
++    const L = T[lang], h = d.h, sh = $('sh');
+     shFrom = (from && from.contains && from.contains(document.activeElement)) ? document.activeElement : ((from && from.querySelector && from.querySelector('.cmp')) || from);
+     const src = d.im && !d.im.closest('.hi').classList.contains('noimg') ? d.im.dataset.full || d.im.currentSrc || d.im.src : '';
+     const a = (cls, name, href) => '<a class="sha ' + cls + '" target="_blank" rel="noopener sponsored" href="' + esc(href) + '"><span>' + esc(name) + '</span><small>' + L.shGo + ' ↗</small></a>';
+@@ -1295,7 +1276,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
+     { const pm = $('pmh'); if (pm) pm.onclick = () => { const open = $('pml').hidden; nearOpen(open); if (open) setTimeout(() => { try { $('pml').scrollIntoView({behavior:'smooth', block:'nearest'}); } catch(e){} }, 60); }; }
+     // رحلاتي السابقة: نحفظ الفندق اللي فتحه الزائر، ولما يضغط موقع حجز نعلّمه (على جهازه فقط)
+     const tk = key() || '', trip = {city: tk, d: S.d, cityAr: DEST[tk] ? DEST[tk].ar : (S.n || ''), cn: d.city || '', n: h.n, ar: h.ar || '', ci: S.cin, co: S.cout, a: S.adults, r: S.rooms, k: S.ages.join(',')};
+-    if (window.NZKEEP && !h.f && !auto) NZKEEP.addHistory(trip);
++    if (window.NZKEEP && !h.f) NZKEEP.addHistory(trip);
+     { const fb = $('shfv'); if (fb) {
+         const sync = () => { const on = NZKEEP.isFav(tk, h.n); fb.classList.toggle('on', on); fb.setAttribute('aria-pressed', on ? 'true' : 'false'); fb.setAttribute('aria-label', on ? L.favRm : L.favAdd); };
+         sync();
+@@ -1306,7 +1287,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
+       if (shIO) { shIO.disconnect(); shIO = null; }
+       if (bar && q && 'IntersectionObserver' in window) { shIO = new IntersectionObserver(es => { const e = es[0]; bar.classList.toggle('hide', e.isIntersecting || (e.rootBounds && e.boundingClientRect.top < e.rootBounds.top)); }, {root: $('shp'), rootMargin: '0px 0px -140px 0px'}); shIO.observe(q); }
+     }
+-    $('shp').querySelectorAll('.sha').forEach(x => x.addEventListener('click', () => { sh.dataset.went = '1'; if (window.NZKEEP && !h.f) { if (auto) NZKEEP.addHistory(trip); NZKEEP.markBooked(trip, x.querySelector('span') ? x.querySelector('span').textContent : ''); } }));
++    $('shp').querySelectorAll('.sha').forEach(x => x.addEventListener('click', () => { sh.dataset.went = '1'; if (window.NZKEEP && !h.f) NZKEEP.markBooked(trip, x.querySelector('span') ? x.querySelector('span').textContent : ''); }));
+     sh.hidden = false; document.body.classList.add('shlock');
+     // زر الرجوع في الجوال يسكّر اللوحة بدل ما يطلع من الصفحة
+     if (!(history.state && history.state.nzSheet)) { try { history.pushState(Object.assign({}, history.state, {nzSheet: 1}), ''); } catch(e){} }
+@@ -1348,8 +1329,6 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
+   function credit(file, who, lic, url){ CREDITS[file] = [who, lic, url]; }
+   // صور Unsplash: الرابط يروح لصفحة الصورة نفسها، ونقبل هالموقع فقط عبر https. غيرها يروح لصفحة الملف في ويكيميديا كومنز
+   const CRED_HOSTS = ['unsplash.com'];
+-  const licUrl = l => { const m = /^CC BY(-SA)? (\d\.\d)$/.exec(l || ''); if (m) return 'https://creativecommons.org/licenses/by' + (m[1] ? '-sa' : '') + '/' + m[2] + '/';
+-    return /^CC0\b/.test(l || '') ? 'https://creativecommons.org/publicdomain/zero/1.0/' : /^Unsplash License$/.test(l || '') ? 'https://unsplash.com/license' : ''; };
+   const credUrl = u => { try { const x = new URL(u); return (x.protocol === 'https:' && CRED_HOSTS.indexOf(x.hostname) >= 0) ? x.href : ''; } catch (e) { return ''; } };
+   function renderCredits(){
+     const L = T[lang], ul = $('credList'); if (!ul) return;
+@@ -1361,11 +1340,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
+       const li = document.createElement('li'), a = document.createElement('a');
+       a.href = credUrl(u) || 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(f.replace(/ /g, '_')); a.target = '_blank'; a.rel = 'noopener';
+       a.textContent = f.replace(/\.(jpe?g|png|webp)$/i, '');
+-      // اسم الترخيص رابط لنصه الرسمي (تراخيص CC 2.0 و3.0 تطلب رابط الترخيص مع النسبة)
+-      const lu = licUrl(l);
+-      if (!lu) li.append(a, document.createTextNode(' — ' + [w, l].filter(Boolean).join(' · ')));
+-      else { const la = document.createElement('a'); la.href = lu; la.target = '_blank'; la.rel = 'noopener license'; la.textContent = l;
+-        li.append(a, document.createTextNode(' — ' + (w ? w + ' · ' : '')), la); }
++      li.append(a, document.createTextNode(' — ' + [w, l].filter(Boolean).join(' · ')));
+       ul.append(li);
+     });
+   }
+@@ -1479,7 +1454,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
+     S.n = raw; canon(); S.cin = isDate($('e_cin').value) ? $('e_cin').value : S.cin; S.cout = isDate($('e_cout').value) ? $('e_cout').value : S.cout;
+     if (S.cin < fmt(today)) { S.cin = fmt(addDays(today, 1)); if (S.cout <= S.cin) S.cout = fmt(addDays(localDay(S.cin), 3)); }
+     if (S.cout <= S.cin) S.cout = fmt(addDays(localDay(S.cin),1));
+-    S.adults = +$('e_ad').value; S.rooms = Math.min(+$('e_rm').value, S.adults); F.near = false;
++    S.adults = +$('e_ad').value; S.rooms = +$('e_rm').value; F.near = false;
+     S.ages = [...$('e_ages').querySelectorAll('select')].map(x => +x.value);
+     const u = new URLSearchParams({d:S.d, n:S.n, ci:S.cin, co:S.cout, a:S.adults, r:S.rooms});
+     if (S.ages.length) { u.set('c', S.ages.length); u.set('ca', S.ages.join(',')); }
+@@ -1489,8 +1464,6 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
+   $('langBtn').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('nuzul_lang', lang); } catch(e){}
+     try { const u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.set('lang', lang); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch(e){}
+     render(); };
+-  // رجوع بزر «السابق» بعد تغيير اللغة في صفحة ثانية: نطبّق اللغة المحفوظة على الصفحة المرجّعة من الذاكرة
+-  window.addEventListener('pageshow', e => { if (!e.persisted) return; let s = ''; try { s = localStorage.getItem('nuzul_lang'); } catch (x) {} if ((s === 'en' || s === 'ar') && s !== lang) $('langBtn').click(); });
+   render();
+ })();
+ </script>
+diff --git a/search.js b/search.js
+index 4c3a345..f2d1337 100644
+--- a/search.js
++++ b/search.js
+@@ -64,11 +64,8 @@
+     'Maldives': ['Male','جزر المالديف','مالديف']
+   };
+ 
+-  // قواميس بدون prototype: كلمة مثل constructor أو __proto__ أو toString ما تنقرأ كمدينة أو دولة
+-  function nullMap(o) { return Object.assign(Object.create(null), o || {}); }
+-
+   // أسماء إضافية للدول، بالاسم الإنجليزي المستخدم في القائمة
+-  var COUNTRY_ALIAS = nullMap({
++  var COUNTRY_ALIAS = {
+     'UAE': ['United Arab Emirates','Emirates','الامارات العربية المتحدة','الامارات العربيه المتحده'],
+     'Saudi Arabia': ['Saudi','KSA','Kingdom of Saudi Arabia','المملكة العربية السعودية','المملكة'],
+     'Türkiye': ['Turkey','Turkiye'],
+@@ -93,9 +90,9 @@
+     'Brazil': ['Brasil'],
+     'Mexico': ['México'],
+     'Malaysia': ['ماليزيه']
+-  });
++  };
+ 
+-  var STOP = nullMap({ 'فندق':1,'فنادق':1,'منتجع':1,'منتجعات':1,'شقق':1,'شقه':1,'في':1,'مدينه':1,'hotel':1,'hotels':1,'resort':1,'resorts':1,'in':1,'the':1,'at':1,'city':1,'and':1,'by':1,'a':1 });
++  var STOP = { 'فندق':1,'فنادق':1,'منتجع':1,'منتجعات':1,'شقق':1,'شقه':1,'في':1,'مدينه':1,'hotel':1,'hotels':1,'resort':1,'resorts':1,'in':1,'the':1,'at':1,'city':1,'and':1,'by':1,'a':1 };
+ 
+   // توحيد الكتابة: كلمة واحدة
+   function normWord(w) {
+@@ -117,7 +114,7 @@
+   // وجهات لها قوائم فنادق في صفحة النتائج وليست في شبكة الصفحة الرئيسية
+   var EXTRA = [['صلالة','Salalah','عُمان','Oman'],['باتومي','Batumi','جورجيا','Georgia']];
+   var cities = RAW.concat(EXTRA).map(function (r) { return { ar: r[0], en: r[1], cAr: r[2], cEn: r[3], key: r[1].toLowerCase() }; });
+-  var cityByKey = nullMap(), cityIdx = nullMap(), countryIdx = nullMap(), countries = nullMap();
++  var cityByKey = {}, cityIdx = {}, countryIdx = {}, countries = {};
+   function addCityName(name, c) { var n = norm(name); if (n && !cityIdx[n]) cityIdx[n] = c; }
+   cities.forEach(function (c) {
+     cityByKey[c.key] = c;
+@@ -132,14 +129,12 @@
+   });
+ 
+   // فنادق: تُسجَّل من صفحة النتائج
+-  var hotels = [], hotelTok = nullMap();
++  var hotels = [];
+   function addHotels(cityKey, list) {
+     var c = cityByKey[cityKey]; if (!c || !list) return;
+     list.forEach(function (h) {
+       if (!h || !h.n || h.f) return;
+-      var tk = tokens(h.n).concat(tokens(h.ar)).filter(function (x) { return !STOP[x]; });
+-      tk.forEach(function (x) { hotelTok[x] = 1; });
+-      hotels.push({ n: h.n, ar: h.ar || '', city: c, tk: tk, nn: [norm(h.n), norm(h.ar)] });
++      hotels.push({ n: h.n, ar: h.ar || '', city: c, tk: tokens(h.n).concat(tokens(h.ar)).filter(function (x) { return !STOP[x]; }), nn: [norm(h.n), norm(h.ar)] });
+     });
+   }
+   function addAlias(name, cityKey) { var c = cityByKey[cityKey]; if (c) addCityName(name, c); }
+@@ -177,40 +172,28 @@
+     if (!hotels.length) return null;
+     var n = norm(q), i;
+     for (i = 0; i < hotels.length; i++) if (hotels[i].nn[0] === n || (hotels[i].nn[1] && hotels[i].nn[1] === n)) return { t: 'hotel', hotel: hotels[i], city: hotels[i].city };
+-    var tk = tokens(q).filter(function (x) { return !STOP[x]; });
+-    // مدينة مذكورة ضمن البحث (كلمة أو كلمتين متتاليتين).
+-    // كلمة من حرفين تكون اسم مدينة وجزء من اسم فندق (مثل «La» في Shangri-La وLa Mamounia = لوس أنجلس):
+-    // نجربها أول كجزء من اسم الفندق، وإذا ما طلع شي نرجع نعاملها كمدينة
+-    function scan(shortAsWord) {
+-      var city = null, rest = [], amb = false;
+-      for (var j = 0; j < tk.length; j++) {
+-        var two = j + 1 < tk.length ? cityIdx[tk[j] + tk[j + 1]] : null;
+-        if (two) { city = city || two; j++; continue; }
+-        var c = cityIdx[tk[j]];
+-        if (c && tk[j].length <= 2 && hotelTok[tk[j]]) { amb = true; if (shortAsWord) { rest.push(tk[j]); continue; } }
+-        if (c) { city = city || c; continue; }
+-        rest.push(tk[j]);
+-      }
+-      return { city: city, rest: rest, amb: amb };
++    var tk = tokens(q).filter(function (x) { return !STOP[x]; }), city = null, rest = [];
++    // مدينة مذكورة ضمن البحث (كلمة أو كلمتين متتاليتين)
++    for (i = 0; i < tk.length; i++) {
++      var two = i + 1 < tk.length ? cityIdx[tk[i] + tk[i + 1]] : null;
++      if (two) { city = city || two; i++; continue; }
++      if (cityIdx[tk[i]]) { city = city || cityIdx[tk[i]]; continue; }
++      rest.push(tk[i]);
+     }
+-    function pick(sc) {
+-      if (!sc.rest.length || sc.rest.join('').length < 3) return [];
+-      return hotels.filter(function (h) {
+-        if (sc.city && h.city !== sc.city) return false;
+-        return sc.rest.every(function (r) { return h.tk.some(function (x) { return x === r || (r.length >= 4 && x.indexOf(r) === 0); }); });
+-      });
+-    }
+-    var sc = scan(true), found = pick(sc);
+-    if (!found.length && sc.amb) { sc = scan(false); found = pick(sc); }
++    if (!rest.length || rest.join('').length < 3) return null;
++    var found = hotels.filter(function (h) {
++      if (city && h.city !== city) return false;
++      return rest.every(function (r) { return h.tk.some(function (x) { return x === r || (r.length >= 4 && x.indexOf(r) === 0); }); });
++    });
+     if (!found.length) return null;
+     if (found.length === 1) return { t: 'hotel', hotel: found[0], city: found[0].city };
+-    return { t: 'hotels', list: found.slice(0, 6), city: sc.city, more: found.length > 6 };
++    return { t: 'hotels', list: found.slice(0, 6), city: city, more: found.length > 6 };
+   }
+ 
+   function fuzzy(q, limit) {
+     var n = normNoStop(q) || norm(q);
+     if (n.length < 4) return [];
+-    var max = n.length >= 7 ? 2 : 1, out = [], seen = nullMap();
++    var max = n.length >= 7 ? 2 : 1, out = [], seen = {};
+     function scan(idx, kind) {
+       Object.keys(idx).forEach(function (k) {
+         if (k.length < 4) return;
+@@ -248,7 +231,7 @@
+   function suggest(q, limit) {
+     var n = normNoStop(q) || norm(q); limit = limit || 6;
+     if (!n) return [];
+-    var out = [], seen = nullMap();
++    var out = [], seen = {};
+     function push(o) { var id = o.t + o.en; if (!seen[id] && out.length < limit) { seen[id] = 1; out.push(o); } }
+     function asCity(c) { return { t: 'city', city: c, en: c.en, ar: c.ar, cEn: c.cEn, cAr: c.cAr, key: c.key }; }
+     function asCountry(co) { return { t: 'country', en: co.en, ar: co.ar, cities: co.cities }; }
+diff --git a/signature.js b/signature.js
+index 820017c..f9bbf11 100644
+--- a/signature.js
++++ b/signature.js
+@@ -669,9 +669,7 @@
+     // يكمل الرابط بتواريخ ونزلاء البحث الحالي إذا الزائر اختارها
+     rail.addEventListener('click', function (e) {
+       var x = e.target.closest('.lx'); if (!x) return;
+-      var g = $('go'), href = g && g.getAttribute('href');
+-      // ما كتب الزائر وجهة بعد: نبني الرابط من تواريخه ونزلائه مباشرة (دوال الصفحة الرئيسية)
+-      if (!href || href === '#') { if (typeof resultsUrl !== 'function' || typeof currentOpts !== 'function') return; try { href = resultsUrl(x.getAttribute('data-en'), currentOpts()); } catch (e3) { return; } }
++      var g = $('go'), href = g && g.getAttribute('href'); if (!href || href === '#') return;
+       try { var u = new URL(href, location.href), p = new URLSearchParams(u.search); p.set('d', x.getAttribute('data-en')); p.delete('n'); p.delete('t'); x.href = '/results.html?' + p.toString(); } catch (e2) {}
+     });
+     rail.addEventListener('keydown', function (e) {
+diff --git a/tests/README.md b/tests/README.md
+index 7cf6fe0..5c43ecf 100644
+--- a/tests/README.md
++++ b/tests/README.md
+@@ -13,7 +13,7 @@ PUPPETEER=$PWD/tests/node_modules/puppeteer-core tests/run-all.sh    # every sui
+ 
+ ## Automatic runs (GitHub Actions)
+ 
+-`.github/workflows/tests.yml` runs every suite on every pull request to `main` or `dev`, on every push to `dev`, and on demand (Actions tab → tests → Run workflow). Each suite runs as its own job, `suite (<name>)`; the job named **`tests`** passes only when all of them pass, so `tests` is the one check to require before merging into `main`. The full output of each suite is printed in the job log and kept for 14 days as an artifact (`output-<suite>`). The workflow only reads the repository (`permissions: contents: read`); it does not build or deploy the site. `.github/` and `tests/` are not part of the published site.
++`.github/workflows/tests.yml` runs the eleven suites on every pull request to `main` or `dev`, on every push to `dev`, and on demand (Actions tab → tests → Run workflow). Each suite runs as its own job, `suite (<name>)`; the job named **`tests`** passes only when all nine pass, so `tests` is the one check to require before merging into `main`. The full output of each suite is printed in the job log and kept for 14 days as an artifact (`output-<suite>`). The workflow only reads the repository (`permissions: contents: read`); it does not build or deploy the site. `.github/` and `tests/` are not part of the published site.
+ 
+ Or one suite at a time:
+ 
+@@ -37,8 +37,6 @@ Optional: `CHROME=/path/to/chrome`, `OUT=results.txt`. Each script exits with co
+ | `storage.js` | 25 | Damaged or tampered saved data (last search, favourites, visit counter, language) on the home and results pages, and blocked or full storage |
+ | `signature.js` | 612 | Signature design (2 Dec 2026 review): date shortcuts not cut, past days disabled, range and nights shown, draft kept, Back closes panels, rooms limited by adults with the reason shown, named child-age fields, ages 0 and 17 in the search link, missing-age message, bottom bar hidden under panels and clear of the page end, equal booking-site cards, filter note, children and ages sent to every site, dark mode (follows the device, switch remembered, damaged value ignored), luxury collection (local photos, credits, no prices, opens the hotel). App background trial (5 Dec 2026): the full original photo with nothing laid over it, the right file per screen shape, the layer as tall as the photo and moving from its top to its bottom with the scroll (still under reduced motion, script fallback), every text on glass AA over pure white and pure black, every text on the photo itself AA by its halo over a pure white photo (pixel measure), glass icons with gold rim and gold gradient, hidden for print, more contrast and forced colours. New home (5 Dec 2026): the first screen is the photo with «باقتك لهذا الموسم» in Amiri from the site, the season icons match the season list (city photo, name, glass frame, link to results), the five services open their cards, the search page from the bottom bar and the header lens button, see-through glass search button and stacked badges, Back returns home, old `#sform` links still open the search page. Pages (5 Dec 2026 evening): the home is one screen at nine sizes with the photo full width and still, no soft sides (on phones two copies of it meet in the sky), ending on the bottom bar, «More» is the fifth tab and a header link, its page lists the seven sections by their titles (AA over the photo), each opens only its section at the top with its title focused and «‹ More» goes back, services open the services page with their card open and the chosen tile readable; the background pans over the first four screens whatever the page length (CSS and script fallback); the results banner photo covers from its centre once; no dark box behind «pick up where you left off»; business fields 16px or more on a phone and the photo does not jump when the request grows |
+ | `states.js` | 114 | Every state from the 4 Dec 2026 audit: screen-reader names, headings, landmarks and page language; keyboard walk with a visible focus ring that is never hidden behind the top or bottom bar; date, guests and hotel dialogs (focus moves in, stays in, arrows by day and week, Escape closes and returns focus); edit-search, filters and fold-out sections announce open/closed and on/off; the search error and unknown-destination message are announced; empty Favourites and My trips; reflow at 320px and 200% zoom; WCAG 1.4.12 text spacing; reveal-on-scroll with and without reduced motion; slow and failed network; light/dark × Arabic/English × phone/desktop |
+-| `wording.js` + `csp.js` | (no browser) | `wording.js`: retired or unbackable claims (exact list, plus a case- and hamza-insensitive check of every published file since 14 Dec 2026). `csp.js`: every page's Content-Security-Policy allows only its own inline scripts by sha256 hash (no `'unsafe-inline'`), and no inline event handlers exist. After editing an inline `<script>`, run `node tests/csp.js --write` to update the hashes |
+-| `audit.js` | 16 | Regression checks for the 14 Dec 2026 deep audit: built-in JavaScript names as the destination (`constructor`, `__proto__`…), deal links never sending past dates (frozen clock), Mecca/Medina names for Hotels.com deals, a hotel named in a link opens without adding a "My trips" entry until the visitor taps a booking site, no CSP violation on every page, and the hotel-photo fallback without inline handlers |
+ | `visitors.js` | 567 | Visitors from 31 countries (5 Dec 2026): each one with its own browser language (Arabic, Hindi, Nepali, Bengali digits, Persian, Thai Buddhist calendar, Chinese, Japanese and more), its own time zone (UTC−11 to UTC+14, half- and quarter-hour zones, summer time in the south) and a clock set to 23:50 local time on 31 Dec 2026, on a phone or a desktop, with the site in Arabic or English: home, search page (default stay starts tomorrow in the visitor's own time, calendar opens on today with month names in the site language, quick picks), results (the stay shown and every booking-site link carry exactly those two days), trip guide, More, business requests and privacy pages; no script errors, missing files, stray words (undefined, NaN, Invalid Date), foreign digits, other-calendar years, sideways scrolling or broken images. Also: Wikipedia, Wikimedia, Google and analytics blocked (as in some countries), and country flags on browsers that cannot draw them (Chrome and Edge on Windows): the site's own flag font is loaded only there, used for the flags, with its credit line |
+ 
+ Requests to Wikipedia and Cloudflare are simulated or blocked, so results do not depend on the network. The scripts do not test a real phone, Safari, the real Wikipedia API, or a real booking.
+@@ -69,8 +67,3 @@ Static check, no browser. NUZUL shows no prices, so the pages must not promise a
+ - Only `https://unsplash.com` is accepted as a photo's own link. The page is served with four hostile links in place of the real ones (plain http, a look-alike host, `javascript:`, a user-name trick) and each must fall back to the Wikimedia Commons address.
+ 
+ When a photo is added or replaced, update the expected values at the top of section F.
+-
+-## Added on 14 Dec 2026 (deep audit)
+-
+-- `audit.js`: one check per finding fixed in the 14 Dec 2026 audit (deal dates, pull-to-refresh, crafted links, business requests, language and Back, the "My trips" rule for shared hotel links, renamed hotels, privacy text, licences).
+-- `csp.js`: the pages allow their inline scripts by sha256 hash, not `'unsafe-inline'`. **Any edit to an inline `<script>` changes its hash**: run `node tests/csp.js --write` before committing, or the browser blocks that script. The `protect-main` ruleset (no bypass) accepts changes to `main` only through a pull request whose `tests` check passes, so a forgotten hash fails the `csp` suite and stops the merge. That includes edits made on github.com: the ruleset blocks committing them straight to `main`, so they also go through a pull request. The hash covers the exact text, so keep Cloudflare's Rocket Loader and HTML minification off if the Cloudflare proxy is ever turned on.
+diff --git a/tests/audit.js b/tests/audit.js
+deleted file mode 100644
+index 3318166..0000000
+--- a/tests/audit.js
++++ /dev/null
+@@ -1,245 +0,0 @@
+-// NUZUL — regression checks for the deep audit of 14 Dec 2026 (each check names the audit finding it guards).
+-// Usage: PUPPETEER=<path to puppeteer-core> CHROME=<chrome binary> BASE=http://localhost:8765 node tests/audit.js
+-// Every request outside the local server is aborted, so nothing reaches partners, Wikipedia or analytics.
+-const p = require(process.env.PUPPETEER || 'puppeteer-core');
+-const B = process.env.BASE || 'http://localhost:8765';
+-const sleep = ms => new Promise(r => setTimeout(r, ms));
+-let pass = 0; const fails = [];
+-const ok = (name, cond, extra) => { if (cond) pass++; else fails.push(name + (extra ? ' :: ' + extra : '')); };
+-// A fixed clock (Asia/Dubai) for the date checks: the Date constructor and Date.now() return this moment.
+-const clockAt = iso => `(() => { const T = new Date(${JSON.stringify(iso)}).getTime(), R = Date;
+-  class D extends R { constructor(...a) { if (a.length) super(...a); else super(T); } static now() { return T; } }
+-  window.Date = D; })();`;
+-(async () => {
+-  const b = await p.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+-  async function page(opts = {}) {
+-    const cx = await (b.createBrowserContext ? b.createBrowserContext() : b.createIncognitoBrowserContext());
+-    const pg = await cx.newPage(); pg._e = []; pg._csp = [];
+-    pg.on('pageerror', e => pg._e.push(e.message));
+-    pg.on('console', m => { if (/Content Security Policy|Content-Security-Policy/.test(m.text())) pg._csp.push(m.text()); });
+-    await pg.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+-    if (opts.tz) await pg.emulateTimezone(opts.tz);
+-    if (opts.clock) await pg.evaluateOnNewDocument(clockAt(opts.clock));
+-    await pg.setRequestInterception(true);
+-    pg.on('request', r => r.url().startsWith(B) ? r.continue() : r.abort());
+-    return pg;
+-  }
+-  const done = pg => pg.browserContext().close();
+-
+-  // B-04 / B-05 / B-20: the business request parser (no browser needed)
+-  { const P = require(require('path').join(__dirname, '..', 'business-parser.js')), T = { today: '2026-12-14T10:00:00' };
+-    const sum = t => P.parse(t, T).destinations.map(d => d.city.en + ' ' + d.cin + '>' + d.cout + ' r' + d.rooms + ' c' + (d.cars || 0)).join(' ; ');
+-    const lines = sum('دبي: 5 غرف من 10/1 إلى 14/1\nإسطنبول: 3 غرف من 14/1 إلى 18/1'), commas = sum('دبي: 5 غرف من 10/1 إلى 14/1، إسطنبول: 3 غرف من 14/1 إلى 18/1');
+-    ok('B-04 a request written one city per line is understood like the same request with commas', lines === commas && /Istanbul 2027-01-14>2027-01-18 r3/.test(lines), lines + ' | ' + commas);
+-    const en = sum('Dubai: 5 rooms from 10/1 to 14/1\nIstanbul: 3 rooms from 14/1 to 18/1\n2 cars in Istanbul');
+-    ok('B-04 English, three lines: each city keeps its own rooms, dates and cars', /Dubai 2027-01-10>2027-01-14 r5 c0/.test(en) && /Istanbul 2027-01-14>2027-01-18 r3 c2/.test(en), en);
+-    for (const [t, want] of [['5 rooms in Dubai near Dubai Mall', 'r5'], ['4 غرف في دبي قرب دبي مول', 'r4'], ['10 غرف في مكة قريب من برج الساعة مكة', 'r10'], ['3 rooms in Istanbul with a car in Istanbul', 'r3']]) {
+-      const x = sum(t); ok('B-05 a city named twice in one sentence is counted once: "' + t + '"', x.split(' ; ').length === 1 && x.includes(' ' + want + ' '), x);
+-    }
+-    for (const t of ['5 rooms in Dubai 29/2 to 3/3', 'غرفتين في دبي من 31/4 الى 3/5']) {
+-      const R = P.parse(t, T); ok('B-20 an impossible date ("' + t + '") is not turned into another date: dates are marked as assumed', !!(R.assumed && R.assumed.dates), JSON.stringify(R.assumed) + ' ' + sum(t));
+-    }
+-    const leap = sum('2 rooms Paris 29/2/2028 - 2/3/2028');
+-    ok('B-20 a real leap day (29/2/2028) is still accepted', /2028-02-29>2028-03-02/.test(leap), leap);
+-  }
+-
+-  // A-01: built-in JavaScript property names as the destination must not break the results page
+-  for (const d of ['constructor', '__proto__', 'toString', 'hasOwnProperty', 'valueOf']) {
+-    const pg = await page();
+-    await pg.goto(B + '/results.html?d=' + encodeURIComponent(d), { waitUntil: 'networkidle2' }); await sleep(500);
+-    const r = await pg.evaluate(() => ({ cards: document.querySelectorAll('#cards .pc').length, title: (document.getElementById('title') || {}).textContent || '' }));
+-    ok('A-01 results.html?d=' + d + ' opens without errors and with the 4 booking-site cards', !pg._e.length && r.cards === 4, JSON.stringify({ errors: pg._e.slice(0, 2), r }));
+-    await done(pg);
+-  }
+-  { const pg = await page();
+-    await pg.goto(B + '/', { waitUntil: 'domcontentloaded' });
+-    const href = await pg.evaluate(() => { const d = document.getElementById('dest'); d.value = 'constructor'; d.dispatchEvent(new Event('input', { bubbles: true })); return document.getElementById('go').getAttribute('href') || ''; });
+-    ok('A-01 home: typing "constructor" builds a search link without d=undefined', /[?&]d=constructor\b/.test(href) && !/d=undefined/.test(href), href);
+-    await done(pg); }
+-
+-  // C-01 / D-01: a deal whose check-in date has passed sends tomorrow's date (same nights), never a past date
+-  for (const clock of ['2026-12-14T10:00:00+04:00', '2027-01-20T23:30:00+04:00']) {
+-    const pg = await page({ tz: 'Asia/Dubai', clock });
+-    await pg.goto(B + '/#deals', { waitUntil: 'networkidle2' }); await sleep(600);
+-    const r = await pg.evaluate(() => {
+-      const more = document.getElementById('dlMore'); if (more && !more.hidden) more.click();
+-      const today = (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
+-      const out = [];
+-      document.querySelectorAll('#dlGrid a').forEach(a => {
+-        let land = ''; try { land = new URL(a.href).searchParams.get('landingPage') || ''; } catch (e) {}
+-        const m = land && new URL(land).searchParams;
+-        if (m && m.get('startDate')) out.push({ s: m.get('startDate'), e: m.get('endDate'), dest: m.get('destination') });
+-      });
+-      return { today, out };
+-    });
+-    const bad = r.out.filter(x => x.s < r.today || x.e <= x.s);
+-    ok('C-01 deals at ' + clock + ': every deal link has check-in today or later and check-out after it', r.out.length > 0 && !bad.length, JSON.stringify({ today: r.today, n: r.out.length, bad: bad.slice(0, 3) }));
+-    ok('D-17 deals at ' + clock + ': Hotels.com destination is Mecca/Medina, never Makkah/Madinah', !r.out.some(x => /^(Makkah|Madinah)$/.test(x.dest)), JSON.stringify(r.out.map(x => x.dest)));
+-    await done(pg);
+-  }
+-
+-  // A-05: a link from outside NUZUL (e.g. shared on WhatsApp) that names a hotel opens its sheet, but adds a "My trips" entry
+-  // only after the visitor's own tap; NUZUL's own links to a hotel (typed hotel search, luxury rail, favourites) still save it
+-  { const pg = await page();
+-    await pg.goto(B + '/results.html?d=' + encodeURIComponent('Raffles Makkah Palace') + '&ci=2027-03-01&co=2027-03-05&a=2', { waitUntil: 'networkidle2' }); await sleep(1200);
+-    const r = await pg.evaluate(() => ({ open: !!document.querySelector('#sh.on, .sh.on'), hist: localStorage.getItem('nuzul_history') }));
+-    ok('A-05 hotel named in the link: the sheet opens by itself', r.open, JSON.stringify(r));
+-    ok('A-05 hotel named in the link: no "My trips" entry without a click', !r.hist || r.hist === '[]', r.hist);
+-    // the visitor then taps a booking site in that sheet: the trip is recorded (the link itself is not followed)
+-    const r2 = await pg.evaluate(() => { const a = document.querySelector('#shp .sha'); if (!a) return 'no partner link';
+-      a.addEventListener('click', e => e.preventDefault(), { once: true }); a.click();
+-      const h = JSON.parse(localStorage.getItem('nuzul_history') || '[]'); return h.length === 1 && h[0].go === true ? 'ok' : JSON.stringify(h); });
+-    ok('A-05 after the visitor taps a booking site in the auto-opened sheet, the trip is saved as visited', r2 === 'ok', r2);
+-    await done(pg); }
+-  { const pg = await page();
+-    await pg.goto(B + '/results.html?d=' + encodeURIComponent('Raffles Makkah Palace') + '&ci=2027-03-01&co=2027-03-05&a=2', { waitUntil: 'networkidle2', referer: B + '/' }); await sleep(1200);
+-    const r = await pg.evaluate(() => ({ open: !!document.querySelector('#sh.on, .sh.on'), n: JSON.parse(localStorage.getItem('nuzul_history') || '[]').length }));
+-    ok('A-05 the same hotel link opened from a NUZUL page (typed hotel search, luxury rail) is still saved in "My trips"', r.open && r.n === 1, JSON.stringify(r));
+-    await done(pg); }
+-  { const pg = await page();
+-    await pg.goto(B + '/results.html?d=Makkah&ci=2027-03-01&co=2027-03-05&a=2', { waitUntil: 'networkidle2' }); await sleep(600);
+-    await pg.evaluate(() => { const c = document.querySelector('#hl > .hc'); if (c) c.click(); }); await sleep(400);
+-    const h = await pg.evaluate(() => JSON.parse(localStorage.getItem('nuzul_history') || '[]').length);
+-    ok('A-05 a hotel the visitor opens by hand is still saved in "My trips"', h === 1, 'entries=' + h);
+-    await done(pg); }
+-
+-  // A-02: with hashes instead of 'unsafe-inline', normal use causes no CSP violation, and broken hotel photos still fall back
+-  { const pg = await page();
+-    for (const u of ['/', '/#search', '/results.html?d=Dubai', '/results.html?d=Zzzland', '/privacy.html', '/guide.html#h=Hilton&c=Dubai', '/no-such-page']) {
+-      await pg.goto(B + u, { waitUntil: 'networkidle2' }); await sleep(300);
+-    }
+-    ok('A-02 no CSP violation on home, search, results, privacy, guide and 404', !pg._csp.length, pg._csp.slice(0, 2).join(' | '));
+-    await done(pg); }
+-  { const pg = await page();
+-    await pg.setRequestInterception(false); await pg.setRequestInterception(true);
+-    pg.removeAllListeners('request');
+-    pg.on('request', r => (r.url().startsWith(B) && !/\/img\/hotels\//.test(r.url())) ? r.continue() : r.abort());
+-    await pg.goto(B + '/results.html?d=Makkah', { waitUntil: 'networkidle2' });
+-    await pg.evaluate(async () => { for (const i of document.querySelectorAll('#hl .hi img')) { i.loading = 'eager'; i.scrollIntoView(); await new Promise(r => setTimeout(r, 30)); } });
+-    await sleep(800);
+-    const r = await pg.evaluate(() => { const imgs = [...document.querySelectorAll('#hl .hi img[data-fb]')]; return { n: imgs.length, fell: imgs.filter(i => i.closest('.hi').classList.contains('noimg')).length }; });
+-    ok('A-02 hotel photos that fail to load still get the plain background (no broken-image icon)', r.n > 0 && r.fell === r.n, JSON.stringify(r));
+-    await done(pg); }
+-
+-  // B-02: swiping a dates/guests panel down (to close it) or dragging inside the calendar never reloads the page; pulling from the top still does
+-  async function drag(pg, x, y0, dist, steps = 12) {
+-    const c = await pg.target().createCDPSession();
+-    await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: y0 }] });
+-    for (let i = 1; i <= steps; i++) { await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y0 + dist * i / steps }] }); await sleep(16); }
+-    await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await c.detach();
+-  }
+-  const centre = (pg, sel) => pg.evaluate(q => { const e = document.querySelector(q); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + Math.min(r.height / 2, 20) }; }, sel);
+-  for (const k of [
+-    { name: 'dates panel handle', open: '#sgxHD', handle: '.sgx-panel .sgx-grab' },
+-    { name: 'guests panel title', open: '#sgxHG', handle: '.sgx-panel .sgx-top h2' },
+-    { name: 'inside the calendar', open: '#sgxHD', handle: '.sgx-panel .sgx-cal' }]) {
+-    const pg = await page();
+-    await pg.goto(B + '/#search', { waitUntil: 'networkidle2' }); await sleep(500);
+-    await pg.evaluate(() => { const d = document.getElementById('dest'); d.value = 'London'; d.dispatchEvent(new Event('input', { bubbles: true })); window.__mark = 1; });
+-    await pg.evaluate(q => { const e = document.querySelector(q); if (e) e.click(); }, k.open); await sleep(500);
+-    const r = await centre(pg, k.handle);
+-    if (!r) { ok('B-02 ' + k.name + ': found', false, 'no element'); await done(pg); continue; }
+-    await drag(pg, r.x, r.y, 250); await sleep(1300);
+-    const s = await pg.evaluate(() => ({ reloaded: window.__mark !== 1, dest: (document.getElementById('dest') || {}).value }));
+-    ok('B-02 swipe 250px on the ' + k.name + ': no reload, the typed destination stays', !s.reloaded && s.dest === 'London', JSON.stringify(s));
+-    await done(pg);
+-  }
+-  { const pg = await page();
+-    await pg.goto(B + '/', { waitUntil: 'networkidle2' }); await sleep(500);
+-    await pg.evaluate(() => { window.__mark = 1; window.scrollTo(0, 0); });
+-    await drag(pg, 195, 140, 260); await sleep(1800);
+-    const reloaded = await pg.evaluate(() => window.__mark !== 1);
+-    ok('B-02 pulling down from the top of the page (no panel open) still refreshes', reloaded, 'reloaded=' + reloaded);
+-    await done(pg); }
+-
+-  // B-03: switching language keeps the name, company, contact and notes typed in the business request
+-  { const pg = await page();
+-    await pg.goto(B + '/#business', { waitUntil: 'networkidle2' }); await sleep(600);
+-    const r = await pg.evaluate(async () => {
+-      const t = document.getElementById('bzText'); t.value = '5 rooms in Dubai from 10/1 to 14/1'; document.getElementById('bzGo').click();
+-      await new Promise(r => setTimeout(r, 400));
+-      const set = (id, v) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); };
+-      set('bzName', 'Sara'); set('bzCo', 'ACME'); set('bzContact', 'sara@example.com'); set('bzExtra', 'Near the metro');
+-      document.getElementById('langBtn').click(); await new Promise(r => setTimeout(r, 500));
+-      const g = id => (document.getElementById(id) || {}).value, m = (document.getElementById('bzMail') || {}).href || '';
+-      return { lang: document.documentElement.lang, name: g('bzName'), co: g('bzCo'), contact: g('bzContact'), extra: g('bzExtra'), mailHasName: decodeURIComponent(m).includes('Sara') };
+-    });
+-    ok('B-03 business request: language switch keeps the four contact fields and the email still carries them', r.name === 'Sara' && r.co === 'ACME' && r.contact === 'sara@example.com' && r.extra === 'Near the metro' && r.mailHasName, JSON.stringify(r));
+-    await done(pg); }
+-
+-  // B-06 / B-08: city cards opened by keyboard, and luxury hotels with no destination typed, carry the visitor's dates and guests
+-  async function pickDatesGuests(pg) {
+-    await pg.evaluate(() => { location.hash = 'search'; }); await sleep(400);
+-    await pg.evaluate(() => document.getElementById('sgxHD').click()); await sleep(300);
+-    await pg.evaluate(() => { document.querySelector('[data-d="2027-01-20"]').click(); document.querySelector('[data-d="2027-01-25"]').click(); document.querySelector('[data-done]').click(); }); await sleep(300);
+-    await pg.evaluate(() => document.getElementById('sgxHG').click()); await sleep(300);
+-    await pg.evaluate(() => { document.querySelector('.sgx-row[data-k="adults"] [data-s="1"]').click(); document.querySelector('[data-done]').click(); }); await sleep(300);
+-  }
+-  const qp = h => { try { return Object.fromEntries(new URL(h, B).searchParams); } catch (e) { return {}; } };
+-  { const pg = await page({ tz: 'Asia/Dubai', clock: '2026-12-14T10:00:00+04:00' });
+-    await pg.setViewport({ width: 1366, height: 900 });
+-    await pg.goto(B + '/', { waitUntil: 'networkidle2' }); await sleep(400);
+-    await pickDatesGuests(pg);
+-    await pg.evaluate(() => { location.hash = 'destinations'; }); await sleep(500);
+-    await pg.focus('#grid a.city');
+-    const nav = pg.waitForNavigation({ waitUntil: 'domcontentloaded' }).catch(() => {}); await pg.keyboard.press('Enter'); await nav;
+-    const c = qp(await pg.evaluate(() => location.href));
+-    ok('B-06 city card opened with the keyboard: the results carry the picked dates and adults', c.ci === '2027-01-20' && c.co === '2027-01-25' && c.a === '3', JSON.stringify(c));
+-    await done(pg); }
+-  { const pg = await page({ tz: 'Asia/Dubai', clock: '2026-12-14T10:00:00+04:00' });
+-    await pg.goto(B + '/', { waitUntil: 'networkidle2' }); await sleep(400);
+-    await pickDatesGuests(pg);
+-    await pg.evaluate(() => { location.hash = 'luxury'; }); await sleep(500);
+-    const nav = pg.waitForNavigation({ waitUntil: 'domcontentloaded' }).catch(() => {}); await pg.tap('#lxRail a.lx'); await nav;
+-    const l = qp(await pg.evaluate(() => location.href));
+-    ok('B-08 luxury hotel tapped with no destination typed: the results carry the picked dates and adults', l.ci === '2027-01-20' && l.co === '2027-01-25' && l.a === '3' && !!l.d, JSON.stringify(l));
+-    await done(pg); }
+-
+-  // B-09: switching language on the Search page keeps #search in the address
+-  { const pg = await page();
+-    await pg.goto(B + '/#search', { waitUntil: 'networkidle2' }); await sleep(500);
+-    await pg.evaluate(() => document.getElementById('langBtn').click()); await sleep(300);
+-    const h = await pg.evaluate(() => location.hash);
+-    ok('B-09 language switch on #search keeps #search', h === '#search', h);
+-    await done(pg); }
+-
+-  // B-11 / B-12 / N2: impossible dates from a link are ignored, "1 adult" in English, rooms never above adults
+-  { const pg = await page();
+-    await pg.goto(B + '/results.html?d=Dubai&ci=2027-02-29&co=2027-03-03&a=1&r=5&lang=en', { waitUntil: 'networkidle2' }); await sleep(600);
+-    const r = await pg.evaluate(() => {
+-      const hc = [...document.querySelectorAll('#cards a')].map(a => a.href).find(h => /hotels\.com/.test(h)) || '';
+-      let land = ''; try { land = new URL(hc).searchParams.get('landingPage') || ''; } catch (e) {}
+-      const m = land ? new URL(land).searchParams : new URLSearchParams();
+-      return { text: document.body.innerText, start: m.get('startDate'), rooms: m.get('rooms') };
+-    });
+-    ok('B-11 a link with 2027-02-29 (no such day) does not reach the booking sites', r.start !== '2027-02-29', 'startDate=' + r.start);
+-    ok('B-12 English results say "1 adult", never "1 adults"', !/\b1 adults\b/.test(r.text), (r.text.match(/\d+ adults?/) || [''])[0]);
+-    ok('N2 a link with more rooms than adults (a=1&r=5) sends 1 room', r.rooms === '1', 'rooms=' + r.rooms);
+-    await done(pg); }
+-
+-  // B-10: switch language on results, go Back: the home page (restored from the back-forward cache) follows the saved language everywhere
+-  { const pg = await page();
+-    await pg.goto(B + '/#search', { waitUntil: 'networkidle2' }); await sleep(300);
+-    await pg.evaluate(() => { window.__persist = []; window.addEventListener('pageshow', e => window.__persist.push(e.persisted)); });
+-    await pg.type('#dest', 'Dubai');
+-    const nav = pg.waitForNavigation({ waitUntil: 'networkidle2' }); await pg.evaluate(() => document.getElementById('go').click()); await nav; await sleep(300);
+-    await pg.evaluate(() => document.getElementById('langBtn').click()); await sleep(200);
+-    await pg.goBack({ waitUntil: 'networkidle2' }); await sleep(600);
+-    const r = await pg.evaluate(() => ({ bf: (window.__persist || []).includes(true), lang: document.documentElement.lang, stored: localStorage.getItem('nuzul_lang'),
+-      nav: ((document.getElementById('sgxNav') || {}).textContent || '').replace(/\s+/g, ' ').trim() }));
+-    // when the browser did not use the back-forward cache, the page simply reloads in the saved language, which is also correct
+-    ok('B-10 Back after switching language: page language and bottom bar follow the saved language', r.lang === r.stored && (!r.nav || (r.stored === 'en' ? !/[؀-ۿ]/.test(r.nav) : /[؀-ۿ]/.test(r.nav))), JSON.stringify(r));
+-    await done(pg); }
+-
+-  // V-D-N1: a favourite saved under a hotel's former name still shows after the rename
+-  { const pg = await page();
+-    await pg.evaluateOnNewDocument(() => { try { localStorage.setItem('nuzul_favs', JSON.stringify([{ id: 'cape town|the table bay hotel', city: 'cape town', d: 'Cape Town', cityAr: 'كيب تاون', n: 'The Table Bay Hotel', ar: 'فندق تيبل باي', ts: 1 }])); } catch (e) {} });
+-    await pg.goto(B + '/results.html?d=Cape%20Town&fav=1', { waitUntil: 'networkidle2' }); await sleep(700);
+-    const r = await pg.evaluate(() => [...document.querySelectorAll('#hl > .hc')].map(c => c.textContent).filter(t => /InterContinental Table Bay|تيبل باي/.test(t)).length);
+-    ok('V-D-N1 a favourite saved as "The Table Bay Hotel" shows as the renamed hotel in the favourites tab', r === 1, 'cards=' + r);
+-    await done(pg); }
+-
+-  fails.forEach(f => console.log('FAIL', f));
+-  console.log('total', pass + fails.length, 'pass', pass);
+-  await b.close(); if (fails.length) process.exitCode = 1;
+-})();
+diff --git a/tests/csp.js b/tests/csp.js
+deleted file mode 100644
+index 6b17fc0..0000000
+--- a/tests/csp.js
++++ /dev/null
+@@ -1,72 +0,0 @@
+-// NUZUL — Content-Security-Policy check (no browser needed). Added with the deep audit of 14 Dec 2026.
+-// The pages allow only their own inline scripts, named by a sha256 hash in the CSP meta tag, instead of
+-// 'unsafe-inline'. So an injected <script> or onerror="…" would be blocked by the browser even if an escaping slip
+-// ever let one into the page.
+-//
+-// Usage:  node tests/csp.js [folder]            check every published page (exit code 1 on any failure)
+-//         node tests/csp.js [folder] --write    after editing an inline <script>: put the new hashes in the CSP
+-//
+-// What it checks, per page:
+-//   1. the page has exactly one CSP meta tag, and its script-src has no 'unsafe-inline' and no wildcard;
+-//   2. every inline executable <script> has its sha256 listed in script-src (otherwise the browser blocks it);
+-//   3. no hash is listed that matches no script (old hashes left behind);
+-//   4. no inline event handler (onclick="…", onerror="…" …) in the HTML, and none built as a string in any script.
+-const fs = require('fs');
+-const path = require('path');
+-const crypto = require('crypto');
+-const args = process.argv.slice(2);
+-const WRITE = args.includes('--write');
+-const root = path.resolve(args.find(a => !a.startsWith('--')) || path.join(__dirname, '..'));
+-const PAGES = fs.readdirSync(root).filter(f => f.endsWith('.html')).sort();
+-const SCRIPTS = fs.readdirSync(root).filter(f => f.endsWith('.js')).sort();
+-const META = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/g;
+-const sha = s => "'sha256-" + crypto.createHash('sha256').update(s, 'utf8').digest('base64') + "'";
+-// Inline scripts the browser executes: no src, and no type or a JavaScript type (JSON-LD is data, not executed).
+-function inlineScripts(html) {
+-  const out = [], re = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi; let m;
+-  while ((m = re.exec(html))) {
+-    const attrs = m[1];
+-    if (/\bsrc\s*=/.test(attrs)) continue;
+-    const t = (attrs.match(/\btype\s*=\s*["']?([^"'\s>]+)/i) || [])[1];
+-    if (t && !/^(text\/javascript|module|application\/javascript)$/i.test(t)) continue;
+-    out.push(m[2].replace(/\r\n?/g, '\n'));   // the HTML parser turns CRLF/CR into LF before the browser hashes the script
+-  }
+-  return out;
+-}
+-const HANDLER_ATTR = /<[a-z][^>]*\son[a-z]+\s*=/gi;                 // onclick= … inside a tag
+-const HANDLER_STR = /\bon[a-z]{3,}\s*=\s*\\?["']/g;  // any on…=" or on…=' written as text, e.g. onerror=\"…\" built in a JS string
+-let pass = 0; const fails = []; const ok = (cond, msg) => { if (cond) pass++; else fails.push(msg); };
+-for (const f of PAGES) {
+-  const file = path.join(root, f);
+-  let html = fs.readFileSync(file, 'utf8');
+-  const metas = [...html.matchAll(META)];
+-  ok(metas.length === 1, f + ': expected exactly one CSP meta tag, found ' + metas.length);
+-  if (metas.length !== 1) continue;
+-  const scripts = inlineScripts(html), hashes = scripts.map(sha);
+-  if (WRITE) {
+-    const csp = metas[0][1].replace(/script-src [^;]*/, src => {
+-      const keep = src.split(/\s+/).slice(1).filter(x => x !== "'unsafe-inline'" && !/^'sha256-/.test(x));
+-      return ['script-src'].concat(keep.filter(x => x === "'self'"), [...new Set(hashes)], keep.filter(x => x !== "'self'")).join(' ');
+-    });
+-    html = html.replace(metas[0][0], '<meta http-equiv="Content-Security-Policy" content="' + csp + '">');
+-    fs.writeFileSync(file, html);
+-    console.log('wrote', f, '—', new Set(hashes).size, 'inline script hash(es)');
+-    metas[0][1] = csp;
+-  }
+-  const src = (metas[0][1].match(/script-src ([^;]*)/) || [, ''])[1].trim().split(/\s+/);
+-  ok(!src.includes("'unsafe-inline'"), f + ": script-src still allows 'unsafe-inline'");
+-  ok(!src.some(x => x === '*' || /^https?:$/.test(x) || x === "'unsafe-eval'"), f + ': script-src has a wildcard or unsafe-eval');
+-  hashes.forEach((h, i) => ok(src.includes(h), f + ': inline script #' + (i + 1) + ' is not in the CSP (would be blocked): ' + h + '  → run: node tests/csp.js --write'));
+-  src.filter(x => /^'sha256-/.test(x)).forEach(h => ok(hashes.includes(h), f + ': CSP lists a hash that matches no inline script: ' + h));
+-  const attrs = (html.replace(/<script\b[\s\S]*?<\/script>/gi, '').match(HANDLER_ATTR) || []);
+-  ok(attrs.length === 0, f + ': inline event handler attribute(s) in the HTML: ' + attrs.slice(0, 3).join(' | '));
+-  const built = scripts.join('\n').match(HANDLER_STR) || [];
+-  ok(built.length === 0, f + ': inline script builds an event handler attribute as text: ' + built.slice(0, 3).join(' | '));
+-}
+-for (const f of SCRIPTS) {
+-  const built = fs.readFileSync(path.join(root, f), 'utf8').match(HANDLER_STR) || [];
+-  ok(built.length === 0, f + ': builds an event handler attribute as text (blocked by the CSP): ' + built.slice(0, 3).join(' | '));
+-}
+-fails.forEach(x => console.log('FAIL', x));
+-console.log('total', pass + fails.length, 'pass', pass);
+-if (fails.length) process.exitCode = 1;
+diff --git a/tests/functional.js b/tests/functional.js
+index c3f8207..647ffaa 100644
+--- a/tests/functional.js
++++ b/tests/functional.js
+@@ -110,7 +110,7 @@ for(const u of ['/','/results.html?d=Tokyo']){const pg=await page('lead',{width:
+  const r=await pg.evaluate(()=>({sw:document.documentElement.scrollWidth,w:innerWidth}));ok('desktop '+u+': no overflow, no errors',r.sw<=r.w&&pg._errs.length===0,JSON.stringify(r)+pg._errs.join('|'));await pg.close();}
+ // F) real hotel photos from free sources (9 Dec 2026): four Makkah and Madinah hotels show the hotel itself instead of the area, and each photo is credited with a link to its own page
+ {const pg=await page('ok',{width:1280,height:900});
+- const WANT={Mecca:{area:10,pics:{mk_hilton_hotel:['أجنحة هيلتون جبل عمر مكة','https://unsplash.com/photos/ornate-multi-story-buildings-towering-under-a-bright-blue-sky-R35seYCxiKw','Sikiru Salami · Unsplash License'],mk_address_hotel:['العنوان جبل عمر مكة','https://unsplash.com/photos/a-view-of-a-city-with-tall-buildings-7eJfnb8gPzA','Ishan @seefromthesky · Unsplash License']}},
++ const WANT={Mecca:{area:10,pics:{mk_hilton_hotel:['أجنحة هيلتون مكة','https://unsplash.com/photos/ornate-multi-story-buildings-towering-under-a-bright-blue-sky-R35seYCxiKw','Sikiru Salami · Unsplash License'],mk_address_hotel:['العنوان جبل عمر مكة','https://unsplash.com/photos/a-view-of-a-city-with-tall-buildings-7eJfnb8gPzA','Ishan @seefromthesky · Unsplash License']}},
+   Medina:{area:11,pics:{md_taqwa_hotel:['فندق دار التقوى','https://unsplash.com/photos/a-group-of-people-standing-in-front-of-a-tall-building-Jkc0crNVFC8','Afif Ramdhasuma · Unsplash License'],md_hijra_hotel:['إنتركونتيننتال دار الهجرة','https://commons.wikimedia.org/wiki/File:Darul_Hijrah_Hotel_-_panoramio.jpg','khadim-un-nabi Rao · CC BY-SA 3.0']}}};
+  const SRC=/ويكيميديا كومنز و Unsplash بتراخيص|ويكيميديا كومنز و Unsplash بحقوق/, HOSTS=['https://commons.wikimedia.org','https://unsplash.com'];
+  for(const d of Object.keys(WANT)){await pg.goto(B+'/results.html?d='+d,{waitUntil:'networkidle2'});await sleep(700);
+@@ -125,7 +125,7 @@ for(const u of ['/','/results.html?d=Tokyo']){const pg=await page('lead',{width:
+    ok('free photos '+d+': '+k+' shows the hotel itself, no area label, three sizes present',x.card&&x.name&&x.lab===false&&x.sizes==='640x360,400x225,320x360',JSON.stringify(x));
+    ok('free photos '+d+': '+k+' is credited with a link to its own page',x.cred.includes(WANT[d].pics[k][2]),x.cred||'no credit line with that link');}
+   ok('free photos '+d+': '+WANT[d].area+' hotels still carry the area label',r.area===WANT[d].area,String(r.area));
+-  ok('free photos '+d+': every credit link is https to Wikimedia Commons or Unsplash and opens in a new tab with noopener',r.links.length>0&&r.links.every(l=>(/license/.test(l.rel)?['https://creativecommons.org','https://unsplash.com'].includes(l.h):HOSTS.includes(l.h))&&/noopener/.test(l.rel)&&l.t==='_blank'),JSON.stringify(r.links.filter(l=>!(/license/.test(l.rel)?['https://creativecommons.org','https://unsplash.com']:HOSTS).includes(l.h))));
++  ok('free photos '+d+': every credit link is https to Wikimedia Commons or Unsplash and opens in a new tab with noopener',r.links.length>0&&r.links.every(l=>HOSTS.includes(l.h)&&/noopener/.test(l.rel)&&l.t==='_blank'),JSON.stringify(r.links.filter(l=>!HOSTS.includes(l.h))));
+   ok('free photos '+d+': the page names the two photo sources',SRC.test(r.credP)&&SRC.test(r.note),r.credP+' / '+r.note.slice(-90));}
+  await pg.goto(B+'/results.html?d=Medina&lang=en',{waitUntil:'networkidle2'});await sleep(600);
+  const en=await pg.evaluate(()=>({p:document.querySelector('[data-i=credP]').textContent,n:document.querySelector('[data-i=hsNote]').textContent}));
+@@ -136,10 +136,10 @@ for(const u of ['/','/results.html?d=Tokyo']){const pg=await page('lead',{width:
+   const pg2=await b.newPage();const errs=[];pg2.on('pageerror',e=>errs.push(e.message));await pg2.setViewport({width:1280,height:900});await pg2.setRequestInterception(true);
+   pg2.on('request',async r=>{const u=r.url();
+    if(/wikipedia|wikimedia|cloudflareinsights/.test(u)) return r.abort();
+-   if(u.startsWith(B+'/results.html')){let i=0;const t=(await (await fetch(u)).text()).replace(/'https:\/\/unsplash\.com\/photos\/[^']+'/g,()=>"'"+(bad[i++]||'x')+"'").replace(/script-src [^;]*/,"script-src 'self' 'unsafe-inline'");return r.respond({status:200,contentType:'text/html; charset=utf-8',body:t});}
++   if(u.startsWith(B+'/results.html')){let i=0;const t=(await (await fetch(u)).text()).replace(/'https:\/\/unsplash\.com\/photos\/[^']+'/g,()=>"'"+(bad[i++]||'x')+"'");return r.respond({status:200,contentType:'text/html; charset=utf-8',body:t});}
+    r.continue();});
+   await pg2.goto(B+'/results.html?d=Mecca',{waitUntil:'networkidle2'});await sleep(600);
+-  const r=await pg2.evaluate(()=>({links:[...document.querySelectorAll('#credList a:not([rel~=license])')].map(a=>a.getAttribute('href')),cards:document.querySelectorAll('#hl .hc').length,swapped:!/https:\/\/unsplash\.com\/photos\//.test(document.documentElement.innerHTML)}));
++  const r=await pg2.evaluate(()=>({links:[...document.querySelectorAll('#credList a')].map(a=>a.getAttribute('href')),cards:document.querySelectorAll('#hl .hc').length,swapped:!/https:\/\/unsplash\.com\/photos\//.test(document.documentElement.innerHTML)}));
+   const off=r.links.filter(h=>!h.startsWith('https://commons.wikimedia.org/wiki/File:'));
+   ok('free photos: a photo link that is not https://unsplash.com is never used ('+bad.join(' , ')+')',r.swapped&&r.cards>0&&r.links.length>=2&&off.length===0&&errs.length===0,JSON.stringify({swapped:r.swapped,cards:r.cards,links:r.links.length,off})+errs.join('|'));await pg2.close();}
+ }
+diff --git a/tests/run-all.sh b/tests/run-all.sh
+index 3ec7d71..2fda06f 100755
+--- a/tests/run-all.sh
++++ b/tests/run-all.sh
+@@ -14,10 +14,10 @@ sleep 1
+ fail=0
+ if git rev-parse --git-dir > /dev/null 2>&1; then COMMIT="$(git rev-parse HEAD)$(git diff --quiet HEAD -- . || echo ' + uncommitted changes')"; else COMMIT="not a git checkout"; fi
+ # SUITES="wording unicode" tests/run-all.sh   runs only the named suites
+-for s in ${SUITES:-wording csp functional search destinations security probes timezones unicode storage signature states visitors audit}; do
++for s in ${SUITES:-wording functional search destinations security probes timezones unicode storage signature states visitors}; do
+   f="$OUT/$s.txt"
+   { echo "### suite: tests/$s.js"; echo "### commit: $COMMIT"; echo "### started: $(date '+%Y-%m-%d %H:%M:%S %Z')"; } > "$f"
+-  if [ "$s" = "wording" ] || [ "$s" = "csp" ]; then node "tests/$s.js" "$ROOT" >> "$f" 2>&1; code=$?
++  if [ "$s" = "wording" ]; then node tests/wording.js "$ROOT" >> "$f" 2>&1; code=$?
+   else BASE="http://127.0.0.1:$PORT" node "tests/$s.js" >> "$f" 2>&1; code=$?; fi
+   { echo "### finished: $(date '+%Y-%m-%d %H:%M:%S %Z')"; echo "### exit code: $code"; } >> "$f"
+   [ "$code" -ne 0 ] && fail=1
+diff --git a/tests/search.js b/tests/search.js
+index c074b09..2127d6a 100644
+--- a/tests/search.js
++++ b/tests/search.js
+@@ -13,12 +13,7 @@ const CASES = [
+   ['Atlantis The Palm','hotel'],['العنوان داون تاون','hotel'],['Address Downtown','hotel'],['Fairmont Makkah','hotel'],['فيرمونت مكة','hotel'],
+   ['هيلتون','hotels'],['Rove','hotels'],['Hilton Makkah','hotels'],
+   ['Dubay','mean:دبي'],['Dubia','mean:دبي'],['istambul','mean:إسطنبول'],['عمان','mean:عمّان'],
+-  ['Zzzland','none'],['١٢٣','none'],['Zurich','none'],
+-  // Audit 14 Dec 2026: two-letter city names inside hotel names ("La" = Los Angeles), Arabic country names,
+-  // the Arabic «جبل عمر» for all Jabal Omar hotels, and built-in JavaScript property names as the destination
+-  ['Shangri-La hotel Jeddah','hotel'],['La Mamounia Marrakech','hotel'],['Shangri-La KL','hotel'],['LA','city:لوس'],
+-  ['تايلاند','country:2'],['جورجيا','country:2'],['جبل عمر','hotels'],
+-  ['constructor','none'],['__proto__','none'],['toString','none']
++  ['Zzzland','none'],['١٢٣','none'],['Zurich','none']
+ ];
+ (async () => {
+   const b = await p.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox']});
+diff --git a/tests/wording.js b/tests/wording.js
+index 019b79c..a06fe87 100644
+--- a/tests/wording.js
++++ b/tests/wording.js
+@@ -63,15 +63,6 @@ for (const f of ['studio/scripts/videos.json', 'studio/scripts/overlays.py',
+     if (s.includes(b)) fails.push(f + ' still contains retired wording: ' + b); else pass++;
+   }
+ }
+-// Second layer (audit of 14 Dec 2026): the core rule in EVERY published page and script, ignoring letter case and
+-// the hamza spelling, so "Best Price", "LOWEST PRICE", «ارخص» or a claim in a file outside FILES cannot slip through.
+-const PUBLISHED = fs.readdirSync(root).filter(f => /\.(html|js|webmanifest)$/.test(f)).sort();
+-const PATTERNS = [/[أا]رخص/, /[أا]قل (سعر|ال[أا]سعار)/, /cheapest/i, /lowest\s+price/i, /best\s+price/i, /price\s+guarantee/i,
+-  /official\s+partner/i, /شريك (ال)?رسمي|الشريك الرسمي/, /official\s+site/i, /الموقع الرسمي/];
+-for (const f of PUBLISHED) {
+-  const s = read(f);
+-  for (const re of PATTERNS) { if (re.test(s)) fails.push(f + ' contains a claim NUZUL does not make: ' + re); else pass++; }
+-}
+ fails.forEach(x => console.log('FAIL', x));
+-console.log('total', FILES.length * BANNED.length + REQUIRED.length + 2 + 6 + extra + PUBLISHED.length * PATTERNS.length, 'pass', pass);
++console.log('total', FILES.length * BANNED.length + REQUIRED.length + 2 + 6 + extra, 'pass', pass);
+ if (fails.length) process.exitCode = 1;
+-- 
+2.43.0
+

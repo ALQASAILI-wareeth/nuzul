@@ -1,0 +1,79 @@
+NUZUL rollback tier (b): b3-search-two-pass
+What it does: Hotel search goes back to one pass: a two-letter city name inside a hotel name (La, KL) is read as the city again
+Reverts (PR #43, 875f240..700ce63): D-06 two-pass hotel search in search.js (null-prototype maps kept)
+Keeps: every security fix (A-01 null-prototype maps, A-02 CSP hashes and listeners, A-07 referrer, A-10 textContent).
+Base: main = 700ce63e01a27c2e344cc8ee5dbe32dadda0efdf. Code-only diff: no ?v= bump and no CSP hash in this file.
+Apply:  git switch -c rollback/b3-search-two-pass origin/main && git apply --3way <this file> && bash finish-branch.sh
+Expected audit.js failures after applying (by design): none in audit.js; search.js cases 'Shangri-La hotel Jeddah', 'La Mamounia Marrakech', 'Shangri-La KL' may fail
+Prepared by E1 on 2026-12-14T05:39:27Z; see E1/ROLLBACK-RUNBOOK.md. Never merge without the owner's approval.
+Measured 15 Dec: audit 39/39; search 58/61 (fails: 'Shangri-La hotel Jeddah', 'La Mamounia Marrakech', 'Shangri-La KL'); csp 53/53, wording 797/797
+
+diff --git a/search.js b/search.js
+index 4c3a345..d208839 100644
+--- a/search.js
++++ b/search.js
+@@ -132,14 +132,12 @@
+   });
+ 
+   // فنادق: تُسجَّل من صفحة النتائج
+-  var hotels = [], hotelTok = nullMap();
++  var hotels = [];
+   function addHotels(cityKey, list) {
+     var c = cityByKey[cityKey]; if (!c || !list) return;
+     list.forEach(function (h) {
+       if (!h || !h.n || h.f) return;
+-      var tk = tokens(h.n).concat(tokens(h.ar)).filter(function (x) { return !STOP[x]; });
+-      tk.forEach(function (x) { hotelTok[x] = 1; });
+-      hotels.push({ n: h.n, ar: h.ar || '', city: c, tk: tk, nn: [norm(h.n), norm(h.ar)] });
++      hotels.push({ n: h.n, ar: h.ar || '', city: c, tk: tokens(h.n).concat(tokens(h.ar)).filter(function (x) { return !STOP[x]; }), nn: [norm(h.n), norm(h.ar)] });
+     });
+   }
+   function addAlias(name, cityKey) { var c = cityByKey[cityKey]; if (c) addCityName(name, c); }
+@@ -177,34 +175,22 @@
+     if (!hotels.length) return null;
+     var n = norm(q), i;
+     for (i = 0; i < hotels.length; i++) if (hotels[i].nn[0] === n || (hotels[i].nn[1] && hotels[i].nn[1] === n)) return { t: 'hotel', hotel: hotels[i], city: hotels[i].city };
+-    var tk = tokens(q).filter(function (x) { return !STOP[x]; });
+-    // مدينة مذكورة ضمن البحث (كلمة أو كلمتين متتاليتين).
+-    // كلمة من حرفين تكون اسم مدينة وجزء من اسم فندق (مثل «La» في Shangri-La وLa Mamounia = لوس أنجلس):
+-    // نجربها أول كجزء من اسم الفندق، وإذا ما طلع شي نرجع نعاملها كمدينة
+-    function scan(shortAsWord) {
+-      var city = null, rest = [], amb = false;
+-      for (var j = 0; j < tk.length; j++) {
+-        var two = j + 1 < tk.length ? cityIdx[tk[j] + tk[j + 1]] : null;
+-        if (two) { city = city || two; j++; continue; }
+-        var c = cityIdx[tk[j]];
+-        if (c && tk[j].length <= 2 && hotelTok[tk[j]]) { amb = true; if (shortAsWord) { rest.push(tk[j]); continue; } }
+-        if (c) { city = city || c; continue; }
+-        rest.push(tk[j]);
+-      }
+-      return { city: city, rest: rest, amb: amb };
+-    }
+-    function pick(sc) {
+-      if (!sc.rest.length || sc.rest.join('').length < 3) return [];
+-      return hotels.filter(function (h) {
+-        if (sc.city && h.city !== sc.city) return false;
+-        return sc.rest.every(function (r) { return h.tk.some(function (x) { return x === r || (r.length >= 4 && x.indexOf(r) === 0); }); });
+-      });
++    var tk = tokens(q).filter(function (x) { return !STOP[x]; }), city = null, rest = [];
++    // مدينة مذكورة ضمن البحث (كلمة أو كلمتين متتاليتين)
++    for (i = 0; i < tk.length; i++) {
++      var two = i + 1 < tk.length ? cityIdx[tk[i] + tk[i + 1]] : null;
++      if (two) { city = city || two; i++; continue; }
++      if (cityIdx[tk[i]]) { city = city || cityIdx[tk[i]]; continue; }
++      rest.push(tk[i]);
+     }
+-    var sc = scan(true), found = pick(sc);
+-    if (!found.length && sc.amb) { sc = scan(false); found = pick(sc); }
++    if (!rest.length || rest.join('').length < 3) return null;
++    var found = hotels.filter(function (h) {
++      if (city && h.city !== city) return false;
++      return rest.every(function (r) { return h.tk.some(function (x) { return x === r || (r.length >= 4 && x.indexOf(r) === 0); }); });
++    });
+     if (!found.length) return null;
+     if (found.length === 1) return { t: 'hotel', hotel: found[0], city: found[0].city };
+-    return { t: 'hotels', list: found.slice(0, 6), city: sc.city, more: found.length > 6 };
++    return { t: 'hotels', list: found.slice(0, 6), city: city, more: found.length > 6 };
+   }
+ 
+   function fuzzy(q, limit) {

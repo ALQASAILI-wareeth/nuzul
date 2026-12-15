@@ -1,0 +1,61 @@
+NUZUL rollback tier (b): b2-mytrips-outside-links
+What it does: A hotel link from outside NUZUL (WhatsApp, other site, typed address) is saved in My trips again as soon as its sheet opens
+Reverts (PR #43, 875f240..700ce63): A-05 (part) fromOutside/autoOpen rule in results.html
+Keeps: every security fix (A-01 null-prototype maps, A-02 CSP hashes and listeners, A-07 referrer, A-10 textContent).
+Base: main = 700ce63e01a27c2e344cc8ee5dbe32dadda0efdf. Code-only diff: no ?v= bump and no CSP hash in this file.
+Apply:  git switch -c rollback/b2-mytrips-outside-links origin/main && git apply --3way <this file> && bash finish-branch.sh
+Expected audit.js failures after applying (by design): A-05 'no My trips entry without a click' (1 check; the other A-05 checks should still pass)
+Prepared by E1 on 2026-12-14T05:39:26Z; see E1/ROLLBACK-RUNBOOK.md. Never merge without the owner's approval.
+Measured 15 Dec: audit 38/39 (only A-05 'no My trips entry without a click' fails), storage 25/25, csp 53/53, wording 797/797
+
+diff --git a/results.html b/results.html
+index 6267071..8e13d09 100644
+--- a/results.html
++++ b/results.html
+@@ -909,7 +909,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
+     if (!Q.open) return; const nm = Q.open; Q.open = '';
+     const k = key(), H = HG[k]; if (!H) return;
+     const i = H.list.findIndex(h => h.n === nm); const c = i >= 0 ? $('hl').children[i] : null;
+-    if (c && c.classList.contains('hc') && c.textContent.indexOf(nm) >= 0) setTimeout(() => { c.scrollIntoView({block:'center'}); autoOpen = fromOutside; try { c.click(); } finally { autoOpen = false; } }, 350);
++    if (c && c.classList.contains('hc') && c.textContent.indexOf(nm) >= 0) setTimeout(() => { c.scrollIntoView({block:'center'}); c.click(); }, 350);
+   }
+   const t = k => T[lang][k];
+   const nights = () => Math.max(1, Math.round((new Date(S.cout) - new Date(S.cin)) / 864e5));
+@@ -1226,10 +1226,6 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
+ 
+   // لوحة المقارنة: تطلع من تحت فوق نفس الصفحة وفيها مواقع الحجز
+   let shFrom = null, shIO = null;
+-  // فتح الفندق تلقائياً من رابط جاي من خارج نُزُل (مثلاً رابط في واتساب): ما ينحسب «رحلة» إلا إذا الزائر نفسه ضغط موقع حجز.
+-  // روابط نُزُل نفسها (بحث فندق، المجموعة الفاخرة، المفضلة) تنحفظ مثل قبل
+-  let autoOpen = false;
+-  const fromOutside = (() => { try { return !document.referrer || new URL(document.referrer).origin !== location.origin; } catch (e) { return true; } })();
+   // حول الفندق: روابط خرائط لأقرب مطاعم وكوفيهات وحدائق ومساجد (بدون عمولة)
+   function nearHtml(h, city){
+     const ar = lang === 'ar';
+@@ -1266,7 +1262,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
+   window.addEventListener('pageshow', backFromBooking);
+   window.addEventListener('focus', backFromBooking);
+   function openSheet(from, d){
+-    const L = T[lang], h = d.h, sh = $('sh'), auto = autoOpen;
++    const L = T[lang], h = d.h, sh = $('sh');
+     shFrom = (from && from.contains && from.contains(document.activeElement)) ? document.activeElement : ((from && from.querySelector && from.querySelector('.cmp')) || from);
+     const src = d.im && !d.im.closest('.hi').classList.contains('noimg') ? d.im.dataset.full || d.im.currentSrc || d.im.src : '';
+     const a = (cls, name, href) => '<a class="sha ' + cls + '" target="_blank" rel="noopener sponsored" href="' + esc(href) + '"><span>' + esc(name) + '</span><small>' + L.shGo + ' ↗</small></a>';
+@@ -1295,7 +1291,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
+     { const pm = $('pmh'); if (pm) pm.onclick = () => { const open = $('pml').hidden; nearOpen(open); if (open) setTimeout(() => { try { $('pml').scrollIntoView({behavior:'smooth', block:'nearest'}); } catch(e){} }, 60); }; }
+     // رحلاتي السابقة: نحفظ الفندق اللي فتحه الزائر، ولما يضغط موقع حجز نعلّمه (على جهازه فقط)
+     const tk = key() || '', trip = {city: tk, d: S.d, cityAr: DEST[tk] ? DEST[tk].ar : (S.n || ''), cn: d.city || '', n: h.n, ar: h.ar || '', ci: S.cin, co: S.cout, a: S.adults, r: S.rooms, k: S.ages.join(',')};
+-    if (window.NZKEEP && !h.f && !auto) NZKEEP.addHistory(trip);
++    if (window.NZKEEP && !h.f) NZKEEP.addHistory(trip);
+     { const fb = $('shfv'); if (fb) {
+         const sync = () => { const on = NZKEEP.isFav(tk, h.n); fb.classList.toggle('on', on); fb.setAttribute('aria-pressed', on ? 'true' : 'false'); fb.setAttribute('aria-label', on ? L.favRm : L.favAdd); };
+         sync();
+@@ -1306,7 +1302,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
+       if (shIO) { shIO.disconnect(); shIO = null; }
+       if (bar && q && 'IntersectionObserver' in window) { shIO = new IntersectionObserver(es => { const e = es[0]; bar.classList.toggle('hide', e.isIntersecting || (e.rootBounds && e.boundingClientRect.top < e.rootBounds.top)); }, {root: $('shp'), rootMargin: '0px 0px -140px 0px'}); shIO.observe(q); }
+     }
+-    $('shp').querySelectorAll('.sha').forEach(x => x.addEventListener('click', () => { sh.dataset.went = '1'; if (window.NZKEEP && !h.f) { if (auto) NZKEEP.addHistory(trip); NZKEEP.markBooked(trip, x.querySelector('span') ? x.querySelector('span').textContent : ''); } }));
++    $('shp').querySelectorAll('.sha').forEach(x => x.addEventListener('click', () => { sh.dataset.went = '1'; if (window.NZKEEP && !h.f) NZKEEP.markBooked(trip, x.querySelector('span') ? x.querySelector('span').textContent : ''); }));
+     sh.hidden = false; document.body.classList.add('shlock');
+     // زر الرجوع في الجوال يسكّر اللوحة بدل ما يطلع من الصفحة
+     if (!(history.state && history.state.nzSheet)) { try { history.pushState(Object.assign({}, history.state, {nzSheet: 1}), ''); } catch(e){} }

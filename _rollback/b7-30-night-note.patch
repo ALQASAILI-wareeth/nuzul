@@ -1,0 +1,38 @@
+NUZUL rollback tier (b): b7-30-night-note
+What it does: A past trip longer than 30 nights again shows the plain 'same nights' note (dates are still moved and capped at 30)
+Reverts (PR #43, 875f240..700ce63): R #18 30-night note (results.html)
+Keeps: every security fix (A-01 null-prototype maps, A-02 CSP hashes and listeners, A-07 referrer, A-10 textContent).
+Base: main = 700ce63e01a27c2e344cc8ee5dbe32dadda0efdf. Code-only diff: no ?v= bump and no CSP hash in this file.
+Apply:  git switch -c rollback/b7-30-night-note origin/main && git apply --3way <this file> && bash finish-branch.sh
+Expected audit.js failures after applying (by design): none (no audit.js check covers the note)
+Prepared by E1 on 2026-12-14T05:39:28Z; see E1/ROLLBACK-RUNBOOK.md. Never merge without the owner's approval.
+Measured 15 Dec: audit 39/39, timezones 135/135, csp 53/53, wording 797/797; note text checked in Chrome: logs/patches/b7-30-night-note.behaviour.txt
+
+diff --git a/results.html b/results.html
+index 6267071..f18df35 100644
+--- a/results.html
++++ b/results.html
+@@ -843,8 +843,8 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
+   // نخلي نفس عدد الليالي ونبدأ من بكرة، ونعرض سطر يوضح للزائر، ونحدّث الرابط.
+   let datesMoved = false;
+   if (S.cin < fmt(today)) {
+-    const n0 = Math.max(1, Math.round((localDay(S.cout) - localDay(S.cin)) / 864e5)), n = Math.min(30, n0);
+-    S.cin = fmt(addDays(today, 1)); S.cout = fmt(addDays(localDay(S.cin), n)); datesMoved = n0 > 30 ? 'cut' : true;
++    const n = Math.min(30, Math.max(1, Math.round((localDay(S.cout) - localDay(S.cin)) / 864e5)));
++    S.cin = fmt(addDays(today, 1)); S.cout = fmt(addDays(localDay(S.cin), n)); datesMoved = true;
+     try { const u = new URLSearchParams(location.search); u.set('ci', S.cin); u.set('co', S.cout); history.replaceState(history.state, '', '?' + u.toString()); } catch(e){}
+   }
+   function renderDNote(){
+@@ -857,11 +857,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
+     $('dnx').onclick = () => { box.hidden = true; box.dataset.closed = '1'; };
+     $('dnx').setAttribute('aria-label', lang === 'ar' ? 'إغلاق' : 'Close');
+     if (!box.dataset.timer) box.dataset.timer = setTimeout(() => { box.hidden = true; box.dataset.closed = '1'; }, 12000);
+-    box.querySelector('p').textContent = datesMoved === 'cut'
+-      ? (lang === 'ar'
+-        ? 'التواريخ صارت قديمة، فعرضنا 30 ليلة من بكرة (رحلتك كانت أطول). تقدر تغيّرها من «تعديل البحث».'
+-        : 'Those dates had passed, so we show 30 nights from tomorrow (your trip was longer). Change them in “Edit search”.')
+-      : datesMoved
++    box.querySelector('p').textContent = datesMoved
+       ? (lang === 'ar'
+         ? 'التواريخ صارت قديمة، فعرضنا نفس عدد الليالي من بكرة. تقدر تغيّرها من «تعديل البحث».'
+         : 'Those dates had passed, so we show the same nights from tomorrow. Change them in “Edit search”.')
