@@ -530,6 +530,26 @@ const clockAt = iso => `(() => { const T = new Date(${JSON.stringify(iso)}).getT
     const same = []; for (const f of sp.frames().slice(1)) same.push(await look(f).catch(e => ({ err: e.message.slice(0, 60) })));
     ok('A-03 NUZUL framing itself (same origin) still works: no notice, booking cards on results', same.length === PAGES.length && same.every(r => !r.notice) && same[1].cards >= 4, JSON.stringify(same));
     await done(sp); }
+  // A2-06 follow-up: the bottom bar is measured again whenever its own height changes. Only its first measure was kept, so when the
+  // English font arrived after the bar was built (a slow first visit), a label that had wrapped onto two lines left extra space under the
+  // home page content (seen on CI on 15 Dec: 116px instead of 97px at 280x653). Here the Latin font is held back 1.5 s and, until it
+  // arrives, the bar's labels use a wide stand-in font, so they wrap on every machine; when the font arrives the bar gets shorter and
+  // the space reserved under the content must follow it.
+  { const pg = await page(); await pg.setViewport({ width: 280, height: 653, isMobile: true, hasTouch: true });
+    pg.removeAllListeners('request');
+    pg.on('request', async r => { if (!r.url().startsWith(B)) return r.abort(); if (/tajawal-latin/.test(r.url())) await sleep(1500); try { await r.continue(); } catch (e) {} });
+    await pg.evaluateOnNewDocument(() => { try { localStorage.setItem('nuzul_lang', 'en'); localStorage.setItem('nuzul_a2hs_off', '1'); } catch (e) {}
+      new MutationObserver((m, o) => { if (!document.head) return; o.disconnect(); const s = document.createElement('style');
+        s.textContent = '.sgx-bnav span{font-family:Tajawal,"DejaVu Sans Mono","Liberation Mono",monospace!important}'; document.head.appendChild(s); }).observe(document, { childList: true, subtree: true }); });
+    await pg.goto(B + '/', { waitUntil: 'domcontentloaded' }); await sleep(500);
+    const m = () => pg.evaluate(() => ({ bar: Math.round(document.getElementById('sgxNav').getBoundingClientRect().height), navh: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nz-navh')),
+      pad: parseFloat(getComputedStyle(document.getElementById('season')).paddingBottom), fontIn: document.fonts.check('500 12px Tajawal', 'Home') }));
+    const early = await m(); await sleep(2600); const late = await m();
+    ok('A2-06 home (280x653, English font arriving 1.5 s late): when the font arrives the bottom bar is measured again and the space under the content follows it (no extra space left)',
+      early.bar > late.bar + 5 && late.navh === late.bar && Math.abs((early.pad - late.pad) - (early.bar - late.bar)) <= 1 && !pg._csp.length && !pg._e.length,
+      JSON.stringify({ early, late }) + ' ' + pg._csp.concat(pg._e).slice(0, 2).join(' | '));
+    await done(pg); }
+
   fails.forEach(f => console.log('FAIL', f));
   console.log('total', pass + fails.length, 'pass', pass);
   await b.close(); if (fails.length) process.exitCode = 1;

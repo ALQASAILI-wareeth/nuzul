@@ -581,6 +581,9 @@
     navPaint(); D.body.appendChild(navEl); D.body.classList.add('sgx-hasnav');
     // طول الشريط السفلي: صورة الرئيسية تنتهي فوقه بالضبط
     var nh = function () { H.style.setProperty('--nz-navh', Math.round(navEl.getBoundingClientRect().height) + 'px'); }; nh(); window.addEventListener('resize', nh);
+    // ونقيسه من جديد كل ما تغيّر طوله هو: الخط يوصل بعد ما انرسم الشريط (كلمة تنقسم سطرين وبعدين ترجع سطر واحد)، أو تتغيّر اللغة.
+    // قبل كان القياس الأول يبقى، فتبقى مسافة زايدة تحت محتوى الرئيسية على الشاشات الضيقة
+    if (window.ResizeObserver) new ResizeObserver(nh).observe(navEl);
     var lb = $('langBtn'); if (lb) lb.addEventListener('click', function () { setTimeout(function () { navPaint(); if (vKind) paintView(); }, 0); });
     // لوحة الفندق في النتائج صارت صفحة كاملة: نخفي الشريط وهي مفتوحة
     var sh = $('sh'); if (sh && 'MutationObserver' in window) new MutationObserver(function () { D.body.classList.toggle('sgx-sheet', !sh.hidden); }).observe(sh, { attributes: true, attributeFilter: ['hidden'] });
