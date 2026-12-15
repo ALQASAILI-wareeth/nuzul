@@ -403,6 +403,26 @@ const clockAt = iso => `(() => { const T = new Date(${JSON.stringify(iso)}).getT
     const want = lang === 'ar' ? 'قد نحصل على عمولة من الحجز عبر هذه الروابط، بدون أي تكلفة إضافية عليك.' : 'We may earn a commission on bookings made through these links, at no extra cost to you.';
     ok('A1-02 results ' + lang + ': the approved commission sentence is shown right under the booking-site cards', !!r && r.text === want && r.shown && r.after === 'cards' && r.gap >= 0 && r.gap < 60, JSON.stringify(r));
     await done(pg); }
+  // C-rel: every link to a booking or affiliate partner says it is paid (rel "sponsored") and keeps "noopener";
+  // checked on the pages that build them: results + hotel page + nearby list, home deals + every service + business plans, trip guide
+  { const PART = /^https:\/\/([a-z0-9-]+\.)*(hotels\.com|expedia\.com|booking\.com|stay22\.com|agoda\.com|dpbolvw\.net|anrdoezrs\.net|kqzyfj\.com|jdoqocy\.com|tkqlhce\.com|awin1\.com|prf\.hn|tpo\.lu|travelpayouts\.com|aviasales\.com|kiwi\.com|airalo\.com|klook\.com|tiqets\.com|localrent\.com|gettransfer\.com|trip\.com|bounce\.com)\//;
+    const pg = await page(); const seen = [];
+    const grab = async w => (await pg.evaluate(src => { const re = new RegExp(src); return [...document.querySelectorAll('a[href]')].filter(a => re.test(a.href)).map(a => ({ h: a.href.slice(0, 80), rel: (a.getAttribute('rel') || '').toLowerCase().split(/\s+/) })); }, PART.source)).forEach(x => seen.push(Object.assign({ w }, x)));
+    await pg.goto(B + '/results.html?d=Makkah&ci=2027-03-01&co=2027-03-04', { waitUntil: 'networkidle2' }); await sleep(600);
+    await grab('results');
+    await pg.evaluate(() => document.querySelector('#hl .hc').click()); await sleep(400);
+    await pg.evaluate(() => { const b = document.getElementById('pmh'); if (b) b.click(); }); await sleep(200); await grab('hotel page');
+    await pg.goto(B + '/', { waitUntil: 'networkidle2' }); await sleep(600);
+    await pg.evaluate(() => { const m = document.getElementById('dlMore'); if (m) m.click(); }); await sleep(200);
+    await pg.evaluate(async () => { const n = document.querySelectorAll('#exGrid .xt').length; for (let i = 0; i < n; i++) { const b = document.querySelectorAll('#exGrid .xt')[i]; if (!b.classList.contains('on')) b.click(); await new Promise(r => setTimeout(r, 60)); } });
+    await grab('home deals + services');
+    const nb = await pg.evaluate(() => document.querySelectorAll('#bzEx button').length);
+    for (let i = 0; i < nb; i++) { await pg.evaluate(i => document.querySelectorAll('#bzEx button')[i].click(), i); await sleep(400); await grab('business example ' + i); }
+    await pg.goto(B + '/guide.html#h=Swissotel%20Makkah&c=Mecca&ci=2027-03-01&co=2027-03-04', { waitUntil: 'networkidle2' }); await sleep(400); await grab('guide');
+    const bad = seen.filter(x => !x.rel.includes('sponsored') || !x.rel.includes('noopener'));
+    const where = [...new Set(seen.map(x => x.w.replace(/ \d+$/, '')))];
+    ok('C-rel every partner link is marked rel="sponsored" and keeps noopener (' + seen.length + ' links on ' + where.length + ' kinds of page)', seen.length >= 50 && where.length >= 5 && bad.length === 0, bad.slice(0, 3).map(x => x.w + ': ' + x.h + ' rel=' + x.rel.join(' ')).join(' | '));
+    await done(pg); }
   fails.forEach(f => console.log('FAIL', f));
   console.log('total', pass + fails.length, 'pass', pass);
   await b.close(); if (fails.length) process.exitCode = 1;
