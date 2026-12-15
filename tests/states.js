@@ -212,6 +212,33 @@ const J = JSON.stringify;
     const u = await pg.evaluate(() => { const q = [...document.querySelectorAll('.qbox, #qbox, [role=status]')].find(x => x.offsetParent && x.textContent.trim()); return { msg: q ? q.textContent.trim().slice(0, 80) : '', role: q ? (q.getAttribute('role') || q.getAttribute('aria-live') || '') : '' }; });
     ok('messages | unknown destination: a clear message is shown and announced, no page errors', u.msg && /status|polite|alert/.test(u.role) && pg._e.length === 0, J(u) + ' ' + (pg._e[0] || ''));
     await close(pg); }
+  // B-16: «تعديل البحث» في النتائج والوجهة فاضية: «تحديث» يعرض رسالة تُقرأ، مربوطة بالخانة، وتختفي أول ما يكتب
+  for (const lang of ['ar', 'en']) {
+    const pg = await page({ lang }); await go(pg, RES, 900);
+    await pg.evaluate(() => { document.getElementById('editBtn').click(); document.getElementById('e_dest').value = '  '; }); await sleep(200);
+    await pg.evaluate(() => document.getElementById('e_go').click()); await sleep(250);
+    const er = await pg.evaluate(() => { const e = document.getElementById('e_err'), d = document.getElementById('e_dest');
+      return { text: e.textContent.trim(), shown: !e.hidden && e.getBoundingClientRect().height > 0, live: e.getAttribute('role') === 'status' && e.getAttribute('aria-live') === 'polite',
+        focus: document.activeElement === d, invalid: d.getAttribute('aria-invalid'), desc: (d.getAttribute('aria-describedby') || '').split(' ').includes('e_err'), url: location.search.includes('d=Dubai') }; });
+    await pg.type('#e_dest', lang === 'ar' ? 'باريس' : 'Paris'); await sleep(200);
+    const er2 = await pg.evaluate(() => ({ hidden: document.getElementById('e_err').hidden, invalid: document.getElementById('e_dest').getAttribute('aria-invalid') }));
+    const want = lang === 'ar' ? 'اكتب المدينة اللي تبي تسافر لها.' : 'Type the city you want to visit.';
+    ok('messages | B-16 edit search with no destination ' + lang + ': a short message is shown and announced, tied to the field, the search is unchanged, and the message goes once the field is filled',
+      er.text === want && er.shown && er.live && er.focus && er.invalid === 'true' && er.desc && er.url && er2.hidden && er2.invalid !== 'true', J({ er, er2 }));
+    await close(pg);
+  }
+  // B-17: Favourites and My trips opened from the bottom bar by keyboard: Escape (and Back) returns focus to that bottom-bar item
+  for (const [u, k, how] of [['/', 'fav', 'Escape'], ['/', 'trips', 'Escape'], ['/', 'fav', 'Back'], [RES, 'trips', 'Escape']]) {
+    const pg = await page({ lang: 'ar' }); await go(pg, u, 900);
+    await pg.focus('#sgxNav a[data-n="' + k + '"]'); await pg.keyboard.press('Enter'); await sleep(500);
+    const inView = await pg.evaluate(() => { const v = document.getElementById('sgxView'); return !!v && !v.hidden && v.contains(document.activeElement); });
+    if (how === 'Escape') await pg.keyboard.press('Escape'); else await pg.evaluate(() => history.back());
+    await sleep(600);
+    const r = await pg.evaluate(k => { const a = document.activeElement, v = document.getElementById('sgxView');
+      return { closed: !v || v.hidden, onItem: !!(a && a.matches && a.matches('#sgxNav a[data-n="' + k + '"]')), active: a ? (a.id || a.tagName) : '' }; }, k);
+    ok('keyboard | B-17 ' + k + ' on ' + (u === '/' ? 'home' : 'results') + ': after ' + how + ' focus returns to its bottom-bar item (not to the page start)', inView && r.closed && r.onItem && pg._e.length === 0, J({ inView, r }) + ' ' + (pg._e[0] || ''));
+    await close(pg);
+  }
   // المفضلة ورحلاتي فاضية: نص يشرح وزر يرجّع للبحث
   for (const k of ['fav', 'trips']) {
     const pg = await page({ lang: 'ar' }); await go(pg, '/', 900);
