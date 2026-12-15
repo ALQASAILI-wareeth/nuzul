@@ -512,6 +512,24 @@ const clockAt = iso => `(() => { const T = new Date(${JSON.stringify(iso)}).getT
       ok('C-N1 browser: a photo cached for a crafted name before this check is cleared and forgotten', !s.hero && s.heroKeys.length === 0 && s.plc['The Birth of Venus'] === false, JSON.stringify(s));
       await pg.browserContext().close(); }
   }
+  // A-03: another site cannot show NUZUL inside a frame: each page writes a short notice with a link to open it on its own,
+  // and none of the page runs (no booking links, no saved data, no analytics). NUZUL framing itself (same origin) still works.
+  { const PAGES = ['/', '/results.html?d=Dubai&ci=2027-03-01&co=2027-03-04', '/guide.html#h=Palace%20Downtown&c=Dubai', '/privacy.html', '/404.html'];
+    const html = PAGES.map(u => '<iframe src="' + B + u + '" width="390" height="400"></iframe>').join('');
+    const look = f => f.evaluate(() => ({ notice: /ما ينفتح داخل موقع ثاني/.test(document.body ? document.body.textContent : '') && /can’t be opened inside another website/.test(document.body.textContent),
+      link: !!document.querySelector('a[target="_top"][href="' + location.href + '"]'), cards: document.querySelectorAll('#cards .pc, a[href*="stay22"], a[href*="hotels.com"]').length }));
+    const pg = await page(); pg._out = []; pg.on('request', r => { if (/cloudflareinsights|wikipedia/.test(r.url())) pg._out.push(r.url()); });
+    await pg.setContent('<body style="margin:0">' + html + '</body>', { waitUntil: 'domcontentloaded' }); await sleep(2500);
+    const rows = []; for (const f of pg.frames().slice(1)) rows.push(await look(f).catch(e => ({ err: e.message.slice(0, 60) })));
+    const keys = await pg.evaluate(() => 0).then(async () => { const q = await pg.browserContext().newPage(); await q.setRequestInterception(true); q.on('request', r => r.url().startsWith(B) ? r.continue() : r.abort()); await q.goto(B + '/404.html'); const k = await q.evaluate(() => Object.keys(localStorage).join(',')); await q.close(); return k; });
+    ok('A-03 framed by another site: all ' + PAGES.length + ' pages show only the notice and its link, with no booking link, no saved data and no analytics or Wikipedia request', rows.length === PAGES.length && rows.every(r => r.notice && r.link && r.cards === 0) && keys === '' && pg._out.length === 0, JSON.stringify({ rows, keys, out: pg._out.length }));
+    await done(pg);
+    const sx = await b.createBrowserContext(), sp = await sx.newPage(); await sp.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true }); await sp.setRequestInterception(true);
+    sp.on('request', r => { const u = r.url(); if (u === B + '/__frame_test.html') return r.respond({ status: 200, contentType: 'text/html', body: '<body>' + html + '</body>' }); u.startsWith(B) ? r.continue() : r.abort(); });
+    await sp.goto(B + '/__frame_test.html', { waitUntil: 'domcontentloaded' }); await sleep(2500);
+    const same = []; for (const f of sp.frames().slice(1)) same.push(await look(f).catch(e => ({ err: e.message.slice(0, 60) })));
+    ok('A-03 NUZUL framing itself (same origin) still works: no notice, booking cards on results', same.length === PAGES.length && same.every(r => !r.notice) && same[1].cards >= 4, JSON.stringify(same));
+    await done(sp); }
   fails.forEach(f => console.log('FAIL', f));
   console.log('total', pass + fails.length, 'pass', pass);
   await b.close(); if (fails.length) process.exitCode = 1;
