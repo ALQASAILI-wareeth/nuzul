@@ -314,6 +314,38 @@ const clockAt = iso => `(() => { const T = new Date(${JSON.stringify(iso)}).getT
     await done(pg);
   }
 
+  // A2-04: the privacy and 404 pages follow the visitor's saved language (nuzul_lang, through dir.js) and theme (nuzul_theme, or the device
+  // setting, through the nzTheme snippet), like the other pages. In English the English part comes first and the page title is English;
+  // the Arabic part keeps lang="ar" dir="rtl". The order is set before the first paint, so the English part never jumps to the top (that would
+  // measure about 1). A smaller shift from the Tajawal font arriving just after the first paint exists on main too (0.02 here; 0.06 in
+  // English now that English text is on screen), so the limit is 0.1.
+  { const lum = c => { const m = c.match(/[\d.]+/g).map(Number).slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * m[0] + .7152 * m[1] + .0722 * m[2]; };
+    const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+    const look = async (u, lang, theme, device) => {
+      const pg = await page(); if (device) await pg.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: device }]);
+      await pg.evaluateOnNewDocument((l, t) => { try { if (l) localStorage.setItem('nuzul_lang', l); if (t) localStorage.setItem('nuzul_theme', t); } catch (e) {}
+        window.__cls = 0; new PerformanceObserver(x => x.getEntries().forEach(e => { window.__cls += e.value; })).observe({ type: 'layout-shift', buffered: true }); }, lang, theme);
+      await pg.goto(B + u, { waitUntil: 'load' }); await sleep(400);
+      const r = await pg.evaluate(() => { const H = document.documentElement, card = document.querySelector('.card'), ar = card.querySelector('.ar'), en = card.querySelector('[lang=en]'), C = e => getComputedStyle(e);
+        return { lang: H.lang, dir: H.dir, theme: H.getAttribute('data-theme'), title: document.title, enFirst: !!(en.compareDocumentPosition(ar) & Node.DOCUMENT_POSITION_FOLLOWING),
+          enAbove: en.getBoundingClientRect().top < ar.getBoundingClientRect().top, ar: ar.getAttribute('lang') + '/' + ar.getAttribute('dir') + '/' + C(ar).direction,
+          body: C(document.body).backgroundColor, card: C(card).backgroundColor, h1: C(card.querySelector('h1')).color, p: C(card.querySelector('p')).color,
+          link: C(card.querySelector('a[href^="mailto"], p[lang=en] a')).color, cls: +window.__cls.toFixed(4) }; });
+      r.errors = pg._e.length + pg._csp.length; await done(pg); return r;
+    };
+    for (const [u, arTitle, enTitle] of [['/privacy.html', 'سياسة الخصوصية — نُزُل', 'Privacy policy — Nuzul'], ['/404.html', 'الصفحة غير موجودة — نُزُل', 'Page not found — Nuzul']]) {
+      for (const lang of ['ar', 'en']) for (const theme of ['light', 'dark']) {
+        const r = await look(u, lang, theme), dark = theme === 'dark';
+        ok('A2-04 ' + u + ' ' + lang + ' ' + theme + ': page language and direction, ' + (lang === 'en' ? 'English part first and English title' : 'Arabic part first and Arabic title') + ', Arabic part kept right-to-left, ' + theme + ' colours with AA text and link contrast, no jump (layout shift under 0.1), no CSP violation',
+          r.lang === lang && r.dir === (lang === 'en' ? 'ltr' : 'rtl') && r.theme === theme && r.title === (lang === 'en' ? enTitle : arTitle) && r.enFirst === (lang === 'en') && r.enAbove === (lang === 'en') &&
+          r.ar === 'ar/rtl/rtl' && (dark ? lum(r.body) < .05 && lum(r.card) < .05 : lum(r.body) > .8 && r.card === 'rgb(255, 255, 255)') && cr(r.h1, r.card) >= 4.5 && cr(r.p, r.card) >= 4.5 && cr(r.link, r.card) >= 4.5 &&
+          r.cls < 0.1 && r.errors === 0, JSON.stringify(r));
+      }
+    }
+    const d = await look('/privacy.html', '', '', 'dark');
+    ok('A2-04 /privacy.html with nothing saved on a device set to dark: dark colours (the same rule as the other pages)', d.theme === 'dark' && lum(d.card) < .05 && d.lang === 'ar', JSON.stringify(d));
+  }
+
   fails.forEach(f => console.log('FAIL', f));
   console.log('total', pass + fails.length, 'pass', pass);
   await b.close(); if (fails.length) process.exitCode = 1;
