@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" class="sgx">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBKvZ8jh3n2uHQa0tcFBbjG/n3lkZZjDZlzlD/KpEjk=' 'sha256-+mGkUgQuisFx6auUb/ezUTDpfG6ZYGxvtN4kLu+/LLY=' 'sha256-gdlKuRiavroej8O8UkEL0wPxlLbQVu80/QafrpJ7keQ=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBKvZ8jh3n2uHQa0tcFBbjG/n3lkZZjDZlzlD/KpEjk=' 'sha256-+mGkUgQuisFx6auUb/ezUTDpfG6ZYGxvtN4kLu+/LLY=' 'sha256-ofiR/OjO3fBVe8VusAhXT3j40Ea2jG9RGJ0uQqV3pAE=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script src="dir.js?v=20261201a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -1439,7 +1439,8 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
       const ok = await placeCheck(name);
       if (heroFor !== name) return;
       if (ok !== true) {
-        let del = 0; keys.forEach(x => { if (x in hc) { delete hc[x]; del = 1; } }); if (del) wSave();
+        // نشيل الصورة المحفوظة فقط لما يكون الجواب «مو مكان» أكيد؛ لو الفحص ما اكتمل (شبكة أو توقّف) نخلي المحفوظ للزيارة الجاية ونعرض الترويسة بدون صورة
+        if (ok === false) { let del = 0; keys.forEach(x => { if (x in hc) { delete hc[x]; del = 1; } }); if (del) wSave(); }
         top.classList.remove('ph', 'phs'); top.style.backgroundImage = ''; if (HERO_CR) { HERO_CR = null; renderCredits(); }
         return;
       }
