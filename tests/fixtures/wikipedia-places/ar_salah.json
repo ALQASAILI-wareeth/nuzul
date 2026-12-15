@@ -1,0 +1,26 @@
+{
+ "url": "https://ar.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=coordinates|langlinks&coprimary=all&colimit=max&coprop=type|globe&lllang=en&titles=%D9%85%D8%AD%D9%85%D8%AF%20%D8%B5%D9%84%D8%A7%D8%AD",
+ "status": 200,
+ "fetched": "2026-12-15T04:17:22Z",
+ "response": {
+  "batchcomplete": "",
+  "query": {
+   "pages": {
+    "1408207": {
+     "pageid": 1408207,
+     "ns": 0,
+     "title": "محمد صلاح",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Mohamed Salah"
+      }
+     ]
+    }
+   }
+  },
+  "limits": {
+   "coordinates": 500
+  }
+ }
+}

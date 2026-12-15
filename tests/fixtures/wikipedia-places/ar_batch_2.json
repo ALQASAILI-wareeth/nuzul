@@ -1,0 +1,1126 @@
+{
+ "url": "https://ar.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=coordinates|langlinks|pageprops|pageimages&coprimary=all&colimit=max&coprop=type|name|dim|country|region|globe&lllang=en&lllimit=max&ppprop=wikibase_item|disambiguation&piprop=name&pilicense=free&pilimit=max&titles=%D8%AA%D8%A7%D9%8A%D9%84%D8%A7%D9%86%D8%AF%7C%D8%A7%D9%84%D9%8A%D8%A7%D8%A8%D8%A7%D9%86%7C%D9%85%D8%B5%D8%B1%7C%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8%7C%D8%AA%D8%B1%D9%83%D9%8A%D8%A7%7C%D9%85%D8%A7%D9%84%D9%8A%D8%B2%D9%8A%D8%A7%7C%D8%A5%D9%86%D8%AF%D9%88%D9%86%D9%8A%D8%B3%D9%8A%D8%A7%7C%D8%A5%D9%8A%D8%B7%D8%A7%D9%84%D9%8A%D8%A7%7C%D9%81%D8%B1%D9%86%D8%B3%D8%A7%7C%D8%A5%D8%B3%D8%A8%D8%A7%D9%86%D9%8A%D8%A7%7C%D8%B3%D9%88%D9%8A%D8%B3%D8%B1%D8%A7%7C%D8%A7%D9%84%D9%86%D9%85%D8%B3%D8%A7%7C%D8%A3%D9%84%D9%85%D8%A7%D9%86%D9%8A%D8%A7%7C%D8%A7%D9%84%D9%85%D9%85%D9%84%D9%83%D8%A9%20%D8%A7%D9%84%D9%85%D8%AA%D8%AD%D8%AF%D8%A9%7C%D8%A3%D8%B0%D8%B1%D8%A8%D9%8A%D8%AC%D8%A7%D9%86%7C%D8%AC%D9%88%D8%B1%D8%AC%D9%8A%D8%A7%7C%D8%B3%D9%84%D8%B7%D9%86%D8%A9%20%D8%B9%D9%85%D8%A7%D9%86%7C%D9%82%D8%B7%D8%B1%7C%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D9%8A%D9%86%7C%D8%A7%D9%84%D9%83%D9%88%D9%8A%D8%AA%7C%D8%A7%D9%84%D8%A3%D8%B1%D8%AF%D9%86%7C%D9%84%D8%A8%D9%86%D8%A7%D9%86%7C%D8%AA%D9%88%D9%86%D8%B3%7C%D8%AA%D9%86%D8%B2%D8%A7%D9%86%D9%8A%D8%A7%7C%D8%AC%D9%86%D9%88%D8%A8%20%D8%A3%D9%81%D8%B1%D9%8A%D9%82%D9%8A%D8%A7%7C%D8%A7%D9%84%D9%8A%D9%88%D9%86%D8%A7%D9%86%7C%D8%A7%D9%84%D8%A8%D8%B1%D8%AA%D8%BA%D8%A7%D9%84%7C%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9%7C%D8%A7%D9%84%D8%A5%D9%85%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9%20%D8%A7%D9%84%D9%85%D8%AA%D8%AD%D8%AF%D8%A9%7C%D8%B3%D8%B1%D9%8A%D9%84%D8%A7%D9%86%D9%83%D8%A7%7C%D8%A7%D9%84%D9%85%D8%A7%D9%84%D8%AF%D9%8A%D9%81%7C%D8%A3%D9%84%D8%A8%D8%B1%D8%AA%20%D8%A3%D9%8A%D9%86%D8%B4%D8%AA%D8%A7%D9%8A%D9%86%7C%D9%85%D8%AD%D9%85%D8%AF%20%D8%B5%D9%84%D8%A7%D8%AD%7C%D8%A3%D9%85%20%D9%83%D9%84%D8%AB%D9%88%D9%85%7C%D9%86%D8%AC%D9%8A%D8%A8%20%D9%85%D8%AD%D9%81%D9%88%D8%B8%7C%D9%83%D8%B1%D9%8A%D8%B3%D8%AA%D9%8A%D8%A7%D9%86%D9%88%20%D8%B1%D9%88%D9%86%D8%A7%D9%84%D8%AF%D9%88%7C%D8%A7%D8%A8%D9%86%20%D8%B3%D9%8A%D9%86%D8%A7%7C%D9%84%D9%8A%D9%88%D9%86%D8%A7%D8%B1%D8%AF%D9%88%20%D8%AF%D8%A7%20%D9%81%D9%8A%D9%86%D8%B4%D9%8A%7C%D8%A3%D8%B1%D8%A7%D9%85%D9%83%D9%88%20%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9%7C%D8%B7%D9%8A%D8%B1%D8%A7%D9%86%20%D8%A7%D9%84%D8%A5%D9%85%D8%A7%D8%B1%D8%A7%D8%AA%7C%D9%85%D8%A7%D9%8A%D9%83%D8%B1%D9%88%D8%B3%D9%88%D9%81%D8%AA%7C%D9%83%D9%88%D9%83%D8%A7%20%D9%83%D9%88%D9%84%D8%A7%7C%D8%AA%D9%88%D9%8A%D9%88%D8%AA%D8%A7%7C%D8%A7%D9%84%D8%B1%D8%B3%D8%A7%D9%84%D8%A9%20%28%D9%81%D9%8A%D9%84%D9%85%29%7C%D8%A7%D9%84%D8%B9%D8%B1%D8%A7%D8%A8%20%28%D9%81%D9%8A%D9%84%D9%85%29%7C%D8%AA%D8%A7%D9%8A%D8%AA%D8%A7%D9%86%D9%83%20%28%D9%81%D9%8A%D9%84%D9%85%201997%29%7C%D8%AF%D9%8A%D9%85%D9%82%D8%B1%D8%A7%D8%B7%D9%8A%D8%A9%7C%D8%AD%D8%A8%7C%D8%B3%D8%B9%D8%A7%D8%AF%D8%A9%7C%D8%B1%D9%8A%D8%A7%D8%B6%D9%8A%D8%A7%D8%AA",
+ "status": 200,
+ "fetched": "2026-12-14T05:35:33Z",
+ "response": {
+  "batchcomplete": "",
+  "query": {
+   "redirects": [
+    {
+     "from": "أم كلثوم",
+     "to": "أم كلثوم (توضيح)"
+    },
+    {
+     "from": "جنوب أفريقيا",
+     "to": "جنوب إفريقيا"
+    },
+    {
+     "from": "العراب (فيلم)",
+     "to": "العراب (فلم)"
+    },
+    {
+     "from": "الرسالة (فيلم)",
+     "to": "الرسالة (فلم)"
+    }
+   ],
+   "pages": {
+    "-1": {
+     "ns": 0,
+     "title": "تايتانك (فيلم 1997)",
+     "missing": ""
+    },
+    "6578": {
+     "pageid": 6578,
+     "ns": 0,
+     "title": "أذربيجان",
+     "coordinates": [
+      {
+       "lat": 40.3,
+       "lon": 47.7,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Azerbaijan"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q227"
+     },
+     "pageimage": "Flag_of_Azerbaijan.svg"
+    },
+    "17728": {
+     "pageid": 17728,
+     "ns": 0,
+     "title": "أرامكو السعودية",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Saudi Aramco"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q679322"
+     },
+     "pageimage": "AramcoCoreArea.jpg"
+    },
+    "1523": {
+     "pageid": 1523,
+     "ns": 0,
+     "title": "ألبرت أينشتاين",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Albert Einstein"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q937"
+     },
+     "pageimage": "Einstein_1921_by_F_Schmutzer_-_restoration.jpg"
+    },
+    "1341": {
+     "pageid": 1341,
+     "ns": 0,
+     "title": "ألمانيا",
+     "coordinates": [
+      {
+       "lat": 51,
+       "lon": 10,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Germany"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q183"
+     },
+     "pageimage": "Flag_of_Germany.svg"
+    },
+    "3895": {
+     "pageid": 3895,
+     "ns": 0,
+     "title": "إسبانيا",
+     "coordinates": [
+      {
+       "lat": 40.2,
+       "lon": -3.5,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Spain"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q29"
+     },
+     "pageimage": "Flag_of_Spain.svg"
+    },
+    "8665": {
+     "pageid": 8665,
+     "ns": 0,
+     "title": "إندونيسيا",
+     "coordinates": [
+      {
+       "lat": -6.16666667,
+       "lon": 106.81666667,
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Indonesia"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q252"
+     },
+     "pageimage": "Flag_of_Indonesia.svg"
+    },
+    "3670": {
+     "pageid": 3670,
+     "ns": 0,
+     "title": "إيطاليا",
+     "coordinates": [
+      {
+       "lat": 42.5,
+       "lon": 12.5,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Italy"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q38"
+     },
+     "pageimage": "Flag_of_Italy.svg"
+    },
+    "9818": {
+     "pageid": 9818,
+     "ns": 0,
+     "title": "ابن سينا",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Avicenna"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q8011"
+     },
+     "pageimage": "1950_\"Avicenna\"_stamp_of_Iran.jpg"
+    },
+    "1253": {
+     "pageid": 1253,
+     "ns": 0,
+     "title": "الأردن",
+     "coordinates": [
+      {
+       "lat": 31.2,
+       "lon": 36.5,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Jordan"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q810"
+     },
+     "pageimage": "Flag_of_Jordan.svg"
+    },
+    "739601": {
+     "pageid": 739601,
+     "ns": 0,
+     "title": "الإمارات العربية المتحدة",
+     "coordinates": [
+      {
+       "lat": 24.4,
+       "lon": 54.3,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "United Arab Emirates"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q878"
+     },
+     "pageimage": "Flag_of_the_United_Arab_Emirates.svg"
+    },
+    "3014": {
+     "pageid": 3014,
+     "ns": 0,
+     "title": "البحرين",
+     "coordinates": [
+      {
+       "lat": 26.0675,
+       "lon": 50.551111,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Bahrain"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q398"
+     },
+     "pageimage": "Flag_of_Bahrain.svg"
+    },
+    "6568": {
+     "pageid": 6568,
+     "ns": 0,
+     "title": "البرتغال",
+     "coordinates": [
+      {
+       "lat": 38.7,
+       "lon": -9.18333333,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Portugal"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q45"
+     },
+     "pageimage": "Flag_of_Portugal.svg"
+    },
+    "583733": {
+     "pageid": 583733,
+     "ns": 0,
+     "title": "السعودية",
+     "coordinates": [
+      {
+       "lat": 23.716667,
+       "lon": 44.116667,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Saudi Arabia"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q851"
+     },
+     "pageimage": "Flag_of_Saudi_Arabia.svg"
+    },
+    "1613": {
+     "pageid": 1613,
+     "ns": 0,
+     "title": "الكويت",
+     "coordinates": [
+      {
+       "lat": 29.166667,
+       "lon": 47.6,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Kuwait"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q817"
+     },
+     "pageimage": "Flag_of_Kuwait.svg"
+    },
+    "8951": {
+     "pageid": 8951,
+     "ns": 0,
+     "title": "المالديف",
+     "coordinates": [
+      {
+       "lat": 4.18,
+       "lon": 73.51,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Maldives"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q826"
+     },
+     "pageimage": "Flag_of_Maldives.svg"
+    },
+    "293523": {
+     "pageid": 293523,
+     "ns": 0,
+     "title": "المغرب",
+     "coordinates": [
+      {
+       "lat": 32,
+       "lon": -6,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Morocco"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q1028"
+     },
+     "pageimage": "Flag_of_Morocco.svg"
+    },
+    "8483": {
+     "pageid": 8483,
+     "ns": 0,
+     "title": "المملكة المتحدة",
+     "coordinates": [
+      {
+       "lat": 54.6,
+       "lon": -2,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "United Kingdom"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q145"
+     },
+     "pageimage": "Flag_of_the_United_Kingdom_(3-5).svg"
+    },
+    "1868": {
+     "pageid": 1868,
+     "ns": 0,
+     "title": "النمسا",
+     "coordinates": [
+      {
+       "lat": 48.2,
+       "lon": 16.35,
+       "type": "city",
+       "dim": "10000",
+       "country": "AT",
+       "region": "9",
+       "globe": "earth"
+      },
+      {
+       "lat": 48,
+       "lon": 14,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Austria"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q40"
+     },
+     "pageimage": "Flag_of_Austria.svg"
+    },
+    "1934": {
+     "pageid": 1934,
+     "ns": 0,
+     "title": "اليابان",
+     "coordinates": [
+      {
+       "lat": 35,
+       "lon": 136,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Japan"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q17"
+     },
+     "pageimage": "Flag_of_Japan.svg"
+    },
+    "2948": {
+     "pageid": 2948,
+     "ns": 0,
+     "title": "اليونان",
+     "coordinates": [
+      {
+       "lat": 38.5,
+       "lon": 23,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Greece"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q41"
+     },
+     "pageimage": "Flag_of_Greece.svg"
+    },
+    "6621": {
+     "pageid": 6621,
+     "ns": 0,
+     "title": "تايلاند",
+     "coordinates": [
+      {
+       "lat": 14,
+       "lon": 101,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 12.06,
+       "lon": 102.33,
+       "type": "isle",
+       "dim": "100",
+       "country": "TH",
+       "globe": "earth"
+      },
+      {
+       "lat": 11.66,
+       "lon": 102.57,
+       "type": "isle",
+       "dim": "100",
+       "country": "TH",
+       "globe": "earth"
+      },
+      {
+       "lat": 12.565,
+       "lon": 101.45,
+       "type": "isle",
+       "dim": "100",
+       "country": "TH",
+       "globe": "earth"
+      },
+      {
+       "lat": 9.5,
+       "lon": 100,
+       "type": "isle",
+       "dim": "100",
+       "country": "TH",
+       "globe": "earth"
+      },
+      {
+       "lat": 7.96666667,
+       "lon": 98.33333333,
+       "type": "isle",
+       "dim": "10000",
+       "country": "TH",
+       "globe": "earth"
+      },
+      {
+       "lat": 8.65,
+       "lon": 97.65,
+       "type": "isle",
+       "dim": "1000",
+       "country": "TH",
+       "globe": "earth"
+      },
+      {
+       "lat": 7.68,
+       "lon": 98.768,
+       "type": "isle",
+       "dim": "100",
+       "country": "TH",
+       "globe": "earth"
+      },
+      {
+       "lat": 7.741,
+       "lon": 98.78,
+       "type": "isle",
+       "dim": "100",
+       "country": "TH",
+       "globe": "earth"
+      },
+      {
+       "lat": 6.58333333,
+       "lon": 99.63333333,
+       "type": "isle",
+       "dim": "10000",
+       "country": "TH",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Thailand"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q869"
+     },
+     "pageimage": "Flag_of_Thailand.svg"
+    },
+    "6994": {
+     "pageid": 6994,
+     "ns": 0,
+     "title": "تركيا",
+     "coordinates": [
+      {
+       "lat": 39,
+       "lon": 36,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Turkey"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q43"
+     },
+     "pageimage": "Flag_of_Turkey.svg"
+    },
+    "3916": {
+     "pageid": 3916,
+     "ns": 0,
+     "title": "تنزانيا",
+     "coordinates": [
+      {
+       "lat": -6.30694444,
+       "lon": 34.85388889,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Tanzania"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q924"
+     },
+     "pageimage": "Flag_of_Tanzania.svg"
+    },
+    "3673": {
+     "pageid": 3673,
+     "ns": 0,
+     "title": "تونس",
+     "coordinates": [
+      {
+       "lat": 36.81666667,
+       "lon": 10.18333333,
+       "type": "city",
+       "dim": "10000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Tunisia"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q948"
+     },
+     "pageimage": "Flag_of_Tunisia.svg"
+    },
+    "12328": {
+     "pageid": 12328,
+     "ns": 0,
+     "title": "تويوتا",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Toyota"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q53268"
+     },
+     "pageimage": "Headquarter_of_Toyota_Motor_Corporation_3.JPG"
+    },
+    "8865": {
+     "pageid": 8865,
+     "ns": 0,
+     "title": "جورجيا",
+     "coordinates": [
+      {
+       "lat": 42,
+       "lon": 44,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Georgia (country)"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q230"
+     },
+     "pageimage": "Flag_of_Georgia.svg"
+    },
+    "48352": {
+     "pageid": 48352,
+     "ns": 0,
+     "title": "حب",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Love"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q316"
+     },
+     "pageimage": "0nol.png"
+    },
+    "10943": {
+     "pageid": 10943,
+     "ns": 0,
+     "title": "ديمقراطية",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Democracy"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q7174"
+     },
+     "pageimage": "2019_Democracy_index.svg"
+    },
+    "38": {
+     "pageid": 38,
+     "ns": 0,
+     "title": "رياضيات",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Mathematics"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q395"
+     },
+     "pageimage": "Nuvola_Math_and_Inf.svg"
+    },
+    "6070": {
+     "pageid": 6070,
+     "ns": 0,
+     "title": "سريلانكا",
+     "coordinates": [
+      {
+       "lat": 7,
+       "lon": 81,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Sri Lanka"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q854"
+     },
+     "pageimage": "Flag_of_Sri_Lanka.svg"
+    },
+    "136590": {
+     "pageid": 136590,
+     "ns": 0,
+     "title": "سعادة",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Happiness"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q8"
+     },
+     "pageimage": "Smiley.svg"
+    },
+    "1349": {
+     "pageid": 1349,
+     "ns": 0,
+     "title": "سلطنة عمان",
+     "coordinates": [
+      {
+       "lat": 23.6,
+       "lon": 58.55,
+       "type": "city",
+       "dim": "10000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Oman"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q842"
+     },
+     "pageimage": "Flag_of_Oman_2026.svg"
+    },
+    "3891": {
+     "pageid": 3891,
+     "ns": 0,
+     "title": "سويسرا",
+     "coordinates": [
+      {
+       "lat": 46.798562,
+       "lon": 8.231973,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Switzerland"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q39"
+     },
+     "pageimage": "Flag_of_Switzerland.svg"
+    },
+    "1600": {
+     "pageid": 1600,
+     "ns": 0,
+     "title": "طيران الإمارات",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Emirates (airline)"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q180432"
+     },
+     "pageimage": "Emirates_Logo.svg"
+    },
+    "2103": {
+     "pageid": 2103,
+     "ns": 0,
+     "title": "فرنسا",
+     "coordinates": [
+      {
+       "lat": 47,
+       "lon": 2,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "France"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q142"
+     },
+     "pageimage": "Flag_of_France.svg"
+    },
+    "1479": {
+     "pageid": 1479,
+     "ns": 0,
+     "title": "قطر",
+     "coordinates": [
+      {
+       "lat": 25.269535,
+       "lon": 51.212767,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Qatar"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q846"
+     },
+     "pageimage": "Flag_of_Qatar_in_a_2_to_1_ratio.png"
+    },
+    "67878": {
+     "pageid": 67878,
+     "ns": 0,
+     "title": "كريستيانو رونالدو",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Cristiano Ronaldo"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q11571"
+     },
+     "pageimage": "Cristiano_Ronaldo_Croatia_v_Portugal_2_July_2026-075_(cropped).jpg"
+    },
+    "19164": {
+     "pageid": 19164,
+     "ns": 0,
+     "title": "كوكا كولا",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Coca-Cola"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q2813"
+     }
+    },
+    "1309": {
+     "pageid": 1309,
+     "ns": 0,
+     "title": "لبنان",
+     "coordinates": [
+      {
+       "lat": 33.833333,
+       "lon": 35.766667,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Lebanon"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q822"
+     },
+     "pageimage": "Flag_of_Lebanon.svg"
+    },
+    "6676": {
+     "pageid": 6676,
+     "ns": 0,
+     "title": "ليوناردو دا فينشي",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Leonardo da Vinci"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q762"
+     },
+     "pageimage": "Leonardo_self.jpg"
+    },
+    "6584": {
+     "pageid": 6584,
+     "ns": 0,
+     "title": "ماليزيا",
+     "coordinates": [
+      {
+       "lat": 3.7805111,
+       "lon": 102.31436167,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Malaysia"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q833"
+     },
+     "pageimage": "Flag_of_Malaysia.svg"
+    },
+    "1493": {
+     "pageid": 1493,
+     "ns": 0,
+     "title": "مايكروسوفت",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Microsoft"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q2283"
+     },
+     "pageimage": "Aerial_Microsoft_West_Campus_August_2009.jpg"
+    },
+    "1408207": {
+     "pageid": 1408207,
+     "ns": 0,
+     "title": "محمد صلاح",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Mohamed Salah"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q1354960"
+     },
+     "pageimage": "Mohamed_Salah_Argentina_v_Egypt_7_July_2026-163_(cropped).jpg"
+    },
+    "400490": {
+     "pageid": 400490,
+     "ns": 0,
+     "title": "مصر",
+     "coordinates": [
+      {
+       "lat": 27,
+       "lon": 29,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Egypt"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q79"
+     },
+     "pageimage": "Flag_of_Egypt.svg"
+    },
+    "1443": {
+     "pageid": 1443,
+     "ns": 0,
+     "title": "نجيب محفوظ",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Naguib Mahfouz"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q7176"
+     },
+     "pageimage": "Naguib_Mahfouz_HR.jpg"
+    },
+    "5113": {
+     "pageid": 5113,
+     "ns": 0,
+     "title": "أم كلثوم (توضيح)",
+     "pageprops": {
+      "disambiguation": "",
+      "wikibase_item": "Q1163428"
+     }
+    },
+    "53273": {
+     "pageid": 53273,
+     "ns": 0,
+     "title": "الرسالة (فلم)",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "The Message (1976 film)"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q588464"
+     },
+     "pageimage": "شعار_فيلم_الرسالة.png"
+    },
+    "35261": {
+     "pageid": 35261,
+     "ns": 0,
+     "title": "العراب (فلم)",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "The Godfather"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q47703"
+     }
+    },
+    "9072": {
+     "pageid": 9072,
+     "ns": 0,
+     "title": "جنوب إفريقيا",
+     "coordinates": [
+      {
+       "lat": -29,
+       "lon": 24,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "South Africa"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q258"
+     },
+     "pageimage": "Flag_of_South_Africa.svg"
+    }
+   }
+  },
+  "limits": {
+   "coordinates": 500,
+   "langlinks": 500,
+   "pageimages": 50
+  }
+ }
+}

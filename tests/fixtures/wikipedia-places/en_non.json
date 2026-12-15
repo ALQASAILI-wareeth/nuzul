@@ -1,0 +1,491 @@
+{
+ "url": "https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=coordinates|langlinks|pageprops|pageimages&coprimary=all&colimit=max&coprop=type|name|dim|country|region|globe&lllang=en&lllimit=max&ppprop=wikibase_item|disambiguation&piprop=name&pilicense=free&pilimit=max&titles=Albert%20Einstein%7CCristiano%20Ronaldo%7CMohamed%20Salah%7CUmm%20Kulthum%7CLeonardo%20da%20Vinci%7CTaylor%20Swift%7CMicrosoft%7CApple%20Inc.%7CCoca-Cola%7CToyota%7CEmirates%20%28airline%29%7CSaudi%20Aramco%7CTitanic%20%281997%20film%29%7CThe%20Godfather%7CThe%20Message%20%281976%20film%29%7CDemocracy%7CLove%7CHappiness%7CMathematics%7CPhilosophy%7CThe%20Birth%20of%20Venus%7CMona%20Lisa%7CThe%20Starry%20Night%7CWorld%20War%20II%7CBattle%20of%20Waterloo%7CBattle%20of%20Hattin%7C2022%20FIFA%20World%20Cup%7CCat%7CPizza%7CAssociation%20football%7CCoffee%7CHarry%20Potter%7CThe%20Beatles%7CBitcoin%7CInternet%7CNike%2C%20Inc.",
+ "status": 200,
+ "fetched": "2026-12-14T05:39:05Z",
+ "response": {
+  "batchcomplete": "",
+  "query": {
+   "pages": {
+    "17742072": {
+     "pageid": 17742072,
+     "ns": 0,
+     "title": "2022 FIFA World Cup",
+     "coordinates": [
+      {
+       "lat": 25.65211,
+       "lon": 51.48783,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 25.42082,
+       "lon": 51.4905,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 25.32959,
+       "lon": 51.34231,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 25.31085,
+       "lon": 51.42446,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 25.26364,
+       "lon": 51.44822,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 25.23531,
+       "lon": 51.53207,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 25.28879,
+       "lon": 51.5664,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 25.15981,
+       "lon": 51.57412,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 25.38,
+       "lon": 51.44,
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q284163"
+     }
+    },
+    "736": {
+     "pageid": 736,
+     "ns": 0,
+     "title": "Albert Einstein",
+     "pageprops": {
+      "wikibase_item": "Q937"
+     },
+     "pageimage": "Albert_Einstein_Head_cleaned.jpg"
+    },
+    "856": {
+     "pageid": 856,
+     "ns": 0,
+     "title": "Apple Inc.",
+     "pageprops": {
+      "wikibase_item": "Q312"
+     },
+     "pageimage": "Apple_logo_black.svg"
+    },
+    "10568": {
+     "pageid": 10568,
+     "ns": 0,
+     "title": "Association football",
+     "pageprops": {
+      "wikibase_item": "Q2736"
+     },
+     "pageimage": "Football_in_Bloomington,_Indiana,_1995.jpg"
+    },
+    "194908": {
+     "pageid": 194908,
+     "ns": 0,
+     "title": "Battle of Hattin",
+     "coordinates": [
+      {
+       "lat": 32.80361111,
+       "lon": 35.44444444,
+       "primary": "",
+       "type": "event",
+       "dim": "1000",
+       "country": "IL",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q233568"
+     },
+     "pageimage": "Saladin_Guy.jpg"
+    },
+    "4356": {
+     "pageid": 4356,
+     "ns": 0,
+     "title": "Battle of Waterloo",
+     "coordinates": [
+      {
+       "lat": 47,
+       "lon": 6,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 42.78,
+       "lon": 10.29,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": -15.97,
+       "lon": -5.7,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 45.94,
+       "lon": -0.96,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 50.68,
+       "lon": 4.41,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 50.72,
+       "lon": 4.6,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 50.52,
+       "lon": 4.58,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 50.57,
+       "lon": 4.45,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 48.86,
+       "lon": 2.35,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 50.6781,
+       "lon": 4.4122,
+       "primary": "",
+       "type": "event",
+       "dim": "5000",
+       "country": "BE",
+       "region": "WBR",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q48314"
+     },
+     "pageimage": "Battle_of_Waterloo_1815.PNG"
+    },
+    "28249265": {
+     "pageid": 28249265,
+     "ns": 0,
+     "title": "Bitcoin",
+     "pageprops": {
+      "wikibase_item": "Q131723"
+     },
+     "pageimage": "Bitcoin.svg"
+    },
+    "6678": {
+     "pageid": 6678,
+     "ns": 0,
+     "title": "Cat",
+     "pageprops": {
+      "wikibase_item": "Q146"
+     },
+     "pageimage": "Siam_lilacpoint.jpg"
+    },
+    "6690": {
+     "pageid": 6690,
+     "ns": 0,
+     "title": "Coca-Cola",
+     "pageprops": {
+      "wikibase_item": "Q2813"
+     },
+     "pageimage": "Coca_Cola_Flasche_-_Original_Taste.jpg"
+    },
+    "604727": {
+     "pageid": 604727,
+     "ns": 0,
+     "title": "Coffee",
+     "pageprops": {
+      "wikibase_item": "Q8486"
+     },
+     "pageimage": "Latte_and_dark_coffee.jpg"
+    },
+    "623737": {
+     "pageid": 623737,
+     "ns": 0,
+     "title": "Cristiano Ronaldo",
+     "pageprops": {
+      "wikibase_item": "Q11571"
+     },
+     "pageimage": "Cristiano_Ronaldo_Croatia_v_Portugal_2_July_2026-075_(cropped).jpg"
+    },
+    "7959": {
+     "pageid": 7959,
+     "ns": 0,
+     "title": "Democracy",
+     "pageprops": {
+      "wikibase_item": "Q7174"
+     }
+    },
+    "142715": {
+     "pageid": 142715,
+     "ns": 0,
+     "title": "Emirates (airline)",
+     "pageprops": {
+      "wikibase_item": "Q180432"
+     },
+     "pageimage": "Emirates_Logo.svg"
+    },
+    "169409": {
+     "pageid": 169409,
+     "ns": 0,
+     "title": "Happiness",
+     "pageprops": {
+      "wikibase_item": "Q8"
+     },
+     "pageimage": "Girl_of_Vietnam.jpg"
+    },
+    "2387806": {
+     "pageid": 2387806,
+     "ns": 0,
+     "title": "Harry Potter",
+     "pageprops": {
+      "wikibase_item": "Q8337"
+     },
+     "pageimage": "Harry_Potter_logo.svg"
+    },
+    "14539": {
+     "pageid": 14539,
+     "ns": 0,
+     "title": "Internet",
+     "pageprops": {
+      "wikibase_item": "Q75"
+     },
+     "pageimage": "Internet_map_1024_-_transparent,_inverted.png"
+    },
+    "18079": {
+     "pageid": 18079,
+     "ns": 0,
+     "title": "Leonardo da Vinci",
+     "pageprops": {
+      "wikibase_item": "Q762"
+     },
+     "pageimage": "Francesco_Melzi_-_Portrait_of_Leonardo_(colour_correction).png"
+    },
+    "17547": {
+     "pageid": 17547,
+     "ns": 0,
+     "title": "Love",
+     "pageprops": {
+      "wikibase_item": "Q316"
+     }
+    },
+    "18831": {
+     "pageid": 18831,
+     "ns": 0,
+     "title": "Mathematics",
+     "pageprops": {
+      "wikibase_item": "Q395"
+     },
+     "pageimage": "Woman_teaching_geometry.jpg"
+    },
+    "19001": {
+     "pageid": 19001,
+     "ns": 0,
+     "title": "Microsoft",
+     "coordinates": [
+      {
+       "lat": 47.6425,
+       "lon": -122.13222222,
+       "primary": "",
+       "type": "landmark",
+       "dim": "3000",
+       "country": "US",
+       "region": "WA",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q2283"
+     },
+     "pageimage": "Aerial_Microsoft_West_Campus_August_2009.jpg"
+    },
+    "35440786": {
+     "pageid": 35440786,
+     "ns": 0,
+     "title": "Mohamed Salah",
+     "pageprops": {
+      "wikibase_item": "Q1354960"
+     },
+     "pageimage": "Mohamed_Salah_Argentina_v_Egypt_7_July_2026-163_(cropped).jpg"
+    },
+    "70889": {
+     "pageid": 70889,
+     "ns": 0,
+     "title": "Mona Lisa",
+     "pageprops": {
+      "wikibase_item": "Q12418"
+     },
+     "pageimage": "Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg"
+    },
+    "18998781": {
+     "pageid": 18998781,
+     "ns": 0,
+     "title": "Nike, Inc.",
+     "coordinates": [
+      {
+       "lat": 45.5093,
+       "lon": -122.8299,
+       "primary": "",
+       "type": "landmark",
+       "dim": "1000",
+       "country": "US",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q483915"
+     },
+     "pageimage": "Nike_Campus,_Beaverton_-_DPLA_-_ffa63f1bbaf5cd21aeada3d3978db2b0.jpg"
+    },
+    "13692155": {
+     "pageid": 13692155,
+     "ns": 0,
+     "title": "Philosophy",
+     "pageprops": {
+      "wikibase_item": "Q5891"
+     },
+     "pageimage": "Le_Penseur_by_Rodin_(Kunsthalle_Bielefeld)_2014-04-10.JPG"
+    },
+    "24768": {
+     "pageid": 24768,
+     "ns": 0,
+     "title": "Pizza",
+     "pageprops": {
+      "wikibase_item": "Q177"
+     },
+     "pageimage": "Pizza-3007395.jpg"
+    },
+    "290527": {
+     "pageid": 290527,
+     "ns": 0,
+     "title": "Saudi Aramco",
+     "pageprops": {
+      "wikibase_item": "Q679322"
+     },
+     "pageimage": "Riyadh_Metro_(2024).jpg"
+    },
+    "5422144": {
+     "pageid": 5422144,
+     "ns": 0,
+     "title": "Taylor Swift",
+     "pageprops": {
+      "wikibase_item": "Q26876"
+     },
+     "pageimage": "Taylor_Swift_at_the_2023_MTV_Video_Music_Awards_(3).png"
+    },
+    "29812": {
+     "pageid": 29812,
+     "ns": 0,
+     "title": "The Beatles",
+     "pageprops": {
+      "wikibase_item": "Q1299"
+     },
+     "pageimage": "The_Beatles_1963_Dezo_Hoffman_Capitol_Records_press_photo_2.jpg"
+    },
+    "90814": {
+     "pageid": 90814,
+     "ns": 0,
+     "title": "The Birth of Venus",
+     "pageprops": {
+      "wikibase_item": "Q151047"
+     },
+     "pageimage": "Sandro_Botticelli_-_La_nascita_di_Venere_-_Google_Art_Project_-_edited.jpg"
+    },
+    "2466773": {
+     "pageid": 2466773,
+     "ns": 0,
+     "title": "The Godfather",
+     "pageprops": {
+      "wikibase_item": "Q47703"
+     }
+    },
+    "3135187": {
+     "pageid": 3135187,
+     "ns": 0,
+     "title": "The Message (1976 film)",
+     "pageprops": {
+      "wikibase_item": "Q588464"
+     }
+    },
+    "1115370": {
+     "pageid": 1115370,
+     "ns": 0,
+     "title": "The Starry Night",
+     "pageprops": {
+      "wikibase_item": "Q45585"
+     },
+     "pageimage": "VanGogh-starry_night_ballance1.jpg"
+    },
+    "52371": {
+     "pageid": 52371,
+     "ns": 0,
+     "title": "Titanic (1997 film)",
+     "pageprops": {
+      "wikibase_item": "Q44578"
+     }
+    },
+    "30984": {
+     "pageid": 30984,
+     "ns": 0,
+     "title": "Toyota",
+     "pageprops": {
+      "wikibase_item": "Q53268"
+     },
+     "pageimage": "Headquarter_of_Toyota_Motor_Corporation_3.JPG"
+    },
+    "214221": {
+     "pageid": 214221,
+     "ns": 0,
+     "title": "Umm Kulthum",
+     "pageprops": {
+      "wikibase_item": "Q1110560"
+     },
+     "pageimage": "Umm_Kulthum_as_Fatimah.jpg"
+    },
+    "32927": {
+     "pageid": 32927,
+     "ns": 0,
+     "title": "World War II",
+     "pageprops": {
+      "wikibase_item": "Q362"
+     },
+     "pageimage": "Bundesarchiv_Bild_101I-646-5188-17,_Flugzeuge_Junkers_Ju_87.jpg"
+    }
+   }
+  },
+  "limits": {
+   "coordinates": 500,
+   "langlinks": 500,
+   "pageimages": 50
+  }
+ }
+}

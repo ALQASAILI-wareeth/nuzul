@@ -1,0 +1,20 @@
+{
+ "url": "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=coordinates&coprimary=all&colimit=max&coprop=type|globe&titles=The%20Birth%20of%20Venus",
+ "status": 200,
+ "fetched": "2026-12-15T04:14:15Z",
+ "response": {
+  "batchcomplete": "",
+  "query": {
+   "pages": {
+    "90814": {
+     "pageid": 90814,
+     "ns": 0,
+     "title": "The Birth of Venus"
+    }
+   }
+  },
+  "limits": {
+   "coordinates": 500
+  }
+ }
+}

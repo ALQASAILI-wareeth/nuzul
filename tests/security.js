@@ -13,6 +13,9 @@ const PAY = [
   '<b onmouseover="window.__x=1" style="position:fixed;inset:0">x</b>'
 ];
 const H = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
+// C-N1 place check: the destinations in the hostile-answer tests are treated as real places, so their image answers are still used
+// (and sanitised). The place check itself is tested with recorded Wikipedia answers in audit.js.
+const placeAns = u => ({ query: { pages: { 1: { pageid: 1, ns: 0, title: decodeURIComponent(new URL(u).searchParams.get('titles') || 'x'), coordinates: [{ lat: 25.2, lon: 55.3, globe: 'earth', type: 'city' }] } } } });
 (async () => {
   const b = await p.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
   async function page(wiki) {
@@ -21,7 +24,7 @@ const H = { 'access-control-allow-origin': '*', 'content-type': 'application/jso
     await pg.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
     await pg.setRequestInterception(true);
     pg.on('request', r => { const u = r.url();
-      if (/wikipedia\.org\/w\/api|commons\.wikimedia\.org\/w\/api/.test(u)) { if (wiki) return r.respond({ status: 200, headers: H, body: JSON.stringify(wiki(u)) }); return r.abort(); }
+      if (/wikipedia\.org\/w\/api|commons\.wikimedia\.org\/w\/api/.test(u)) { if (wiki) return r.respond({ status: 200, headers: H, body: JSON.stringify(u.includes('prop=coordinates') ? placeAns(u) : wiki(u)) }); return r.abort(); }
       if (/wikimedia|cloudflareinsights|evil\.example/.test(u)) { if (/evil\.example/.test(u)) pg._evil = 1; return r.abort(); }
       r.continue(); });
     return pg;
@@ -136,6 +139,7 @@ const H = { 'access-control-allow-origin': '*', 'content-type': 'application/jso
       await pg.setRequestInterception(true);
       pg.on('request', r => { const u = r.url();
         if (/wikipedia\.org\/w\/api|commons\.wikimedia\.org\/w\/api/.test(u)) {
+          if (u.includes('prop=coordinates')) return r.respond({ status: 200, headers: H, body: JSON.stringify(placeAns(u)) });
           if (u.includes('generator=images')) { const pages = {}; list.forEach((f, i) => pages[i + 1] = { title: 'File:' + f, imagerepository: 'shared', imageinfo: [{ thumburl: T(f.replace(/ /g, '_')), width: 2000, height: 1300, mime: 'image/jpeg', extmetadata: { Artist: { value: 'A' }, LicenseShortName: { value: 'CC BY 4.0' } } }] });
             return r.respond({ status: 200, headers: H, body: JSON.stringify({ query: { pages } }) }); }
           const t = decodeURIComponent(new URL(u).searchParams.get('titles') || 'x').split('|'); const pages = {};

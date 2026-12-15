@@ -1111,9 +1111,50 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
     }
     renderCredits();
   }
+  // C-N1 place check (tests/audit.js runs this block on recorded Wikipedia answers): start
+  // وجهة مو في قوائمنا (اسم من رابط أو بحث حر): نعرض صور ويكيبيديا لها فقط إذا مقالها مكان، يعني له إحداثيات على الخريطة.
+  // الأشخاص والشركات والأفلام واللوحات والأفكار ما لها إحداثيات، والمعارك والأحداث (type:event) ما تنحسب.
+  // ويكيبيديا العربية تحط إحداثيات المدن والدول «ثانوية» (ما فيها primary)، فنطلبها كلها (coprimary=all)،
+  // وفي الإنجليزية نقبل الإحداثيات الثانوية فقط إذا لها نوع (مثل landmark للبتراء و waterbody للبحر الميت).
+  // مقال عربي بلا إحداثيات: نجرّب مقاله الإنجليزي (مثل هونغ كونغ). الحكم يُحفظ 7 أيام مع باقي الصور، والفشل (شبكة، توقّف) ما ينحفظ أبداً.
+  const placeCo = (cs, ar) => Array.isArray(cs) && cs.some(c => c && typeof c === 'object' && (!c.globe || c.globe === 'earth') && c.type !== 'event' && (ar || 'primary' in c || (typeof c.type === 'string' && c.type !== '')));
+  function placeOf(d, title, ar){
+    const q = d && d.query; if (!q || typeof q !== 'object') throw new Error('wiki answer');
+    let t = title;
+    (q.normalized || []).forEach(n => { if (n && n.from === t) t = n.to; });
+    (q.redirects || []).forEach(n => { if (n && n.from === t) t = n.to; });
+    const p = Object.values(q.pages || {}).find(x => x && x.title === t);
+    if (!p || 'missing' in p || 'invalid' in p) return {ok: false, en: ''};
+    const ll = ar && Array.isArray(p.langlinks) ? p.langlinks.find(l => l && l.lang === 'en' && typeof l['*'] === 'string') : null;
+    return {ok: placeCo(p.coordinates, ar), en: ll ? ll['*'].slice(0, 200) : ''};
+  }
+  const PLACE = Object.create(null);
+  function placeCheck(name){
+    if (name in PLACE) return PLACE[name];
+    const pc = wsec('plc');
+    if (pc[name] === true || pc[name] === false) return (PLACE[name] = Promise.resolve(pc[name]));
+    const ar = /[؀-ۿ]/.test(name), api = l => 'https://' + l + '.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=coordinates' + (l === 'ar' ? '|langlinks' : '') + '&coprimary=all&colimit=max&coprop=type|globe' + (l === 'ar' ? '&lllang=en' : '') + '&titles=';
+    return (PLACE[name] = (async () => {
+      try {
+        let v = placeOf(await wjson(api(ar ? 'ar' : 'en') + encodeURIComponent(name)), name, ar);
+        if (!v.ok && v.en) v = placeOf(await wjson(api('en') + encodeURIComponent(v.en)), v.en, false);
+        pc[name] = v.ok; wSave(); return v.ok;
+      } catch(e) { delete PLACE[name]; return null; }
+    })());
+  }
+  // C-N1 place check: end
   let wikiRun = 0;
   async function fillWiki(){
-    const run = ++wikiRun, boxes = [...document.querySelectorAll('#hl .hi[data-w]')];
+    const run = ++wikiRun, all = [...document.querySelectorAll('#hl .hi[data-w]')];
+    if (!all.length) return;
+    // «اختيارات جاهزة» لوجهة مو في قوائمنا: بدون صور إذا مقالها مو مكان (أو ما قدرنا نتأكد)، والعنوان يصير عام مثل ما يصير لما ما تلقى صور
+    const gen = all.filter(b => b.dataset.gen), city = gen.length && !key() ? decodeURIComponent(gen[0].dataset.c || '') : '';
+    if (city && (await placeCheck(city)) !== true) {
+      if (run !== wikiRun) return;
+      gen.forEach(b => { if (b.isConnected) collapse(b); }); settle(city);
+    }
+    if (run !== wikiRun) return;
+    const boxes = all.filter(b => b.isConnected);
     if (!boxes.length) return;
     const wc = wsec('wiki');
     boxes.forEach(b => b.dataset.w.split('|').map(decodeURIComponent).forEach(t => { if (!(t in WIKI) && t in wc) { const v = wc[t] === null ? null : wPic(wc[t]); if (v || wc[t] === null) WIKI[t] = v; } }));
@@ -1406,6 +1447,16 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
     const top = $('top'), hc = wsec('hero'), keys = heroKeys(name);
     const ck = keys.find(x => hc[x] === null || wPic(hc[x])), cached = ck ? (hc[ck] === null ? null : wPic(hc[ck])) : undefined;
     if (!(first && cached && top.classList.contains('ph'))) { top.classList.remove('ph', 'phs'); top.style.backgroundImage = ''; HERO_CR = null; }
+    // C-N1: وجهة مو في قوائمنا: صورة الترويسة فقط إذا مقالها مكان. غير كذا الترويسة تبقى زرقاء، ونشيل أي صورة محفوظة لها من قبل هالفحص
+    if (!k) {
+      const ok = await placeCheck(name);
+      if (heroFor !== name) return;
+      if (ok !== true) {
+        let del = 0; keys.forEach(x => { if (x in hc) { delete hc[x]; del = 1; } }); if (del) wSave();
+        top.classList.remove('ph', 'phs'); top.style.backgroundImage = ''; if (HERO_CR) { HERO_CR = null; renderCredits(); }
+        return;
+      }
+    }
     if (cached === null) return;
     if (cached) {
       showHero(cached);

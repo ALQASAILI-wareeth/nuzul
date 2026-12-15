@@ -1,0 +1,32 @@
+{
+ "url": "https://ar.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=coordinates|langlinks&coprimary=all&colimit=max&coprop=type|globe&lllang=en&titles=%D9%85%D9%88%D9%84%D8%AF%20%D9%81%D9%8A%D9%86%D9%88%D8%B3",
+ "status": 200,
+ "fetched": "2026-12-15T04:12:15Z",
+ "response": {
+  "batchcomplete": "",
+  "query": {
+   "redirects": [
+    {
+     "from": "مولد فينوس",
+     "to": "ولادة فينوس"
+    }
+   ],
+   "pages": {
+    "1154752": {
+     "pageid": 1154752,
+     "ns": 0,
+     "title": "ولادة فينوس",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "The Birth of Venus"
+      }
+     ]
+    }
+   }
+  },
+  "limits": {
+   "coordinates": 500
+  }
+ }
+}
