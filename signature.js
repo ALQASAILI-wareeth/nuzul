@@ -461,7 +461,12 @@
       else if (el.hasAttribute('data-sgxi')) { el.removeAttribute('inert'); el.removeAttribute('data-sgxi'); }
     });
   }
+  // B-17: بعد ما تنقفل المفضلة أو رحلاتي (Escape أو رجوع أو زر الرجوع) يرجع التركيز للي فتحها، مو لأول الصفحة.
+  // شريط التنقل ينرسم من جديد، فنحفظ اسم الزر (data-n) بدل العنصر نفسه
+  var vFrom = null;
   function showView(kind) {
+    var ae = D.activeElement, nv = ae && ae.closest ? ae.closest('#sgxNav a[data-n]') : null;
+    if (nv) vFrom = nv.getAttribute('data-n'); else if (!vKind) vFrom = ae && ae !== D.body && ae !== H ? ae : null;
     if (!vEl) { vEl = D.createElement('section'); vEl.className = 'sgx-view'; vEl.id = 'sgxView'; vEl.hidden = true; D.body.appendChild(vEl); }
     var was = !vEl.hidden;
     vKind = kind; vAll = false; paintView();
@@ -473,6 +478,9 @@
     if (!vEl || vEl.hidden) return;
     vKind = ''; vEl.classList.remove('on'); vEl.hidden = true; D.body.classList.remove('sgx-vopen'); setInert(false); navPaint();
     window.scrollTo(0, lockY);
+    var f = vFrom; vFrom = null;
+    var el = typeof f === 'string' ? D.querySelector('#sgxNav a[data-n="' + f + '"]') : f;
+    if (el && el.isConnected && el.getClientRects().length) { try { el.focus({ preventScroll: true }); } catch (e) {} }
   }
   // كل صفحة لها عنوان في الرابط (#fav أو #trips) عشان زر الرجوع يرجّعك للصفحة اللي قبلها
   function openView(kind) {
