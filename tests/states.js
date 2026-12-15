@@ -57,7 +57,7 @@ const J = JSON.stringify;
       header: !!document.querySelector('body > header, header:not(article header):not(section header)'), footer: !!document.querySelector('footer'),
       lang: document.documentElement.lang, dir: document.documentElement.dir };
   });
-  for (const [label, u, lang] of [['home', '/', 'ar'], ['home', '/#en', 'en'], ['results', RES, 'ar'], ['results', RES, 'en'], ['trip guide', GUIDE, 'ar'], ['trip guide', GUIDE + '&l=en', 'en'], ['privacy', '/privacy.html', 'ar']]) {
+  for (const [label, u, lang] of [['home', '/', 'ar'], ['home', '/#en', 'en'], ['results', RES, 'ar'], ['results', RES, 'en'], ['trip guide', GUIDE, 'ar'], ['trip guide', GUIDE + '&l=en', 'en'], ['privacy', '/privacy.html', 'ar'], ['privacy', '/privacy.html', 'en']]) {
     const pg = await page({ lang }); await go(pg, u, 900);
     const bad = await axNames(pg), s = await struct(pg);
     ok('screen reader | ' + label + ' ' + lang + ': every button, link and field has a name', bad.length === 0, J(bad.slice(0, 8)));
@@ -285,14 +285,15 @@ const J = JSON.stringify;
   }
 
   // ---------- 8) الوضع الفاتح والداكن × العربي والإنجليزي × الجوال والكمبيوتر: بدون أخطاء وبدون تمرير جانبي ----------
+  // صفحتا الخصوصية و404 تتبعان لغة الزائر ووضعه الداكن المحفوظين من 15 ديسمبر 2026 (A2-04)
   for (const theme of ['light', 'dark']) for (const lang of ['ar', 'en']) for (const [w, h] of [[390, 844], [1366, 900]]) {
     const pg = await page({ theme, lang, w, h });
-    for (const u of ['/', RES, GUIDE]) {
+    for (const u of ['/', RES, GUIDE, '/privacy.html', '/404.html']) {
       await go(pg, lang === 'en' ? (u === '/' ? '/#en' : u.startsWith('/guide') ? u + '&l=en' : u + '#en') : u, 700);
       const o = await pg.evaluate(() => ({ over: document.documentElement.scrollWidth - document.documentElement.clientWidth, theme: document.documentElement.getAttribute('data-theme') || 'light', lang: document.documentElement.lang }));
       ok('matrix | ' + theme + ' ' + lang + ' ' + w + ' ' + u.split('?')[0].split('#')[0] + ': right theme and language, no sideways scrolling', o.over <= 0 && o.theme === theme && o.lang === lang, J(o));
     }
-    ok('matrix | ' + theme + ' ' + lang + ' ' + w + ': no page errors on home, results and guide', pg._e.length === 0, pg._e[0] || '');
+    ok('matrix | ' + theme + ' ' + lang + ' ' + w + ': no page errors on home, results, guide, privacy and 404', pg._e.length === 0, pg._e[0] || '');
     await close(pg);
   }
 
