@@ -1043,3 +1043,16 @@ html.sgx body.sgx-home .wrap.search .sgi b{color:#fff;font-size:16px;font-weight
 html.sgx body.sgx-home .wrap.search .sgi span{margin-inline-start:auto;color:rgba(255,255,255,.8);font-size:13.5px}
 html.sgx body.sgx-home .wrap.search :is(.sgi:hover,.sgi.on){background:rgba(241,223,180,.16)}
 html.sgx body.sgx-home .wrap.search .sgi:focus-visible{outline:2px solid #F1DFB4;outline-offset:-2px}
+/* 15 ديسمبر 2026 (A2-06): الرئيسية ما تقفز أثناء التحميل (CLS كان 0.14). مكان أيقونات الموسم وأزرار «أضف لرحلتك» محجوز بنفس مقاساتها فوق
+   قبل ما يبنيها السكربت (لو تغيّرت مقاساتها، حدّث الأرقام؛ tests/audit.js يقارن)، ومساحة الشريط السفلي من أول رسم، واللمعة العربية من أول نقطة في حركتها */
+html.sgx #bqGrid:empty{min-height:calc(2 * (5px + 76px + 6px + 2.6 * 13px + 8px) + 12px)}
+html.sgx #bqSv:empty{min-height:calc(46px + 5px + 2 * 1.3 * 12px)}
+@media(max-width:359px){html.sgx #bqGrid:empty{min-height:calc(2 * (4px + 62px + 6px + 2.6 * 12px + 7px) + 10px)}html.sgx #bqSv:empty{min-height:calc(42px + 5px + 2 * 1.3 * 11px)}}
+@media(max-width:319px){html.sgx #bqGrid:empty{min-height:calc(3 * (4px + 62px + 6px + 2.6 * 12px + 7px) + 2 * 10px)}}
+@media(min-width:360px) and (max-width:389px){html.sgx #bqGrid:empty{min-height:calc(2 * (4px + 68px + 6px + 2.6 * 12px + 7px) + 10px)}}
+@media(min-width:900px){html.sgx #bqGrid:empty{min-height:calc(6px + 118px + 8px + 1.3 * 15.5px + 10px)}html.sgx #bqSv:empty{min-height:calc(58px + 5px + 2 * 1.3 * 14px)}}
+@media(min-width:900px) and (max-width:999px){html.sgx #bqGrid:empty{min-height:calc(6px + ((100vw - 104px) / 7 - 12px) * 118 / 110 + 8px + 1.3 * 15.5px + 10px)}}
+@keyframes nzBqShow{to{visibility:visible}}
+html.sgx .nz-bq:has(> #bqGrid:empty) > .nz-bqs{visibility:hidden;animation:nzBqShow 0s 3s forwards}
+@media(max-width:899px){html.sgx{--nz-navh:calc(77px + env(safe-area-inset-bottom,0px))}}
+@media (prefers-reduced-motion:no-preference){html[dir=rtl].sgx .nz-bqi::before{transform:translateX(330%) skewX(-16deg)}}

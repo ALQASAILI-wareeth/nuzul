@@ -255,6 +255,52 @@ const clockAt = iso => `(() => { const T = new Date(${JSON.stringify(iso)}).getT
     ok('C-11 results photo credits name Wikimedia Commons, Unsplash and Pexels (AR and EN, both lines)', ['ar', 'en'].every(l => L[l].length === 2 && L[l].every(t => /Unsplash/.test(t) && /Pexels/.test(t) && /ويكيميديا|Wikimedia/.test(t))), JSON.stringify(L).slice(0, 300));
     await done(pg); }
 
+  // A2-06: the home page does not jump while it loads (Lighthouse CLS was 0.14 in Arabic and 0.20 in English). The season icons and the
+  // «أضف لرحلتك» buttons are built by the page script after the first paint: signature.css reserves their place with the same sizes, and the
+  // bottom bar's height that signature.js measures; index.html sets the English direction before the first paint (nzDir).
+  { // 1) with JavaScript off (nothing built yet) the reserved heights equal the built ones, at every screen size, in both languages
+    const bad = [];
+    for (const [w, h] of [[280, 653], [320, 640], [360, 740], [390, 844], [412, 823], [768, 1024], [1024, 600], [1366, 900]]) {
+      const got = {};
+      for (const mode of ['off', 'ar', 'en']) {
+        const pg = await page(); await pg.setViewport({ width: w, height: h, isMobile: w < 900, hasTouch: w < 900 });
+        if (mode === 'off') await pg.setJavaScriptEnabled(false);
+        else await pg.evaluateOnNewDocument(l => { try { localStorage.setItem('nuzul_lang', l); localStorage.setItem('nuzul_a2hs_off', '1'); } catch (e) {} }, mode);
+        await pg.goto(B + '/', { waitUntil: 'load' }); await sleep(mode === 'off' ? 100 : 600);
+        got[mode] = await pg.evaluate(() => { const H = s => document.querySelector(s).getBoundingClientRect().height;
+          return [H('#bqGrid'), H('#bqSv'), parseFloat(getComputedStyle(document.getElementById('season')).paddingBottom), document.getElementById('bqGrid').children.length]; });
+        await done(pg);
+      }
+      const d = ['ar', 'en'].map(l => Math.max(...[0, 1, 2].map(i => Math.abs(got.off[i] - got[l][i]))));
+      if (got.off[3] !== 0 || got.ar[3] !== 7 || Math.max(...d) > 1) bad.push(w + 'x' + h + ' off=' + got.off.map(Math.round) + ' ar=' + got.ar.map(Math.round) + ' en=' + got.en.map(Math.round));
+    }
+    ok('A2-06 home: the space reserved for the season icons, the services row and the bottom bar equals the built size (8 screen sizes, AR and EN)', !bad.length, bad.join(' | '));
+  }
+  for (const lang of ['ar', 'en']) { // 2) before the page script runs (search.js held back 1.5 s), the season block already sits where it ends up
+    const cx = await (b.createBrowserContext ? b.createBrowserContext() : b.createIncognitoBrowserContext()); const pg = await cx.newPage();
+    await pg.setViewport({ width: 412, height: 823, deviceScaleFactor: 1.75, isMobile: true, hasTouch: true });
+    await pg.evaluateOnNewDocument(l => { try { localStorage.setItem('nuzul_lang', l); localStorage.setItem('nuzul_a2hs_off', '1'); } catch (e) {} }, lang);
+    await pg.setRequestInterception(true);
+    pg.on('request', async r => { if (!r.url().startsWith(B)) return r.abort(); if (/\/search\.js/.test(r.url())) await sleep(1500); try { await r.continue(); } catch (e) {} });
+    const snap = () => pg.evaluate(() => { const T = s => Math.round(document.querySelector(s).getBoundingClientRect().top), H = document.documentElement;
+      return { lang: H.lang, dir: H.dir, built: document.getElementById('bqGrid').children.length, h1: T('#bqH'), grid: T('#bqGrid'), sv: T('#bqSv'), label: getComputedStyle(document.querySelector('.nz-bqs p')).visibility }; });
+    const nav = pg.goto(B + '/', { waitUntil: 'load' }); await sleep(900); const s0 = await snap(); await nav; await sleep(900); const s1 = await snap();
+    ok('A2-06 home ' + lang + ': before the page script runs, the page has its final direction and the season heading, icons and services row are already in their final place (nothing jumps when they are built)',
+      s0.built === 0 && s1.built === 7 && s0.dir === (lang === 'en' ? 'ltr' : 'rtl') && s0.lang === lang && Math.abs(s0.grid - s1.grid) <= 1 && Math.abs(s0.sv - s1.sv) <= 1 &&
+      (lang === 'en' || Math.abs(s0.h1 - s1.h1) <= 1) && s0.label === 'hidden' && s1.label === 'visible', JSON.stringify([s0, s1]));
+    await cx.close();
+  }
+  for (const lang of ['ar', 'en']) { // 3) the layout shifts of a real load, as Lighthouse's phone sees them (412x823, motion allowed so the shine runs)
+    const pg = await page(); await pg.setViewport({ width: 412, height: 823, deviceScaleFactor: 1.75, isMobile: true, hasTouch: true });
+    await pg.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+    await pg.evaluateOnNewDocument(l => { try { localStorage.setItem('nuzul_lang', l); localStorage.setItem('nuzul_a2hs_off', '1'); } catch (e) {}
+      window.__ls = []; new PerformanceObserver(x => x.getEntries().forEach(e => window.__ls.push([Math.round(e.startTime), +e.value.toFixed(4)]))).observe({ type: 'layout-shift', buffered: true }); }, lang);
+    await pg.goto(B + '/', { waitUntil: 'load' }); await pg.evaluate(() => document.fonts.ready); await sleep(2000);
+    const ls = await pg.evaluate(() => window.__ls), cls = ls.reduce((a, x) => a + x[1], 0);
+    ok('A2-06 home ' + lang + ' (412x823): total layout shift while loading under 0.03 (was 0.14 in Arabic, 0.20 in English)', cls < 0.03, 'CLS ' + cls.toFixed(4) + ' ' + JSON.stringify(ls));
+    await done(pg);
+  }
+
   fails.forEach(f => console.log('FAIL', f));
   console.log('total', pass + fails.length, 'pass', pass);
   await b.close(); if (fails.length) process.exitCode = 1;
