@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0rTfgYGa6OlH1mRm/HiEb6dQjg8I6K4GhAI7v1cZgE8=' 'sha256-TBKvZ8jh3n2uHQa0tcFBbjG/n3lkZZjDZlzlD/KpEjk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
-<script>/* A-03: نُزُل ما يشتغل داخل إطار (iframe) في موقع ثاني. نفس الموقع والتطبيق المثبّت عادي، ولو ما اشتغل هالسكربت تنفتح الصفحة مثل قبل.
+<script id="nzFrame">/* A-03: نُزُل ما يشتغل داخل إطار (iframe) في موقع ثاني. نفس الموقع والتطبيق المثبّت عادي، ولو ما اشتغل هالسكربت تنفتح الصفحة مثل قبل.
    داخل موقع ثاني: نكتب ملاحظة قصيرة مع رابط يفتح نُزُل لحاله، وباقي الصفحة يصير نص مخفي (ولا سكربت ولا إحصاءات ولا روابط حجز) */(function () {
   var w = window, d = document;
   try { if (w.top === w.self || w.top.location.origin === w.location.origin) return; } catch (e) {}
