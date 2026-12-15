@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" class="sgx">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBKvZ8jh3n2uHQa0tcFBbjG/n3lkZZjDZlzlD/KpEjk=' 'sha256-+mGkUgQuisFx6auUb/ezUTDpfG6ZYGxvtN4kLu+/LLY=' 'sha256-Jez4CYISag9TfDzpuwi+B/x/slK1eH32PyfFYG+vJf0=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBKvZ8jh3n2uHQa0tcFBbjG/n3lkZZjDZlzlD/KpEjk=' 'sha256-+mGkUgQuisFx6auUb/ezUTDpfG6ZYGxvtN4kLu+/LLY=' 'sha256-ekWdm8o7KwAraIQ6s2sw4CZHEKfHNCYLTnLZuPNsMBg=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script src="dir.js?v=20261201a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -146,7 +146,7 @@
   .shq{font-size:15px;font-weight:800;color:var(--navy);margin-bottom:8px}
   .sha{display:flex;align-items:center;justify-content:space-between;gap:10px;height:58px;border-radius:14px;padding:0 16px;margin-bottom:8px;color:#fff;font-weight:800;font-size:17px}
   .sha small{font-size:13.5px;font-weight:700;opacity:.95;white-space:nowrap}
-  .sha.b1{background:#003580}.sha.b4{background:#1F2D5C}.sha.b2{background:#D32F2F}.sha.b3{background:#FDDB32;color:#191E3B}
+  .sha.b1,.sha.b2,.sha.b3,.sha.b4{background:var(--navy)}
   .shn{font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:6px}
   @media(min-width:700px){.sh{align-items:center}.shp{border-radius:22px;padding-bottom:16px}.shg{display:none}}
   body.shlock{overflow:hidden}
@@ -157,10 +157,13 @@
   .pc.top1{border-color:var(--teal)}
   .pc .badge{position:absolute;top:-12px;inset-inline-start:16px;background:var(--teal);color:var(--navy);font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px}
   .pc .nm{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800}
-  .pc .nm i{font-style:normal;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:800}
+  .pc .nm i{font-style:normal;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--navy);color:#F1DFB4;font-size:15px;font-weight:800}
+  /* مربعات مواقع الحجز بألوان نُزُل وأيقونة وحدة للكل، والاسم مكتوب جنبها (بدل حروف وألوان شعارات المواقع، D-07) */
+  .pc .nm i svg{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  html[data-theme=dark] .pc .nm i{background:var(--sg-gold-grad);color:#0B1F3A}
   .pc ul{list-style:none;display:grid;gap:4px;font-size:15px}
   .pc li::before{content:"✔";color:#1a9b5a;font-weight:800;margin-inline-end:7px}
-  .pc .cta{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:12px;font-weight:800;font-size:17px;color:#fff}
+  .pc .cta{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:12px;font-weight:800;font-size:17px;background:var(--navy);color:#fff}
   .pc .cta:hover{filter:brightness(1.08)}
   .pc small{color:var(--muted);font-size:12.5px;text-align:center}
   .pc .mob{display:none;background:#f3f8fb;border-radius:10px;padding:7px 10px;font-size:12.5px;color:var(--navy);text-align:center}
@@ -958,13 +961,14 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
     if (act.length) return ['part', rooms ? L.pfNoneRooms : L.pfNone];
     return rooms ? ['part', L.pfRooms] : ['', L.pfBase0];
   }
-  function card(cls, color, logo, name, data, href, full){
+  const TILE_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.5v-12M3 14.5h18v4M21 14.5V12a3 3 0 00-3-3h-7v5.5"/><circle cx="7" cy="11.5" r="1.8"/></svg>';
+  function card(cls, name, data, href, full){
     const a = document.createElement('div');
     a.className = 'pc' + (cls ? ' ' + cls : '');
     const st = pState(full), L = T[lang];
-    a.innerHTML = '<div class="nm"><i style="background:' + esc(color) + '">' + esc(logo) + '</i>' + esc(name) + '</div>' +
+    a.innerHTML = '<div class="nm"><i aria-hidden="true">' + TILE_IC + '</i>' + esc(name) + '</div>' +
       '<p class="pst' + (st[0] ? ' ' + st[0] : '') + '"><span>' + esc(L.pfH) + '</span> ' + esc(full ? L.pfBase1 : L.pfBase0) + (st[0] ? '<br><b>' + esc(st[1]) + '</b>' : '') + '</p>' +
-      '<a class="cta" style="background:' + esc(color) + '" target="_blank" rel="noopener sponsored" href="' + esc(href) + '" aria-label="' + esc(data.cta + ' — ' + data.sm) + '"><span class="cl">' + data.cta + '</span><span class="cs">' + L.ctaS + '</span> ↗</a>' +
+      '<a class="cta" target="_blank" rel="noopener sponsored" href="' + esc(href) + '" aria-label="' + esc(data.cta + ' — ' + data.sm) + '"><span class="cl">' + data.cta + '</span><span class="cs">' + L.ctaS + '</span> ↗</a>' +
       (data.mob ? '<div class="mob">' + data.mob + '</div>' : '') +
       '<small>' + data.sm + '</small>';
     return a;
@@ -973,10 +977,10 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
   function renderCards(){
     const L = T[lang], p = place(), o = opts();
     $('cards').innerHTML = '';
-    $('cards').append(card('', '#D32F2F', 'H', 'Hotels.com', L.hc, NUZUL.hotelsUrl(p, o, F, 'compare'), 1));
-    $('cards').append(card('', '#FDDB32;color:#191E3B', '✈', 'Expedia', L.ex, NUZUL.expediaUrl(p, o, F, 'compare'), 1));
-    $('cards').append(card('', '#003580', 'B.', 'Booking.com', L.bk, NUZUL.bookingCityUrl(p, o, lang), 0));
-    $('cards').append(card('', '#1F2D5C', 'a', 'Agoda', L.ag, NUZUL.agodaCityUrl(p, o, lang), 0));
+    $('cards').append(card('', 'Hotels.com', L.hc, NUZUL.hotelsUrl(p, o, F, 'compare'), 1));
+    $('cards').append(card('', 'Expedia', L.ex, NUZUL.expediaUrl(p, o, F, 'compare'), 1));
+    $('cards').append(card('', 'Booking.com', L.bk, NUZUL.bookingCityUrl(p, o, lang), 0));
+    $('cards').append(card('', 'Agoda', L.ag, NUZUL.agodaCityUrl(p, o, lang), 0));
   }
 
   // صورة فندق ما تحمّلت: نخفيها بدل أيقونة الصورة المكسورة. مستمع واحد بدل onerror داخل الـ HTML،

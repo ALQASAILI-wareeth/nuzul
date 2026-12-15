@@ -255,6 +255,26 @@ const clockAt = iso => `(() => { const T = new Date(${JSON.stringify(iso)}).getT
     ok('C-11 results photo credits name Wikimedia Commons, Unsplash and Pexels (AR and EN, both lines)', ['ar', 'en'].every(l => L[l].length === 2 && L[l].every(t => /Unsplash/.test(t) && /Pexels/.test(t) && /ويكيميديا|Wikimedia/.test(t))), JSON.stringify(L).slice(0, 300));
     await done(pg); }
 
+  // D-07 / C-04: the booking-site cards no longer imitate the partners' logos (red "H", Expedia-yellow plane, "B." on Booking blue, Agoda "a").
+  // All four tiles are one NUZUL tile (navy, or gold in dark mode) with the same icon, the same size as before, and the brand is named in plain
+  // text next to it. No partner brand colour is left in results.html.
+  { const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'results.html'), 'utf8');
+    const brand = ['#003580', '#FDDB32', '#1F2D5C', '#191E3B'].filter(c => src.toUpperCase().includes(c));
+    ok('D-07 results.html carries no partner brand colour (Booking blue, Expedia yellow, Agoda navy) and the card calls pass no colour or letter', !brand.length && !/card\('[^']*', '#/.test(src), brand.join(' '));
+    const pg = await page();
+    for (const theme of ['light', 'dark']) for (const [w, h, size] of [[390, 844, 30], [1366, 900, 36]]) {
+      await pg.evaluateOnNewDocument(t => { try { localStorage.setItem('nuzul_theme', t); } catch (e) {} }, theme);
+      await pg.setViewport({ width: w, height: h, isMobile: w < 900, hasTouch: w < 900 });
+      await pg.goto(B + '/results.html?d=Dubai', { waitUntil: 'networkidle2' }); await sleep(400);
+      const r = await pg.evaluate(() => [...document.querySelectorAll('#cards .pc')].map(c => { const i = c.querySelector('.nm i'), s = getComputedStyle(i), q = i.getBoundingClientRect();
+        return { name: c.querySelector('.nm').textContent.trim(), letters: i.textContent.trim(), icon: i.querySelectorAll('svg path').length, hidden: i.getAttribute('aria-hidden'), bg: s.backgroundColor + ' ' + s.backgroundImage, ink: s.color, w: Math.round(q.width), h: Math.round(q.height), cta: getComputedStyle(c.querySelector('.cta')).backgroundImage + getComputedStyle(c.querySelector('.cta')).backgroundColor }; }));
+      const one = k => new Set(r.map(x => x[k])).size === 1, old = /rgb\((0, 53, 128|211, 47, 47|253, 219, 50|31, 45, 92)\)/;
+      ok('D-07 ' + theme + ' ' + w + 'px: the four booking-site tiles are one NUZUL tile (same background and icon, no letters, no brand colour), ' + size + 'px as before, hidden from screen readers, brands named in text',
+        r.length === 4 && r.map(x => x.name).join(',') === 'Hotels.com,Expedia,Booking.com,Agoda' && r.every(x => x.letters === '' && x.icon === 1 && x.hidden === 'true' && x.w === size && x.h === size && !old.test(x.bg)) &&
+        one('bg') && one('ink') && one('cta') && (theme === 'dark' ? /gradient/.test(r[0].bg) : /rgb\(11, 31, 58\)/.test(r[0].bg)), JSON.stringify(r[0]) + ' n=' + r.length);
+    }
+    await done(pg); }
+
   fails.forEach(f => console.log('FAIL', f));
   console.log('total', pass + fails.length, 'pass', pass);
   await b.close(); if (fails.length) process.exitCode = 1;
