@@ -255,6 +255,19 @@ const clockAt = iso => `(() => { const T = new Date(${JSON.stringify(iso)}).getT
     ok('C-11 results photo credits name Wikimedia Commons, Unsplash and Pexels (AR and EN, both lines)', ['ar', 'en'].every(l => L[l].length === 2 && L[l].every(t => /Unsplash/.test(t) && /Pexels/.test(t) && /ويكيميديا|Wikimedia/.test(t))), JSON.stringify(L).slice(0, 300));
     await done(pg); }
 
+  // D-20 / A3-11: every published page links to the privacy policy (Partnerize 6.1(g) asks for it on every page); the 404 page had no link.
+  // The home page keeps its footer, with the link, on its «المزيد» (More) page (#more). GitHub Pages answers every missing address with
+  // 404.html, so it is opened directly here (the local test server has its own 404 page).
+  { const pg = await page(); const miss = [];
+    for (const u of ['/#more', '/results.html?d=Dubai', '/guide.html#h=Address%20Downtown&c=Dubai', '/404.html']) {
+      await pg.goto(B + u, { waitUntil: 'load' }); await sleep(500);
+      const r = await pg.evaluate(() => [...document.querySelectorAll('a[href="/privacy.html"]')].filter(a => { const q = a.getBoundingClientRect(), c = getComputedStyle(a); return q.width > 0 && q.height > 0 && c.visibility !== 'hidden' && !a.closest('[hidden]'); }).map(a => a.textContent.trim()));
+      if (!r.length) miss.push(u);
+      if (u === '/404.html' && !(r.includes('سياسة الخصوصية') && r.includes('Privacy policy'))) miss.push('404 link text ' + JSON.stringify(r));
+    }
+    ok('D-20 home (More page), results, trip guide and 404 page each show a link to the privacy policy (the 404 page in Arabic and English)', !miss.length && !pg._e.length, miss.join(' | ') + ' ' + pg._e.slice(0, 2).join(' | '));
+    await done(pg); }
+
   fails.forEach(f => console.log('FAIL', f));
   console.log('total', pass + fails.length, 'pass', pass);
   await b.close(); if (fails.length) process.exitCode = 1;
