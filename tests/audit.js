@@ -367,6 +367,42 @@ const clockAt = iso => `(() => { const T = new Date(${JSON.stringify(iso)}).getT
     }
     await done(pg); }
 
+  // Follow-ups (15 Dec 2026, auditors A1/A2/A3)
+  // A2-02: an impossible check-in in a link no longer turns its valid check-out into a long stay from tomorrow: the default stay is used
+  for (const [ci, co] of [['2027-02-29', '2027-03-03'], ['2027-02-30', '2027-03-02']]) {
+    const pg = await page({ clock: '2026-12-15T10:00:00+04:00' });
+    await pg.goto(B + '/results.html?d=Dubai&ci=' + ci + '&co=' + co + '&a=2&r=1', { waitUntil: 'networkidle2' }); await sleep(400);
+    const r = await pg.evaluate(() => ({ meta: document.getElementById('meta').textContent, links: [...document.querySelectorAll('#cards .pc .cta')].map(a => decodeURIComponent(decodeURIComponent(a.href))) }));
+    const nights = (r.meta.match(/(\d+)\s*(ليال|ليلة|nights?)/) || [])[1];
+    ok('A2-02 impossible check-in ' + ci + ' with check-out ' + co + ': the default stay (16–19 Dec, 3 nights) is shown and sent to all 4 booking cards, not a stay up to ' + co, nights === '3' && r.links.length === 4 && r.links.every(h => h.includes('2026-12-16') && h.includes('2026-12-19') && !h.includes(co)), JSON.stringify({ meta: r.meta, l: r.links.map(h => h.slice(0, 40)) }));
+    await done(pg); }
+  // A1-01: business-plan flight links carry the day and month only (DDMM): a leg gets a dated link only when the next such day is the leg's own date;
+  // otherwise the general flight search (same partner link as the services section), with the date still written on the leg
+  for (const [clock, want] of [['2026-11-20T10:00:00+04:00', ['RUH1012DXB', 'DXB1512RUH', 'RUH1012IST', 'IST1512RUH']], ['2026-12-15T10:00:00+04:00', ['RUH1012DXB', 'HOME', 'RUH1012IST', 'HOME']]]) {
+    const pg = await page({ clock }); await pg.goto(B + '/#business', { waitUntil: 'networkidle2' }); await sleep(400);
+    await pg.evaluate(() => document.querySelectorAll('#bzEx button')[0].click()); await sleep(600);
+    const r = await pg.evaluate(() => [...document.querySelectorAll('#bzLegs .bz-leg')].map(l => ({ text: l.textContent, href: l.querySelector('a').href })));
+    const got = r.map(l => l.href === 'https://aviasales.tpo.lu/qldOmSxJ' ? 'HOME' : (l.href.match(/\/search\/([A-Z]{3}\d{4}[A-Z]{3})\d\?marker=805832\.nuzulbiz$/) || [])[1] || l.href);
+    ok('A1-01 business flight legs on ' + clock.slice(0, 10) + ': ' + want.join(' + ') + ' (no link points to a date a year off; partner marker unchanged)', JSON.stringify(got) === JSON.stringify(want) && r.every(l => /20\d\d-\d\d-\d\d/.test(l.text)), JSON.stringify(r));
+    await done(pg); }
+  // A1-07: an Arabic country search («تايلاند») sends the English country name the page already knows to the booking sites
+  { const pg = await page(); const H = {};
+    for (const d of ['تايلاند', 'Thailand']) { await pg.goto(B + '/results.html?d=' + encodeURIComponent(d), { waitUntil: 'networkidle2' }); await sleep(400);
+      H[d] = await pg.evaluate(() => [...document.querySelectorAll('#cards .pc .cta, #hl .hc')].length && [...document.querySelectorAll('#cards .pc .cta')].map(a => decodeURIComponent(decodeURIComponent(a.href)))); }
+    const pick = await pg.evaluate(() => { const c = document.querySelector('#hl .hc'); if (!c) return ''; c.click(); return [...document.querySelectorAll('#sh .sha')].map(a => decodeURIComponent(decodeURIComponent(a.href))).join(' '); });
+    ok('A1-07 «تايلاند»: all 4 booking cards and the ready-made picks send "Thailand" (as the English search does), never the Arabic text', H['تايلاند'].length === 4 && H['تايلاند'].every(h => /Thailand/.test(h) && !/تايلاند/.test(h)) && /Thailand/.test(pick) && !/تايلاند/.test(pick), JSON.stringify(H['تايلاند'].map(h => h.slice(0, 50))) + ' | pick ' + pick.slice(0, 80));
+    await done(pg); }
+  // A3-01: no partner brand in the results page's meta description (Expedia T&C 12.7: no Expedia marks in metatags)
+  { const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'results.html'), 'utf8'); const m = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
+    ok('A3-01 results meta description names no booking site (Booking.com, Hotels.com, Expedia, Agoda)', !!m && !/booking\.com|hotels\.com|expedia|agoda/i.test(m), m); }
+  // A1-02: the approved commission sentence sits right under the booking-site cards (Arabic and English)
+  for (const lang of ['ar', 'en']) {
+    const pg = await page(); await pg.goto(B + '/results.html?d=Dubai' + (lang === 'en' ? '&lang=en' : ''), { waitUntil: 'networkidle2' }); await sleep(400);
+    const r = await pg.evaluate(() => { const p = document.querySelector('#cmp [data-i="cardsDisc"]'), last = [...document.querySelectorAll('#cards .pc')].pop(); if (!p || !last) return null;
+      return { text: p.textContent, gap: Math.round(p.getBoundingClientRect().top - last.getBoundingClientRect().bottom), shown: p.offsetHeight > 0 && getComputedStyle(p).display !== 'none', after: p.previousElementSibling && p.previousElementSibling.id }; });
+    const want = lang === 'ar' ? 'قد نحصل على عمولة من الحجز عبر هذه الروابط، بدون أي تكلفة إضافية عليك.' : 'We may earn a commission on bookings made through these links, at no extra cost to you.';
+    ok('A1-02 results ' + lang + ': the approved commission sentence is shown right under the booking-site cards', !!r && r.text === want && r.shown && r.after === 'cards' && r.gap >= 0 && r.gap < 60, JSON.stringify(r));
+    await done(pg); }
   fails.forEach(f => console.log('FAIL', f));
   console.log('total', pass + fails.length, 'pass', pass);
   await b.close(); if (fails.length) process.exitCode = 1;

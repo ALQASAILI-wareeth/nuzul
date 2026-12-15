@@ -174,8 +174,19 @@
     return 'https://www.dpbolvw.net/click-101929079-11891539?url=' +
       encodeURIComponent('https://www.booking.com/searchresults.' + bl + '.html?' + p.toString());
   }
+  // رابط Aviasales فيه اليوم والشهر فقط (DDMM) بدون سنة، فيفتح أقرب تاريخ جاي بهاليوم والشهر.
+  // إذا هذا مو تاريخ الرحلة (رحلة بعد سنة تقريباً، أو عودة يومها ويوم الشهر نفسه اليوم أو قبله): نفتح بحث الطيران العام بدون تاريخ،
+  // والتاريخ يظل مكتوب في سطر الرحلة. رقم الشريك والروابط ما تتغير
+  function nextDDMM(date) {
+    var n = new Date(), t = n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2), m = +date.slice(5, 7), d = +date.slice(8, 10);
+    for (var y = n.getFullYear(); y <= n.getFullYear() + 1; y++) {
+      var c = new Date(y, m - 1, d, 12), s = c.getFullYear() + '-' + ('0' + (c.getMonth() + 1)).slice(-2) + '-' + ('0' + c.getDate()).slice(-2);
+      if (c.getMonth() === m - 1 && c.getDate() === d && s >= t) return s;
+    }
+    return '';
+  }
   function flightUrl(from, to, date, pax) {
-    if (!TP_MARKER) return LINKS.flightsHome;
+    if (!TP_MARKER || !/^\d{4}-\d{2}-\d{2}$/.test(date || '') || nextDDMM(date) !== date) return LINKS.flightsHome;
     var ddmm = date.slice(8, 10) + date.slice(5, 7);
     return 'https://www.aviasales.com/search/' + from + ddmm + to + Math.min(9, Math.max(1, pax || 1)) +
       '?marker=' + encodeURIComponent(TP_MARKER + '.nuzulbiz');
