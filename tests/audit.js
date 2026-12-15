@@ -226,9 +226,13 @@ const clockAt = iso => `(() => { const T = new Date(${JSON.stringify(iso)}).getT
     await pg.evaluate(() => document.getElementById('langBtn').click()); await sleep(200);
     await pg.goBack({ waitUntil: 'networkidle2' }); await sleep(600);
     const r = await pg.evaluate(() => ({ bf: (window.__persist || []).includes(true), lang: document.documentElement.lang, stored: localStorage.getItem('nuzul_lang'),
-      nav: ((document.getElementById('sgxNav') || {}).textContent || '').replace(/\s+/g, ' ').trim() }));
-    // when the browser did not use the back-forward cache, the page simply reloads in the saved language, which is also correct
-    ok('B-10 Back after switching language: page language and bottom bar follow the saved language', r.lang === r.stored && (!r.nav || (r.stored === 'en' ? !/[؀-ۿ]/.test(r.nav) : /[؀-ۿ]/.test(r.nav))), JSON.stringify(r));
+      nav: ((document.getElementById('sgxNav') || {}).textContent || '').replace(/\s+/g, ' ').trim(),
+      fields: [...document.querySelectorAll('.sgx-field')].map(e => e.textContent.replace(/\s+/g, ' ').trim()).join(' | ') }));
+    const inLang = t => r.stored === 'en' ? !/[؀-ۿ]/.test(t) : /[؀-ۿ]/.test(t);
+    // The check says whether the browser really restored the page from the back-forward cache (the case B-10 fixed). When it did,
+    // the dates and guests buttons must follow the language too; when it did not, the page simply reloaded in the saved language.
+    ok('B-10 Back after switching language (' + (r.bf ? 'restored from the back-forward cache' : 'NOT restored from the back-forward cache: reloaded instead') + '): page language and bottom bar follow the saved language' + (r.bf ? ', and so do the dates and guests buttons' : ''),
+      r.lang === r.stored && (!r.nav || inLang(r.nav)) && (!r.bf || (!!r.fields && inLang(r.fields))), JSON.stringify(r));
     await done(pg); }
 
   // V-D-N1: a favourite saved under a hotel's former name still shows after the rename
@@ -237,6 +241,18 @@ const clockAt = iso => `(() => { const T = new Date(${JSON.stringify(iso)}).getT
     await pg.goto(B + '/results.html?d=Cape%20Town&fav=1', { waitUntil: 'networkidle2' }); await sleep(700);
     const r = await pg.evaluate(() => [...document.querySelectorAll('#hl > .hc')].map(c => c.textContent).filter(t => /InterContinental Table Bay|تيبل باي/.test(t)).length);
     ok('V-D-N1 a favourite saved as "The Table Bay Hotel" shows as the renamed hotel in the favourites tab', r === 1, 'cards=' + r);
+    await done(pg); }
+
+  // B-21 / C-11: the privacy page shows the current year (it said "© 2026" by hand, stale from 1 Jan 2027) without a CSP violation,
+  // and the photo credits name every source used: Pexels and Unsplash on the privacy page, Wikimedia Commons, Unsplash and Pexels on results
+  { const pg = await page({ clock: '2027-01-01T09:00:00+04:00' });
+    await pg.goto(B + '/privacy.html', { waitUntil: 'networkidle2' }); await sleep(300);
+    const r = await pg.evaluate(() => { const f = document.querySelector('footer'); return { text: f.textContent.replace(/\s+/g, ' ').trim(), links: [...f.querySelectorAll('a')].map(a => a.hostname) }; });
+    ok('B-21 privacy page footer shows the current year (clock 1 Jan 2027: © 2027), with no CSP violation or script error', /© 2027 /.test(r.text) && !/2026/.test(r.text) && pg._csp.length === 0 && pg._e.length === 0, JSON.stringify(r) + ' ' + pg._csp.concat(pg._e).join(' | '));
+    ok('C-11 privacy page credits both city-photo sources (Pexels and Unsplash)', r.links.includes('www.pexels.com') && r.links.includes('unsplash.com'), JSON.stringify(r.links));
+    const L = {}; for (const lang of ['ar', 'en']) { await pg.goto(B + '/results.html?d=Dubai' + (lang === 'en' ? '&lang=en' : ''), { waitUntil: 'networkidle2' }); await sleep(300);
+      L[lang] = await pg.evaluate(() => [document.querySelector('[data-i="hsNote"]'), document.querySelector('[data-i="credP"]')].map(e => e ? e.textContent : '')); }
+    ok('C-11 results photo credits name Wikimedia Commons, Unsplash and Pexels (AR and EN, both lines)', ['ar', 'en'].every(l => L[l].length === 2 && L[l].every(t => /Unsplash/.test(t) && /Pexels/.test(t) && /ويكيميديا|Wikimedia/.test(t))), JSON.stringify(L).slice(0, 300));
     await done(pg); }
 
   fails.forEach(f => console.log('FAIL', f));

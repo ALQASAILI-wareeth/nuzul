@@ -132,14 +132,21 @@
   });
 
   // فنادق: تُسجَّل من صفحة النتائج
+  // أسماء سابقة لفنادق تغيّر اسمها (نفس قائمة RENAMED في keep.js): البحث بالاسم القديم يلقى الفندق باسمه الجديد. بحث فقط، بدون تغيير بيانات
+  var FORMER = nullMap({
+    'Radisson Blu Hotel & Convention Center, Tunis': ['Laico Tunis', 'لايكو تونس'],
+    'Regent Santa Monica Beach': ['Loews Santa Monica Beach Hotel', 'لويز سانتا مونيكا بيتش'],
+    'InterContinental Table Bay Cape Town': ['The Table Bay Hotel', 'فندق تيبل باي']
+  });
   var hotels = [], hotelTok = nullMap();
   function addHotels(cityKey, list) {
     var c = cityByKey[cityKey]; if (!c || !list) return;
     list.forEach(function (h) {
       if (!h || !h.n || h.f) return;
-      var tk = tokens(h.n).concat(tokens(h.ar)).filter(function (x) { return !STOP[x]; });
+      var old = FORMER[h.n] || [];
+      var tk = old.reduce(function (a, o) { return a.concat(tokens(o)); }, tokens(h.n).concat(tokens(h.ar))).filter(function (x) { return !STOP[x]; });
       tk.forEach(function (x) { hotelTok[x] = 1; });
-      hotels.push({ n: h.n, ar: h.ar || '', city: c, tk: tk, nn: [norm(h.n), norm(h.ar)] });
+      hotels.push({ n: h.n, ar: h.ar || '', city: c, tk: tk, nn: [norm(h.n), norm(h.ar)].concat(old.map(norm)).filter(Boolean) });
     });
   }
   function addAlias(name, cityKey) { var c = cityByKey[cityKey]; if (c) addCityName(name, c); }
@@ -176,7 +183,7 @@
   function hotelMatch(q) {
     if (!hotels.length) return null;
     var n = norm(q), i;
-    for (i = 0; i < hotels.length; i++) if (hotels[i].nn[0] === n || (hotels[i].nn[1] && hotels[i].nn[1] === n)) return { t: 'hotel', hotel: hotels[i], city: hotels[i].city };
+    for (i = 0; i < hotels.length; i++) if (hotels[i].nn.indexOf(n) >= 0) return { t: 'hotel', hotel: hotels[i], city: hotels[i].city };
     var tk = tokens(q).filter(function (x) { return !STOP[x]; });
     // مدينة مذكورة ضمن البحث (كلمة أو كلمتين متتاليتين).
     // كلمة من حرفين تكون اسم مدينة وجزء من اسم فندق (مثل «La» في Shangri-La وLa Mamounia = لوس أنجلس):
