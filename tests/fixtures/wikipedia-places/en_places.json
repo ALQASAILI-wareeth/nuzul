@@ -1,0 +1,1196 @@
+{
+ "url": "https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=coordinates|langlinks|pageprops|pageimages&coprimary=all&colimit=max&coprop=type|name|dim|country|region|globe&lllang=en&lllimit=max&ppprop=wikibase_item|disambiguation&piprop=name&pilicense=free&pilimit=max&titles=Prague%7CAntalya%7CHurghada%7CPetra%7CDead%20Sea%7CTabuk%7CAbha%7CAlUla%7CTaif%7CLuxor%7CAswan%7CAlexandria%7CAqaba%7CWadi%20Rum%7CBodrum%7CCappadocia%7CSarajevo%7CLisbon%7CBudapest%7CAthens%7CSantorini%7CKyoto%7CHong%20Kong%7CCasablanca%7CFes%7CChefchaouen%7CSalzburg%7CLucerne%7CHallstatt%7CReykjav%C3%ADk%7CThailand%7CJapan%7CMorocco%7CEgypt%7CJordan%7CGreece%7CPortugal%7CCroatia%7CGeorgia%20%28country%29%7CGeorgia%7CTurkey%7CAzerbaijan%7CIndonesia%7CMalaysia%7CSri%20Lanka%7CKenya%7CIceland%7CSwitzerland%7CAustria%7COman",
+ "status": 200,
+ "fetched": "2026-12-14T05:38:40Z",
+ "response": {
+  "batchcomplete": "",
+  "query": {
+   "redirects": [
+    {
+     "from": "Fes",
+     "to": "Fez, Morocco"
+    },
+    {
+     "from": "AlUla",
+     "to": "Al-Ula"
+    }
+   ],
+   "pages": {
+    "2451017": {
+     "pageid": 2451017,
+     "ns": 0,
+     "title": "Abha",
+     "coordinates": [
+      {
+       "lat": 18.21694444,
+       "lon": 42.50527778,
+       "primary": "",
+       "dim": "1000",
+       "country": "SA",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q190948"
+     },
+     "pageimage": "Abha_city.png"
+    },
+    "3080": {
+     "pageid": 3080,
+     "ns": 0,
+     "title": "Alexandria",
+     "coordinates": [
+      {
+       "lat": 31.1975,
+       "lon": 29.8925,
+       "primary": "",
+       "dim": "1000",
+       "country": "EG",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q87"
+     },
+     "pageimage": "San_Stefano_Grand_Plaza.JPG"
+    },
+    "361527": {
+     "pageid": 361527,
+     "ns": 0,
+     "title": "Antalya",
+     "coordinates": [
+      {
+       "lat": 36.88694444,
+       "lon": 30.70333333,
+       "primary": "",
+       "dim": "1000",
+       "country": "TR",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q6487"
+     },
+     "pageimage": "Falezlerden_Antalya_Konyaaltı_Plajına_doğru_bir_görünüm.jpg"
+    },
+    "328399": {
+     "pageid": 328399,
+     "ns": 0,
+     "title": "Aqaba",
+     "coordinates": [
+      {
+       "lat": 29.53194444,
+       "lon": 35.00555556,
+       "primary": "",
+       "dim": "1000",
+       "country": "JO",
+       "globe": "earth"
+      },
+      {
+       "lat": 29.559,
+       "lon": 35.095,
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q180522"
+     },
+     "pageimage": "AQABA_2.png"
+    },
+    "2514": {
+     "pageid": 2514,
+     "ns": 0,
+     "title": "Aswan",
+     "coordinates": [
+      {
+       "lat": 24.08888889,
+       "lon": 32.89972222,
+       "primary": "",
+       "dim": "1000",
+       "country": "EG",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q29888"
+     },
+     "pageimage": "Panoramic_view_of_Aswan,_Egypt.jpg"
+    },
+    "1216": {
+     "pageid": 1216,
+     "ns": 0,
+     "title": "Athens",
+     "coordinates": [
+      {
+       "lat": 37.98416667,
+       "lon": 23.72805556,
+       "primary": "",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q1524"
+     },
+     "pageimage": "Athens_Acropolis_at_Daybreak.jpg"
+    },
+    "26964606": {
+     "pageid": 26964606,
+     "ns": 0,
+     "title": "Austria",
+     "coordinates": [
+      {
+       "lat": 48.2,
+       "lon": 16.35,
+       "type": "city",
+       "dim": "10000",
+       "country": "AT",
+       "region": "9",
+       "globe": "earth"
+      },
+      {
+       "lat": 47.33333333,
+       "lon": 13.33333333,
+       "primary": "",
+       "type": "country",
+       "dim": "1000000",
+       "country": "AT",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q40"
+     },
+     "pageimage": "Flag_of_Austria.svg"
+    },
+    "746": {
+     "pageid": 746,
+     "ns": 0,
+     "title": "Azerbaijan",
+     "coordinates": [
+      {
+       "lat": 40.3,
+       "lon": 47.7,
+       "primary": "",
+       "dim": "300000",
+       "country": "AZ",
+       "globe": "earth"
+      },
+      {
+       "lat": 40.38333333,
+       "lon": 49.83333333,
+       "type": "city",
+       "dim": "10000",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q227"
+     },
+     "pageimage": "Flag_of_Azerbaijan.svg"
+    },
+    "306419": {
+     "pageid": 306419,
+     "ns": 0,
+     "title": "Bodrum",
+     "coordinates": [
+      {
+       "lat": 37.03333333,
+       "lon": 27.43333333,
+       "primary": "",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q172267"
+     },
+     "pageimage": "Sunset_over_Bodrum_I.jpg"
+    },
+    "36787": {
+     "pageid": 36787,
+     "ns": 0,
+     "title": "Budapest",
+     "coordinates": [
+      {
+       "lat": 47.4925,
+       "lon": 19.05138889,
+       "primary": "",
+       "type": "city",
+       "dim": "10000",
+       "country": "HU",
+       "region": "BU",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q1781"
+     },
+     "pageimage": "View_from_Gellért_Hill_to_the_Danube,_Hungary_-_Budapest_(28493220635).jpg"
+    },
+    "79642": {
+     "pageid": 79642,
+     "ns": 0,
+     "title": "Cappadocia",
+     "coordinates": [
+      {
+       "lat": 38.61833333,
+       "lon": 34.86722222,
+       "primary": "",
+       "dim": "1000",
+       "country": "TR",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q217265"
+     },
+     "pageimage": "Cappadocia_balloon_trip,_Ortahisar_Castle_(11893715185).jpg"
+    },
+    "7301": {
+     "pageid": 7301,
+     "ns": 0,
+     "title": "Casablanca",
+     "coordinates": [
+      {
+       "lat": 33.53333333,
+       "lon": -7.58333333,
+       "primary": "",
+       "type": "city",
+       "dim": "10000",
+       "country": "MA",
+       "globe": "earth"
+      },
+      {
+       "lat": 33.6,
+       "lon": -7.63333333,
+       "dim": "1000",
+       "country": "MA",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q7903"
+     },
+     "pageimage": "Casa_finance_city_6_(cropped).jpg"
+    },
+    "2014809": {
+     "pageid": 2014809,
+     "ns": 0,
+     "title": "Chefchaouen",
+     "coordinates": [
+      {
+       "lat": 35.17138889,
+       "lon": -5.26972222,
+       "primary": "",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q676778"
+     },
+     "pageimage": "Chefchaouen-the-blue-city-of-morocco-with-palm-trees-and-the-mountain-view-in-the-backrgound.jpg"
+    },
+    "5573": {
+     "pageid": 5573,
+     "ns": 0,
+     "title": "Croatia",
+     "coordinates": [
+      {
+       "lat": 45.16666667,
+       "lon": 15.5,
+       "primary": "",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 45.81305556,
+       "lon": 15.9775,
+       "type": "city",
+       "dim": "10000",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q224"
+     },
+     "pageimage": "Flag_of_Croatia.svg"
+    },
+    "8530": {
+     "pageid": 8530,
+     "ns": 0,
+     "title": "Dead Sea",
+     "coordinates": [
+      {
+       "lat": 31.5,
+       "lon": 35.5,
+       "type": "waterbody",
+       "dim": "10000",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q23883"
+     },
+     "pageimage": "Dead_Sea_beach_00.JPG"
+    },
+    "8087628": {
+     "pageid": 8087628,
+     "ns": 0,
+     "title": "Egypt",
+     "coordinates": [
+      {
+       "lat": 26,
+       "lon": 30,
+       "primary": "",
+       "type": "country",
+       "dim": "1000000",
+       "country": "EG",
+       "globe": "earth"
+      },
+      {
+       "lat": 30.03333333,
+       "lon": 31.21666667,
+       "type": "city",
+       "dim": "10000",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q79"
+     },
+     "pageimage": "Flag_of_Egypt.svg"
+    },
+    "17238515": {
+     "pageid": 17238515,
+     "ns": 0,
+     "title": "Georgia",
+     "pageprops": {
+      "disambiguation": "",
+      "wikibase_item": "Q4962"
+     }
+    },
+    "48768": {
+     "pageid": 48768,
+     "ns": 0,
+     "title": "Georgia (country)",
+     "coordinates": [
+      {
+       "lat": 41.71666667,
+       "lon": 44.78333333,
+       "type": "city",
+       "dim": "10000",
+       "globe": "earth"
+      },
+      {
+       "lat": 42,
+       "lon": 43.5,
+       "primary": "",
+       "type": "country",
+       "dim": "1000000",
+       "country": "GE",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q230"
+     },
+     "pageimage": "Flag_of_Georgia.svg"
+    },
+    "12108": {
+     "pageid": 12108,
+     "ns": 0,
+     "title": "Greece",
+     "coordinates": [
+      {
+       "lat": 39,
+       "lon": 22,
+       "primary": "",
+       "type": "country",
+       "dim": "1000000",
+       "country": "GR",
+       "globe": "earth"
+      },
+      {
+       "lat": 37.96666667,
+       "lon": 23.71666667,
+       "type": "city",
+       "dim": "10000",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q41"
+     },
+     "pageimage": "Flag_of_Greece.svg"
+    },
+    "426410": {
+     "pageid": 426410,
+     "ns": 0,
+     "title": "Hallstatt",
+     "coordinates": [
+      {
+       "lat": 47.562,
+       "lon": 13.649,
+       "primary": "",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 47.561,
+       "lon": 13.642,
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q131633"
+     },
+     "pageimage": "Hallstatt_-_Zentrum_.JPG"
+    },
+    "13404": {
+     "pageid": 13404,
+     "ns": 0,
+     "title": "Hong Kong",
+     "coordinates": [
+      {
+       "lat": 22.3,
+       "lon": 114.2,
+       "primary": "",
+       "type": "adm1st",
+       "dim": "30000",
+       "country": "HK",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q8646"
+     },
+     "pageimage": "Flag_of_Hong_Kong.svg"
+    },
+    "619734": {
+     "pageid": 619734,
+     "ns": 0,
+     "title": "Hurghada",
+     "coordinates": [
+      {
+       "lat": 27.25777778,
+       "lon": 33.81166667,
+       "primary": "",
+       "dim": "1000",
+       "country": "EG",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q187284"
+     },
+     "pageimage": "Hurghada_corniche.jpg"
+    },
+    "14531": {
+     "pageid": 14531,
+     "ns": 0,
+     "title": "Iceland",
+     "coordinates": [
+      {
+       "lat": 64.13333333,
+       "lon": -21.93333333,
+       "type": "city",
+       "dim": "10000",
+       "globe": "earth"
+      },
+      {
+       "lat": 65,
+       "lon": -18,
+       "primary": "",
+       "dim": "500000",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q189"
+     },
+     "pageimage": "Flag_of_Iceland.svg"
+    },
+    "14579": {
+     "pageid": 14579,
+     "ns": 0,
+     "title": "Indonesia",
+     "coordinates": [
+      {
+       "lat": -5,
+       "lon": 120,
+       "primary": "",
+       "type": "country",
+       "dim": "1000000",
+       "country": "ID",
+       "globe": "earth"
+      },
+      {
+       "lat": -6.16666667,
+       "lon": 106.81666667,
+       "type": "city",
+       "dim": "10000",
+       "country": "ID",
+       "region": "JK",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q252"
+     },
+     "pageimage": "Flag_of_Indonesia.svg"
+    },
+    "15573": {
+     "pageid": 15573,
+     "ns": 0,
+     "title": "Japan",
+     "coordinates": [
+      {
+       "lat": 35.68333333,
+       "lon": 139.76666667,
+       "type": "city",
+       "dim": "10000",
+       "globe": "earth"
+      },
+      {
+       "lat": 36,
+       "lon": 138,
+       "primary": "",
+       "type": "country",
+       "dim": "1000000",
+       "country": "JP",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q17"
+     },
+     "pageimage": "Flag_of_Japan.svg"
+    },
+    "7515964": {
+     "pageid": 7515964,
+     "ns": 0,
+     "title": "Jordan",
+     "coordinates": [
+      {
+       "lat": 31.95,
+       "lon": 35.93333333,
+       "type": "city",
+       "dim": "10000",
+       "globe": "earth"
+      },
+      {
+       "lat": 31,
+       "lon": 36.5,
+       "primary": "",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q810"
+     },
+     "pageimage": "Flag_of_Jordan.svg"
+    },
+    "188171": {
+     "pageid": 188171,
+     "ns": 0,
+     "title": "Kenya",
+     "coordinates": [
+      {
+       "lat": -1.26666667,
+       "lon": 36.8,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 1,
+       "lon": 38,
+       "primary": "",
+       "type": "country",
+       "dim": "1000000",
+       "country": "KE",
+       "globe": "earth"
+      },
+      {
+       "lat": -1.26666667,
+       "lon": 36.8,
+       "type": "city",
+       "dim": "10000",
+       "country": "KE",
+       "region": "30",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q114"
+     },
+     "pageimage": "Flag_of_Kenya.svg"
+    },
+    "37652": {
+     "pageid": 37652,
+     "ns": 0,
+     "title": "Kyoto",
+     "coordinates": [
+      {
+       "lat": 35.01161,
+       "lon": 135.76811,
+       "primary": "",
+       "type": "city",
+       "dim": "10000",
+       "country": "JP",
+       "region": "26",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q34600"
+     },
+     "pageimage": "Kiyomizu-dera,_Kyoto,_November_2016_-02.jpg"
+    },
+    "18091": {
+     "pageid": 18091,
+     "ns": 0,
+     "title": "Lisbon",
+     "coordinates": [
+      {
+       "lat": 38.71381944,
+       "lon": -9.13938611,
+       "type": "city",
+       "dim": "10000",
+       "country": "PT",
+       "globe": "earth"
+      },
+      {
+       "lat": 38.72527778,
+       "lon": -9.15,
+       "primary": "",
+       "type": "city",
+       "dim": "10000",
+       "country": "PT",
+       "region": "11",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q597"
+     },
+     "pageimage": "Lisbon_(36831596786)_(cropped).jpg"
+    },
+    "184017": {
+     "pageid": 184017,
+     "ns": 0,
+     "title": "Lucerne",
+     "coordinates": [
+      {
+       "lat": 47.05,
+       "lon": 8.3,
+       "primary": "",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q4191"
+     },
+     "pageimage": "Löwendenkmal_-_panoramio.jpg"
+    },
+    "177097": {
+     "pageid": 177097,
+     "ns": 0,
+     "title": "Luxor",
+     "coordinates": [
+      {
+       "lat": 25.69666667,
+       "lon": 32.64444444,
+       "primary": "",
+       "type": "city",
+       "dim": "10000",
+       "country": "EG",
+       "region": "LX",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q130514"
+     },
+     "pageimage": "LuxorHotelsIbnWalidSt.jpg"
+    },
+    "3607937": {
+     "pageid": 3607937,
+     "ns": 0,
+     "title": "Malaysia",
+     "coordinates": [
+      {
+       "lat": 2.93333333,
+       "lon": 101.7,
+       "dim": "1000",
+       "country": "MY",
+       "globe": "earth"
+      },
+      {
+       "lat": 3.13333333,
+       "lon": 101.68333333,
+       "dim": "1000",
+       "country": "MY",
+       "globe": "earth"
+      },
+      {
+       "lat": 2,
+       "lon": 112,
+       "primary": "",
+       "type": "country",
+       "dim": "1000000",
+       "country": "MY",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q833"
+     },
+     "pageimage": "Flag_of_Malaysia.svg"
+    },
+    "19291": {
+     "pageid": 19291,
+     "ns": 0,
+     "title": "Morocco",
+     "coordinates": [
+      {
+       "lat": 32,
+       "lon": -6,
+       "primary": "",
+       "type": "country",
+       "dim": "500000",
+       "country": "MA",
+       "globe": "earth"
+      },
+      {
+       "lat": 33.53333333,
+       "lon": -7.58333333,
+       "type": "city",
+       "dim": "10000",
+       "country": "MA",
+       "region": "CAS",
+       "globe": "earth"
+      },
+      {
+       "lat": 34.03333333,
+       "lon": -6.85,
+       "type": "city",
+       "dim": "10000",
+       "country": "MA",
+       "region": "RAB",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q1028"
+     },
+     "pageimage": "Flag_of_Morocco.svg"
+    },
+    "22316": {
+     "pageid": 22316,
+     "ns": 0,
+     "title": "Oman",
+     "coordinates": [
+      {
+       "lat": 21,
+       "lon": 57,
+       "primary": "",
+       "type": "country",
+       "dim": "1000000",
+       "country": "OM",
+       "globe": "earth"
+      },
+      {
+       "lat": 23.58888889,
+       "lon": 58.40833333,
+       "type": "city",
+       "dim": "10000",
+       "country": "OM",
+       "region": "MA",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q842"
+     },
+     "pageimage": "Flag_of_Oman.svg"
+    },
+    "45008": {
+     "pageid": 45008,
+     "ns": 0,
+     "title": "Petra",
+     "coordinates": [
+      {
+       "lat": 30.32861111,
+       "lon": 35.44194444,
+       "type": "landmark",
+       "dim": "1000",
+       "country": "JO",
+       "region": "MN",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q5788"
+     },
+     "pageimage": "Al_Deir_Petra.JPG"
+    },
+    "23033": {
+     "pageid": 23033,
+     "ns": 0,
+     "title": "Portugal",
+     "coordinates": [
+      {
+       "lat": 39,
+       "lon": -8,
+       "primary": "",
+       "type": "country",
+       "dim": "1000000",
+       "globe": "earth"
+      },
+      {
+       "lat": 38.76666667,
+       "lon": -9.15,
+       "type": "city",
+       "dim": "10000",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q45"
+     },
+     "pageimage": "Flag_of_Portugal_(official).svg"
+    },
+    "23844": {
+     "pageid": 23844,
+     "ns": 0,
+     "title": "Prague",
+     "coordinates": [
+      {
+       "lat": 50.1775,
+       "lon": 14.52694444,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 49.94194444,
+       "lon": 14.39555556,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 50.10388889,
+       "lon": 14.22527778,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 50.08722222,
+       "lon": 14.70638889,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 50.08333333,
+       "lon": 14.41666667,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 50.0875,
+       "lon": 14.42138889,
+       "primary": "",
+       "type": "city",
+       "dim": "10000",
+       "country": "CZ",
+       "region": "10",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q1085"
+     },
+     "pageimage": "Prague_(6365119737).jpg"
+    },
+    "25798": {
+     "pageid": 25798,
+     "ns": 0,
+     "title": "Reykjavík",
+     "coordinates": [
+      {
+       "lat": 64.14583333,
+       "lon": -21.9425,
+       "primary": "",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q1764"
+     },
+     "pageimage": "Reykjavík,_view_from_Hallgrímskirkja_(2).jpg"
+    },
+    "40335": {
+     "pageid": 40335,
+     "ns": 0,
+     "title": "Salzburg",
+     "coordinates": [
+      {
+       "lat": 47.8,
+       "lon": 13.045,
+       "primary": "",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q34713"
+     },
+     "pageimage": "Salzburg_(48489551981).jpg"
+    },
+    "28377": {
+     "pageid": 28377,
+     "ns": 0,
+     "title": "Santorini",
+     "coordinates": [
+      {
+       "lat": 36.415,
+       "lon": 25.4325,
+       "primary": "",
+       "type": "isle",
+       "dim": "10000",
+       "country": "GR",
+       "region": "L",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q129296"
+     },
+     "pageimage": "2011_Dimos_Thiras.png"
+    },
+    "26786": {
+     "pageid": 26786,
+     "ns": 0,
+     "title": "Sarajevo",
+     "coordinates": [
+      {
+       "lat": 43.85638889,
+       "lon": 18.41305556,
+       "primary": "",
+       "dim": "1000",
+       "country": "BA",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q11194"
+     },
+     "pageimage": "Sarajevo_City_Panorama.JPG"
+    },
+    "26750": {
+     "pageid": 26750,
+     "ns": 0,
+     "title": "Sri Lanka",
+     "coordinates": [
+      {
+       "lat": 6.93333333,
+       "lon": 79.86666667,
+       "type": "city",
+       "dim": "10000",
+       "globe": "earth"
+      },
+      {
+       "lat": 7,
+       "lon": 81,
+       "primary": "",
+       "type": "country",
+       "dim": "1000000",
+       "country": "LK",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q854"
+     },
+     "pageimage": "Flag_of_Sri_Lanka.svg"
+    },
+    "26748": {
+     "pageid": 26748,
+     "ns": 0,
+     "title": "Switzerland",
+     "coordinates": [
+      {
+       "lat": 46.83333333,
+       "lon": 8.33333333,
+       "primary": "",
+       "type": "country",
+       "dim": "200000",
+       "country": "CH",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q39"
+     },
+     "pageimage": "Flag_of_Switzerland_(Pantone).svg"
+    },
+    "25566869": {
+     "pageid": 25566869,
+     "ns": 0,
+     "title": "Tabuk",
+     "pageprops": {
+      "disambiguation": "",
+      "wikibase_item": "Q346090"
+     }
+    },
+    "201969": {
+     "pageid": 201969,
+     "ns": 0,
+     "title": "Taif",
+     "coordinates": [
+      {
+       "lat": 21.27509444,
+       "lon": 40.40615556,
+       "primary": "",
+       "type": "city",
+       "dim": "10000",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q182640"
+     },
+     "pageimage": "الطائف_من_جبل_الهدى1.jpg"
+    },
+    "30128": {
+     "pageid": 30128,
+     "ns": 0,
+     "title": "Thailand",
+     "coordinates": [
+      {
+       "lat": 15,
+       "lon": 101,
+       "primary": "",
+       "type": "country",
+       "dim": "1000000",
+       "country": "TH",
+       "globe": "earth"
+      },
+      {
+       "lat": 13.8,
+       "lon": 100.55,
+       "type": "city",
+       "dim": "10000",
+       "country": "TH",
+       "region": "10",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q869"
+     },
+     "pageimage": "Flag_of_Thailand.svg"
+    },
+    "11125639": {
+     "pageid": 11125639,
+     "ns": 0,
+     "title": "Turkey",
+     "coordinates": [
+      {
+       "lat": 39.91666667,
+       "lon": 32.85,
+       "primary": "",
+       "type": "city",
+       "dim": "10000",
+       "country": "TR",
+       "region": "06",
+       "globe": "earth"
+      },
+      {
+       "lat": 41.01666667,
+       "lon": 28.95,
+       "type": "city",
+       "dim": "10000",
+       "country": "TR",
+       "region": "34",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q43"
+     },
+     "pageimage": "Flag_of_Turkey.svg"
+    },
+    "1515567": {
+     "pageid": 1515567,
+     "ns": 0,
+     "title": "Wadi Rum",
+     "coordinates": [
+      {
+       "lat": 29.59305556,
+       "lon": 35.42,
+       "primary": "",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q40729"
+     },
+     "pageimage": "Mountain_in_Wadi_Rum,_Jordan.jpg"
+    },
+    "8543765": {
+     "pageid": 8543765,
+     "ns": 0,
+     "title": "Al-Ula",
+     "coordinates": [
+      {
+       "lat": 26.6089,
+       "lon": 37.9236,
+       "primary": "",
+       "dim": "1000",
+       "country": "SA",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q27242"
+     },
+     "pageimage": "Al_Ula_(6748577917).jpg"
+    },
+    "39760328": {
+     "pageid": 39760328,
+     "ns": 0,
+     "title": "Fez, Morocco",
+     "coordinates": [
+      {
+       "lat": 34.04333333,
+       "lon": -5.00333333,
+       "primary": "",
+       "type": "city",
+       "dim": "10000",
+       "country": "MA",
+       "region": "FES",
+       "globe": "earth"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q80985"
+     },
+     "pageimage": "Bab_Bou_Jeloud_Frame_Minaret_Fes_Nov25_A7CR_09127-8_HDR3.jpg"
+    }
+   }
+  },
+  "limits": {
+   "coordinates": 500,
+   "langlinks": 500,
+   "pageimages": 50
+  }
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "url": "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=coordinates&coprimary=all&colimit=max&coprop=type|globe&titles=Prague",
+ "status": 200,
+ "fetched": "2026-12-15T04:15:26Z",
+ "response": {
+  "batchcomplete": "",
+  "query": {
+   "pages": {
+    "23844": {
+     "pageid": 23844,
+     "ns": 0,
+     "title": "Prague",
+     "coordinates": [
+      {
+       "lat": 50.1775,
+       "lon": 14.52694444,
+       "globe": "earth"
+      },
+      {
+       "lat": 49.94194444,
+       "lon": 14.39555556,
+       "globe": "earth"
+      },
+      {
+       "lat": 50.10388889,
+       "lon": 14.22527778,
+       "globe": "earth"
+      },
+      {
+       "lat": 50.08722222,
+       "lon": 14.70638889,
+       "globe": "earth"
+      },
+      {
+       "lat": 50.08333333,
+       "lon": 14.41666667,
+       "globe": "earth"
+      },
+      {
+       "lat": 50.0875,
+       "lon": 14.42138889,
+       "primary": "",
+       "type": "city",
+       "globe": "earth"
+      }
+     ]
+    }
+   }
+  },
+  "limits": {
+   "coordinates": 500
+  }
+ }
+}

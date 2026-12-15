@@ -1,0 +1,52 @@
+{
+ "url": "https://ar.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=coordinates|langlinks&coprimary=all&colimit=max&coprop=type|globe&lllang=en&titles=%D8%A8%D8%B1%D8%A7%D8%BA",
+ "status": 200,
+ "fetched": "2026-12-15T04:01:12Z",
+ "response": {
+  "batchcomplete": "",
+  "query": {
+   "pages": {
+    "9274": {
+     "pageid": 9274,
+     "ns": 0,
+     "title": "براغ",
+     "coordinates": [
+      {
+       "lat": 50.0875,
+       "lon": 14.42138889,
+       "type": "landmark",
+       "globe": "earth"
+      },
+      {
+       "lat": 50.0875,
+       "lon": 14.42138889,
+       "type": "landmark",
+       "globe": "earth"
+      },
+      {
+       "lat": 50.0875,
+       "lon": 14.42138889,
+       "type": "landmark",
+       "globe": "earth"
+      },
+      {
+       "lat": 50.0875,
+       "lon": 14.42138889,
+       "type": "landmark",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Prague"
+      }
+     ]
+    }
+   }
+  },
+  "limits": {
+   "coordinates": 500
+  }
+ }
+}

@@ -1,0 +1,194 @@
+{
+ "url": "https://ar.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=coordinates|langlinks|pageprops|pageimages&coprimary=all&colimit=max&coprop=type|name|dim|country|region|globe&lllang=en&lllimit=max&ppprop=wikibase_item|disambiguation&piprop=name&pilicense=free&pilimit=max&titles=%D9%81%D9%84%D8%B3%D9%81%D8%A9%7C%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%7C%D8%A7%D9%84%D9%85%D9%88%D9%86%D8%A7%D9%84%D9%8A%D8%B2%D8%A7%7C%D9%85%D9%88%D9%84%D8%AF%20%D9%81%D9%8A%D9%86%D9%88%D8%B3%7C%D8%A7%D9%84%D8%AD%D8%B1%D8%A8%20%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85%D9%8A%D8%A9%20%D8%A7%D9%84%D8%AB%D8%A7%D9%86%D9%8A%D8%A9%7C%D9%85%D8%B9%D8%B1%D9%83%D8%A9%20%D8%AD%D8%B7%D9%8A%D9%86%7C%D9%83%D8%A3%D8%B3%20%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85%20%D9%84%D9%83%D8%B1%D8%A9%20%D8%A7%D9%84%D9%82%D8%AF%D9%85%202022%7C%D9%82%D8%B7%7C%D9%83%D8%A8%D8%B3%D8%A9%7C%D9%83%D8%B1%D8%A9%20%D8%A7%D9%84%D9%82%D8%AF%D9%85%7C%D9%82%D9%87%D9%88%D8%A9",
+ "status": 200,
+ "fetched": "2026-12-14T05:38:15Z",
+ "response": {
+  "batchcomplete": "",
+  "query": {
+   "redirects": [
+    {
+     "from": "الموناليزا",
+     "to": "موناليزا"
+    },
+    {
+     "from": "كأس العالم لكرة القدم 2022",
+     "to": "كأس العالم 2022"
+    },
+    {
+     "from": "مولد فينوس",
+     "to": "ولادة فينوس"
+    }
+   ],
+   "pages": {
+    "733934": {
+     "pageid": 733934,
+     "ns": 0,
+     "title": "اقتصاد",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Economy"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q159810"
+     },
+     "pageimage": "20_Largest_economies_pie_chart-ar.pdf"
+    },
+    "1855": {
+     "pageid": 1855,
+     "ns": 0,
+     "title": "الحرب العالمية الثانية",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "World War II"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q362"
+     },
+     "pageimage": "ملصق_للحرب_العالمية_الثانية.jpg"
+    },
+    "3536": {
+     "pageid": 3536,
+     "ns": 0,
+     "title": "فلسفة",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Philosophy"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q5891"
+     }
+    },
+    "4006": {
+     "pageid": 4006,
+     "ns": 0,
+     "title": "قط",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Cat"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q146"
+     },
+     "pageimage": "Collage_of_Six_Cats-02.jpg"
+    },
+    "575311": {
+     "pageid": 575311,
+     "ns": 0,
+     "title": "قهوة",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Coffee"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q8486"
+     },
+     "pageimage": "A_small_cup_of_coffee.JPG"
+    },
+    "609981": {
+     "pageid": 609981,
+     "ns": 0,
+     "title": "كبسة",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Kabsa"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q1720857"
+     },
+     "pageimage": "Kabsa.jpg"
+    },
+    "5211": {
+     "pageid": 5211,
+     "ns": 0,
+     "title": "كرة القدم",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Association football"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q2736"
+     },
+     "pageimage": "Football_pictogram.svg"
+    },
+    "3697": {
+     "pageid": 3697,
+     "ns": 0,
+     "title": "معركة حطين",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Battle of Hattin"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q233568"
+     },
+     "pageimage": "Hattin_Estoire_d'Eracles.jpg"
+    },
+    "865496": {
+     "pageid": 865496,
+     "ns": 0,
+     "title": "كأس العالم 2022",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "2022 FIFA World Cup"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q284163"
+     }
+    },
+    "2743": {
+     "pageid": 2743,
+     "ns": 0,
+     "title": "موناليزا",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Mona Lisa"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q12418"
+     },
+     "pageimage": "Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg"
+    },
+    "1154752": {
+     "pageid": 1154752,
+     "ns": 0,
+     "title": "ولادة فينوس",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "The Birth of Venus"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q151047"
+     },
+     "pageimage": "Sandro_Botticelli_-_La_nascita_di_Venere_-_Google_Art_Project_-_edited.jpg"
+    }
+   }
+  },
+  "limits": {
+   "coordinates": 500,
+   "langlinks": 500,
+   "pageimages": 50
+  }
+ }
+}

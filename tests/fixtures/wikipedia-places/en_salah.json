@@ -1,0 +1,20 @@
+{
+ "url": "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=coordinates&coprimary=all&colimit=max&coprop=type|globe&titles=Mohamed%20Salah",
+ "status": 200,
+ "fetched": "2026-12-15T04:19:17Z",
+ "response": {
+  "batchcomplete": "",
+  "query": {
+   "pages": {
+    "35440786": {
+     "pageid": 35440786,
+     "ns": 0,
+     "title": "Mohamed Salah"
+    }
+   }
+  },
+  "limits": {
+   "coordinates": 500
+  }
+ }
+}

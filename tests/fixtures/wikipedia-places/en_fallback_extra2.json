@@ -1,0 +1,35 @@
+{
+ "url": "https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=coordinates|langlinks|pageprops|pageimages&coprimary=all&colimit=max&coprop=type|name|dim|country|region|globe&lllang=en&lllimit=max&ppprop=wikibase_item|disambiguation&piprop=name&pilicense=free&pilimit=max&titles=Khabar%7CShare",
+ "status": 200,
+ "fetched": "2026-12-15T04:23:07Z",
+ "response": {
+  "batchcomplete": "",
+  "query": {
+   "pages": {
+    "41842289": {
+     "pageid": 41842289,
+     "ns": 0,
+     "title": "Khabar",
+     "pageprops": {
+      "disambiguation": "",
+      "wikibase_item": "Q6016187"
+     }
+    },
+    "866243": {
+     "pageid": 866243,
+     "ns": 0,
+     "title": "Share",
+     "pageprops": {
+      "disambiguation": "",
+      "wikibase_item": "Q399476"
+     }
+    }
+   }
+  },
+  "limits": {
+   "coordinates": 500,
+   "langlinks": 500,
+   "pageimages": 50
+  }
+ }
+}

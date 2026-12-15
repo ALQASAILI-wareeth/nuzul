@@ -1,6 +1,6 @@
 // NUZUL — regression checks for the deep audit of 14 Dec 2026 (each check names the audit finding it guards).
 // Usage: PUPPETEER=<path to puppeteer-core> CHROME=<chrome binary> BASE=http://localhost:8765 node tests/audit.js
-// Every request outside the local server is aborted, so nothing reaches partners, Wikipedia or analytics.
+// Every request outside the local server is aborted or answered locally, so nothing reaches partners, Wikipedia or analytics.
 const p = require(process.env.PUPPETEER || 'puppeteer-core');
 const B = process.env.BASE || 'http://localhost:8765';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -423,6 +423,95 @@ const clockAt = iso => `(() => { const T = new Date(${JSON.stringify(iso)}).getT
     const where = [...new Set(seen.map(x => x.w.replace(/ \d+$/, '')))];
     ok('C-rel every partner link is marked rel="sponsored" and keeps noopener (' + seen.length + ' links on ' + where.length + ' kinds of page)', seen.length >= 50 && where.length >= 5 && bad.length === 0, bad.slice(0, 3).map(x => x.w + ': ' + x.h + ' rel=' + x.rel.join(' ')).join(' | '));
     await done(pg); }
+  // C-N1: a link that names any Wikipedia article (a person, a painting, a company…) must not put that article's photos under a
+  // NUZUL heading. For a destination that is not in NUZUL's lists, Wikipedia photos are used only when the article is a place
+  // (it has map coordinates). Checked on real Wikipedia answers recorded on 14–15 Dec 2026 (tests/fixtures/wikipedia-places).
+  { const fs = require('fs'), path = require('path'), FX = path.join(__dirname, 'fixtures', 'wikipedia-places');
+    const fx = n => JSON.parse(fs.readFileSync(path.join(FX, n + '.json'), 'utf8'));
+    const html = fs.readFileSync(path.join(__dirname, '..', 'results.html'), 'utf8');
+    const code = (html.split('// C-N1 place check (tests/audit.js runs this block on recorded Wikipedia answers): start')[1] || '').split('// C-N1 place check: end')[0];
+    const make = (wjson, store) => new Function('wjson', 'wsec', 'wSave', code + '\nreturn { placeCo, placeOf, placeCheck };')(wjson, n => (store[n] = store[n] || {}), () => {});
+    const L = JSON.parse(fs.readFileSync(path.join(FX, 'titles.json'), 'utf8'));
+    const batches = ['ar_batch_1', 'ar_batch_2', 'ar_batch_3', 'en_places', 'en_non', 'en_fallback_extra', 'en_fallback_extra2'].map(fx);
+    const { placeOf } = make(null, {});
+    const titlesOf = f => new URL(f.url).searchParams.get('titles').split('|');
+    const verdict = {}, found = {};   // requested title -> true/false, and whether Wikipedia has a normal article for it
+    for (const f of batches) { const ar = f.url.startsWith('https://ar.'), q = f.response.query;
+      for (const t of titlesOf(f)) { const v = placeOf(f.response, t, ar); verdict[t] = v;
+        let r = t; (q.normalized || []).forEach(n => { if (n.from === r) r = n.to; }); (q.redirects || []).forEach(n => { if (n.from === r) r = n.to; });
+        const pg = Object.values(q.pages).find(p => p.title === r) || {}; found[t] = !('missing' in pg) && !(pg.pageprops && 'disambiguation' in pg.pageprops); } }
+    const full = t => { const v = verdict[t]; if (!v) return undefined; if (v.ok || !v.en) return v.ok; return verdict[v.en] ? verdict[v.en].ok : undefined; };
+    const places = L.AR_PLACES.concat(L.EN_PLACES).filter(t => found[t]), non = L.AR_NON.concat(L.EN_NON).filter(t => found[t]);
+    const arP = L.AR_PLACES.filter(t => found[t]), enP = L.EN_PLACES.filter(t => found[t]);
+    const missedP = places.filter(t => full(t) !== true), acceptedN = non.filter(t => full(t) !== false);
+    ok('C-N1 recorded answers: every real place is accepted (' + arP.length + ' Arabic, ' + enP.length + ' English, countries included)', arP.length >= 40 && enP.length >= 20 && missedP.length === 0, 'missed: ' + missedP.join(', '));
+    // Known limit: company articles whose infobox gives the headquarters' coordinates count as places (their lead photo is the headquarters)
+    const KNOWN = ['Microsoft', 'Nike, Inc.', 'مايكروسوفت'];
+    ok('C-N1 recorded answers: people, films, paintings, concepts, events and most companies are refused (' + non.length + ' non-places; known limit: ' + KNOWN.join(', ') + ')', non.length >= 20 && acceptedN.length === KNOWN.length && KNOWN.every(t => acceptedN.includes(t)), 'accepted: ' + acceptedN.join(', '));
+    const nf = L.AR_PLACES.concat(L.EN_PLACES, L.AR_NON, L.EN_NON).filter(t => !found[t]);
+    ok('C-N1 recorded answers: a missing article or a disambiguation page never counts as a place', nf.length > 0 && nf.every(t => full(t) === false), nf.map(t => t + '=' + full(t)).join(', '));
+    // the browser's own requests: exactly the recorded URLs, one shared answer per name, the English article tried only when the Arabic one has no coordinates
+    const single = ['ar_prague', 'ar_thailand', 'ar_hongkong', 'en_hongkong', 'ar_venus', 'en_venus', 'en_prague', 'ar_salah', 'en_salah'].map(fx);
+    const byUrl = {}; single.forEach(f => byUrl[f.url] = f.response);
+    const seen = [], store = {}, net = async u => { seen.push(u); if (!byUrl[u]) throw new Error('not recorded: ' + u); return byUrl[u]; };
+    const C = make(net, store), want = { 'براغ': true, 'تايلاند': true, 'هونغ كونغ': true, 'Prague': true, 'مولد فينوس': false, 'The Birth of Venus': false, 'محمد صلاح': false };
+    const got = {}; for (const n of Object.keys(want)) got[n] = await C.placeCheck(n);
+    await Promise.all([C.placeCheck('براغ'), C.placeCheck('براغ')]);
+    ok('C-N1 recorded single answers: the page asks for exactly the recorded URLs and gets the right verdicts (Hong Kong via its English article)', Object.keys(want).every(n => got[n] === want[n]) && seen.every(u => byUrl[u]) && seen.length === 10, JSON.stringify(got) + ' requests=' + seen.length);
+    ok('C-N1 verdicts are kept with the photo cache (true/false only)', Object.keys(want).every(n => store.plc[n] === want[n]), JSON.stringify(store.plc));
+    const st2 = {}, F = make(async () => { throw new Error('offline'); }, st2), r1 = await F.placeCheck('براغ'), again = await F.placeCheck('براغ'), after1 = JSON.stringify(st2.plc || {});
+    const st3 = {}, E = make(async () => ({ error: { code: 'ratelimited' } }), st3), r3 = await E.placeCheck('Prague');
+    const G = make(net, st2), r2 = await G.placeCheck('براغ');
+    ok('C-N1 a failed check (offline, API error) is never saved as "not a place", and the next visit asks again', r1 === null && again === null && r3 === null && after1 === '{}' && !('Prague' in (st3.plc || {})) && r2 === true && st2.plc['براغ'] === true, JSON.stringify({ r1, again, r3, after1, r2, st3: st3.plc }));
+
+    // In the browser: Wikipedia answered with the recorded place-check answers; page images answered with a local photo
+    const jpg = fs.readFileSync(path.join(__dirname, '..', 'img', 'bg', 'nuzul-bg-wide.jpg'));
+    const IMG = 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/View_of_the_city.jpg/1280px-View_of_the_city.jpg';
+    async function wpage(opt = {}) {
+      const cx = await b.createBrowserContext(); const pg = await cx.newPage(); pg._e = []; pg._wiki = [];
+      pg.on('pageerror', e => pg._e.push(e.message));
+      await pg.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+      if (opt.seed) await pg.evaluateOnNewDocument(s => { try { if (!sessionStorage.getItem('e2seeded')) { localStorage.setItem('nuzul_wiki', s); sessionStorage.setItem('e2seeded', '1'); } } catch (e) {} }, opt.seed);
+      await pg.setRequestInterception(true);
+      pg.on('request', r => { const u = r.url(); if (u.startsWith(B)) return r.continue();
+        const J = o => r.respond({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify(o) });
+        if (/wikipedia\.org\/w\/api\.php/.test(u)) { pg._wiki.push(decodeURIComponent(u));
+          if (u.includes('prop=coordinates')) { if (pg._down) return r.abort(); return byUrl[u] ? J(byUrl[u]) : r.abort(); }
+          if (u.includes('generator=images')) { const pages = {}; for (let i = 0; i < 6; i++) pages[i + 1] = { title: 'File:City view ' + i + '.jpg', imagerepository: 'shared', imageinfo: [{ thumburl: IMG.replace('View_of_the_city', 'City_view_' + i), width: 2000, height: 1300, mime: 'image/jpeg', extmetadata: { Artist: { value: 'A' }, LicenseShortName: { value: 'CC BY 4.0' } } }] }; return J({ query: { pages } }); }
+          const t = new URL(u).searchParams.get('titles').split('|'), pages = {}; t.forEach((x, i) => pages[i + 1] = { title: x, pageimage: 'View_of_the_city.jpg', thumbnail: { source: IMG } }); return J({ query: { pages } }); }
+        if (/commons\.wikimedia\.org\/w\/api/.test(u)) return J({ query: { pages: {} } });
+        if (/upload\.wikimedia\.org/.test(u)) return r.respond({ status: 200, headers: { 'content-type': 'image/jpeg', 'access-control-allow-origin': '*' }, body: jpg });
+        r.abort(); });
+      return pg; }
+    const look = pg => pg.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 40)); } window.scrollTo(0, 0); await new Promise(r => setTimeout(r, 500));
+      let w = {}; try { w = JSON.parse(localStorage.getItem('nuzul_wiki')) || {}; } catch (e) {}
+      return { hero: /upload\.wikimedia\.org/.test(document.getElementById('top').style.backgroundImage), pics: document.querySelectorAll('#hl .hi:not(.noimg) img').length, cards: document.querySelectorAll('#hl .hc').length,
+        title: document.getElementById('hsTitle').textContent, plc: w.plc || {}, heroKeys: Object.keys(w.hero || {}) }; });
+    const q = d => '/results.html?d=' + encodeURIComponent(d) + '&ci=2027-03-01&co=2027-03-04';
+    const nCheck = pg => pg._wiki.filter(u => u.includes('prop=coordinates')).length, nImg = (pg, t) => pg._wiki.filter(u => !u.includes('prop=coordinates') && u.includes(t)).length;
+    for (const [d, en] of [['براغ', 0], ['هونغ كونغ', 1]]) {
+      const pg = await wpage(); await pg.goto(B + q(d), { waitUntil: 'networkidle2' }); await sleep(1200); const s = await look(pg);
+      ok('C-N1 browser: unlisted place «' + d + '» keeps its header photo, photo cards and named title' + (en ? ' (checked through its English article)' : ''), s.hero && s.pics >= 3 && s.title.includes(d) && s.plc[d] === true && nCheck(pg) === 1 + en && pg._e.length === 0, JSON.stringify(s) + ' checks=' + nCheck(pg) + ' ' + pg._e.join('|'));
+      await pg.browserContext().close(); }
+    for (const d of ['The Birth of Venus', 'مولد فينوس', 'محمد صلاح']) {
+      const pg = await wpage(); await pg.goto(B + q(d), { waitUntil: 'networkidle2' }); await sleep(1200); const s = await look(pg);
+      ok('C-N1 browser: a link naming «' + d + '» (not a place) shows no Wikipedia photo, a general title, the booking cards, and asks Wikipedia for no image', !s.hero && s.pics === 0 && /لبحثك/.test(s.title) && s.cards >= 5 && s.plc[d] === false && nImg(pg, 'pageimages') === 0 && nImg(pg, 'generator=images') === 0 && pg._e.length === 0 && await pg.evaluate(() => document.querySelectorAll('#cards .pc .cta').length === 4), JSON.stringify(s) + ' ' + pg._e.join('|'));
+      await pg.browserContext().close(); }
+    { // Wikipedia unreachable for the check: no photo now, nothing saved; the next visit (network back) shows the photo
+      const pg = await wpage(); pg._down = true; await pg.goto(B + q('براغ'), { waitUntil: 'networkidle2' }); await sleep(900); const s1 = await look(pg);
+      pg._down = false; await pg.evaluate(() => { try { sessionStorage.removeItem('nuzul_wiki_cool'); } catch (e) {} }); await pg.reload({ waitUntil: 'networkidle2' }); await sleep(1200); const s2 = await look(pg);
+      ok('C-N1 browser: a failed check shows no photo, saves no verdict and no "no photo"; the next visit shows the photo', !s1.hero && !('براغ' in s1.plc) && s1.heroKeys.length === 0 && s2.hero && s2.plc['براغ'] === true && pg._e.length === 0, JSON.stringify({ s1, s2 }));
+      await pg.browserContext().close(); }
+    for (const d of ['Dubai', 'دبي', 'Paris']) { // listed destinations: no place check at all, header photo as before
+      const pg = await wpage(); await pg.goto(B + q(d), { waitUntil: 'networkidle2' }); await sleep(1200); const s = await look(pg);
+      ok('C-N1 browser: listed destination «' + d + '» makes no place check and keeps its header photo', nCheck(pg) === 0 && s.hero && s.cards >= 5 && pg._e.length === 0, JSON.stringify(s) + ' checks=' + nCheck(pg));
+      await pg.browserContext().close(); }
+    { // a header photo saved for a crafted name before this check existed is not shown again, and is removed from the cache
+      const seed = JSON.stringify({ t: Date.now(), hero: { 'n:the birth of venus': { src: IMG, file: 'Venus.jpg', who: '', lic: '' }, 'u:the birth of venus': { src: IMG, file: 'Venus.jpg', who: '', lic: '' } } });
+      const pg = await wpage({ seed }); await pg.goto(B + q('The Birth of Venus'), { waitUntil: 'networkidle2' }); await sleep(1200); const s = await look(pg);
+      ok('C-N1 browser: a photo cached for a crafted name before this check is cleared and forgotten', !s.hero && s.heroKeys.length === 0 && s.plc['The Birth of Venus'] === false, JSON.stringify(s));
+      await pg.browserContext().close(); }
+  }
   fails.forEach(f => console.log('FAIL', f));
   console.log('total', pass + fails.length, 'pass', pass);
   await b.close(); if (fails.length) process.exitCode = 1;

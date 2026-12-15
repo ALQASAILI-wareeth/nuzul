@@ -1,0 +1,53 @@
+{
+ "url": "https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=coordinates|langlinks|pageprops|pageimages&coprimary=all&colimit=max&coprop=type|name|dim|country|region|globe&lllang=en&lllimit=max&ppprop=wikibase_item|disambiguation&piprop=name&pilicense=free&pilimit=max&titles=Naguib%20Mahfouz%7CAvicenna%7CEconomy%7CKabsa",
+ "status": 200,
+ "fetched": "2026-12-15T04:21:17Z",
+ "response": {
+  "batchcomplete": "",
+  "query": {
+   "pages": {
+    "1130": {
+     "pageid": 1130,
+     "ns": 0,
+     "title": "Avicenna",
+     "pageprops": {
+      "wikibase_item": "Q8011"
+     },
+     "pageimage": "Avicenna_Bust,_left_profile_(cropped).jpg"
+    },
+    "6639133": {
+     "pageid": 6639133,
+     "ns": 0,
+     "title": "Economy",
+     "pageprops": {
+      "wikibase_item": "Q159810"
+     },
+     "pageimage": "Map_of_countries_by_GDP_(PPP)_per_capita_in_2024.svg"
+    },
+    "9589941": {
+     "pageid": 9589941,
+     "ns": 0,
+     "title": "Kabsa",
+     "pageprops": {
+      "wikibase_item": "Q1720857"
+     },
+     "pageimage": "Machboos_(cropped).JPG"
+    },
+    "21995": {
+     "pageid": 21995,
+     "ns": 0,
+     "title": "Naguib Mahfouz",
+     "pageprops": {
+      "wikibase_item": "Q7176"
+     },
+     "pageimage": "Naguib_Mahfouz_HR.jpg"
+    }
+   }
+  },
+  "limits": {
+   "coordinates": 500,
+   "langlinks": 500,
+   "pageimages": 50
+  }
+ }
+}
