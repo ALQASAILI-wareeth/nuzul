@@ -14,10 +14,10 @@ sleep 1
 fail=0
 if git rev-parse --git-dir > /dev/null 2>&1; then COMMIT="$(git rev-parse HEAD)$(git diff --quiet HEAD -- . || echo ' + uncommitted changes')"; else COMMIT="not a git checkout"; fi
 # SUITES="wording unicode" tests/run-all.sh   runs only the named suites
-for s in ${SUITES:-wording csp functional search destinations security probes timezones unicode storage signature states visitors audit}; do
+for s in ${SUITES:-wording csp seo functional search destinations security probes timezones unicode storage signature states visitors audit}; do
   f="$OUT/$s.txt"
   { echo "### suite: tests/$s.js"; echo "### commit: $COMMIT"; echo "### started: $(date '+%Y-%m-%d %H:%M:%S %Z')"; } > "$f"
-  if [ "$s" = "wording" ] || [ "$s" = "csp" ]; then node "tests/$s.js" "$ROOT" >> "$f" 2>&1; code=$?
+  if [ "$s" = "wording" ] || [ "$s" = "csp" ] || [ "$s" = "seo" ]; then node "tests/$s.js" "$ROOT" >> "$f" 2>&1; code=$?
   else BASE="http://127.0.0.1:$PORT" node "tests/$s.js" >> "$f" 2>&1; code=$?; fi
   { echo "### finished: $(date '+%Y-%m-%d %H:%M:%S %Z')"; echo "### exit code: $code"; } >> "$f"
   [ "$code" -ne 0 ] && fail=1

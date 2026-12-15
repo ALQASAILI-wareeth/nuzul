@@ -17,7 +17,10 @@ const crypto = require('crypto');
 const args = process.argv.slice(2);
 const WRITE = args.includes('--write');
 const root = path.resolve(args.find(a => !a.startsWith('--')) || path.join(__dirname, '..'));
-const PAGES = fs.readdirSync(root).filter(f => f.endsWith('.html')).sort();
+// Root pages, and since 15 Dec 2026 the pages in published sub-folders: the destination guides under hotels/.
+const walk = d => fs.existsSync(path.join(root, d)) ? fs.readdirSync(path.join(root, d), { withFileTypes: true })
+  .flatMap(e => e.isDirectory() ? walk(d + '/' + e.name) : e.name.endsWith('.html') ? [d + '/' + e.name] : []).sort() : [];
+const PAGES = fs.readdirSync(root).filter(f => f.endsWith('.html')).sort().concat(walk('hotels'));
 const SCRIPTS = fs.readdirSync(root).filter(f => f.endsWith('.js')).sort();
 const META = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/g;
 const sha = s => "'sha256-" + crypto.createHash('sha256').update(s, 'utf8').digest('base64') + "'";

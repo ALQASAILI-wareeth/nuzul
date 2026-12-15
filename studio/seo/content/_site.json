@@ -1,0 +1,93 @@
+{
+ "status": "DRAFT: hub text by E4 and the fixed «كيف نختار الفنادق» paragraph by G1 (15 Dec 2026). Needs the owner's approval before merge; the owner must confirm that «لا حسب العمولة» is true.",
+ "hub": {
+  "title": "أدلة الفنادق حسب الوجهة: اختر المنطقة قبل الفندق | نُزُل",
+  "description": "أدلة نُزُل لاختيار الفندق حسب المنطقة: فنادق مختارة في كل وجهة حسب الموقع ووقت المشي التقريبي، مع نصائح للعائلة ولموعد السفر، ثم قارن بنفسك بين مواقع الحجز.",
+  "h1": "أدلة الفنادق حسب الوجهة",
+  "intro": "في كل دليل فنادق مختارة في الوجهة، مقسّمة حسب المنطقة ووقت المشي التقريبي، مع وصف قصير لمن تناسبه كل منطقة ونصائح لموعد السفر وللعائلة. اختر الدليل، ثم افتح الفندق في نُزُل لتراه بتواريخك على مواقع الحجز.",
+  "reviewed": "2026-12-15"
+ },
+ "groups": [
+  {
+   "ar": "الحرمين",
+   "slugs": [
+    "makkah",
+    "madinah"
+   ]
+  },
+  {
+   "ar": "الإمارات والخليج",
+   "slugs": [
+    "dubai",
+    "abu-dhabi",
+    "doha",
+    "muscat",
+    "salalah",
+    "kuwait-city",
+    "manama",
+    "riyadh",
+    "jeddah"
+   ]
+  },
+  {
+   "ar": "تركيا والقوقاز",
+   "slugs": [
+    "istanbul",
+    "trabzon",
+    "baku",
+    "tbilisi",
+    "batumi"
+   ]
+  },
+  {
+   "ar": "آسيا",
+   "slugs": [
+    "kuala-lumpur",
+    "bali",
+    "bangkok",
+    "phuket",
+    "singapore",
+    "tokyo",
+    "seoul",
+    "maldives"
+   ]
+  },
+  {
+   "ar": "أوروبا",
+   "slugs": [
+    "london",
+    "paris",
+    "vienna",
+    "munich",
+    "interlaken",
+    "rome",
+    "barcelona",
+    "amsterdam"
+   ]
+  },
+  {
+   "ar": "أفريقيا",
+   "slugs": [
+    "cairo",
+    "sharm-el-sheikh",
+    "marrakech",
+    "zanzibar",
+    "cape-town",
+    "tunis"
+   ]
+  }
+ ],
+ "how_we_choose": "نختار الفنادق يدوياً من الفنادق المعروفة في كل منطقة، ونرتّبها حسب الموقع ووقت المشي التقريبي، لا حسب العمولة. لا نعرض أسعاراً ولا تقييمات من عندنا، ونراجع القوائم دورياً ونكتب تاريخ آخر مراجعة.",
+ "disclosure": "نُزُل موقع مستقل. يتم الحجز والدفع في مواقع الحجز نفسها، وقد نحصل على عمولة دون أي تكلفة إضافية عليك.",
+ "sitemap_other": [
+  {
+   "loc": "/",
+   "lastmod": "2026-12-15"
+  },
+  {
+   "loc": "/privacy.html",
+   "lastmod": "2026-12-15"
+  }
+ ],
+ "approved_by_owner": ""
+}

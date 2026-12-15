@@ -65,7 +65,11 @@ for (const f of ['studio/scripts/videos.json', 'studio/scripts/overlays.py',
 }
 // Second layer (audit of 14 Dec 2026): the core rule in EVERY published page and script, ignoring letter case and
 // the hamza spelling, so "Best Price", "LOWEST PRICE", «ارخص» or a claim in a file outside FILES cannot slip through.
-const PUBLISHED = fs.readdirSync(root).filter(f => /\.(html|js|webmanifest)$/.test(f)).sort();
+// Since 15 Dec 2026 also the pages in published sub-folders: the destination guides under hotels/ (built by studio/seo/build.mjs).
+const SUBDIRS = ['hotels'];
+const walk = d => fs.existsSync(path.join(root, d)) ? fs.readdirSync(path.join(root, d), { withFileTypes: true })
+  .flatMap(e => e.isDirectory() ? walk(d + '/' + e.name) : /\.(html|js)$/.test(e.name) ? [d + '/' + e.name] : []) : [];
+const PUBLISHED = fs.readdirSync(root).filter(f => /\.(html|js|webmanifest)$/.test(f)).sort().concat(...SUBDIRS.map(walk).map(l => l.sort()));
 const PATTERNS = [/[أا]رخص/, /[أا]قل (سعر|ال[أا]سعار)/, /cheapest/i, /lowest\s+price/i, /best\s+price/i, /price\s+guarantee/i,
   /official\s+partner/i, /شريك (ال)?رسمي|الشريك الرسمي/, /official\s+site/i, /الموقع الرسمي/];
 for (const f of PUBLISHED) {
