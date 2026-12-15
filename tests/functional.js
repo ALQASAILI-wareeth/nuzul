@@ -11,6 +11,8 @@ async function page(mode,vw){const pg=await b.newPage();pg._errs=[];pg._404=[];p
    if(mode==='fail') return r.abort();
    if(mode==='bad') return r.respond({status:200,headers:H,body:'<html>oops'});
    if(mode==='slow') await sleep(1500);
+   // C-N1 place check: every destination tested here is a real place (shape of the real API answer, see tests/fixtures/wikipedia-places)
+   if(u.includes('prop=coordinates')){const t=decodeURIComponent(new URL(u).searchParams.get('titles')).split('|');const pages={};t.forEach((x,i)=>pages[i+1]={pageid:i+1,ns:0,title:x,coordinates:[{lat:25.2,lon:55.3,globe:'earth',type:'landmark'}]});return r.respond({status:200,headers:H,body:JSON.stringify({query:{pages}})});}
    if(u.includes('generator=images')){const pages={};if(mode!=='none')loc.forEach((c,i)=>pages[i+1]={title:'File:'+c+' view.jpg',imagerepository:'shared',imageinfo:[{thumburl:B+'/img/cities/'+c+'.webp',width:2000,height:1300,mime:'image/jpeg',extmetadata:{Artist:{value:'A'+i},LicenseShortName:{value:'CC BY 4.0'}}}]});return r.respond({status:200,headers:H,body:JSON.stringify({query:{pages}})});}
    const t=decodeURIComponent(new URL(u).searchParams.get('titles')).split('|');const pages={};
    t.forEach((x,i)=>{ if(mode==='lead'||mode==='slow') pages[i+1]={title:x,pageimage:'Photo_'+i+'.jpg',thumbnail:{source:B+'/img/cities/rome.webp'}};

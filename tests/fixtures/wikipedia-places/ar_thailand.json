@@ -1,0 +1,88 @@
+{
+ "url": "https://ar.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=coordinates|langlinks&coprimary=all&colimit=max&coprop=type|globe&lllang=en&titles=%D8%AA%D8%A7%D9%8A%D9%84%D8%A7%D9%86%D8%AF",
+ "status": 200,
+ "fetched": "2026-12-15T04:02:15Z",
+ "response": {
+  "batchcomplete": "",
+  "query": {
+   "pages": {
+    "6621": {
+     "pageid": 6621,
+     "ns": 0,
+     "title": "تايلاند",
+     "coordinates": [
+      {
+       "lat": 14,
+       "lon": 101,
+       "type": "landmark",
+       "globe": "earth"
+      },
+      {
+       "lat": 12.06,
+       "lon": 102.33,
+       "type": "isle",
+       "globe": "earth"
+      },
+      {
+       "lat": 11.66,
+       "lon": 102.57,
+       "type": "isle",
+       "globe": "earth"
+      },
+      {
+       "lat": 12.565,
+       "lon": 101.45,
+       "type": "isle",
+       "globe": "earth"
+      },
+      {
+       "lat": 9.5,
+       "lon": 100,
+       "type": "isle",
+       "globe": "earth"
+      },
+      {
+       "lat": 7.96666667,
+       "lon": 98.33333333,
+       "type": "isle",
+       "globe": "earth"
+      },
+      {
+       "lat": 8.65,
+       "lon": 97.65,
+       "type": "isle",
+       "globe": "earth"
+      },
+      {
+       "lat": 7.68,
+       "lon": 98.768,
+       "type": "isle",
+       "globe": "earth"
+      },
+      {
+       "lat": 7.741,
+       "lon": 98.78,
+       "type": "isle",
+       "globe": "earth"
+      },
+      {
+       "lat": 6.58333333,
+       "lon": 99.63333333,
+       "type": "isle",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Thailand"
+      }
+     ]
+    }
+   }
+  },
+  "limits": {
+   "coordinates": 500
+  }
+ }
+}

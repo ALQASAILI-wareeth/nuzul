@@ -1,0 +1,26 @@
+{
+ "url": "https://ar.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=coordinates|langlinks&coprimary=all&colimit=max&coprop=type|globe&lllang=en&titles=%D9%87%D9%88%D9%86%D8%BA%20%D9%83%D9%88%D9%86%D8%BA",
+ "status": 200,
+ "fetched": "2026-12-15T04:06:15Z",
+ "response": {
+  "batchcomplete": "",
+  "query": {
+   "pages": {
+    "8318": {
+     "pageid": 8318,
+     "ns": 0,
+     "title": "هونغ كونغ",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Hong Kong"
+      }
+     ]
+    }
+   }
+  },
+  "limits": {
+   "coordinates": 500
+  }
+ }
+}

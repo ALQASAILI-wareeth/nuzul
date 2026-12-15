@@ -1,0 +1,1996 @@
+{
+ "url": "https://ar.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=coordinates|langlinks|pageprops|pageimages&coprimary=all&colimit=max&coprop=type|name|dim|country|region|globe&lllang=en&lllimit=max&ppprop=wikibase_item|disambiguation&piprop=name&pilicense=free&pilimit=max&titles=%D8%A8%D8%B1%D8%A7%D8%BA%7C%D8%A3%D9%86%D8%B7%D8%A7%D9%84%D9%8A%D8%A7%7C%D8%A7%D9%84%D8%BA%D8%B1%D8%AF%D9%82%D8%A9%7C%D8%A7%D9%84%D8%A3%D9%82%D8%B5%D8%B1%7C%D8%A3%D8%B3%D9%88%D8%A7%D9%86%7C%D8%A7%D9%84%D8%A5%D8%B3%D9%83%D9%86%D8%AF%D8%B1%D9%8A%D8%A9%7C%D8%A7%D9%84%D8%A8%D8%AA%D8%B1%D8%A7%D8%A1%7C%D8%A7%D9%84%D8%B9%D9%82%D8%A8%D8%A9%7C%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%20%D8%A7%D9%84%D9%85%D9%8A%D8%AA%7C%D8%AA%D8%A8%D9%88%D9%83%7C%D8%A3%D8%A8%D9%87%D8%A7%7C%D8%A7%D9%84%D8%B7%D8%A7%D8%A6%D9%81%7C%D8%A7%D9%84%D8%B9%D9%84%D8%A7%7C%D9%8A%D9%86%D8%A8%D8%B9%7C%D8%A7%D9%84%D8%AE%D8%A8%D8%B1%7C%D8%A7%D9%84%D8%AF%D9%85%D8%A7%D9%85%7C%D8%B1%D8%A3%D8%B3%20%D8%A7%D9%84%D8%AE%D9%8A%D9%85%D8%A9%7C%D8%A7%D9%84%D9%81%D8%AC%D9%8A%D8%B1%D8%A9%7C%D8%A7%D9%84%D8%B4%D8%A7%D8%B1%D9%82%D8%A9%7C%D8%B9%D8%AC%D9%85%D8%A7%D9%86%7C%D9%86%D8%B2%D9%88%D9%89%7C%D8%A8%D9%88%D8%B1%D8%B5%D8%A9%7C%D9%83%D8%A7%D8%A8%D8%A7%D8%AF%D9%88%D9%83%D9%8A%D8%A7%7C%D8%A8%D9%88%D8%AF%D8%B1%D9%88%D9%85%7C%D8%A5%D8%B2%D9%85%D9%8A%D8%B1%7C%D8%A3%D9%86%D9%82%D8%B1%D8%A9%7C%D8%B3%D8%B1%D8%A7%D9%8A%D9%8A%D9%81%D9%88%7C%D9%85%D9%8A%D9%84%D8%A7%D9%86%D9%88%7C%D8%A7%D9%84%D8%A8%D9%86%D8%AF%D9%82%D9%8A%D8%A9%7C%D9%81%D9%84%D9%88%D8%B1%D9%86%D8%B3%D8%A7%7C%D9%85%D8%AF%D8%B1%D9%8A%D8%AF%7C%D9%84%D8%B4%D8%A8%D9%88%D9%86%D8%A9%7C%D8%A8%D9%88%D8%AF%D8%A7%D8%A8%D8%B3%D8%AA%7C%D8%A3%D8%AB%D9%8A%D9%86%D8%A7%7C%D8%B3%D8%A7%D9%84%D8%B2%D8%A8%D9%88%D8%B1%D8%BA%7C%D8%AC%D9%86%D9%8A%D9%81%7C%D8%B2%D9%8A%D9%88%D8%B1%D8%AE%7C%D9%84%D9%88%D8%AA%D8%B3%D9%8A%D8%B1%D9%86%7C%D9%83%D9%8A%D9%88%D8%AA%D9%88%7C%D9%87%D9%88%D9%86%D8%BA%20%D9%83%D9%88%D9%86%D8%BA%7C%D8%A7%D9%84%D8%AF%D8%A7%D8%B1%20%D8%A7%D9%84%D8%A8%D9%8A%D8%B6%D8%A7%D8%A1%7C%D9%81%D8%A7%D8%B3%7C%D8%B4%D9%81%D8%B4%D8%A7%D9%88%D9%86%7C%D8%A3%D9%83%D8%A7%D8%AF%D9%8A%D8%B1%7C%D8%B3%D8%A7%D9%86%D8%AA%D9%88%D8%B1%D9%8A%D9%86%D9%8A%7C%D9%86%D9%8A%D8%B3%7C%D8%AF%D8%A8%D9%8A%7C%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6%7C%D8%A5%D8%B3%D8%B7%D9%86%D8%A8%D9%88%D9%84%7C%D8%B5%D9%84%D8%A7%D9%84%D8%A9",
+ "status": 200,
+ "fetched": "2026-12-14T05:34:22Z",
+ "response": {
+  "batchcomplete": "",
+  "query": {
+   "redirects": [
+    {
+     "from": "نزوى",
+     "to": "ولاية نزوى"
+    },
+    {
+     "from": "الخبر",
+     "to": "خبر (توضيح)"
+    },
+    {
+     "from": "بورصة",
+     "to": "بورصة (توضيح)"
+    },
+    {
+     "from": "كابادوكيا",
+     "to": "قبادوقية"
+    },
+    {
+     "from": "سالزبورغ",
+     "to": "زالتسبورغ"
+    },
+    {
+     "from": "أنطاليا",
+     "to": "أنطالية"
+    },
+    {
+     "from": "سانتوريني",
+     "to": "سنتوريني"
+    }
+   ],
+   "pages": {
+    "-1": {
+     "ns": 0,
+     "title": "لوتسيرن",
+     "missing": ""
+    },
+    "12798": {
+     "pageid": 12798,
+     "ns": 0,
+     "title": "أبها",
+     "coordinates": [
+      {
+       "lat": 18.21666667,
+       "lon": 42.5,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 18.21666667,
+       "lon": 42.5,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 18.21666667,
+       "lon": 42.5,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 18.21666667,
+       "lon": 42.5,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Abha"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q190948"
+     },
+     "pageimage": "Abha_city.png"
+    },
+    "9301": {
+     "pageid": 9301,
+     "ns": 0,
+     "title": "أثينا",
+     "coordinates": [
+      {
+       "lat": 37.98416667,
+       "lon": 23.72805556,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 37.98416667,
+       "lon": 23.72805556,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 37.98416667,
+       "lon": 23.72805556,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 37.98416667,
+       "lon": 23.72805556,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Athens"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q1524"
+     },
+     "pageimage": "Akropolis_2015.jpg"
+    },
+    "8193": {
+     "pageid": 8193,
+     "ns": 0,
+     "title": "أسوان",
+     "coordinates": [
+      {
+       "lat": 24.08891944,
+       "lon": 32.89973056,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 24.08891944,
+       "lon": 32.89973056,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 24.08891944,
+       "lon": 32.89973056,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Aswan"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q29888"
+     },
+     "pageimage": "Aswan_from_the_Nile.jpg"
+    },
+    "703830": {
+     "pageid": 703830,
+     "ns": 0,
+     "title": "أكادير",
+     "coordinates": [
+      {
+       "lat": 30.41667,
+       "lon": -9.58333,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 30.41667,
+       "lon": -9.58333,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 30.42138889,
+       "lon": -9.58305556,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Agadir"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q170525"
+     },
+     "pageimage": "Agadir_Areal_view_cropped.jpg"
+    },
+    "9325": {
+     "pageid": 9325,
+     "ns": 0,
+     "title": "أنقرة",
+     "coordinates": [
+      {
+       "lat": 39.93576,
+       "lon": 32.83869,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 39.93576,
+       "lon": 32.83869,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 39.93576,
+       "lon": 32.83869,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 39.93576,
+       "lon": 32.83869,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Ankara"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q3640"
+     },
+     "pageimage": "Ankara_2016_genel_kolajı.jpg"
+    },
+    "35049": {
+     "pageid": 35049,
+     "ns": 0,
+     "title": "إزمير",
+     "coordinates": [
+      {
+       "lat": 38.41273,
+       "lon": 27.13838,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 38.41273,
+       "lon": 27.13838,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 38.41273,
+       "lon": 27.13838,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "İzmir"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q35997"
+     },
+     "pageimage": "Izmir_(15383066346).jpg"
+    },
+    "8224": {
+     "pageid": 8224,
+     "ns": 0,
+     "title": "إسطنبول",
+     "coordinates": [
+      {
+       "lat": 41.01667,
+       "lon": 28.96667,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 41.01,
+       "lon": 28.96027778,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 41.01667,
+       "lon": 28.96667,
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Istanbul"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q406"
+     },
+     "pageimage": "Modern_Istanbul_skyline.jpg"
+    },
+    "45991": {
+     "pageid": 45991,
+     "ns": 0,
+     "title": "الأقصر",
+     "coordinates": [
+      {
+       "lat": 25.41,
+       "lon": 32.39,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 25.41,
+       "lon": 32.39,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 25.69666667,
+       "lon": 32.64444444,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Luxor"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q130514"
+     },
+     "pageimage": "LuxorHotelsIbnWalidSt.jpg"
+    },
+    "10061": {
+     "pageid": 10061,
+     "ns": 0,
+     "title": "الإسكندرية",
+     "coordinates": [
+      {
+       "lat": 31.1975,
+       "lon": 29.8925,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 31.1975,
+       "lon": 29.8925,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 31.1975,
+       "lon": 29.8925,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Alexandria"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q87"
+     },
+     "pageimage": "Alexandria_skyline.jpg"
+    },
+    "20610": {
+     "pageid": 20610,
+     "ns": 0,
+     "title": "البتراء",
+     "coordinates": [
+      {
+       "lat": 30.32888889,
+       "lon": 35.44027778,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 30.32888889,
+       "lon": 35.44027778,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 30.32861,
+       "lon": 35.44194,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 30.328611,
+       "lon": 35.441944,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Petra"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q5788"
+     },
+     "pageimage": "Petra_Treasury.jpg"
+    },
+    "3649": {
+     "pageid": 3649,
+     "ns": 0,
+     "title": "البحر الميت",
+     "coordinates": [
+      {
+       "lat": 31.5207,
+       "lon": 35.4845,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 31.5207,
+       "lon": 35.4845,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Dead Sea"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q23883"
+     },
+     "pageimage": "Dead_Sea_by_David_Shankbone.jpg"
+    },
+    "20356": {
+     "pageid": 20356,
+     "ns": 0,
+     "title": "البندقية",
+     "coordinates": [
+      {
+       "lat": 45.43972222,
+       "lon": 12.33194444,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 45.43972222,
+       "lon": 12.33194444,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 45.43972222,
+       "lon": 12.33194444,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 45.43972222,
+       "lon": 12.33194444,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Venice"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q641"
+     },
+     "pageimage": "Flag_of_Venice.svg"
+    },
+    "12482": {
+     "pageid": 12482,
+     "ns": 0,
+     "title": "الدار البيضاء",
+     "coordinates": [
+      {
+       "lat": 33.59916667,
+       "lon": -7.62,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 33.59916667,
+       "lon": -7.62,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 33.59916667,
+       "lon": -7.62,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Casablanca"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q7903"
+     },
+     "pageimage": "Casa_finance_city_6.jpg"
+    },
+    "35421": {
+     "pageid": 35421,
+     "ns": 0,
+     "title": "الدمام",
+     "coordinates": [
+      {
+       "lat": 26.43333333,
+       "lon": 50.1,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 26.43,
+       "lon": 50.1,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 26.43,
+       "lon": 50.1,
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Dammam"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q160320"
+     },
+     "pageimage": "جزيرة_المرجان_-_panoramio_(1).jpg"
+    },
+    "5127": {
+     "pageid": 5127,
+     "ns": 0,
+     "title": "الرياض",
+     "coordinates": [
+      {
+       "lat": 24.4,
+       "lon": 46.71667,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 24.4,
+       "lon": 46.71667,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 24.63833333,
+       "lon": 46.715,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Riyadh"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q3692"
+     },
+     "pageimage": "Masmak.JPG"
+    },
+    "1616": {
+     "pageid": 1616,
+     "ns": 0,
+     "title": "الشارقة",
+     "coordinates": [
+      {
+       "lat": 25.3375,
+       "lon": 55.41194444,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 25.3375,
+       "lon": 55.41194444,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 25.3375,
+       "lon": 55.41194444,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 25.3375,
+       "lon": 55.41194444,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Sharjah"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q289693"
+     },
+     "pageimage": "Sharjah_city_skyline_in_2015.jpg"
+    },
+    "12584": {
+     "pageid": 12584,
+     "ns": 0,
+     "title": "الطائف",
+     "coordinates": [
+      {
+       "lat": 21.26666667,
+       "lon": 40.41666667,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 21.26666667,
+       "lon": 40.41666667,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 21.26666667,
+       "lon": 40.41666667,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 21.26666667,
+       "lon": 40.41666667,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Taif"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q182640"
+     },
+     "pageimage": "First2.jpg"
+    },
+    "16631": {
+     "pageid": 16631,
+     "ns": 0,
+     "title": "العقبة",
+     "coordinates": [
+      {
+       "lat": 29.53222222,
+       "lon": 35.00611111,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 29.53222222,
+       "lon": 35.00611111,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 29.53222222,
+       "lon": 35.00611111,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 29.53222222,
+       "lon": 35.00611111,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Aqaba"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q180522"
+     },
+     "pageimage": "AQABA_2.png"
+    },
+    "64701": {
+     "pageid": 64701,
+     "ns": 0,
+     "title": "العلا",
+     "coordinates": [
+      {
+       "lat": 26.608611,
+       "lon": 37.923611,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 26.608611,
+       "lon": 37.923611,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 26.60888889,
+       "lon": 37.92361111,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Al-Ula"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q27242"
+     },
+     "pageimage": "Al_Ula_(6748577917).jpg"
+    },
+    "13240": {
+     "pageid": 13240,
+     "ns": 0,
+     "title": "الغردقة",
+     "coordinates": [
+      {
+       "lat": 27.1925045,
+       "lon": 33.7817104,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 27.25777778,
+       "lon": 33.81166667,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 27.1925045,
+       "lon": 33.7817104,
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Hurghada"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q187284"
+     },
+     "pageimage": "South_Hurghada.jpg"
+    },
+    "1620": {
+     "pageid": 1620,
+     "ns": 0,
+     "title": "الفجيرة",
+     "coordinates": [
+      {
+       "lat": 25.12222222,
+       "lon": 56.33444444,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 25.12222222,
+       "lon": 56.33444444,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 25.12222222,
+       "lon": 56.33444444,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 25.12222222,
+       "lon": 56.33444444,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Fujairah"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q4045"
+     },
+     "pageimage": "Ciudad_de_Fuyaira,_protegida_por_el_relieve_montañoso_de_la_cordillera_Hajar_(cropped).jpg"
+    },
+    "9274": {
+     "pageid": 9274,
+     "ns": 0,
+     "title": "براغ",
+     "coordinates": [
+      {
+       "lat": 50.0875,
+       "lon": 14.42138889,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 50.0875,
+       "lon": 14.42138889,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 50.0875,
+       "lon": 14.42138889,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 50.0875,
+       "lon": 14.42138889,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Prague"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q1085"
+     },
+     "pageimage": "Petřín_Tower_View_IMG_3020.JPG"
+    },
+    "9288": {
+     "pageid": 9288,
+     "ns": 0,
+     "title": "بودابست",
+     "coordinates": [
+      {
+       "lat": 47.49833333,
+       "lon": 19.04083333,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 47.49833333,
+       "lon": 19.04083333,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 47.49833333,
+       "lon": 19.04083333,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Budapest"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q1781"
+     },
+     "pageimage": "Budapest,_Hungary_(explored)_(14995308504).jpg"
+    },
+    "218089": {
+     "pageid": 218089,
+     "ns": 0,
+     "title": "بودروم",
+     "coordinates": [
+      {
+       "lat": 37.0343987,
+       "lon": 27.430651,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 37.0343987,
+       "lon": 27.430651,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 37.0343987,
+       "lon": 27.430651,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 37.0343987,
+       "lon": 27.430651,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Bodrum"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q172267"
+     },
+     "pageimage": "Bodrum.collage.png"
+    },
+    "21275": {
+     "pageid": 21275,
+     "ns": 0,
+     "title": "تبوك",
+     "coordinates": [
+      {
+       "lat": 28.39722222,
+       "lon": 36.57888889,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 28.39722222,
+       "lon": 36.57888889,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 28.39722222,
+       "lon": 36.57888889,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Tabuk, Saudi Arabia"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q244232"
+     },
+     "pageimage": "منظر_عام_مدينة_تبوك_يظهر_فيه_المحكمة_وبرج_الخزان_2014-06-18_14-51.jpg"
+    },
+    "13984": {
+     "pageid": 13984,
+     "ns": 0,
+     "title": "جنيف",
+     "coordinates": [
+      {
+       "lat": 46.2,
+       "lon": 6.15,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 46.2,
+       "lon": 6.15,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 46.2,
+       "lon": 6.15,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 46.2,
+       "lon": 6.15,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Geneva"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q71"
+     },
+     "pageimage": "Views_of_Geneva.jpg"
+    },
+    "3109431": {
+     "pageid": 3109431,
+     "ns": 0,
+     "title": "دبي",
+     "coordinates": [
+      {
+       "lat": 25.26972222,
+       "lon": 55.30944444,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 24.95,
+       "lon": 55.33333333,
+       "type": "adm1st",
+       "dim": "100000",
+       "country": "AE",
+       "globe": "earth"
+      },
+      {
+       "lat": 24.95,
+       "lon": 55.33333,
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Dubai"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q612"
+     },
+     "pageimage": "Dubai_Skyline_mit_Burj_Khalifa_(cropped).jpg"
+    },
+    "240487": {
+     "pageid": 240487,
+     "ns": 0,
+     "title": "رأس الخيمة",
+     "coordinates": [
+      {
+       "lat": 25.7851,
+       "lon": 55.9479,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 25.89861111,
+       "lon": 56.12833333,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 25.7851,
+       "lon": 55.9479,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 25.89861111,
+       "lon": 56.12833333,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 25.7851,
+       "lon": 55.9479,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 25.7851,
+       "lon": 55.9479,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 25.89861111,
+       "lon": 56.12833333,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Ras Al Khaimah"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q2126436"
+     },
+     "pageimage": "Ras_al-Khaimah_December_2015_by_Vincent_Eisfeld.jpg"
+    },
+    "70112": {
+     "pageid": 70112,
+     "ns": 0,
+     "title": "زيورخ",
+     "coordinates": [
+      {
+       "lat": 47.37444444,
+       "lon": 8.54111111,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 47.37444444,
+       "lon": 8.54111111,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 47.37444444,
+       "lon": 8.54111111,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Zurich"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q72"
+     },
+     "pageimage": "Zuerich_Fraumuenster_St_Peter.jpg"
+    },
+    "26321": {
+     "pageid": 26321,
+     "ns": 0,
+     "title": "سراييفو",
+     "coordinates": [
+      {
+       "lat": 43.86666667,
+       "lon": 18.41666667,
+       "type": "city",
+       "dim": "10000",
+       "country": "BA",
+       "globe": "earth"
+      },
+      {
+       "lat": 43.85638889,
+       "lon": 18.41305556,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 43.86667,
+       "lon": 18.41667,
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Sarajevo"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q11194"
+     },
+     "pageimage": "Sarajevo.jpg"
+    },
+    "54175": {
+     "pageid": 54175,
+     "ns": 0,
+     "title": "شفشاون",
+     "coordinates": [
+      {
+       "lat": 35.17139,
+       "lon": -5.26972,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 35.17139,
+       "lon": -5.26972,
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 35.1687748,
+       "lon": -5.2683454,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Chefchaouen"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q676778"
+     },
+     "pageimage": "Chefchaouen_Mountain.jpg"
+    },
+    "22407": {
+     "pageid": 22407,
+     "ns": 0,
+     "title": "صلالة",
+     "coordinates": [
+      {
+       "lat": 17.01972222,
+       "lon": 54.08972222,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 17.01972222,
+       "lon": 54.08972222,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 17.01972222,
+       "lon": 54.08972222,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Salalah"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q1294439"
+     },
+     "pageimage": "Downtown_Salalah_Oman.jpg"
+    },
+    "239497": {
+     "pageid": 239497,
+     "ns": 0,
+     "title": "عجمان",
+     "coordinates": [
+      {
+       "lat": 25.39944444,
+       "lon": 55.47972222,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 25.39944444,
+       "lon": 55.47972222,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 25.39944444,
+       "lon": 55.47972222,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 25.39944444,
+       "lon": 55.47972222,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Ajman"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q530171"
+     },
+     "pageimage": "Palacio_del_Emir_de_Ajmán.jpg"
+    },
+    "15304": {
+     "pageid": 15304,
+     "ns": 0,
+     "title": "فاس",
+     "coordinates": [
+      {
+       "lat": 34.04333333,
+       "lon": -5.00333333,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 34.04333333,
+       "lon": -5.00333333,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 34.04333333,
+       "lon": -5.00333333,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 34.04333333,
+       "lon": -5.00333333,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 34.04333333,
+       "lon": -5.00333333,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 34.04333333,
+       "lon": -5.00333333,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Fez, Morocco"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q80985"
+     },
+     "pageimage": "29628-Fez_(27596365313).jpg"
+    },
+    "12678": {
+     "pageid": 12678,
+     "ns": 0,
+     "title": "فلورنسا",
+     "coordinates": [
+      {
+       "lat": 43.77138889,
+       "lon": 11.25416667,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 43.77138889,
+       "lon": 11.25416667,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 43.77138889,
+       "lon": 11.25416667,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Florence"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q2044"
+     },
+     "pageimage": "Sunset_over_florence_1.jpg"
+    },
+    "8876": {
+     "pageid": 8876,
+     "ns": 0,
+     "title": "كيوتو",
+     "coordinates": [
+      {
+       "lat": 35.01161111,
+       "lon": 135.76811111,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 35.01161111,
+       "lon": 135.76811111,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 35.01161111,
+       "lon": 135.76811111,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 35.01161111,
+       "lon": 135.76811111,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Kyoto"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q34600"
+     },
+     "pageimage": "Pedestrian_road_with_pavements,_paper_umbrellas_and_people_in_yukata,_Higashiyama-ku,_Kyoto,_Japan.jpg"
+    },
+    "9268": {
+     "pageid": 9268,
+     "ns": 0,
+     "title": "لشبونة",
+     "coordinates": [
+      {
+       "lat": 38.708042,
+       "lon": -9.139016,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 38.708042,
+       "lon": -9.139016,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 38.708042,
+       "lon": -9.139016,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Lisbon"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q597"
+     },
+     "pageimage": "Lisbon_set_of_images.jpg"
+    },
+    "9262": {
+     "pageid": 9262,
+     "ns": 0,
+     "title": "مدريد",
+     "coordinates": [
+      {
+       "lat": 40.41694444,
+       "lon": -3.70333333,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 40.41694444,
+       "lon": -3.70333333,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 40.41694444,
+       "lon": -3.70333333,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Madrid"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q2807"
+     },
+     "pageimage": "CollageMadrid.jpg"
+    },
+    "12813": {
+     "pageid": 12813,
+     "ns": 0,
+     "title": "ميلانو",
+     "coordinates": [
+      {
+       "lat": 45.46694444,
+       "lon": 9.19,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 45.46694444,
+       "lon": 9.19,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 45.46694444,
+       "lon": 9.19,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 45.46694444,
+       "lon": 9.19,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Milan"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q490"
+     },
+     "pageimage": "Milano,_Duomo_with_Milan_Cathedral_and_Galleria_Vittorio_Emanuele_II,_2016.jpg"
+    },
+    "16760": {
+     "pageid": 16760,
+     "ns": 0,
+     "title": "نيس",
+     "coordinates": [
+      {
+       "lat": 43.70194444,
+       "lon": 7.26833333,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 43.70194444,
+       "lon": 7.26833333,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 43.70194444,
+       "lon": 7.26833333,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 43.70194444,
+       "lon": 7.26833333,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Nice"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q33959"
+     },
+     "pageimage": "Port_Of_Nice,_Côte_d'Azur.jpg"
+    },
+    "8318": {
+     "pageid": 8318,
+     "ns": 0,
+     "title": "هونغ كونغ",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Hong Kong"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q8646"
+     },
+     "pageimage": "Flag_of_Hong_Kong.svg"
+    },
+    "16663": {
+     "pageid": 16663,
+     "ns": 0,
+     "title": "ينبع",
+     "coordinates": [
+      {
+       "lat": 24.08944444,
+       "lon": 38.06194444,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 24.08944444,
+       "lon": 38.06194444,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 24.08944444,
+       "lon": 38.06194444,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 24.08944444,
+       "lon": 38.06194444,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Yanbu"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q466027"
+     },
+     "pageimage": "Fm_nasa_yanbu_saudi_arabia.jpg"
+    },
+    "167218": {
+     "pageid": 167218,
+     "ns": 0,
+     "title": "أنطالية",
+     "coordinates": [
+      {
+       "lat": 36.90812,
+       "lon": 30.69556,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 36.90812,
+       "lon": 30.69556,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 36.90812,
+       "lon": 30.69556,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Antalya"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q6487"
+     },
+     "pageimage": "Antalya_city.jpg"
+    },
+    "7435": {
+     "pageid": 7435,
+     "ns": 0,
+     "title": "بورصة (توضيح)",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Share"
+      }
+     ],
+     "pageprops": {
+      "disambiguation": "",
+      "wikibase_item": "Q399476"
+     }
+    },
+    "46208": {
+     "pageid": 46208,
+     "ns": 0,
+     "title": "خبر (توضيح)",
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Khabar"
+      }
+     ],
+     "pageprops": {
+      "disambiguation": "",
+      "wikibase_item": "Q6016187"
+     }
+    },
+    "145007": {
+     "pageid": 145007,
+     "ns": 0,
+     "title": "زالتسبورغ",
+     "coordinates": [
+      {
+       "lat": 47.8,
+       "lon": 13.045,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 47.8,
+       "lon": 13.045,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 47.8,
+       "lon": 13.045,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Salzburg"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q34713"
+     },
+     "pageimage": "Salzburg_Altstadt_vom_Mönchsberg.jpg"
+    },
+    "1198961": {
+     "pageid": 1198961,
+     "ns": 0,
+     "title": "سنتوريني",
+     "coordinates": [
+      {
+       "lat": 36.415,
+       "lon": 25.4325,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 36.415,
+       "lon": 25.4325,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 36.415,
+       "lon": 25.4325,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 36.415,
+       "lon": 25.4325,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Santorini"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q129296"
+     },
+     "pageimage": "2011_Dimos_Thiras.png"
+    },
+    "297864": {
+     "pageid": 297864,
+     "ns": 0,
+     "title": "قبادوقية",
+     "coordinates": [
+      {
+       "lat": 38.670556,
+       "lon": 34.839167,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 38.670556,
+       "lon": 34.839167,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 38.670556,
+       "lon": 34.839167,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Cappadocia"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q217265"
+     },
+     "pageimage": "Cappadocia_Aerial_View_(6998755984).jpg"
+    },
+    "64718": {
+     "pageid": 64718,
+     "ns": 0,
+     "title": "ولاية نزوى",
+     "coordinates": [
+      {
+       "lat": 22.93333333,
+       "lon": 57.53333333,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 22.93333333,
+       "lon": 57.53333333,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      },
+      {
+       "lat": 22.93333333,
+       "lon": 57.53333333,
+       "type": "landmark",
+       "dim": "1000",
+       "globe": "earth"
+      }
+     ],
+     "langlinks": [
+      {
+       "lang": "en",
+       "*": "Nizwa"
+      }
+     ],
+     "pageprops": {
+      "wikibase_item": "Q1915327"
+     },
+     "pageimage": "Nizwa_(7).jpg"
+    }
+   }
+  },
+  "limits": {
+   "coordinates": 500,
+   "langlinks": 500,
+   "pageimages": 50
+  }
+ }
+}

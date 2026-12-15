@@ -1,0 +1,29 @@
+{
+ "url": "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=coordinates&coprimary=all&colimit=max&coprop=type|globe&titles=Hong%20Kong",
+ "status": 200,
+ "fetched": "2026-12-15T04:09:15Z",
+ "response": {
+  "batchcomplete": "",
+  "query": {
+   "pages": {
+    "13404": {
+     "pageid": 13404,
+     "ns": 0,
+     "title": "Hong Kong",
+     "coordinates": [
+      {
+       "lat": 22.3,
+       "lon": 114.2,
+       "primary": "",
+       "type": "adm1st",
+       "globe": "earth"
+      }
+     ]
+    }
+   }
+  },
+  "limits": {
+   "coordinates": 500
+  }
+ }
+}
