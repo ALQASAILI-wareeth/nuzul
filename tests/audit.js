@@ -267,7 +267,8 @@ const clockAt = iso => `(() => { const T = new Date(${JSON.stringify(iso)}).getT
       await pg.evaluateOnNewDocument((l, t) => { try { if (l) localStorage.setItem('nuzul_lang', l); if (t) localStorage.setItem('nuzul_theme', t); } catch (e) {}
         window.__cls = 0; new PerformanceObserver(x => x.getEntries().forEach(e => { window.__cls += e.value; })).observe({ type: 'layout-shift', buffered: true }); }, lang, theme);
       await pg.goto(B + u, { waitUntil: 'load' }); await sleep(400);
-      const r = await pg.evaluate(() => { const H = document.documentElement, card = document.querySelector('.card'), ar = card.querySelector('.ar'), en = card.querySelector('[lang=en]'), C = e => getComputedStyle(e);
+      const r = await pg.evaluate(() => { const H = document.documentElement, card = document.querySelector('.card'), ar = card && card.querySelector('.ar'), en = card && card.querySelector('[lang=en]'), C = e => getComputedStyle(e);
+        if (!ar || !en) return { missing: !card ? 'card' : !ar ? 'Arabic block (.ar)' : 'English block', lang: H.lang, dir: H.dir, theme: H.getAttribute('data-theme'), title: document.title };
         return { lang: H.lang, dir: H.dir, theme: H.getAttribute('data-theme'), title: document.title, enFirst: !!(en.compareDocumentPosition(ar) & Node.DOCUMENT_POSITION_FOLLOWING),
           enAbove: en.getBoundingClientRect().top < ar.getBoundingClientRect().top, ar: ar.getAttribute('lang') + '/' + ar.getAttribute('dir') + '/' + C(ar).direction,
           body: C(document.body).backgroundColor, card: C(card).backgroundColor, h1: C(card.querySelector('h1')).color, p: C(card.querySelector('p')).color,
@@ -278,13 +279,13 @@ const clockAt = iso => `(() => { const T = new Date(${JSON.stringify(iso)}).getT
       for (const lang of ['ar', 'en']) for (const theme of ['light', 'dark']) {
         const r = await look(u, lang, theme), dark = theme === 'dark';
         ok('A2-04 ' + u + ' ' + lang + ' ' + theme + ': page language and direction, ' + (lang === 'en' ? 'English part first and English title' : 'Arabic part first and Arabic title') + ', Arabic part kept right-to-left, ' + theme + ' colours with AA text and link contrast, no jump (layout shift under 0.1), no CSP violation',
-          r.lang === lang && r.dir === (lang === 'en' ? 'ltr' : 'rtl') && r.theme === theme && r.title === (lang === 'en' ? enTitle : arTitle) && r.enFirst === (lang === 'en') && r.enAbove === (lang === 'en') &&
+          !r.missing && r.lang === lang && r.dir === (lang === 'en' ? 'ltr' : 'rtl') && r.theme === theme && r.title === (lang === 'en' ? enTitle : arTitle) && r.enFirst === (lang === 'en') && r.enAbove === (lang === 'en') &&
           r.ar === 'ar/rtl/rtl' && (dark ? lum(r.body) < .05 && lum(r.card) < .05 : lum(r.body) > .8 && r.card === 'rgb(255, 255, 255)') && cr(r.h1, r.card) >= 4.5 && cr(r.p, r.card) >= 4.5 && cr(r.link, r.card) >= 4.5 &&
           r.cls < 0.1 && r.errors === 0, JSON.stringify(r));
       }
     }
     const d = await look('/privacy.html', '', '', 'dark');
-    ok('A2-04 /privacy.html with nothing saved on a device set to dark: dark colours (the same rule as the other pages)', d.theme === 'dark' && lum(d.card) < .05 && d.lang === 'ar', JSON.stringify(d));
+    ok('A2-04 /privacy.html with nothing saved on a device set to dark: dark colours (the same rule as the other pages)', !d.missing && d.theme === 'dark' && lum(d.card) < .05 && d.lang === 'ar', JSON.stringify(d));
   }
 
   fails.forEach(f => console.log('FAIL', f));
