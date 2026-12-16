@@ -928,6 +928,8 @@ html.sgx .sgx-chip,.sgx-chip{display:flex;flex-direction:column;align-items:flex
 .sgx-wkn{margin:var(--nz-space-1) 0 0;font:var(--nz-type-label-m);color:var(--nz-text-secondary);flex:0 0 auto}
 .sgx-dh small.nz-hj{font:var(--nz-type-label-m);color:var(--nz-text-secondary)}
 .sgx-m h3{position:static;padding:0;background:none}
+/* شهر التقويم section، فكانت تاخذ مسافة الأقسام العامة (38px فوق أول شهر بدون فايدة): رأس الشهر الثابت يكفي فوق، ومسافة تحت تفصل الشهور */
+.sgx-cal > section.sgx-m{padding:0 0 var(--nz-space-4)}
 .sgx-mh{position:sticky;top:0;z-index:3;display:flex;flex-direction:column;align-items:center;padding:var(--nz-space-3) 0 var(--nz-space-1);background:var(--nz-sheet-bg);text-align:center}
 .sgx-mh .nz-hj{margin:0;font:var(--nz-type-label-m);color:var(--nz-text-secondary)}
 /* العلامات: نقطة لرمضان، حلقة لعيد الفطر، معيّن للحج وعيد الأضحى (الشكل يفرّقها، مو اللون وحده) */
