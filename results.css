@@ -77,6 +77,7 @@ html.sgx .nzn-s:focus-visible{outline:var(--nz-size-focus-ring) solid var(--nz-f
 
 /* ---------- الشريط الثابت للفلاتر (D1-07) ---------- */
 html.sgx .nzf{position:sticky;top:var(--nz-size-header);z-index:var(--nz-z-sticky);margin:0 -18px;padding:var(--nz-space-2) 0;background:var(--nz-surface);border-block:1px solid var(--nz-divider);box-shadow:var(--nz-e1)}
+html.sgx .nzf[hidden],html.sgx .nzf-note[hidden]{display:none}
 html.sgx .nzf-row{position:relative;display:flex;gap:var(--nz-space-2);padding:0 18px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
 /* the row is the containing block of the hidden «(ينتقل لمواقع الحجز)» labels, so they never widen the page */
 html.sgx .nzf-row .chip{position:relative}
@@ -89,6 +90,7 @@ html.sgx body.nz-res .nzf-note{margin:var(--nz-space-2) 0 var(--nz-space-4);font
 html.sgx .nzc-i{color:var(--nz-text-accent-teal)}
 html.sgx .chip.on .nzc-i{color:currentColor}
 html.sgx .nzf-note .nzc-i{vertical-align:-3px}
+@media(min-width:900px){html.sgx .nzf-row{flex-wrap:wrap;overflow:visible}}
 @media(min-width:1001px){html.sgx .nzf{margin-inline:0;border-radius:var(--nz-radius-card);border:1px solid var(--nz-divider)}}
 
 /* ---------- لوحة «الفلاتر» (من تحت على الجوال، وسط الشاشة على الكمبيوتر) ---------- */
@@ -120,7 +122,7 @@ html.sgx .nzs-body .frow.near.show{display:grid}
 html.sgx .nzs-body .frow > b{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--nz-space-1) var(--nz-space-2);min-width:0;font:var(--nz-type-label-l);color:var(--nz-text-heading)}
 html.sgx .nzs-body .frow > b small{font:var(--nz-type-label-m);color:var(--nz-text-secondary)}
 html.sgx .nzs-body .frow > b small.nzc{color:var(--nz-text-accent-teal)}
-html.sgx .nzs-body .frow > b small.nzc::before{content:"\2197\00A0"}
+html.sgx .nzs-body .frow > b small.nzc::before{content:"";display:inline-block;width:14px;height:14px;margin-inline-end:4px;vertical-align:-2px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 5h5v5M19 5l-8.5 8.5M18 13.5V18a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V7.5A1.5 1.5 0 0 1 6 6h4.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 5h5v5M19 5l-8.5 8.5M18 13.5V18a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V7.5A1.5 1.5 0 0 1 6 6h4.5'/%3E%3C/svg%3E") center/contain no-repeat}
 html.sgx .nzs-body .frow > span{display:flex;flex-wrap:wrap;gap:var(--nz-space-2)}
 html.sgx .nzs-foot{display:flex;align-items:center;justify-content:space-between;gap:var(--nz-space-3);padding:var(--nz-space-3) var(--nz-space-4) calc(var(--nz-space-3) + env(safe-area-inset-bottom));border-top:1px solid var(--nz-divider)}
 html.sgx .nzs-foot .nz-btn-primary{flex:1 1 auto;max-width:320px;min-height:var(--nz-size-control)}
