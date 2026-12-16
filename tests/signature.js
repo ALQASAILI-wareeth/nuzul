@@ -232,10 +232,11 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
       const a = c => { const m = c.match(/rgba?\(([^)]+)\)/); const v = m ? m[1].split(',').map(Number) : [0, 0, 0, 1]; return v.length > 3 ? v[3] : 1; };
       const f = [...document.querySelectorAll('.sbox .sgx-field, .sbox .f.dest')].map(x => getComputedStyle(x));
       // v2 (16 ديسمبر، D5): الخانات حقول صلبة بإطار؛ لون السطح والإطار والنص من رموز الحقل في الوضعين
-      const dark = document.documentElement.getAttribute('data-theme') === 'dark', want = dark ? { bg: 'rgb(11, 31, 58)', bd: 'rgb(174, 184, 199)', fg: 'rgb(238, 241, 246)' } : { bg: 'rgb(255, 255, 255)', bd: 'rgb(79, 88, 102)', fg: 'rgb(16, 24, 38)' };
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark', want = dark ? { bg: 'rgb(11, 31, 58)', bd: 'rgb(174, 184, 199)', fg: 'rgb(238, 241, 246)', focus: 'rgb(241, 223, 180)' } : { bg: 'rgb(255, 255, 255)', bd: 'rgb(79, 88, 102)', fg: 'rgb(16, 24, 38)', focus: 'rgb(11, 31, 58)' };
       const fe = [...document.querySelectorAll('.sbox .sgx-field, .sbox .f.dest')];
       return { photo: document.querySelector('.hero').classList.contains('has-img') || /url\(/.test(getComputedStyle(document.body, '::before').backgroundImage), top: Math.round(box.top - head.bottom), under: Math.round(hero.bottom - box.bottom), trust: Math.round(trust.top - hero.bottom), trustBox: Math.round(trust.top - box.bottom),
-        alpha: Math.min(...f.map(x => a(x.backgroundColor))), fields: fe.length, solid: f.every(x => x.backgroundColor === want.bg && x.borderTopColor === want.bd && x.borderTopWidth === '1px'), tall: fe.every(x => x.getBoundingClientRect().height >= 56),
+        // (on a computer the destination field already has the focus: its outline is then the focus colour)
+        alpha: Math.min(...f.map(x => a(x.backgroundColor))), fields: fe.length, solid: f.every((x, i) => x.backgroundColor === want.bg && x.borderTopWidth === '1px' && (x.borderTopColor === want.bd || (fe[i].matches(':focus-within') && x.borderTopColor === want.focus))), tall: fe.every(x => x.getBoundingClientRect().height >= 56),
         text: [...document.querySelectorAll('.sbox .sgx-field b:not(.ph), #dest')].every(x => getComputedStyle(x).color === want.fg), h: Math.round(box.height) };
     });
     // من 5 ديسمبر: الصورة خلفية الصفحة كلها وصفحة البحث فيها العنوان ثم الصندوق ثم سطر «نقارن لك بين»
