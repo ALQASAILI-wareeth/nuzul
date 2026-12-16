@@ -31,6 +31,10 @@ const placeAns = u => ({ query: { pages: { 1: { pageid: 1, ns: 0, title: decodeU
   }
   // #nzTheme: سكربت الوضع الداكن/الفاتح في رأس الصفحة (Signature، 2 ديسمبر)، مو حقن
   // #nzFrame: سكربت منع فتح نُزُل داخل إطار موقع ثاني (proposal/frame-guard)، مو حقن
+  // v2 Stage 3 (D4 F4): text that is not a confirmed place gets no booking link and no picks until the visitor asks («search anyway»);
+  // the checks below ask, so every payload still goes through the picks, the booking-site links and the hotel sheet as before
+  const askAnyway = pg => pg.evaluate(async () => { for (let i = 0; i < 40 && !document.getElementById('qGo') && !document.querySelector('#cards .pc'); i++) await new Promise(r => setTimeout(r, 50));
+    const g = document.getElementById('qGo'); if (g) g.click(); await new Promise(r => setTimeout(r, 200)); });
   const state = pg => pg.evaluate(() => ({ x: window.__x === 1, bad: document.querySelectorAll('img[src="x"],img[src$="/x"],iframe,svg[onload],#zz,[onmouseover],script:not([src]):not([type]):not(#nzTheme):not(#nzFrame)').length > 2 ? 'many' : [...document.querySelectorAll('img[src="x"],iframe,svg[onload],#zz,[onmouseover]')].length }));
   // 1) كل باراميتر × كل حمولة على صفحة النتائج
   for (const param of ['d', 'n', 'ci', 'co', 'a', 'r', 't', 'lang', 'fav']) {
@@ -39,7 +43,7 @@ const placeAns = u => ({ query: { pages: { 1: { pageid: 1, ns: 0, title: decodeU
       for (const base of ['d=Zzzland', 'd=Dubai']) {
         const pg = await page();
         const q = (param === 'd' ? '' : base + '&') + param + '=' + encodeURIComponent(pay);
-        await pg.goto(B + '/results.html?' + q, { waitUntil: 'networkidle2' }); await sleep(500);
+        await pg.goto(B + '/results.html?' + q, { waitUntil: 'networkidle2' }); await sleep(500); await askAnyway(pg);
         await pg.evaluate(() => { const c = document.querySelector('.hc'); if (c) c.click(); }); await sleep(350);
         await pg.evaluate(() => { const l = document.getElementById('langBtn'); if (l) l.click(); }); await sleep(250);
         const s = await state(pg); if (s.x || pg._dlg) exec++; if (s.bad) inj++;
@@ -52,7 +56,7 @@ const placeAns = u => ({ query: { pages: { 1: { pageid: 1, ns: 0, title: decodeU
   // 2) تعديل البحث بنص خبيث
   { const pg = await page(); await pg.goto(B + '/results.html?d=Dubai', { waitUntil: 'networkidle2' }); await sleep(500);
     let exec = 0, inj = 0;
-    for (const pay of PAY) { await pg.evaluate(v => { document.getElementById('editBtn').click(); document.getElementById('e_dest').value = v; document.getElementById('e_go').click(); }, pay); await sleep(500);
+    for (const pay of PAY) { await pg.evaluate(v => { document.getElementById('editBtn').click(); document.getElementById('e_dest').value = v; document.getElementById('e_go').click(); }, pay); await sleep(500); await askAnyway(pg);
       await pg.evaluate(() => { const c = document.querySelector('.hc'); if (c) c.click(); }); await sleep(300); await pg.keyboard.press('Escape'); await sleep(250);
       const s = await state(pg); if (s.x || pg._dlg) exec++; if (s.bad) inj++; }
     ok('edit-search field: payloads rendered as text only', exec === 0 && inj === 0, 'exec=' + exec + ' injected=' + inj); await pg.browserContext().close(); }
@@ -97,7 +101,7 @@ const placeAns = u => ({ query: { pages: { 1: { pageid: 1, ns: 0, title: decodeU
     for (const u of ['/', '/results.html?d=Dubai', '/results.html?d=Zzzland', '/privacy.html', '/404.html', '/guide.html#h=Palace%20Downtown&c=Dubai']) {
       const pg = await page(x => ({ query: { pages: { 1: { title: 'x', pageimage: 'A.jpg', imagerepository: 'shared', thumbnail: { source: 'https://upload.wikimedia.org/a.jpg' }, imageinfo: [{ thumburl: 'https://upload.wikimedia.org/b.jpg', width: 2000, height: 1200, mime: 'image/jpeg', extmetadata: {} }] } } } }));
       pg.on('console', m => { if (/Content Security Policy|Refused to/i.test(m.text())) viol.push(u + ' :: ' + m.text().slice(0, 140)); });
-      await pg.goto(B + u, { waitUntil: 'networkidle2' }); await sleep(900);
+      await pg.goto(B + u, { waitUntil: 'networkidle2' }); await sleep(900); if (u.startsWith('/results')) await askAnyway(pg);
       if (await pg.evaluate(() => !!document.querySelector('meta[http-equiv="Content-Security-Policy"]'))) present++;
       await pg.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 40)); } const c = document.querySelector('.hc'); if (c) c.click(); const l = document.getElementById('langBtn'); if (l) l.click(); }); await sleep(600);
       const before = viol.length;
@@ -111,7 +115,7 @@ const placeAns = u => ({ query: { pages: { 1: { pageid: 1, ns: 0, title: decodeU
   // 8-أ) الاسم المعروض n يبدأ بحرف عربي: الصفحة القديمة كانت تثق في n بهذا الشكل فقط، والحمولات فوق ما فيها حرف عربي فما كانت تختبره
   { let exec = 0, inj = 0, shown = 0;
     for (const pay of PAY) { const pg = await page();
-      await pg.goto(B + '/results.html?d=Zzzland&n=' + encodeURIComponent('ع ' + pay), { waitUntil: 'networkidle2' }); await sleep(500);
+      await pg.goto(B + '/results.html?d=Zzzland&n=' + encodeURIComponent('ع ' + pay), { waitUntil: 'networkidle2' }); await sleep(500); await askAnyway(pg);
       if (await pg.evaluate(() => document.getElementById('title').textContent.indexOf('ع') >= 0)) shown++;
       await pg.evaluate(() => { const c = document.querySelector('.hc'); if (c) c.click(); }); await sleep(350);
       const s1 = await state(pg);

@@ -161,13 +161,17 @@ const HOTEL2 = { id: 'dubai|atlantis the palm', city: 'dubai', d: 'Dubai', cityA
 
   // رحلاتي السابقة (25 نوفمبر 2026): كل فندق يفتحه الزائر ينحفظ على جهازه، من أول استخدام لآخر استخدام
   { const pg = await page(); await pg.goto(B + '/', { waitUntil: 'networkidle2' }); await pg.evaluate(() => localStorage.clear());
-    const pick = async (d, n, book) => { await pg.goto(B + '/results.html?d=' + encodeURIComponent(d), { waitUntil: 'networkidle2' }); await sleep(400);
+    // v2 Stage 3 (D4 F2): a hotel opened without dates the visitor chose is saved without dates (never the suggested ones); London is opened
+    // with chosen dates and must be saved with exactly those
+    const t9 = new Date(); t9.setDate(t9.getDate() + 9); const LCI = t9.toISOString().slice(0, 10); t9.setDate(t9.getDate() + 2); const LCO = t9.toISOString().slice(0, 10);
+    const pick = async (d, n, book, q) => { await pg.goto(B + '/results.html?d=' + encodeURIComponent(d) + (q || ''), { waitUntil: 'networkidle2' }); await sleep(400);
       await pg.evaluate(async (n, book) => { document.addEventListener('click', e => { if (e.target.closest('a')) e.preventDefault(); }, true);
         const c = document.querySelectorAll('.hc')[n]; c.click(); await new Promise(r => setTimeout(r, 400)); if (book) document.querySelector('.sha.b3').click(); }, n, book); await sleep(150); };
-    await pick('Paris', 0, false); await pick('Istanbul', 0, false); await pick('Abu Dhabi', 1, true); await pick('Cairo', 0, false); await pick('London', 0, true); await pick('London', 0, true);
+    await pick('Paris', 0, false); await pick('Istanbul', 0, false); await pick('Abu Dhabi', 1, true); await pick('Cairo', 0, false); await pick('London', 0, true, '&ci=' + LCI + '&co=' + LCO); await pick('London', 0, true, '&ci=' + LCI + '&co=' + LCO);
     const h = await pg.evaluate(() => JSON.parse(localStorage.getItem('nuzul_history') || '[]'));
-    ok('trip history: every opened hotel saved, newest first, same hotel and date kept once', h.length === 5 && /london/i.test(h[0].d) && /paris/i.test(h[4].d) && h[0].go === true && h[0].site === 'Expedia' && h.filter(x => x.go).length === 2 && h.every(x => realDate(x.ci) && realDate(x.co) && x.n),
-      h.map(x => x.d + (x.go ? '*' : '')).join(','));
+    ok('trip history: every opened hotel saved, newest first, same hotel and date kept once; dates saved only when the visitor chose them', h.length === 5 && /london/i.test(h[0].d) && /paris/i.test(h[4].d) && h[0].go === true && h[0].site === 'Expedia' && h.filter(x => x.go).length === 2 && h.every(x => x.n) &&
+      h[0].ci === LCI && h[0].co === LCO && realDate(h[0].ci) && h.slice(1).every(x => x.ci === '' && x.co === ''),
+      h.map(x => x.d + (x.go ? '*' : '') + ' ' + (x.ci || '-') + '>' + (x.co || '-')).join(','));
     // «كمّل من وين وقفت» ورحلاتي السابقة صارت تحت شريط البحث في صفحة «بحث» (الرئيسية شاشة وحدة من 5 ديسمبر مساءً)
     await pg.goto(B + '/?p=s#search', { waitUntil: 'networkidle2' }); await sleep(400);
     const v = await pg.evaluate(() => ({ t: (document.getElementById('nzhist') || {}).textContent || '', cards: document.querySelectorAll('#nzkeep [data-hrm]').length, went: document.querySelectorAll('#nzkeep small.went').length,

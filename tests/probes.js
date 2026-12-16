@@ -54,6 +54,9 @@ const H = { 'access-control-allow-origin': '*', 'content-type': 'application/jso
     try {
       await pg.goto(B + '/results.html?' + query, { waitUntil: 'networkidle2', timeout: 45000 }); await sleep(450);
       const s0 = await state(pg, needle);
+      // v2 Stage 3 (D4 F4): text that is not a confirmed place gets no booking link until the visitor asks («search anyway»). The probe asks,
+      // so the payload still goes through the ready-made picks, the booking-site links and the hotel sheet, as before this change
+      const sG = await askAnyway(pg, needle);
       await pg.evaluate(() => { const c = document.querySelector('#hl .hc'); if (c) c.click(); }); await sleep(450);
       const s1 = await state(pg, needle);
       await pg.keyboard.press('Escape'); await sleep(300);
@@ -61,12 +64,18 @@ const H = { 'access-control-allow-origin': '*', 'content-type': 'application/jso
       await pg.evaluate(() => { const c = document.querySelector('#hl .hc'); if (c) c.click(); }); await sleep(450);
       if (opt && opt.hover) { for (const sel of ['[onmouseover]', '[data-zz]']) { const el = await pg.$(sel); if (el) { try { await el.hover(); } catch (e) {} } } await sleep(200); }
       const s2 = await state(pg, needle);
-      const s = { x: s0.x || s1.x || s2.x, inj: Math.max(s0.inj, s1.inj, s2.inj), shown: needle ? (s0.shown || s1.shown || s2.shown) : null, badHref: Math.max(s0.badHref, s1.badHref, s2.badHref), cards: s0.cards, partners: s0.partners };
+      const s = { x: s0.x || sG.x || s1.x || s2.x, inj: Math.max(s0.inj, sG.inj, s1.inj, s2.inj), shown: needle ? (s0.shown || sG.shown || s1.shown || s2.shown) : null, badHref: Math.max(s0.badHref, sG.badHref, s1.badHref, s2.badHref), cards: sG.cards, partners: sG.partners };
       rec(id, what, s, pg);
     } catch (e) { rows.push({ id, what, exec: '?', inj: '?', shown: '?', badHref: '?', cards: '?', partners: '?', err: 1, e1: 'RUNNER: ' + String(e.message).slice(0, 80), note: '' }); }
     await pg.browserContext().close();
   }
   const enc = encodeURIComponent;
+  // waits for the place check to settle, then presses «متأكد؟ ابحث عن …» when the page offers it (the cards and links columns show the result)
+  async function askAnyway(pg, needle) {
+    await pg.evaluate(async () => { for (let i = 0; i < 40 && !document.getElementById('qGo') && !document.querySelector('#cards .pc'); i++) await new Promise(r => setTimeout(r, 50));
+      const g = document.getElementById('qGo'); if (g) g.click(); }); await sleep(300);
+    return state(pg, needle);
+  }
 
   // ---------- results page: URL parameters ----------
   await results('R01', 'n = Arabic letter + <img onerror>, unknown destination, Arabic UI', 'd=Zzzland&n=' + enc(AR + IMG), 'onerror');
@@ -99,8 +108,10 @@ const H = { 'access-control-allow-origin': '*', 'content-type': 'application/jso
         const e0 = pg._e.length;
         await pg.evaluate(() => { window.__x = 0; }); pg._dlg = 0;   // each edit case is judged on its own
         await pg.evaluate(v => { document.getElementById('editBtn').click(); document.getElementById('e_dest').value = v; document.getElementById('e_go').click(); }, v); await sleep(550);
+        const sG = await askAnyway(pg, needle);
         await pg.evaluate(() => { const c = document.querySelector('#hl .hc'); if (c) c.click(); }); await sleep(400);
-        const s = await state(pg, needle); await pg.keyboard.press('Escape'); await sleep(250);
+        const s1 = await state(pg, needle), s = { x: sG.x || s1.x, inj: Math.max(sG.inj, s1.inj), shown: needle ? (sG.shown || s1.shown) : null, badHref: Math.max(sG.badHref, s1.badHref), cards: s1.cards, partners: s1.partners };
+        await pg.keyboard.press('Escape'); await sleep(250);
         rows.push({ id, what, exec: (s.x || pg._dlg) ? 1 : 0, inj: s.inj, shown: s.shown, badHref: s.badHref, cards: s.cards, partners: s.partners, err: pg._e.length - e0, e1: pg._e[e0] || '', note: '' });
       }
     } catch (e) { rows.push({ id: 'E??', what: 'edit field', exec: '?', inj: '?', shown: '?', badHref: '?', cards: '?', partners: '?', err: 1, e1: 'RUNNER: ' + String(e.message).slice(0, 80), note: '' }); }
