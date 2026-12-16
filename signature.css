@@ -5,6 +5,8 @@ html.sgx body{background:var(--nz-bg);font-family:var(--nz-font-ui);line-height:
 html.sgx :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:var(--nz-size-focus-ring) solid var(--nz-focus-ring);outline-offset:var(--nz-size-focus-offset)}
 /* على الكحلي (الشريط العلوي، التذييل، اللوح الكحلي) وفوق الصورة: حلقة ذهبية في الوضعين (D2 §4.6) */
 html.sgx :where(header,.hero,footer,.why,.top) :where(a,button,summary):focus-visible{outline-color:var(--nz-header-focus)}
+/* أزرار على الصورة مباشرة (زر القسم المطوي، وتبويبات المناطق في النتائج): الحلقة الكحلية تختفي على الصورة الداكنة في الفاتح، فهي ذهبية في الوضعين (مراجعة R5، S6) */
+html.sgx :is(.nz-folded > .wrap > .nz-fold,#htabs .chip):focus-visible{outline-color:var(--nz-header-focus)}
 
 /* ---------- الشريط العلوي والشعار ---------- */
 html.sgx header{background:var(--nz-header-bg);color:var(--nz-header-fg);box-shadow:none}
