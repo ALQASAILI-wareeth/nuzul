@@ -1,0 +1,75 @@
+{
+  "$description": "Stage 1 remap of every colour that was in the site's CSS, inline styles and scripts before v2 (16 Dec 2026), to the palette value with the same job. Used once by studio/tokens/remap-colours.py to rewrite the files; kept as the record of each decision. Keys are #RRGGBB (rgba() bases use the same table); values are names in tokens.json (palette, state or gradient).",
+  "palette-and-decided": {
+    "#0B1F3A": "navy", "#1D4B73": "navy2", "#B8914A": "sand", "#E9DCC0": "sand2", "#E9D3A1": "sand2-dk", "#F1DFB4": "gold",
+    "#0FB5C3": "teal", "#0B7480": "teal-ink", "#5FD6E0": "teal-ink-dk", "#7A5B22": "gold-ink", "#E2C48A": "gold-ink-dk",
+    "#FFFFFF": "white", "#F8F5EF": "bg", "#101826": "ink", "#4F5866": "muted", "#E8E2D6": "line", "#070F1F": "bg-dk-deep",
+    "#0B1222": "bg-dk", "#0F1A2E": "card-dk", "#EEF1F6": "ink-dk", "#AEB8C7": "muted-dk",
+    "#B3261E": "error", "#FFB4AB": "error-dk", "#0E6B47": "success", "#7FE0B0": "success-dk", "#D6B172": "grad-mid", "#B48A45": "grad-end"
+  },
+  "legacy-navy (old brand navy #062F52 and its shades, old ink-blue headings) -> navy": {
+    "#062F52": "navy", "#0A2540": "navy", "#0D2B45": "navy", "#041F36": "navy", "#041628": "navy", "#0A1830": "navy", "#14213D": "navy",
+    "rgb(6,47,82)": "navy", "rgb(4,22,40)": "navy", "rgb(3,40,74)": "navy", "rgb(0,20,40)": "navy", "rgb(10,37,64)": "navy", "rgb(6,30,52)": "navy",
+    "rgb(4,26,46)": "navy", "rgb(3,52,92)": "navy", "rgb(4,30,54)": "navy", "rgb(0,25,50)": "navy", "rgb(3,36,68)": "navy", "rgb(3,30,58)": "navy",
+    "rgb(3,44,82)": "navy", "rgb(0,18,36)": "navy", "rgb(13,43,69)": "navy", "rgb(6,40,70)": "navy", "rgb(15,42,68)": "navy", "rgb(13,30,56)": "navy",
+    "rgb(10,24,46)": "navy", "rgb(12,24,44)": "navy", "rgb(10,22,42)": "navy", "rgb(16,34,62)": "navy", "rgb(9,22,42)": "navy", "rgb(8,18,36)": "navy"
+  },
+  "legacy mid blues (old navy2 #0062A8, gradient blues) -> navy2": {
+    "#0062A8": "navy2", "#14305A": "navy2", "#0A4F86": "navy2", "#1B76B0": "navy2", "#229ED9": "navy2", "#0A93C2": "navy2", "#1D4ED8": "navy2",
+    "#0077B6": "navy2", "#023E8A": "navy2", "#3D5A80": "navy2", "#0369A1": "navy2", "#334155": "navy2", "#3A0CA3": "navy2", "#5A189A": "navy2",
+    "#7209B7": "navy2", "#7C3AED": "navy2", "#C77DFF": "teal", "#1A2A45": "navy2", "#33425C": "navy2", "#5E6A7D": "navy2",
+    "rgb(0,98,168)": "navy2"
+  },
+  "legacy teals (old teal #00C2D1) -> teal (fills) / teal-ink (text, icons)": {
+    "#00C2D1": "teal", "#13C4D3": "teal", "#00A3B8": "teal", "#00B4D8": "teal", "#0096C7": "teal", "#1ABC9C": "teal",
+    "rgb(0,194,209)": "teal",
+    "#0891B2": "teal-ink", "#0E7490": "teal-ink", "#0F4C5C": "teal-ink", "#16A085": "teal-ink"
+  },
+  "black and near-black (shadows, text halos, dark glass) -> bg-dk-deep": {
+    "#000000": "bg-dk-deep", "#050B17": "bg-dk-deep", "rgb(0,0,0)": "bg-dk-deep", "rgb(6,16,34)": "bg-dk-deep", "rgb(4,12,28)": "bg-dk-deep",
+    "rgb(5,9,18)": "bg-dk-deep"
+  },
+  "dark surfaces (off-list dark glass and fields) -> bg-dk / card-dk / navy": {
+    "#141C2E": "bg-dk", "#0D1424": "bg-dk", "rgb(14,20,36)": "bg-dk", "rgb(11,20,37)": "bg-dk",
+    "#1A2740": "card-dk", "rgb(16,24,40)": "card-dk", "rgb(15,25,44)": "card-dk", "#3A1714": "card-dk",
+    "#14223A": "navy"
+  },
+  "old ink and muted greys -> ink / muted": {
+    "#1D2733": "ink", "#5F6B78": "muted", "#48566A": "muted", "#4D5966": "muted", "#5C6676": "muted", "#646C7A": "muted", "#5B6B7B": "muted",
+    "#5F7890": "muted", "#7A8794": "muted", "#9AA7B4": "muted"
+  },
+  "light greys on dark (footer, photo text, dark placeholders) -> ink-dk / muted-dk": {
+    "#C9D3DD": "ink-dk", "#D5DEE8": "ink-dk", "#EEF2F7": "ink-dk", "#E6F2FB": "ink-dk", "#EEF4F9": "ink-dk",
+    "#BEC7D4": "muted-dk", "#9AA6B8": "muted-dk", "#9AA1AC": "muted-dk", "#C3C8CF": "muted-dk"
+  },
+  "legacy light fills and borders (blue-grey) -> bg / line": {
+    "#DCECFA": "bg", "#E4F1FC": "bg", "#EBF4FD": "bg", "#F3F8FB": "bg", "#F3F7FA": "bg", "#F1F6FA": "bg", "#F8FBFD": "bg", "#F7FAFC": "bg",
+    "#EEF1F4": "bg", "#E9EEF3": "bg", "#F4F6F8": "bg", "#E6EEF4": "bg", "#EAF4FB": "bg", "#E6F6F8": "bg", "#E5F7EE": "bg", "#F2EEE6": "bg",
+    "#E3ECF2": "line", "#DCE7EE": "line", "#E1E8EF": "line", "#E3E8EF": "line", "#EEF2F6": "line", "#EAF0F6": "line", "#CBD6E0": "line",
+    "#D9D2C4": "line", "#EFEAE0": "line", "#CFC6B4": "muted"
+  },
+  "legacy sands and off-list golds -> gold / sand2 / gold-ink / gradient stops": {
+    "#FFB238": "gold", "#FFD27A": "gold", "#FFBF52": "gold", "#FFC35C": "gold", "#FFD98A": "gold", "#F3E6C8": "gold", "#EBD7A6": "gold",
+    "#EED9A8": "gold", "#F5E6C4": "gold", "#F3E2B8": "gold", "#F6E7C1": "gold", "#FBF0D2": "gold", "#FFFDF8": "white", "#F7EDD8": "gold",
+    "rgb(255,178,56)": "sand", "rgb(255,210,122)": "gold", "rgb(255,250,235)": "white", "rgb(233,206,150)": "gold",
+    "#FFF6E0": "sand2", "#FFF4DE": "sand2", "#FFF4DC": "sand2", "#FFF8E8": "sand2", "#FFF7E6": "sand2", "#F3ECDD": "sand2", "#E2D3B2": "sand2",
+    "#E9D5A9": "sand2-dk", "#F3CF86": "sand", "#F0C36A": "sand",
+    "#E3C98F": "grad-mid", "#EBCF92": "grad-mid", "#D2A65A": "grad-mid", "#DDB892": "grad-mid",
+    "#A27B34": "grad-end", "#8E6A2B": "grad-end", "rgb(142,106,43)": "grad-end", "rgb(150,110,40)": "grad-end", "#9C6644": "grad-end",
+    "#6B4E17": "gold-ink", "#6E521F": "gold-ink", "#9A6400": "gold-ink", "#B86E00": "gold-ink", "#C98600": "gold-ink", "#7A4B00": "gold-ink",
+    "#6B4A00": "gold-ink", "#9A7330": "gold-ink", "#6E5018": "gold-ink", "#57400F": "gold-ink", "#B45309": "gold-ink", "#9A3412": "gold-ink",
+    "#C2410C": "gold-ink", "#E85D04": "gold-ink", "#E67E22": "grad-end", "#B5838D": "grad-end", "#E5989B": "grad-mid"
+  },
+  "reds: errors, delete, saved heart -> error (decided state colour), tints -> white/bg with an error border": {
+    "#D32F2F": "error", "#B42318": "error", "#D92D20": "error", "#8A1C17": "error", "#8C1D18": "error", "#B91C1C": "error", "#C0392B": "error",
+    "#A4133C": "error", "#6A040F": "error", "#6D1A36": "error", "#5F0F40": "error", "#DB2777": "error",
+    "#F1B8B5": "error", "#F5C2BD": "error", "#F3B4B4": "error",
+    "#FDECEC": "white", "#FDECEA": "white", "#FFF0F0": "white", "#F6D9D6": "bg",
+    "rgb(242,139,130)": "error-dk"
+  },
+  "greens: verified / went / economy / brand -> success (decided state colour); WhatsApp brand green -> navy2": {
+    "#137A47": "success", "#0E6B3D": "success", "#12804A": "success", "#0F7A3D": "success", "#1A9B5A": "success", "#12A05C": "success",
+    "#15803D": "success", "#0A8F6A": "success", "#386641": "success", "#1E5631": "success", "#4C9A2A": "success", "#A7C957": "success-dk",
+    "#3DDC97": "success-dk", "#1FAF57": "navy2"
+  }
+}
