@@ -3,11 +3,12 @@
   'use strict';
   var D = document;
   function lower() {
-    // مواقع الحجز صارت فوق الفنادق المختارة (تصميم Signature): إعلان القناة يجي بعد الفنادق دائماً
-    var c = D.querySelector('main .chn'), hs = D.getElementById('hs');
+    // إعلان القناة يجي بعد الفنادق المختارة وصف مواقع الحجز، أيّاً كان ترتيبهم (v2 المرحلة 3: مفتاح الترتيب data-results-order)
+    var c = D.querySelector('main .chn'), hs = D.getElementById('hs'), cmp = D.getElementById('cmp');
     if (!c || !hs) return;
     c.classList.add('nz-low');
-    if (hs.nextElementSibling !== c) hs.parentNode.insertBefore(c, hs.nextSibling);
+    var last = cmp && cmp.parentNode === hs.parentNode && (hs.compareDocumentPosition(cmp) & 4) ? cmp : hs;
+    if (last.nextElementSibling !== c) last.parentNode.insertBefore(c, last.nextSibling);
   }
   (function () {
     var hs = D.getElementById('hs');

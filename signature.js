@@ -37,7 +37,7 @@
   var TX = {
     ar: { dates: 'التواريخ', pick: 'اختر التواريخ', guests: 'النزلاء والغرف', guestsF: 'النزلاء والغرف', cin: 'الوصول', cout: 'المغادرة', done: 'تم', clear: 'مسح', close: 'إغلاق',
       prev: 'الشهر السابق', next: 'الشهر التالي', tonight: 'الليلة', tomorrow: 'ليلة بكرة', wknd: 'هذا الويكند', nwknd: 'الويكند الجاي',
-      hintNone: 'إذا ما اخترت تواريخ، نبحث من بكرة لمدة 3 ليالٍ.', hintAsk: 'اختر الوصول والمغادرة، أو اختصار من فوق.', hintStart: 'اختر تاريخ المغادرة.', past: 'تاريخ فات',
+      hintNone: 'إذا ما اخترت تواريخ، نقترح لك تواريخ في النتائج وتأكدها قبل ما تفتح مواقع الحجز.', hintAsk: 'اختر الوصول والمغادرة، أو اختصار من فوق.', hintStart: 'اختر تاريخ المغادرة.', past: 'تاريخ فات',
       // الويكند حسب منطقة الزائر الزمنية (D3-04): الإمارات الجمعة إلى الأحد، والسعودية والكويت وقطر والبحرين وعُمان الخميس إلى السبت
       wkNote: { ae: 'الويكند هنا حسب الإمارات: الجمعة إلى الأحد.', sa: 'الويكند هنا حسب السعودية: الخميس إلى السبت.', kw: 'الويكند هنا حسب الكويت: الخميس إلى السبت.',
         qa: 'الويكند هنا حسب قطر: الخميس إلى السبت.', bh: 'الويكند هنا حسب البحرين: الخميس إلى السبت.', om: 'الويكند هنا حسب عُمان: الخميس إلى السبت.', '': 'الويكند هنا: الجمعة إلى الأحد.' },
@@ -53,7 +53,7 @@
       nav: ['الرئيسية', 'بحث', 'المفضلة', 'رحلاتي', 'المزيد'], navL: 'التنقل', pgMore: 'المزيد', pgMoreL: 'أقسام نُزُل', pgBack: 'رجوع إلى المزيد', noTrips: 'ما عندك رحلات محفوظة بعد. ابحث عن وجهة واضغط ♥ على الفندق اللي يعجبك، وبيظهر هنا آخر بحث ومفضلتك.' },
     en: { dates: 'Dates', pick: 'Add dates', guests: 'Guests and rooms', guestsF: 'Guests', cin: 'Check-in', cout: 'Check-out', done: 'Done', clear: 'Clear', close: 'Close',
       prev: 'Previous month', next: 'Next month', tonight: 'Tonight', tomorrow: 'Tomorrow night', wknd: 'This weekend', nwknd: 'Next weekend',
-      hintNone: 'If you do not choose dates, we search from tomorrow for 3 nights.', hintAsk: 'Choose check-in and check-out, or a shortcut above.', hintStart: 'Choose your check-out date.', past: 'past date',
+      hintNone: 'If you do not choose dates, we suggest some on the results page, and you confirm them before opening a booking site.', hintAsk: 'Choose check-in and check-out, or a shortcut above.', hintStart: 'Choose your check-out date.', past: 'past date',
       wkNote: { ae: 'Weekend here follows the UAE: Friday to Sunday.', sa: 'Weekend here follows Saudi Arabia: Thursday to Saturday.', kw: 'Weekend here follows Kuwait: Thursday to Saturday.',
         qa: 'Weekend here follows Qatar: Thursday to Saturday.', bh: 'Weekend here follows Bahrain: Thursday to Saturday.', om: 'Weekend here follows Oman: Thursday to Saturday.', '': 'Weekend here: Friday to Sunday.' },
       exp: 'expected', hjNote: 'Hijri dates are expected and may differ by a day, depending on the moon sighting.',
@@ -360,6 +360,8 @@
       cin.value = sel.a; fire(cin, 'input'); fire(cin, 'change');
       cout.min = iso(add(day(sel.a), 1)); cout.value = sel.b; fire(cout, 'input'); fire(cout, 'change');
       paintBtns();
+      // v2 (المرحلة 3): صفحة النتائج تسمع هذا وتطبّق التواريخ على الصفحة كلها (روابط مواقع الحجز صارت بتواريخ اختارها الزائر)
+      try { form.dispatchEvent(new CustomEvent('nz-dates', { bubbles: true })); } catch (e) {}
       return true;
     }
     dBtn.addEventListener('click', function () { ctx = ''; pend = null; openDates(); });
@@ -446,6 +448,8 @@
           refreshErr();
         });
         if (markMiss) showMiss(); else { var f = panel.querySelector('[data-s]:not([disabled])'); if (f) f.focus({ preventScroll: true }); }
+        // v2 (المرحلة 3): لما تنقفل لوحة النزلاء، صفحة النتائج تطبّق العدد الجديد على الصفحة كلها
+        onLeave = function () { try { form.dispatchEvent(new CustomEvent('nz-guests', { bubbles: true })); } catch (e) {} };
       }, function () { return !showMiss(); }); // ما نقفل اللوحة وأعمار الأطفال ناقصة
     }
     if (ages) ages.addEventListener('change', function (e) {
@@ -460,7 +464,9 @@
     window.addEventListener('hashchange', function () { setTimeout(paintBtns, 0); });
     if (c.onOpen) c.onOpen(function () { picked = true; draft = null; paintBtns(); });
     paintBtns();
-    return { paint: paintBtns, picked: function () { return picked && okIso(cin.value) && okIso(cout.value) && cin.value >= iso(today()) && cout.value > cin.value; }, ask: ask, setDates: setDates, setGuests: setGuests };
+    var ok = function () { return okIso(cin.value) && okIso(cout.value) && cin.value >= iso(today()) && cout.value > cin.value; };
+    // chosen (v2 المرحلة 3، بدون تواريخ صامتة): اختارها الزائر من اللوحة، أو كتب تواريخ غير الإقامة الافتراضية (من بكرة 3 ليالٍ)
+    return { paint: paintBtns, picked: function () { return picked && ok(); }, chosen: function () { return ok() && (picked || !isDefault()); }, ask: ask, setDates: setDates, setGuests: setGuests };
   }
 
   // ---------- صفحات الشريط السفلي: المفضلة ورحلاتي (من بيانات keep.js على جهاز الزائر فقط) ----------
@@ -735,8 +741,10 @@
   function filterNote() {
     var p = $('fpanel'); if (!p) return;
     var n = $('sgxFN'); if (!n) { n = D.createElement('p'); n.id = 'sgxFN'; n.className = 'sgx-fnote'; var h = p.querySelector('h2'); h.parentNode.insertBefore(n, h.nextSibling); }
-    n.textContent = ar() ? 'النجوم والميزانية ونوع الإقامة تصفّي الفنادق المختارة هنا. كل الفلاتر تنتقل إلى Hotels.com و Expedia، وفي Booking.com و Agoda تختارها داخل الموقع.'
-      : 'Stars, budget and stay type narrow the hand-picked hotels here. All filters carry over to Hotels.com and Expedia; on Booking.com and Agoda you choose them on the site.';
+    // v2 (المرحلة 3): صفحة النتائج تكتب الملاحظة بنفسها (بعلامة ↗ وعلامات اللغة)، فهذا احتياط فقط
+    if (n.getAttribute('data-own')) return;
+    n.textContent = ar() ? 'الفئة والنجوم ونوع الإقامة تصفّي الفنادق المختارة هنا. النجوم ونوع الإقامة تنتقل أيضاً إلى Hotels.com و Expedia، وفي Booking.com و Agoda تختارها داخل الموقع.'
+      : 'Class, stars and stay type narrow the hand-picked hotels here. Stars and stay type also carry over to Hotels.com and Expedia; on Booking.com and Agoda you choose them on the site.';
   }
   // ---------- الوضع الداكن والفاتح ----------
   // الافتراضي يتبع إعداد جهاز الزائر؛ لما يضغط الزر نحفظ اختياره (nuzul_theme)
@@ -780,7 +788,10 @@
       var g = $('go'), href = g && g.getAttribute('href');
       // ما كتب الزائر وجهة بعد: نبني الرابط من تواريخه ونزلائه مباشرة (دوال الصفحة الرئيسية)
       if (!href || href === '#') { if (typeof resultsUrl !== 'function' || typeof currentOpts !== 'function') return; try { href = resultsUrl(x.getAttribute('data-en'), currentOpts()); } catch (e3) { return; } }
-      try { var u = new URL(href, location.href), p = new URLSearchParams(u.search); p.set('d', x.getAttribute('data-en')); p.delete('n'); p.delete('t'); x.href = '/results.html?' + p.toString(); } catch (e2) {}
+      try { var u = new URL(href, location.href), p = new URLSearchParams(u.search); p.set('d', x.getAttribute('data-en')); p.delete('n'); p.delete('t');
+        // v2 (المرحلة 3، D4 F2): بدون تواريخ ما اختارها الزائر؛ صفحة النتائج تعرض «تواريخ مقترحة»
+        var S = window.NZSGX; if (S && S.chosen && !S.chosen()) { p.delete('ci'); p.delete('co'); }
+        x.href = '/results.html?' + p.toString(); } catch (e2) {}
     });
     rail.addEventListener('keydown', function (e) {
       var k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!k) return;
@@ -831,7 +842,7 @@
     if ($('sform')) {
       var HF = Form({ id: 'sgxH', cin: 'cin', cout: 'cout', ad: 'adults', kd: 'kids', rm: 'rooms', agesF: 'agesF', ages: 'ages', go: 'go', dest: 'dest', wrap: '.f' });
       // v2 (المرحلة 2): واجهة صغيرة للرئيسية (اختصارات الوجهات واقتراحات «بحثت مؤخراً»): هل اختار الزائر تواريخ؟ اسأله عنها، أو اكتبها
-      if (HF) window.NZSGX = { picked: HF.picked, askDates: HF.ask, setDates: HF.setDates, setGuests: HF.setGuests };
+      if (HF) window.NZSGX = { picked: HF.picked, chosen: HF.chosen, askDates: HF.ask, setDates: HF.setDates, setGuests: HF.setGuests };
       svClose();
       bottomNav(true);
       // #deals صار صفحة بنفسه (homeMode)، فما يحتاج نزول له

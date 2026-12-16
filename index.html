@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" class="sgx">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KJ7GWm0rDQfKKK2xGF1SZv24aPbHQJIdiav3SCGeHv8=' 'sha256-TBKvZ8jh3n2uHQa0tcFBbjG/n3lkZZjDZlzlD/KpEjk=' 'sha256-WKJn+/aRcoh0+jJylm+UfVwtLruzkMEXkUkm8bUNrcQ=' 'sha256-KRON+wdjJWX2aK+F4MT6JyU6TlpAiagcoCjWa31QVhg=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KJ7GWm0rDQfKKK2xGF1SZv24aPbHQJIdiav3SCGeHv8=' 'sha256-TBKvZ8jh3n2uHQa0tcFBbjG/n3lkZZjDZlzlD/KpEjk=' 'sha256-WKJn+/aRcoh0+jJylm+UfVwtLruzkMEXkUkm8bUNrcQ=' 'sha256-2NYFg5fTZIJUWYwBhMi13xVFmFdi5/Rjcm8er/l5CVM=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script id="nzFrame">/* A-03: نُزُل ما يشتغل داخل إطار (iframe) في موقع ثاني. نفس الموقع والتطبيق المثبّت عادي، ولو ما اشتغل هالسكربت تنفتح الصفحة مثل قبل.
    داخل موقع ثاني: نكتب ملاحظة قصيرة مع رابط يفتح نُزُل لحاله، وباقي الصفحة يصير نص مخفي (ولا سكربت ولا إحصاءات ولا روابط حجز) */(function () {
   var w = window, d = document;
@@ -351,7 +351,7 @@
   </div>
 </footer>
 
-<script src="search.js?v=20261215a"></script>
+<script src="search.js?v=20261216k"></script>
 <script>
   // النموذج ما يُرسل لأي مكان: البحث يشتغل بالسكربت (بدل onsubmit داخل الـ HTML، عشان سياسة الأمان CSP)
   document.getElementById('sform').addEventListener('submit', e => e.preventDefault());
@@ -499,6 +499,8 @@
   // صفحة المقارنة داخل نُزُل
   function resultsUrl(text, opts = {}, type = ''){
     const p = new URLSearchParams({d: toEn(text), n: text.trim(), ci: opts.cin || '', co: opts.cout || '', a: opts.adults || 2, r: opts.rooms || 1});
+    // بدون تواريخ: ما نرسل ci و co فاضيين (صفحة النتائج تعرض «تواريخ مقترحة»)
+    if (!opts.cin || !opts.cout) { p.delete('ci'); p.delete('co'); }
     if (opts.ages && opts.ages.length) { p.set('c', opts.ages.length); p.set('ca', opts.ages.join(',')); }
     if (type) p.set('t', type);
     return '/results.html?' + p.toString();
@@ -547,7 +549,8 @@
     const ok = dest && !msg;
     $('go').classList.toggle('off', !ok);
     $('go').setAttribute('aria-disabled', ok ? 'false' : 'true');
-    const o = currentOpts();
+    // v2 (المرحلة 3، D4 F2): زر البحث ما يرسل تواريخ ما اختارها الزائر؛ النتائج تعرضها كـ«تواريخ مقترحة» ويأكدها هناك
+    const o = datesOpts();
     $('go').href = ok ? resultsUrl(dest, o) : '#';
 
     return ok;
@@ -577,6 +580,14 @@
   function currentOpts(){
     const ages = kidAges();
     return {cin:$('cin').value, cout:$('cout').value, adults:$('adults').value, rooms:$('rooms').value, ages: ages.every(v => v !== '') ? ages : []};
+  }
+  // نفس الخيارات، والتواريخ بس إذا اختارها الزائر (من اللوحة، أو كتب غير الإقامة الافتراضية)
+  function datesOpts(){
+    const o = currentOpts(), S = window.NZSGX, t0 = new Date();
+    // قبل ما يجهز signature.js (أول تحميل) أو بدونه: الإقامة الافتراضية (من بكرة 3 ليالٍ) ما تنحسب اختيار
+    const chosen = S && S.chosen ? S.chosen() : !(o.cin === fmt(addDays(t0, 1)) && o.cout === fmt(addDays(t0, 4)));
+    if (!chosen) { o.cin = ''; o.cout = ''; }
+    return o;
   }
 
   function renderCities(){
@@ -712,7 +723,7 @@
     TYPE_DATA.forEach((d, i) => {
       const a = document.createElement('a');
       a.className = 'type';
-      a.href = resultsUrl(destTxt, currentOpts(), d.t);
+      a.href = resultsUrl(destTxt, datesOpts(), d.t);
       a.innerHTML = '<div class="ic">' + d.ic + '</div><b>' + t('types')[i][0] + '</b><span>' + t('types')[i][1] + '</span>';
       $('typegrid').append(a);
     });
@@ -753,11 +764,11 @@
 </html>
 <script src="search-ui.js?v=20261216c"></script>
 <script src="plural.js?v=20261216c"></script>
-<script src="keep.js?v=20261216e"></script>
+<script src="keep.js?v=20261216k"></script>
 <script src="extras.js?v=20261216a"></script>
 <script src="home.js?v=20261216c"></script>
 <script src="business-parser.js?v=20261214a"></script>
 <script src="business.js?v=20261216a"></script>
 <script src="polish.js?v=20261214a"></script>
 <script src="ptr.js?v=20261216a"></script>
-<script src="signature.js?v=20261216c"></script>
+<script src="signature.js?v=20261216k"></script>

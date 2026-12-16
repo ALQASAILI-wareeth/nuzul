@@ -1,6 +1,6 @@
 /* نُزُل — فهرس البحث المشترك بين الصفحة الرئيسية وصفحة النتائج.
    يفهم اختلاف الإملاء (ة/ه، ى/ي، الهمزات، المسافات، «ال»)، أسماء الدول، أسماء الفنادق، ويقترح عند الخطأ الإملائي.
-   لا يخمّن بصمت: المطابقة التقريبية تظهر كاقتراح «هل تقصد» فقط. */
+   لا يخمّن بصمت: المطابقة التقريبية تظهر كاقتراح «هل تقصد»، والخطأ الواضح (حرف واحد، اسم واحد) تصححه صفحة النتائج مع تنبيه ظاهر «قصدك…؟». */
 (function () {
   'use strict';
 
@@ -232,8 +232,9 @@
     }
     scan(cityIdx, 'city'); scan(countryIdx, 'country');
     out.sort(function (a, b) { return a.d - b.d; });
+    // d: مسافة التعديل. صفحة النتائج تصحح تلقائياً بس لما يكون أقرب اسم على حرف واحد وما فيه اسم ثاني بنفس القرب (D4 F4)، وتقول للزائر
     return out.slice(0, limit || 3).map(function (x) {
-      return x.kind === 'city' ? { t: 'city', city: x.o, en: x.o.en, ar: x.o.ar, key: x.o.key } : { t: 'country', en: x.o.en, ar: x.o.ar, cities: x.o.cities };
+      return x.kind === 'city' ? { t: 'city', city: x.o, en: x.o.en, ar: x.o.ar, key: x.o.key, d: x.d } : { t: 'country', en: x.o.en, ar: x.o.ar, cities: x.o.cities, d: x.d };
     });
   }
 

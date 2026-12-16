@@ -1,12 +1,12 @@
 /* نُزُل — قوائم فنادق مختارة لباقي الوجهات.
-   كل فندق: [الاسم للبحث, الاسم بالعربي, المنطقة, النجوم (0 = بدون), اقتصادي 0/1, عنوان مقال ويكيبيديا للصورة (اختياري), مدينة البحث في مواقع الحجز إذا الفندق خارج المدينة (اختياري)]
+   كل فندق: [الاسم للبحث, الاسم بالعربي, المنطقة, النجوم المؤكدة (0 = بدون), علامة قديمة 0/1 (كانت «اقتصادي»، وما تظهر من v2: الفئة تجي من النجوم المؤكدة فقط), عنوان مقال ويكيبيديا للصورة (اختياري), مدينة البحث في مواقع الحجز إذا الفندق خارج المدينة (اختياري)]
    الصور تُجلب وقت العرض من ويكيبيديا بتراخيص حرة فقط، وإذا ما توفرت صورة الفندق تظهر صورة المنطقة. */
 (function () {
   'use strict';
   var C = {
     'riyadh': { ar: 'الرياض', city: 'Riyadh', flag: '🇸🇦',
       tip: ['السكن في العليا أو قرب المركز المالي يقرّبك من الأبراج والمولات والمطاعم. موسم الرياض (الشتاء) ترتفع فيه الأسعار.', 'Stay in Olaya or near KAFD to be close to towers, malls and restaurants. Prices rise during Riyadh Season (winter).'],
-      groups: { center: ['العليا ووسط المدينة', 'Olaya & city centre', 'قريب من برج المملكة والفيصلية والمولات', 'Near Kingdom Centre, Al Faisaliah & malls', 'Kingdom Centre'], north: ['شمال الرياض', 'North Riyadh', 'قريب من البوليفارد والمطار', 'Near the Boulevard & the airport', 'Riyadh'], val: ['اقتصادي', 'Budget', 'أسعار أوفر ومواقع عملية', 'Lower prices, practical locations', 'Riyadh'] },
+      groups: { center: ['العليا ووسط المدينة', 'Olaya & city centre', 'قريب من برج المملكة والفيصلية والمولات', 'Near Kingdom Centre, Al Faisaliah & malls', 'Kingdom Centre'], north: ['شمال الرياض', 'North Riyadh', 'قريب من البوليفارد والمطار', 'Near the Boulevard & the airport', 'Riyadh'], val: ['خيارات أخرى', 'More options', 'مواقع عملية في المدينة', 'Practical spots in the city', 'Riyadh'] },
       list: [
         ['Four Seasons Hotel Riyadh At Kingdom Centre', 'فورسيزونز الرياض برج المملكة', 'center', 5, 0, 'Kingdom Centre'],
         ['Mandarin Oriental Al Faisaliah Riyadh', 'ماندارين أورينتال الفيصلية', 'center', 5, 0, 'Al Faisaliah Tower'],
@@ -20,7 +20,7 @@
       ] },
     'jeddah': { ar: 'جدة', city: 'Jeddah', flag: '🇸🇦',
       tip: ['فنادق الكورنيش أحلى للعوائل والمشي على البحر، ووسط المدينة أقرب للتحلية والبلد. جدة بوابة مكة، فالأسعار ترتفع في رمضان والحج.', 'Corniche hotels suit families and seaside walks; the city centre is closer to Tahlia and Al-Balad. Prices rise in Ramadan and Hajj.'],
-      groups: { sea: ['الكورنيش', 'Corniche', 'على البحر وقريب من الواجهة البحرية', 'By the sea, near the waterfront', 'Jeddah Corniche'], city: ['وسط المدينة والتحلية', 'City centre & Tahlia', 'قريب من الأسواق والمطاعم', 'Near shopping and restaurants', 'Jeddah'], val: ['اقتصادي', 'Budget', 'أسعار أوفر', 'Lower prices', 'Jeddah'] },
+      groups: { sea: ['الكورنيش', 'Corniche', 'على البحر وقريب من الواجهة البحرية', 'By the sea, near the waterfront', 'Jeddah Corniche'], city: ['وسط المدينة والتحلية', 'City centre & Tahlia', 'قريب من الأسواق والمطاعم', 'Near shopping and restaurants', 'Jeddah'], val: ['خيارات أخرى', 'More options', '', '', 'Jeddah'] },
       list: [
         ['The Ritz-Carlton Jeddah', 'الريتز كارلتون جدة', 'sea', 5, 0],
         ['Rosewood Jeddah', 'روزوود جدة', 'sea', 5, 0],
@@ -34,7 +34,7 @@
       ] },
     'doha': { ar: 'الدوحة', city: 'Doha', flag: '🇶🇦',
       tip: ['الخليج الغربي للأبراج والكورنيش، وسوق واقف للأجواء التراثية، واللؤلؤة للهدوء والمطاعم. الشتاء أفضل وقت.', 'West Bay for towers and the Corniche, Souq Waqif for heritage, The Pearl for calm and dining. Winter is best.'],
-      groups: { bay: ['الخليج الغربي والكورنيش', 'West Bay & Corniche', 'أبراج وإطلالات بحرية', 'Towers and sea views', 'West Bay (Doha)'], souq: ['سوق واقف ومشيرب', 'Souq Waqif & Msheireb', 'أجواء تراثية ومطاعم وقريب من المترو', 'Heritage feel, restaurants, near the metro', 'Souq Waqif'], pearl: ['اللؤلؤة ولوسيل', 'The Pearl & Lusail', 'هدوء ومرسى ومطاعم', 'Calm, marina and dining', 'The Pearl Island'], val: ['اقتصادي', 'Budget', 'أسعار أوفر', 'Lower prices', 'Doha'] },
+      groups: { bay: ['الخليج الغربي والكورنيش', 'West Bay & Corniche', 'أبراج وإطلالات بحرية', 'Towers and sea views', 'West Bay (Doha)'], souq: ['سوق واقف ومشيرب', 'Souq Waqif & Msheireb', 'أجواء تراثية ومطاعم وقريب من المترو', 'Heritage feel, restaurants, near the metro', 'Souq Waqif'], pearl: ['اللؤلؤة ولوسيل', 'The Pearl & Lusail', 'هدوء ومرسى ومطاعم', 'Calm, marina and dining', 'The Pearl Island'], val: ['خيارات أخرى', 'More options', '', '', 'Doha'] },
       list: [
         ['Sheraton Grand Doha Resort & Convention Hotel', 'شيراتون جراند الدوحة', 'bay', 5, 0, 'Sheraton Grand Doha Resort & Convention Hotel'],
         ['Four Seasons Hotel Doha', 'فورسيزونز الدوحة', 'bay', 5, 0],
@@ -49,7 +49,7 @@
       ] },
     'muscat': { ar: 'مسقط', city: 'Muscat', flag: '🇴🇲',
       tip: ['منتجعات البحر تناسب العوائل والاسترخاء، والقرم وشاطئ القرم أقرب للمولات والمطاعم. من أكتوبر لمارس أحلى جو.', 'Beach resorts suit families; Qurum and Shatti are closer to malls and dining. October to March has the best weather.'],
-      groups: { beach: ['منتجعات البحر', 'Beach resorts', 'شواطئ خاصة وإطلالات جبلية', 'Private beaches and mountain views', 'Muscat'], city: ['القرم وشاطئ القرم', 'Qurum & Shatti', 'قريب من الأوبرا والمولات', 'Near the Opera House and malls', 'Royal Opera House Muscat'], val: ['اقتصادي', 'Budget', 'أسعار أوفر', 'Lower prices', 'Muttrah'] },
+      groups: { beach: ['منتجعات البحر', 'Beach resorts', 'شواطئ خاصة وإطلالات جبلية', 'Private beaches and mountain views', 'Muscat'], city: ['القرم وشاطئ القرم', 'Qurum & Shatti', 'قريب من الأوبرا والمولات', 'Near the Opera House and malls', 'Royal Opera House Muscat'], val: ['خيارات أخرى', 'More options', '', '', 'Muttrah'] },
       list: [
         ['Al Bustan Palace, a Ritz-Carlton Hotel', 'قصر البستان ريتز كارلتون', 'beach', 5, 0, 'Al Bustan Palace'],
         ['Shangri-La Barr Al Jissah, Muscat', 'شانغريلا بر الجصة', 'beach', 5, 0],
@@ -63,7 +63,7 @@
       ] },
     'manama': { ar: 'المنامة', city: 'Manama', flag: '🇧🇭',
       tip: ['خليج البحرين والسيف أقرب للمولات والواجهة البحرية، ومنتجعات الزلاق للشاطئ والهدوء.', 'Bahrain Bay and Seef are closest to malls and the waterfront; Zallaq resorts are for beach and calm.'],
-      groups: { city: ['خليج البحرين ووسط المنامة', 'Bahrain Bay & centre', 'إطلالات بحرية وقريب من الأسواق', 'Sea views, near the souq and malls', 'Bahrain Bay'], seef: ['السيف والجفير', 'Seef & Juffair', 'مولات ومطاعم', 'Malls and restaurants', 'Manama'], beach: ['منتجعات الزلاق', 'Zallaq resorts', 'شاطئ خاص وأجواء هادئة', 'Private beach and quiet', 'Zallaq'], val: ['اقتصادي', 'Budget', 'أسعار أوفر', 'Lower prices', 'Manama'] },
+      groups: { city: ['خليج البحرين ووسط المنامة', 'Bahrain Bay & centre', 'إطلالات بحرية وقريب من الأسواق', 'Sea views, near the souq and malls', 'Bahrain Bay'], seef: ['السيف والجفير', 'Seef & Juffair', 'مولات ومطاعم', 'Malls and restaurants', 'Manama'], beach: ['منتجعات الزلاق', 'Zallaq resorts', 'شاطئ خاص وأجواء هادئة', 'Private beach and quiet', 'Zallaq'], val: ['خيارات أخرى', 'More options', '', '', 'Manama'] },
       list: [
         ['Four Seasons Hotel Bahrain Bay', 'فورسيزونز خليج البحرين', 'city', 5, 0, 'Four Seasons Hotel Bahrain Bay'],
         ['Wyndham Grand Manama', 'ويندام جراند المنامة', 'city', 5, 0],
@@ -76,7 +76,7 @@
       ] },
     'kuwait city': { ar: 'الكويت', city: 'Kuwait City', flag: '🇰🇼',
       tip: ['وسط المدينة قريب من الأبراج والأسواق، والسالمية للمولات والمطاعم على البحر.', 'The centre is near the towers and souqs; Salmiya has seaside malls and restaurants.'],
-      groups: { city: ['وسط مدينة الكويت', 'City centre', 'قريب من أبراج الكويت والمباركية', 'Near Kuwait Towers and Mubarakiya', 'Kuwait Towers'], sea: ['السالمية والواجهة البحرية', 'Salmiya & seafront', 'مولات ومطاعم على البحر', 'Seaside malls and dining', 'Salmiya'], val: ['اقتصادي', 'Budget', 'أسعار أوفر', 'Lower prices', 'Kuwait City'] },
+      groups: { city: ['وسط مدينة الكويت', 'City centre', 'قريب من أبراج الكويت والمباركية', 'Near Kuwait Towers and Mubarakiya', 'Kuwait Towers'], sea: ['السالمية والواجهة البحرية', 'Salmiya & seafront', 'مولات ومطاعم على البحر', 'Seaside malls and dining', 'Salmiya'], val: ['خيارات أخرى', 'More options', '', '', 'Kuwait City'] },
       list: [
         ['Four Seasons Hotel Kuwait at Burj Alshaya', 'فورسيزونز الكويت برج الشايع', 'city', 5, 0],
         ['Grand Hyatt Kuwait', 'جراند حياة الكويت', 'city', 5, 0],
@@ -90,7 +90,7 @@
       ] },
     'amman': { ar: 'عمّان', city: 'Amman', flag: '🇯🇴',
       tip: ['العبدلي والدوار الخامس أرقى مناطق السكن وقريبة من المطاعم والبوليفارد. الربيع والخريف أحلى جو.', 'Abdali and the 5th Circle are the best areas, close to dining and the Boulevard. Spring and autumn are nicest.'],
-      groups: { abdali: ['العبدلي والبوليفارد', 'Abdali & Boulevard', 'مولات ومشي ومطاعم', 'Malls, walks and restaurants', 'Al Abdali'], west: ['عمّان الغربية', 'West Amman', 'الدوار الخامس وعبدون والشميساني', '5th Circle, Abdoun and Shmeisani', 'Amman'], val: ['اقتصادي', 'Budget', 'أسعار أوفر', 'Lower prices', 'Amman Citadel'] },
+      groups: { abdali: ['العبدلي والبوليفارد', 'Abdali & Boulevard', 'مولات ومشي ومطاعم', 'Malls, walks and restaurants', 'Al Abdali'], west: ['عمّان الغربية', 'West Amman', 'الدوار الخامس وعبدون والشميساني', '5th Circle, Abdoun and Shmeisani', 'Amman'], val: ['خيارات أخرى', 'More options', '', '', 'Amman Citadel'] },
       list: [
         ['Amman Rotana', 'روتانا عمّان', 'abdali', 5, 0, 'Amman Rotana'],
         ['W Amman', 'دبليو عمّان', 'abdali', 5, 0],
@@ -105,7 +105,7 @@
       ] },
     'beirut': { ar: 'بيروت', city: 'Beirut', flag: '🇱🇧',
       tip: ['الروشة والكورنيش للإطلالات البحرية، ووسط بيروت والحمرا للأسواق والمقاهي. تابع أوضاع السفر قبل الحجز واختر حجز قابل للإلغاء.', 'Raouché and the Corniche for sea views; Downtown and Hamra for shopping and cafés. Check travel conditions and book refundable.'],
-      groups: { sea: ['الكورنيش والروشة', 'Corniche & Raouché', 'إطلالات على البحر وصخرة الروشة', 'Sea and Pigeon Rocks views', 'Raouché'], down: ['وسط بيروت', 'Downtown', 'قريب من الأسواق والزيتونة باي', 'Near the souks and Zaitunay Bay', 'Beirut Central District'], hamra: ['الحمرا', 'Hamra', 'مقاهي وتسوق وأسعار أوفر', 'Cafés, shopping, better prices', 'Hamra Street'] },
+      groups: { sea: ['الكورنيش والروشة', 'Corniche & Raouché', 'إطلالات على البحر وصخرة الروشة', 'Sea and Pigeon Rocks views', 'Raouché'], down: ['وسط بيروت', 'Downtown', 'قريب من الأسواق والزيتونة باي', 'Near the souks and Zaitunay Bay', 'Beirut Central District'], hamra: ['الحمرا', 'Hamra', 'مقاهي وتسوق', 'Cafés and shopping', 'Hamra Street'] },
       list: [
         ['InterContinental Phoenicia Beirut', 'فينيسيا إنتركونتيننتال بيروت', 'down', 5, 0, 'Phoenicia Hotel Beirut'],
         ['Four Seasons Hotel Beirut', 'فورسيزونز بيروت', 'down', 5, 0],
@@ -118,7 +118,7 @@
       ] },
     'paris': { ar: 'باريس', city: 'Paris', flag: '🇫🇷',
       tip: ['السكن قرب محطة مترو أهم من القرب من المعالم. الشانزليزيه للتسوق، وبرج إيفل للإطلالات، والأوبرا موقع وسط عملي. ضريبة المدينة تُدفع في الفندق.', 'Being near a metro stop matters more than landmarks. Champs-Élysées for shopping, Eiffel for views, Opéra is a practical centre. City tax is paid at the hotel.'],
-      groups: { champs: ['الشانزليزيه', 'Champs-Élysées', 'تسوق ومطاعم عربية وقريب من قوس النصر', 'Shopping, Arabic restaurants, near the Arc', 'Champs-Élysées'], eiffel: ['برج إيفل', 'Eiffel Tower', 'إطلالات على البرج وأجواء عائلية', 'Tower views, family friendly', 'Champ de Mars'], opera: ['الأوبرا واللوفر', 'Opéra & Louvre', 'وسط المدينة وقريب من المتاحف', 'Central, near the museums', 'Place Vendôme'], val: ['اقتصادي', 'Budget', 'أسعار أوفر وقريب من المترو', 'Lower prices, near the metro', 'Paris'] },
+      groups: { champs: ['الشانزليزيه', 'Champs-Élysées', 'تسوق ومطاعم عربية وقريب من قوس النصر', 'Shopping, Arabic restaurants, near the Arc', 'Champs-Élysées'], eiffel: ['برج إيفل', 'Eiffel Tower', 'إطلالات على البرج وأجواء عائلية', 'Tower views, family friendly', 'Champ de Mars'], opera: ['الأوبرا واللوفر', 'Opéra & Louvre', 'وسط المدينة وقريب من المتاحف', 'Central, near the museums', 'Place Vendôme'], val: ['خيارات أخرى', 'More options', 'قريب من المترو', 'Near the metro', 'Paris'] },
       list: [
         ['Four Seasons Hotel George V Paris', 'فورسيزونز جورج الخامس', 'champs', 5, 0, 'Four Seasons Hotel George V'],
         ['Hôtel Plaza Athénée', 'بلازا أتينيه', 'champs', 5, 0, 'Hôtel Plaza Athénée'],
@@ -133,7 +133,7 @@
       ] },
     'rome': { ar: 'روما', city: 'Rome', flag: '🇮🇹',
       tip: ['وسط روما كله يمشي على الأقدام. السلالم الإسبانية وتريفي أرقى، ومنطقة تيرميني أوفر وقريبة من القطارات. ضريبة المدينة تُدفع في الفندق.', 'Central Rome is walkable. Spanish Steps and Trevi are upscale; Termini is cheaper and near trains. City tax is paid at the hotel.'],
-      groups: { spanish: ['السلالم الإسبانية', 'Spanish Steps', 'تسوق راقي ووسط تاريخي', 'Luxury shopping, historic centre', 'Spanish Steps'], centro: ['تريفي والبانثيون', 'Trevi & Pantheon', 'قلب المدينة القديمة', 'Heart of the old city', 'Trevi Fountain'], termini: ['تيرميني', 'Termini', 'قريب من القطارات وأسعار أوفر', 'Near trains, better prices', 'Roma Termini railway station'], vat: ['الفاتيكان وما حوله', 'Vatican area', 'هدوء وإطلالات', 'Quiet with views', 'St. Peter\'s Square'] },
+      groups: { spanish: ['السلالم الإسبانية', 'Spanish Steps', 'تسوق راقي ووسط تاريخي', 'Luxury shopping, historic centre', 'Spanish Steps'], centro: ['تريفي والبانثيون', 'Trevi & Pantheon', 'قلب المدينة القديمة', 'Heart of the old city', 'Trevi Fountain'], termini: ['تيرميني', 'Termini', 'قريب من القطارات', 'Near the trains', 'Roma Termini railway station'], vat: ['الفاتيكان وما حوله', 'Vatican area', 'هدوء وإطلالات', 'Quiet with views', 'St. Peter\'s Square'] },
       list: [
         ['Hotel Hassler Roma', 'فندق هاسلر روما', 'spanish', 5, 0, 'Hotel Hassler'],
         ['Hotel de Russie, a Rocco Forte Hotel', 'فندق دي روسي', 'spanish', 5, 0, 'Hotel de Russie'],
@@ -147,7 +147,7 @@
       ] },
     'barcelona': { ar: 'برشلونة', city: 'Barcelona', flag: '🇪🇸',
       tip: ['باسيج دي غراسيا للتسوق ومباني غاودي، والشاطئ للإطلالات البحرية. انتبه لأغراضك في لا رامبلا. ضريبة السياحة تُدفع في الفندق.', 'Passeig de Gràcia for shopping and Gaudí; the beach for sea views. Watch your belongings on La Rambla. Tourist tax is paid at the hotel.'],
-      groups: { gracia: ['باسيج دي غراسيا', 'Passeig de Gràcia', 'تسوق ومباني غاودي', 'Shopping and Gaudí buildings', 'Passeig de Gràcia'], beach: ['الشاطئ والميناء', 'Beach & port', 'إطلالات بحرية', 'Sea views', 'La Barceloneta, Barcelona'], rambla: ['لا رامبلا والحي القوطي', 'La Rambla & Gothic Quarter', 'وسط المدينة القديمة', 'Old city centre', 'La Rambla, Barcelona'], val: ['اقتصادي', 'Budget', 'أسعار أوفر', 'Lower prices', 'Barcelona'] },
+      groups: { gracia: ['باسيج دي غراسيا', 'Passeig de Gràcia', 'تسوق ومباني غاودي', 'Shopping and Gaudí buildings', 'Passeig de Gràcia'], beach: ['الشاطئ والميناء', 'Beach & port', 'إطلالات بحرية', 'Sea views', 'La Barceloneta, Barcelona'], rambla: ['لا رامبلا والحي القوطي', 'La Rambla & Gothic Quarter', 'وسط المدينة القديمة', 'Old city centre', 'La Rambla, Barcelona'], val: ['خيارات أخرى', 'More options', '', '', 'Barcelona'] },
       list: [
         ['Mandarin Oriental, Barcelona', 'ماندارين أورينتال برشلونة', 'gracia', 5, 0],
         ['Majestic Hotel & Spa Barcelona', 'ماجستيك برشلونة', 'gracia', 5, 0],
@@ -161,7 +161,7 @@
       ] },
     'amsterdam': { ar: 'أمستردام', city: 'Amsterdam', flag: '🇳🇱',
       tip: ['وسط المدينة والقنوات يمشون على الأقدام، وساحة المتاحف أهدأ للعوائل. موسم التوليب (أبريل ومايو) الأسعار فيه أعلى.', 'The centre and canals are walkable; Museumplein is quieter for families. Tulip season (April–May) is pricier.'],
-      groups: { center: ['ساحة دام والمحطة', 'Dam Square & station', 'وسط المدينة وقريب من كل شي', 'Central, close to everything', 'Dam Square'], canals: ['حزام القنوات', 'Canal belt', 'أجواء أمستردام الكلاسيكية', 'Classic Amsterdam', 'Canals of Amsterdam'], museum: ['ساحة المتاحف', 'Museum quarter', 'هدوء وحدائق ومتاحف', 'Quiet, parks and museums', 'Museumplein'], val: ['اقتصادي', 'Budget', 'أسعار أوفر', 'Lower prices', 'Amsterdam'] },
+      groups: { center: ['ساحة دام والمحطة', 'Dam Square & station', 'وسط المدينة وقريب من كل شي', 'Central, close to everything', 'Dam Square'], canals: ['حزام القنوات', 'Canal belt', 'أجواء أمستردام الكلاسيكية', 'Classic Amsterdam', 'Canals of Amsterdam'], museum: ['ساحة المتاحف', 'Museum quarter', 'هدوء وحدائق ومتاحف', 'Quiet, parks and museums', 'Museumplein'], val: ['خيارات أخرى', 'More options', '', '', 'Amsterdam'] },
       list: [
         ['NH Collection Amsterdam Grand Hotel Krasnapolsky', 'جراند هوتيل كراسنابولسكي', 'center', 5, 0, 'Grand Hotel Krasnapolsky'],
         ['DoubleTree by Hilton Amsterdam Centraal Station', 'دبل تري هيلتون أمستردام المحطة', 'center', 4, 0],
@@ -175,7 +175,7 @@
       ] },
     'vienna': { ar: 'فيينا', city: 'Vienna', flag: '🇦🇹',
       tip: ['الحي الأول (داخل الرينغ) يمشي كله على الأقدام. السكن قرب محطة مترو يوفر عليك. أسواق الكريسماس في ديسمبر ترفع الأسعار.', 'The 1st district inside the Ring is walkable. Stay near a U-Bahn stop. Christmas markets in December push prices up.'],
-      groups: { ring: ['الرينغ والأوبرا', 'Ring & Opera', 'فنادق تاريخية فخمة', 'Grand historic hotels', 'Vienna State Opera'], center: ['وسط المدينة', 'City centre', 'قريب من كاتدرائية ستيفان والتسوق', 'Near St. Stephen\'s and shopping', 'St. Stephen\'s Cathedral, Vienna'], val: ['اقتصادي', 'Budget', 'أسعار أوفر وقريب من المترو', 'Lower prices, near the metro', 'Vienna'] },
+      groups: { ring: ['الرينغ والأوبرا', 'Ring & Opera', 'فنادق تاريخية فخمة', 'Grand historic hotels', 'Vienna State Opera'], center: ['وسط المدينة', 'City centre', 'قريب من كاتدرائية ستيفان والتسوق', 'Near St. Stephen\'s and shopping', 'St. Stephen\'s Cathedral, Vienna'], val: ['خيارات أخرى', 'More options', 'قريب من المترو', 'Near the metro', 'Vienna'] },
       list: [
         ['Hotel Sacher Wien', 'فندق زاخر فيينا', 'ring', 5, 0, 'Hotel Sacher'],
         ['Hotel Imperial, a Luxury Collection Hotel, Vienna', 'فندق إمبريال فيينا', 'ring', 5, 0, 'Hotel Imperial'],
@@ -204,7 +204,7 @@
       ] },
     'munich': { ar: 'ميونخ', city: 'Munich', flag: '🇩🇪',
       tip: ['ما بين مارين بلاتز والمحطة الرئيسية أفضل موقع، وحول المحطة مطاعم عربية كثيرة. أيام المعارض ومهرجان الخريف ترفع الأسعار كثير.', 'Between Marienplatz and the main station is ideal; many Arabic restaurants near the station. Trade fairs and the autumn festival push prices up.'],
-      groups: { center: ['مارين بلاتز ووسط المدينة', 'Marienplatz & centre', 'تسوق ومعالم على الأقدام', 'Shopping and sights on foot', 'Marienplatz'], station: ['المحطة الرئيسية', 'Main station', 'مطاعم عربية وقطارات', 'Arabic restaurants and trains', 'München Hauptbahnhof'], val: ['اقتصادي', 'Budget', 'أسعار أوفر', 'Lower prices', 'Munich'] },
+      groups: { center: ['مارين بلاتز ووسط المدينة', 'Marienplatz & centre', 'تسوق ومعالم على الأقدام', 'Shopping and sights on foot', 'Marienplatz'], station: ['المحطة الرئيسية', 'Main station', 'مطاعم عربية وقطارات', 'Arabic restaurants and trains', 'München Hauptbahnhof'], val: ['خيارات أخرى', 'More options', '', '', 'Munich'] },
       list: [
         ['Hotel Bayerischer Hof', 'فندق بايرشر هوف', 'center', 5, 0, 'Hotel Bayerischer Hof (Munich)'],
         ['Hotel Vier Jahreszeiten Kempinski München', 'فير يارستسايتن كمبينسكي ميونخ', 'center', 5, 0, 'Hotel Vier Jahreszeiten Kempinski'],
@@ -246,7 +246,7 @@
       ] },
     'tokyo': { ar: 'طوكيو', city: 'Tokyo', flag: '🇯🇵',
       tip: ['أهم شي تسكن قرب محطة على خط يامانوتي. شينجوكو وشيبويا للحركة والتسوق، وغينزا ومحطة طوكيو للهدوء والقطار السريع. الغرف صغيرة، فشيّك المساحة.', 'Stay near a Yamanote line station. Shinjuku and Shibuya for buzz and shopping; Ginza and Tokyo Station for calm and bullet trains. Rooms are small, so check the size.'],
-      groups: { shin: ['شينجوكو', 'Shinjuku', 'تسوق وحركة ومواصلات لكل مكان', 'Shopping, buzz, transport everywhere', 'Shinjuku'], ginza: ['غينزا ومحطة طوكيو', 'Ginza & Tokyo Station', 'تسوق راقي وقريب من القطار السريع', 'Upscale shopping, near the bullet train', 'Ginza'], shib: ['شيبويا', 'Shibuya', 'التقاطع الشهير وأجواء شبابية', 'The famous crossing, youthful vibe', 'Shibuya'], asa: ['أساكوسا', 'Asakusa', 'أجواء تقليدية وأسعار أوفر', 'Traditional feel, better prices', 'Asakusa'] },
+      groups: { shin: ['شينجوكو', 'Shinjuku', 'تسوق وحركة ومواصلات لكل مكان', 'Shopping, buzz, transport everywhere', 'Shinjuku'], ginza: ['غينزا ومحطة طوكيو', 'Ginza & Tokyo Station', 'تسوق راقي وقريب من القطار السريع', 'Upscale shopping, near the bullet train', 'Ginza'], shib: ['شيبويا', 'Shibuya', 'التقاطع الشهير وأجواء شبابية', 'The famous crossing, youthful vibe', 'Shibuya'], asa: ['أساكوسا', 'Asakusa', 'أجواء تقليدية', 'Traditional feel', 'Asakusa'] },
       list: [
         ['Park Hyatt Tokyo', 'بارك حياة طوكيو', 'shin', 5, 0, 'Park Hyatt Tokyo'],
         ['Keio Plaza Hotel Tokyo', 'كيو بلازا طوكيو', 'shin', 4, 0, 'Keio Plaza Hotel'],
@@ -261,7 +261,7 @@
       ] },
     'singapore': { ar: 'سنغافورة', city: 'Singapore', flag: '🇸🇬',
       tip: ['مارينا باي للمعالم والإطلالات، أورتشارد للتسوق، وسنتوسا للشواطئ والألعاب مع العوائل. المترو يوصلك لكل مكان.', 'Marina Bay for sights and views, Orchard for shopping, Sentosa for beaches and attractions with family. The MRT goes everywhere.'],
-      groups: { marina: ['مارينا باي والنهر', 'Marina Bay & river', 'أشهر المعالم والإطلالات', 'Top sights and views', 'Marina Bay, Singapore'], orchard: ['أورتشارد', 'Orchard Road', 'شارع التسوق', 'The shopping street', 'Orchard Road'], sentosa: ['سنتوسا', 'Sentosa', 'شواطئ وألعاب للعوائل', 'Beaches and attractions for families', 'Sentosa'], val: ['اقتصادي', 'Budget', 'أسعار أوفر وقريب من المترو', 'Lower prices, near the MRT', 'Singapore'] },
+      groups: { marina: ['مارينا باي والنهر', 'Marina Bay & river', 'أشهر المعالم والإطلالات', 'Top sights and views', 'Marina Bay, Singapore'], orchard: ['أورتشارد', 'Orchard Road', 'شارع التسوق', 'The shopping street', 'Orchard Road'], sentosa: ['سنتوسا', 'Sentosa', 'شواطئ وألعاب للعوائل', 'Beaches and attractions for families', 'Sentosa'], val: ['خيارات أخرى', 'More options', 'قريب من المترو', 'Near the MRT', 'Singapore'] },
       list: [
         ['Marina Bay Sands', 'مارينا باي ساندز', 'marina', 5, 0, 'Marina Bay Sands'],
         ['The Fullerton Hotel Singapore', 'فندق فوليرتون سنغافورة', 'marina', 5, 0, 'The Fullerton Hotel Singapore'],
@@ -276,7 +276,7 @@
       ] },
     'seoul': { ar: 'سيول', city: 'Seoul', flag: '🇰🇷',
       tip: ['ميونغ دونغ أفضل للسياح: تسوق وأكل وقريب من القصور. إيتايوان فيها المسجد والمطاعم الحلال. غانغنام أحدث وأبعد شوي.', 'Myeong-dong is best for visitors: shopping, food, near the palaces. Itaewon has the mosque and halal restaurants. Gangnam is newer and a bit further out.'],
-      groups: { myeong: ['ميونغ دونغ ووسط المدينة', 'Myeong-dong & centre', 'تسوق وقريب من القصور', 'Shopping, near the palaces', 'Myeong-dong'], nam: ['نامسان وإيتايوان', 'Namsan & Itaewon', 'قريب من المسجد والمطاعم الحلال', 'Near the mosque and halal food', 'N Seoul Tower'], gang: ['غانغنام', 'Gangnam', 'مولات وأبراج حديثة', 'Malls and modern towers', 'Gangnam District'], val: ['اقتصادي', 'Budget', 'أسعار أوفر وقريب من المترو', 'Lower prices, near the subway', 'Seoul'] },
+      groups: { myeong: ['ميونغ دونغ ووسط المدينة', 'Myeong-dong & centre', 'تسوق وقريب من القصور', 'Shopping, near the palaces', 'Myeong-dong'], nam: ['نامسان وإيتايوان', 'Namsan & Itaewon', 'قريب من المسجد والمطاعم الحلال', 'Near the mosque and halal food', 'N Seoul Tower'], gang: ['غانغنام', 'Gangnam', 'مولات وأبراج حديثة', 'Malls and modern towers', 'Gangnam District'], val: ['خيارات أخرى', 'More options', 'قريب من المترو', 'Near the subway', 'Seoul'] },
       list: [
         ['LOTTE HOTEL SEOUL', 'فندق لوتي سيول', 'myeong', 5, 0, 'Lotte Hotel Seoul'],
         ['The Westin Josun Seoul', 'ويستن جوسون سيول', 'myeong', 5, 0],
@@ -305,7 +305,7 @@
       ] },
     'marrakech': { ar: 'مراكش', city: 'Marrakech', flag: '🇲🇦',
       tip: ['قرب جامع الفنا للأجواء التراثية والأسواق، والحي الشتوي وجليز للفنادق الحديثة والمطاعم. الخريف والربيع أحلى جو.', 'Near Jemaa el-Fnaa for heritage and souks; Hivernage and Gueliz for modern hotels and dining. Autumn and spring are best.'],
-      groups: { medina: ['المدينة القديمة', 'Medina', 'قريب من جامع الفنا والأسواق', 'Near Jemaa el-Fnaa and the souks', 'Jemaa el-Fnaa'], hiver: ['الحي الشتوي وجليز', 'Hivernage & Gueliz', 'فنادق حديثة ومطاعم', 'Modern hotels and restaurants', 'Menara Gardens'], palm: ['النخيل وأكدال', 'Palmeraie & Agdal', 'منتجعات واسعة وهادئة', 'Spacious, quiet resorts', 'Marrakesh'], val: ['اقتصادي', 'Budget', 'أسعار أوفر', 'Lower prices', 'Marrakesh'] },
+      groups: { medina: ['المدينة القديمة', 'Medina', 'قريب من جامع الفنا والأسواق', 'Near Jemaa el-Fnaa and the souks', 'Jemaa el-Fnaa'], hiver: ['الحي الشتوي وجليز', 'Hivernage & Gueliz', 'فنادق حديثة ومطاعم', 'Modern hotels and restaurants', 'Menara Gardens'], palm: ['النخيل وأكدال', 'Palmeraie & Agdal', 'منتجعات واسعة وهادئة', 'Spacious, quiet resorts', 'Marrakesh'], val: ['خيارات أخرى', 'More options', '', '', 'Marrakesh'] },
       list: [
         ['La Mamounia', 'المامونية', 'medina', 5, 0, 'La Mamounia'],
         ['Royal Mansour Marrakech', 'رويال منصور مراكش', 'medina', 5, 0],
@@ -348,7 +348,7 @@
       ] },
     'cape town': { ar: 'كيب تاون', city: 'Cape Town', flag: '🇿🇦',
       tip: ['الواجهة البحرية (ووترفرونت) أأمن وأسهل منطقة للسياح، وكامبس باي للشاطئ والغروب. من نوفمبر لمارس الصيف والأسعار أعلى.', 'The V&A Waterfront is the safest, easiest base; Camps Bay for beach and sunsets. November to March is summer and pricier.'],
-      groups: { water: ['الواجهة البحرية', 'V&A Waterfront', 'مطاعم وتسوق ومشي آمن', 'Dining, shopping, safe walking', 'Victoria & Alfred Waterfront'], city: ['وسط المدينة', 'City Bowl', 'قريب من جبل الطاولة', 'Near Table Mountain', 'Table Mountain'], beach: ['كامبس باي والساحل', 'Camps Bay & coast', 'شاطئ وغروب', 'Beach and sunsets', 'Camps Bay'], val: ['اقتصادي', 'Budget', 'أسعار أوفر', 'Lower prices', 'Cape Town'] },
+      groups: { water: ['الواجهة البحرية', 'V&A Waterfront', 'مطاعم وتسوق ومشي آمن', 'Dining, shopping, safe walking', 'Victoria & Alfred Waterfront'], city: ['وسط المدينة', 'City Bowl', 'قريب من جبل الطاولة', 'Near Table Mountain', 'Table Mountain'], beach: ['كامبس باي والساحل', 'Camps Bay & coast', 'شاطئ وغروب', 'Beach and sunsets', 'Camps Bay'], val: ['خيارات أخرى', 'More options', '', '', 'Cape Town'] },
       list: [
         ['One&Only Cape Town', 'ون آند أونلي كيب تاون', 'water', 5, 0],
         ['Cape Grace, A Fairmont Managed Hotel', 'كيب غريس', 'water', 5, 0],
@@ -362,7 +362,7 @@
       ] },
     'new york': { ar: 'نيويورك', city: 'New York', flag: '🇺🇸',
       tip: ['ميدتاون أقرب لتايمز سكوير وسنترال بارك والمسارح، وداونتاون أهدأ وقريب من تمثال الحرية. رسوم «الريزورت» والضرائب تنضاف على السعر، فشيّك الإجمالي.', 'Midtown is closest to Times Square, Central Park and theatres; Downtown is calmer near the Statue of Liberty ferries. Resort fees and taxes are added, so check the total.'],
-      groups: { mid: ['ميدتاون وتايمز سكوير', 'Midtown & Times Square', 'قلب المدينة والمسارح', 'Heart of the city and theatres', 'Times Square'], park: ['سنترال بارك والجادة الخامسة', 'Central Park & Fifth Ave', 'فنادق فخمة وتسوق', 'Luxury hotels and shopping', 'Central Park'], down: ['داونتاون', 'Downtown', 'أهدأ وقريب من وول ستريت', 'Calmer, near Wall Street', 'Financial District, Manhattan'], val: ['اقتصادي', 'Budget', 'أسعار أوفر في مانهاتن', 'Lower prices in Manhattan', 'Manhattan'] },
+      groups: { mid: ['ميدتاون وتايمز سكوير', 'Midtown & Times Square', 'قلب المدينة والمسارح', 'Heart of the city and theatres', 'Times Square'], park: ['سنترال بارك والجادة الخامسة', 'Central Park & Fifth Ave', 'فنادق فخمة وتسوق', 'Luxury hotels and shopping', 'Central Park'], down: ['داونتاون', 'Downtown', 'أهدأ وقريب من وول ستريت', 'Calmer, near Wall Street', 'Financial District, Manhattan'], val: ['خيارات أخرى', 'More options', 'في مانهاتن', 'In Manhattan', 'Manhattan'] },
       list: [
         ['New York Marriott Marquis', 'ماريوت ماركيز نيويورك', 'mid', 4, 0, 'New York Marriott Marquis'],
         ['New York Hilton Midtown', 'هيلتون ميدتاون نيويورك', 'mid', 4, 0, 'New York Hilton Midtown'],
@@ -390,7 +390,7 @@
       ] },
     'orlando': { ar: 'أورلاندو', city: 'Orlando', flag: '🇺🇸',
       tip: ['اختر السكن حسب المدينة الترفيهية اللي بتزورها أكثر. إنترناشونال درايف وسط بين الكل وأسعاره أوفر. رسوم المواقف و«الريزورت» تنضاف على السعر.', 'Pick your area by the parks you will visit most. International Drive sits between them with better prices. Parking and resort fees are added.'],
-      groups: { lbv: ['منطقة ديزني', 'Disney area', 'قريب من مدن ديزني', 'Close to the Disney parks', 'Lake Buena Vista, Florida'], uni: ['منطقة يونيفرسال', 'Universal area', 'قريب من يونيفرسال', 'Close to Universal', 'Orlando, Florida'], idrive: ['إنترناشونال درايف', 'International Drive', 'وسط بين المدن وأسعار أوفر', 'Between the parks, better prices', 'International Drive'] },
+      groups: { lbv: ['منطقة ديزني', 'Disney area', 'قريب من مدن ديزني', 'Close to the Disney parks', 'Lake Buena Vista, Florida'], uni: ['منطقة يونيفرسال', 'Universal area', 'قريب من يونيفرسال', 'Close to Universal', 'Orlando, Florida'], idrive: ['إنترناشونال درايف', 'International Drive', 'وسط بين المدن الترفيهية', 'Between the theme parks', 'International Drive'] },
       list: [
         ['Four Seasons Resort Orlando at Walt Disney World Resort', 'فورسيزونز أورلاندو', 'lbv', 5, 0],
         ['Waldorf Astoria Orlando', 'والدورف أستوريا أورلاندو', 'lbv', 5, 0],
@@ -404,7 +404,7 @@
       ] },
     'toronto': { ar: 'تورونتو', city: 'Toronto', flag: '🇨🇦',
       tip: ['وسط المدينة قرب برج سي إن والمحطة أسهل للسياح، ويوركفيل للتسوق الراقي. الصيف موسم الذروة، والشتاء بارد جدًا لكن الأسعار أوفر.', 'Downtown near the CN Tower and Union Station is easiest; Yorkville for upscale shopping. Summer is peak; winter is very cold but cheaper.'],
-      groups: { down: ['وسط المدينة والواجهة', 'Downtown & waterfront', 'قريب من برج سي إن والمحطة', 'Near the CN Tower and Union Station', 'CN Tower'], york: ['يوركفيل', 'Yorkville', 'تسوق راقي ومتاحف', 'Upscale shopping and museums', 'Yorkville, Toronto'], val: ['اقتصادي', 'Budget', 'أسعار أوفر في الوسط', 'Lower prices downtown', 'Downtown Toronto'] },
+      groups: { down: ['وسط المدينة والواجهة', 'Downtown & waterfront', 'قريب من برج سي إن والمحطة', 'Near the CN Tower and Union Station', 'CN Tower'], york: ['يوركفيل', 'Yorkville', 'تسوق راقي ومتاحف', 'Upscale shopping and museums', 'Yorkville, Toronto'], val: ['خيارات أخرى', 'More options', 'في وسط المدينة', 'Downtown', 'Downtown Toronto'] },
       list: [
         ['Fairmont Royal York', 'فيرمونت رويال يورك', 'down', 5, 0, 'Fairmont Royal York'],
         ['The Ritz-Carlton, Toronto', 'الريتز كارلتون تورونتو', 'down', 5, 0],
@@ -418,7 +418,7 @@
       ] },
     'cancun': { ar: 'كانكون', city: 'Cancun', flag: '🇲🇽',
       tip: ['منطقة الفنادق شريط طويل على البحر، والجهة الشمالية بحرها أهدأ للأطفال. أغلب المنتجعات «شامل كليًا». موسم الأعاصير من يونيو إلى نوفمبر، وذروته من أغسطس لأكتوبر.', 'The Hotel Zone is a long beach strip; the north side has calmer water for kids. Most resorts are all-inclusive. Hurricane season runs June–November, peaking August–October.'],
-      groups: { zone: ['منطقة الفنادق', 'Hotel Zone', 'على الشاطئ وقريب من المولات', 'On the beach, near the malls', 'Cancún'], muj: ['بلايا موخيريس والجنوب', 'Playa Mujeres & south', 'منتجعات هادئة وواسعة', 'Quiet, spacious resorts', 'Cancún'], val: ['اقتصادي', 'Budget', 'أسعار أوفر', 'Lower prices', 'Cancún'] },
+      groups: { zone: ['منطقة الفنادق', 'Hotel Zone', 'على الشاطئ وقريب من المولات', 'On the beach, near the malls', 'Cancún'], muj: ['بلايا موخيريس والجنوب', 'Playa Mujeres & south', 'منتجعات هادئة وواسعة', 'Quiet, spacious resorts', 'Cancún'], val: ['خيارات أخرى', 'More options', '', '', 'Cancún'] },
       list: [
         ['Kempinski Hotel Cancún', 'كمبينسكي كانكون', 'zone', 5, 0],
         ['JW Marriott Cancun Resort & Spa', 'جي دبليو ماريوت كانكون', 'zone', 5, 0],
@@ -433,7 +433,7 @@
       ] },
     'rio de janeiro': { ar: 'ريو دي جانيرو', city: 'Rio de Janeiro', flag: '🇧🇷',
       tip: ['كوباكابانا وإيبانيما أفضل مناطق للسياح وقريبة من المترو. خلّك في المناطق السياحية بالليل واستخدم تطبيقات التاكسي. الكرنفال ورأس السنة الأسعار فيها عالية جدًا.', 'Copacabana and Ipanema are the best bases, near the metro. Stay in tourist areas at night and use ride apps. Carnival and New Year are very expensive.'],
-      groups: { copa: ['كوباكابانا', 'Copacabana', 'الشاطئ الأشهر وقريب من المترو', 'The famous beach, near the metro', 'Copacabana, Rio de Janeiro'], ipa: ['إيبانيما وليبلون', 'Ipanema & Leblon', 'أرقى وأهدأ', 'More upscale and calmer', 'Ipanema'], barra: ['بارا دا تيجوكا', 'Barra da Tijuca', 'شواطئ واسعة ومولات', 'Wide beaches and malls', 'Barra da Tijuca'], val: ['اقتصادي', 'Budget', 'أسعار أوفر على الشاطئ', 'Lower prices by the beach', 'Rio de Janeiro'] },
+      groups: { copa: ['كوباكابانا', 'Copacabana', 'الشاطئ الأشهر وقريب من المترو', 'The famous beach, near the metro', 'Copacabana, Rio de Janeiro'], ipa: ['إيبانيما وليبلون', 'Ipanema & Leblon', 'أرقى وأهدأ', 'More upscale and calmer', 'Ipanema'], barra: ['بارا دا تيجوكا', 'Barra da Tijuca', 'شواطئ واسعة ومولات', 'Wide beaches and malls', 'Barra da Tijuca'], val: ['خيارات أخرى', 'More options', 'على الشاطئ', 'By the beach', 'Rio de Janeiro'] },
       list: [
         ['Copacabana Palace, A Belmond Hotel, Rio de Janeiro', 'كوباكابانا بالاس', 'copa', 5, 0, 'Copacabana Palace'],
         ['Fairmont Rio de Janeiro Copacabana', 'فيرمونت ريو كوباكابانا', 'copa', 5, 0],
@@ -447,7 +447,7 @@
       ] },
     'sydney': { ar: 'سيدني', city: 'Sydney', flag: '🇦🇺',
       tip: ['سيركيولار كي وذا روكس لإطلالات الأوبرا والجسر، ودارلينغ هاربر للعوائل والمطاعم. الصيف (ديسمبر إلى فبراير) موسم الذروة.', 'Circular Quay and The Rocks for Opera House and bridge views; Darling Harbour for families and dining. Summer (Dec–Feb) is peak.'],
-      groups: { quay: ['سيركيولار كي وذا روكس', 'Circular Quay & The Rocks', 'إطلالات الأوبرا والجسر', 'Opera House and bridge views', 'Circular Quay'], darling: ['دارلينغ هاربر', 'Darling Harbour', 'عوائل ومطاعم وأكواريوم', 'Families, dining and the aquarium', 'Darling Harbour'], cbd: ['وسط المدينة', 'CBD', 'تسوق ومواصلات', 'Shopping and transport', 'Sydney central business district'], val: ['اقتصادي', 'Budget', 'أسعار أوفر', 'Lower prices', 'Sydney'] },
+      groups: { quay: ['سيركيولار كي وذا روكس', 'Circular Quay & The Rocks', 'إطلالات الأوبرا والجسر', 'Opera House and bridge views', 'Circular Quay'], darling: ['دارلينغ هاربر', 'Darling Harbour', 'عوائل ومطاعم وأكواريوم', 'Families, dining and the aquarium', 'Darling Harbour'], cbd: ['وسط المدينة', 'CBD', 'تسوق ومواصلات', 'Shopping and transport', 'Sydney central business district'], val: ['خيارات أخرى', 'More options', '', '', 'Sydney'] },
       list: [
         ['Park Hyatt Sydney', 'بارك حياة سيدني', 'quay', 5, 0],
         ['Four Seasons Hotel Sydney', 'فورسيزونز سيدني', 'quay', 5, 0],
@@ -461,7 +461,7 @@
       ] },
     'melbourne': { ar: 'ملبورن', city: 'Melbourne', flag: '🇦🇺',
       tip: ['وسط المدينة فيه ترام مجاني ويمشي على الأقدام، وساوث بانك على النهر للمطاعم والإطلالات. الجو يتقلب، فخذ جاكيت حتى في الصيف.', 'The CBD has a free tram zone and is walkable; Southbank on the river has dining and views. Weather changes fast, so pack a jacket even in summer.'],
-      groups: { cbd: ['وسط المدينة', 'CBD', 'ترام مجاني وتسوق وممرات', 'Free trams, shopping and laneways', 'Collins Street'], south: ['ساوث بانك والنهر', 'Southbank & river', 'مطاعم وإطلالات على النهر', 'Dining and river views', 'Southbank, Victoria'], val: ['اقتصادي', 'Budget', 'أسعار أوفر في الوسط', 'Lower prices in the centre', 'Melbourne'] },
+      groups: { cbd: ['وسط المدينة', 'CBD', 'ترام مجاني وتسوق وممرات', 'Free trams, shopping and laneways', 'Collins Street'], south: ['ساوث بانك والنهر', 'Southbank & river', 'مطاعم وإطلالات على النهر', 'Dining and river views', 'Southbank, Victoria'], val: ['خيارات أخرى', 'More options', 'في وسط المدينة', 'In the centre', 'Melbourne'] },
       list: [
         ['Park Hyatt Melbourne', 'بارك حياة ملبورن', 'cbd', 5, 0],
         ['Grand Hyatt Melbourne', 'جراند حياة ملبورن', 'cbd', 5, 0],
@@ -475,7 +475,7 @@
       ] },
     'auckland': { ar: 'أوكلاند', city: 'Auckland', flag: '🇳🇿',
       tip: ['الواجهة البحرية ووسط المدينة أفضل قاعدة، ومنها العبّارات للجزر. الصيف من ديسمبر لفبراير. أغلب الزوار يكملون رحلتهم بسيارة.', 'The waterfront and CBD are the best base, with ferries to the islands. Summer is December to February. Most visitors continue by car.'],
-      groups: { water: ['الواجهة البحرية', 'Waterfront', 'مرسى ومطاعم وعبّارات', 'Marina, dining and ferries', 'Viaduct Harbour'], cbd: ['وسط المدينة', 'CBD', 'تسوق وقريب من برج سكاي', 'Shopping, near the Sky Tower', 'Sky Tower (Auckland)'], val: ['اقتصادي', 'Budget', 'أسعار أوفر', 'Lower prices', 'Auckland'] },
+      groups: { water: ['الواجهة البحرية', 'Waterfront', 'مرسى ومطاعم وعبّارات', 'Marina, dining and ferries', 'Viaduct Harbour'], cbd: ['وسط المدينة', 'CBD', 'تسوق وقريب من برج سكاي', 'Shopping, near the Sky Tower', 'Sky Tower (Auckland)'], val: ['خيارات أخرى', 'More options', '', '', 'Auckland'] },
       list: [
         ['Park Hyatt Auckland', 'بارك حياة أوكلاند', 'water', 5, 0],
         ['Sofitel Auckland Viaduct Harbour', 'سوفيتيل أوكلاند فيادكت', 'water', 5, 0],
@@ -489,7 +489,7 @@
       ] },
     'fiji': { ar: 'فيجي', city: 'Fiji', flag: '🇫🇯',
       tip: ['ديناراو قريبة من المطار وتناسب العوائل، والجزر الصغيرة (ماماناوكا) للشواطئ الأحلى وتحتاج قارب. من مايو لأكتوبر أفضل جو.', 'Denarau is near the airport and good for families; the Mamanuca islands have the best beaches but need a boat. May to October is best.'],
-      groups: { den: ['جزيرة ديناراو', 'Denarau Island', 'قريب من المطار ومنتجعات عائلية', 'Near the airport, family resorts', 'Denarau Island'], coral: ['ساحل المرجان', 'Coral Coast', 'شواطئ طويلة وأسعار أوفر', 'Long beaches, better prices', 'Fiji'], isl: ['جزر ماماناوكا', 'Mamanuca Islands', 'جزر صغيرة وبحر صافي', 'Small islands, clear water', 'Mamanuca Islands'] },
+      groups: { den: ['جزيرة ديناراو', 'Denarau Island', 'قريب من المطار ومنتجعات عائلية', 'Near the airport, family resorts', 'Denarau Island'], coral: ['ساحل المرجان', 'Coral Coast', 'شواطئ طويلة', 'Long beaches', 'Fiji'], isl: ['جزر ماماناوكا', 'Mamanuca Islands', 'جزر صغيرة وبحر صافي', 'Small islands, clear water', 'Mamanuca Islands'] },
       list: [
         ['Sofitel Fiji Resort & Spa', 'سوفيتيل فيجي', 'den', 5, 0],
         ['Hilton Fiji Beach Resort and Spa', 'هيلتون فيجي بيتش', 'den', 5, 0],

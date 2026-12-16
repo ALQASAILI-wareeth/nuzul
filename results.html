@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" class="sgx">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KJ7GWm0rDQfKKK2xGF1SZv24aPbHQJIdiav3SCGeHv8=' 'sha256-TBKvZ8jh3n2uHQa0tcFBbjG/n3lkZZjDZlzlD/KpEjk=' 'sha256-NCpRa7AC0pt0AvznJWClDQWBUjQHaejcYWgfswrpsuA=' 'sha256-bBx3pJDR4N2cQJt1vsFoRHXA88plsHg/GQZgTQQxNfs=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KJ7GWm0rDQfKKK2xGF1SZv24aPbHQJIdiav3SCGeHv8=' 'sha256-TBKvZ8jh3n2uHQa0tcFBbjG/n3lkZZjDZlzlD/KpEjk=' 'sha256-Yo09QWxEZ/Cd+KZs+NxkcSxk7kXGw9f4b85WlTf5dLw=' 'sha256-utyedEFbG7/ZseVkpIy5AWCuDF4HmZWfHO6fqH+3taY=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script id="nzFrame">/* A-03: نُزُل ما يشتغل داخل إطار (iframe) في موقع ثاني. نفس الموقع والتطبيق المثبّت عادي، ولو ما اشتغل هالسكربت تنفتح الصفحة مثل قبل.
    داخل موقع ثاني: نكتب ملاحظة قصيرة مع رابط يفتح نُزُل لحاله، وباقي الصفحة يصير نص مخفي (ولا سكربت ولا إحصاءات ولا روابط حجز) */(function () {
   var w = window, d = document;
@@ -17,7 +17,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>نُزُل — قارن مواقع حجز الفنادق</title>
-<meta name="description" content="قارن بين أشهر مواقع حجز الفنادق من مكان واحد، مع فلاتر للميزانية والنجوم ونوع الإقامة.">
+<meta name="description" content="قارن بين أشهر مواقع حجز الفنادق من مكان واحد، مع فلاتر للنجوم والفئة ونوع الإقامة.">
 <meta name="robots" content="noindex,follow">
 <link rel="canonical" href="https://nuzultravel.com/results.html">
 <meta name="theme-color" content="#0B1F3A">
@@ -70,7 +70,6 @@
   .quick > span{display:flex;gap:8px;flex:1 1 260px}
   .quick a{flex:1;text-align:center;padding:11px 6px;border-radius:10px;font-weight:700;font-size:var(--nz-fs-label-m);color:var(--nz-p-white);white-space:nowrap}
   .panel h2{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
-  #fToggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:start;cursor:pointer}
   .panel h2 i{font-style:normal;transition:transform var(--nz-dur-m);color:var(--nz-text-secondary)}
   .panel.shut h2{margin-bottom:0}
   #fpanel{margin-bottom:14px}
@@ -197,10 +196,11 @@
 </style>
 <link rel="stylesheet" href="polish-r.css?v=20261216b">
 <link rel="stylesheet" href="signature.css?v=20261216h">
+<link rel="stylesheet" href="results.css?v=20261216k">
 <meta name="color-scheme" content="light dark">
 <script id="nzTheme">/* الوضع الداكن أو الفاتح قبل أول رسم: اختيار الزائر المحفوظ، وإلا إعداد جهازه */(function(){var t;try{t=localStorage.getItem('nuzul_theme')}catch(e){}if(t!=='dark'&&t!=='light')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',t)})()</script>
 </head>
-<body>
+<body class="nz-res">
 <header>
   <div class="wrap bar">
     <a class="logo" href="/">
@@ -215,6 +215,7 @@
   <div class="wrap">
     <h1 id="title"></h1>
     <div class="meta" id="meta"></div>
+    <p class="nzd" id="dHint" hidden></p>
     <button class="edit" id="editBtn" type="button" data-i="edit" aria-expanded="false" aria-controls="eform">✏️ تعديل البحث</button>
     <form class="eform" id="eform">
       <div class="d"><label for="e_dest" data-i="destL">الوجهة</label><input id="e_dest" autocomplete="off"></div>
@@ -230,41 +231,53 @@
   </div>
 </section>
 
-<main class="wrap">
+<!-- RESULTS ORDER SWITCH (v2 Stage 3, owner decision 3): data-results-order on <main> is the one place that sets the order.
+     "curated-first": NUZUL's hand-picked hotels first, the booking-site row below (the v2 design).
+     "partners-first": the booking-site row above the hotels (the v1 order). Changing it needs no CSP hash: it is not inside a script. -->
+<main class="wrap" id="main" data-results-order="curated-first">
   <div class="qnote" id="qnote" role="status" hidden></div>
-  <div class="panel" id="fpanel">
-    <h2><button type="button" id="fToggle" aria-expanded="true"><span data-i="fH">🎯 حدّد اللي يناسبك (اختياري)</span><i aria-hidden="true">▾</i></button></h2>
-    <div class="frow near" id="nearRow"><b data-i="fNear">الموقع</b><span id="nearChips"></span></div>
-    <div class="frow"><b data-i="fType">نوع الإقامة</b><span id="typeChips"></span></div>
-    <div class="frow"><b data-i="fBudget">الميزانية/ليلة</b><span id="budgetChips"></span></div>
-    <div class="frow"><b data-i="fStars">النجوم</b><span id="starChips"></span></div>
-    <div class="frow"><b data-i="fMore">مميزات</b><span id="moreChips"></span></div>
-    <div class="frow"><b data-i="fSort">الترتيب</b><span id="sortChips"></span></div>
+  <div class="nzn" id="nearCard" hidden></div>
+  <div class="nzf" id="fbar">
+    <div class="nzf-row" id="fchips" role="group" aria-labelledby="fbarL"><span class="nz-vh" id="fbarL" data-i="fH">الفلاتر</span><button type="button" class="chip nzf-more" id="fToggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="fpanel"><svg class="nzi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span data-i="fBtn">الفلاتر</span><b class="nzf-n" id="fCount" hidden></b></button></div>
   </div>
+  <p class="nzf-note" id="fnote"></p>
+  <div class="nzs" id="fscrim" hidden></div>
+  <div class="panel nzs-p" id="fpanel" role="dialog" aria-modal="true" aria-labelledby="fpH" hidden>
+    <div class="nzs-top"><h2 id="fpH" tabindex="-1" data-i="fH">الفلاتر</h2><button type="button" class="nzs-x" id="fpX" aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="sgx-fnote" id="sgxFN"></p>
+    <div class="nzs-body">
+      <div class="frow" data-g="cls"><b><span data-i="fCls">الفئة</span><small data-i="ours">قائمة نُزُل</small></b><span id="clsChips"></span></div>
+      <div class="frow" data-g="stars"><b><span data-i="fStars">النجوم</span><small class="nzc" data-i="both">قائمة نُزُل ومواقع الحجز</small></b><span id="starChips"></span></div>
+      <div class="frow" data-g="type"><b><span data-i="fType">نوع الإقامة</span><small class="nzc" data-i="both">قائمة نُزُل ومواقع الحجز</small></b><span id="typeChips"></span></div>
+      <div class="frow near" id="nearRow" data-g="near"><b><span data-i="fNear">الموقع</span><small class="nzc" data-i="sites">مواقع الحجز</small></b><span id="nearChips"></span></div>
+      <div class="frow" data-g="more"><b><span data-i="fMore">مميزات</span><small class="nzc" data-i="sites">مواقع الحجز</small></b><span id="moreChips"></span></div>
+      <div class="frow" data-g="sort"><b><span data-i="fSort">الترتيب</span><small data-i="sortS">قائمة نُزُل، والتقييم لمواقع الحجز</small></b><span id="sortChips"></span></div>
+    </div>
+    <div class="nzs-foot"><button type="button" class="nz-btn-tertiary" id="fpClear" data-i="fClear">امسح الفلاتر</button><button type="button" class="nz-btn-primary" id="fpDone">اعرض النتائج</button></div>
+  </div>
+  <section class="nzu" id="nusuk" aria-labelledby="nusukH" hidden><svg class="nzi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg><div><h2 id="nusukH"></h2><p id="nusukP"></p></div></section>
+
+  <section class="hs" id="hs" hidden>
+    <h2 id="hsTitle"></h2>
+    <p class="sub" data-i="hsSub">اختر الفندق عشان تشوفه لتواريخك في مواقع الحجز.</p>
+    <div class="nzw" id="where"><h3 id="whereH"></h3><p id="whereP" data-i="areaP">اختر المنطقة اللي تناسب رحلتك.</p><div class="htabs" id="htabs" role="group" aria-labelledby="whereH"></div></div>
+    <p class="nzgv" id="gateNote" hidden></p>
+    <div class="hl" id="hl"></div>
+    <p class="hnote" data-i="hsNote">* المسافات ووقت المشي تقريبية. السعر النهائي يظهر في موقع الحجز. الصور من ويكيميديا كومنز و Unsplash و Pexels بحقوق أصحابها، و«صورة المنطقة» تعني إن الصورة للمنطقة مو للفندق نفسه.</p>
+  </section>
 
   <section class="cmp" id="cmp" aria-labelledby="cardsH">
-  <h2 id="cardsH">قارن بحثك على مواقع الحجز</h2>
-  <p class="note" data-i="cardsNote">نفتح بحثك في كل موقع بالوجهة والتواريخ والنزلاء. الأسعار تختلف أحياناً بين المواقع، فقارن قبل ما تحجز.</p>
+  <h2 id="cardsH">افتح كل الفنادق في موقع حجز</h2>
+  <p class="note" id="cardsNote">بالترتيب الأبجدي، والعمولة لا تغيّر الترتيب.</p>
   <div class="cards" id="cards"></div>
   <p class="mnote" data-i="cardsDisc">قد نحصل على عمولة من الحجز عبر هذه الروابط، بدون أي تكلفة إضافية عليك.</p>
   <p class="mnote" data-i="mobNote">على الجوال: إذا طلع لك خيار التطبيق، اختر «متابعة إلى الموقع». كل موقع ينفتح في نافذة جديدة.</p>
   </section>
-
-  <section class="hs" id="hs" hidden>
-    <h2 id="hsTitle"></h2>
-    <p class="sub" data-i="hsSub">اضغط على الفندق عشان تقارن السعر لتواريخك على مواقع الحجز.</p>
-    <div class="htabs" id="htabs"></div>
-    <div class="hl" id="hl"></div>
-    <p class="hnote" data-i="hsNote">* المسافات ووقت المشي تقريبية. السعر النهائي يظهر في موقع الحجز. الصور من ويكيميديا كومنز و Unsplash و Pexels بحقوق أصحابها، و«صورة المنطقة» تعني إن الصورة للمنطقة مو للفندق نفسه.</p>
-  </section>
   <script>
-  // يشتغل قبل أول رسم للصفحة: حالة لوحة الفلاتر، وإظهار قسم الفنادق المقترحة مبكراً (عشان الصفحة ما تقفز)
-(function(){var p=document.getElementById('fpanel'),t=document.getElementById('fToggle');if(!p||!t)return;
-function set(shut){p.classList.toggle('shut',shut);t.setAttribute('aria-expanded',String(!shut));}
-set(window.innerWidth<=860);
-t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
-})();
-(function(){var t=new URLSearchParams(location.search).get('t');if(['apartment','resort','villa'].indexOf(t)<0)document.getElementById('hs').hidden=false;})();
+  // يشتغل قبل أول رسم للصفحة: ترتيب الأقسام حسب مفتاح الترتيب (data-results-order)، وإظهار قسم الفنادق المختارة مبكراً (عشان الصفحة ما تقفز)
+(function(){var m=document.getElementById('main'),hs=document.getElementById('hs'),c=document.getElementById('cmp');if(!m||!hs||!c)return;
+if(m.getAttribute('data-results-order')==='partners-first')hs.parentNode.insertBefore(c,hs);
+var t=new URLSearchParams(location.search).get('t');if(['apartment','resort','villa'].indexOf(t)<0)hs.hidden=false;})();
 // صورة الوجهة المحفوظة من زيارة سابقة: نطبقها قبل أول رسم عشان الترويسة تطلع بطولها الكامل من البداية بدون قفز
 (function(){try{var o=JSON.parse(localStorage.getItem('nuzul_wiki'));if(!o||typeof o!=='object'||typeof o.t!=='number'||o.t<Date.now()-6048e5||o.t>Date.now()+6e4||!o.hero||typeof o.hero!=='object')return;var d=(new URLSearchParams(location.search).get('d')||'').replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g,'').replace(/\s+/g,' ').trim().slice(0,80)||'Dubai',c=o.hero['u:'+d.toLowerCase()];if(!c||typeof c.src!=='string'||typeof c.file!=='string')return;var u=new URL(c.src);if(u.protocol!=='https:'||['upload.wikimedia.org','thumb.wikimedia.org'].indexOf(u.hostname)<0)return;var h=u.href.replace(/["'()\\\s]/g,encodeURIComponent);if(window.innerWidth<=760)h=h.replace(/\/1280px-([^/]+)$/,'/960px-$1');var t=document.getElementById('top');t.style.backgroundImage='linear-gradient(180deg,rgba(11,31,58,.2) 0%,rgba(11,31,58,.3) 45%,rgba(11,31,58,.66) 100%),url("'+h+'")';t.classList.add('ph');}catch(e){}})();
   </script>
@@ -297,65 +310,124 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
   </div>
 </footer>
 
-<script src="search.js?v=20261215a"></script>
+<script src="search.js?v=20261216k"></script>
 <script src="partners.js?v=20261214a"></script>
-<script src="hotels-more.js?v=20261214a"></script>
+<script src="hotels-more.js?v=20261216k"></script>
 <script src="hotel-ids.js?v=20261214a"></script>
 <script src="plural.js?v=20261216c"></script>
-<script src="keep.js?v=20261216e"></script>
-<script src="polish-r.js?v=20261124c"></script>
-<script src="signature.js?v=20261216c"></script>
+<script src="keep.js?v=20261216k"></script>
+<script src="polish-r.js?v=20261216k"></script>
+<script src="signature.js?v=20261216k"></script>
 <script src="ptr.js?v=20261216a"></script>
 <script>
 (function(){
   // نموذج تعديل البحث ما يُرسل لأي مكان (بدل onsubmit داخل الـ HTML، عشان سياسة الأمان CSP)
   document.getElementById('eform').addEventListener('submit', e => e.preventDefault());
   const MAIL = 'info@nuzultravel.com';
+  // صيغ العدد من مساعد واحد (plural.js، Intl.PluralRules): «ليلتان»، «3 ليالٍ»، «بالغان»، «غرفتان»…
+  const P = (l, n, w) => window.NZ_PLURAL ? NZ_PLURAL(l, n, w) : n + ' ' + (typeof w === 'string' ? w : '');
+  const HOTELS_AR = {one: 'فندق واحد', two: 'فندقان', few: '# فنادق', many: '# فندقاً', other: '# فندق'}, STARS_AR = {one: 'نجمة', two: 'نجمتان', few: '# نجوم', many: '# نجمة', other: '# نجمة'};
   const T = {
     ar:{brand:'نُزُل',tagline:'NUZUL',other:'English',cardsDisc:'قد نحصل على عمولة من الحجز عبر هذه الروابط، بدون أي تكلفة إضافية عليك.',edit:'✏️ تعديل البحث',update:'تحديث',errDest:'اكتب المدينة اللي تبي تسافر لها.',destL:'الوجهة',cinL:'الوصول',coutL:'المغادرة',adultsL:'البالغون',roomsL:'الغرف',
-      title:n=>'فنادق '+n, nights:n=>n===1?'ليلة وحدة':(n===2?'ليلتين':n+' ليالي'), adults:n=>n===1?'بالغ واحد':n+' بالغين', kids:n=>n===1?'طفل واحد':(n===2?'طفلين':n+' أطفال'), kidsL:'الأطفال', agesL:'عمر كل طفل وقت الوصول', ageOpt:'العمر', age0:'أقل من سنة', ageN:i=>'عمر الطفل '+(['الأول','الثاني','الثالث','الرابع','الخامس','السادس'][i-1]||i), rooms:n=>n===1?'غرفة':(n===2?'غرفتين':n+' غرف'),
-      qH:'قارن السعر على:',fH:'🎯 حدّد اللي يناسبك (اختياري)',fNear:'الموقع',fType:'نوع الإقامة',fBudget:'الميزانية/ليلة',fStars:'النجوم',fMore:'مميزات',fSort:'الترتيب',
+      title:n=>'فنادق '+n, nights:n=>P('ar',n,'night'), adults:n=>P('ar',n,'adult'), kids:n=>P('ar',n,'child'), kidsL:'الأطفال', agesL:'عمر كل طفل وقت الوصول', ageOpt:'العمر', age0:'أقل من سنة', ageN:i=>'عمر الطفل '+(['الأول','الثاني','الثالث','الرابع','الخامس','السادس'][i-1]||i), rooms:n=>P('ar',n,'room'),
+      hotelsN:n=>P('ar',n,HOTELS_AR), starsN:n=>P('ar',n,STARS_AR),
+      // الفلاتر (v2 المرحلة 3، D1-07): شريط ثابت فوق القائمة ولوحة «الفلاتر» للباقي. كل فلتر يقول هل يصفّي قائمة نُزُل أو ينتقل لمواقع الحجز
+      fH:'الفلاتر',fBtn:'الفلاتر',fNear:'الموقع',fType:'نوع الإقامة',fStars:'النجوم',fCls:'الفئة',fMore:'مميزات',fSort:'الترتيب',fArea:'المنطقة',
+      ours:'قائمة نُزُل', both:'قائمة نُزُل ومواقع الحجز', sites:'مواقع الحجز', sortS:'قائمة نُزُل، والتقييم لمواقع الحجز', carry:'ينتقل لمواقع الحجز',
       any:'الكل', types:{hotel:'🏨 فندق',apartment:'🏢 شقة فندقية',resort:'🏝️ منتجع',villa:'🏡 فيلا'},
-      budget:{eco:'💲 أقل من 100$',mid:'💲💲 100–250$',lux:'💎 فوق 250$'}, stars:{3:'3★ فأكثر',4:'4★ فأكثر',5:'5★ فقط'},
-      rating8:'⭐ تقييم 8+', freeCancel:'↩️ إلغاء مجاني', sort:{best:'الأنسب',price:'حسب السعر',rating:'الأعلى تقييماً'}, pfBase1:'الوجهة والتواريخ والنزلاء والغرف',pfBase0:'الوجهة والتواريخ والنزلاء',pfAll:'مع فلاترك',pfBut:'مع فلاترك، ما عدا نوع الإقامة',pfType:'نوع الإقامة تختاره في الموقع',pfNone:'الفلاتر تختارها في الموقع',pfNoneRooms:'الفلاتر وعدد الغرف تختارها في الموقع',pfRooms:'عدد الغرف تختاره في الموقع',pfH:'ينفتح بـ:',ctaS:'شوف الفنادق',mobNote:'على الجوال: إذا طلع لك خيار التطبيق، اختر «متابعة إلى الموقع». كل موقع ينفتح في نافذة جديدة.',
-      cardsH:'قارن بحثك على مواقع الحجز', cardsNote:'نفتح بحثك في كل موقع بالوجهة والتواريخ والنزلاء. الأسعار تختلف أحياناً بين المواقع، فقارن قبل ما تحجز.',
-      bk:{badge:'',pts:[],cta:'شوف الفنادق على Booking',sm:'تنفتح نتائج Booking في نافذة جديدة'},
-      ag:{badge:'',pts:[],cta:'شوف الفنادق على أجودا',sm:'تنفتح نتائج أجودا في نافذة جديدة'},
-      hc:{badge:'',pts:[],cta:'شوف الفنادق على Hotels.com',mob:'📱 على الجوال: اختر «متابعة إلى الموقع» إذا ما عندك التطبيق',sm:'تنفتح نتائج Hotels.com في نافذة جديدة'},
-      ex:{badge:'',pts:[],cta:'شوف الفنادق على Expedia',mob:'📱 على الجوال: اختر «متابعة إلى الموقع» إذا ما عندك التطبيق',sm:'تنفتح نتائج Expedia في نافذة جديدة'},
+      stars:{3:'3★ فأكثر',4:'4★ فأكثر',5:'5★ فقط'}, cls:{5:'5★ فاخر',4:'4★ متوسط',3:'3★ اقتصادي'}, clsB:{5:'فاخر',4:'متوسط',3:'اقتصادي'},
+      rating8:'⭐ تقييم 8+', freeCancel:'↩️ إلغاء مجاني', sort:{best:'الأنسب',stars:'النجوم أولاً',rating:'الأعلى تقييماً'}, sortL:s=>'الترتيب: '+s,
+      fLegend:'الفلاتر تصفّي قائمة نُزُل، وما عليه {i} ينتقل أيضاً إلى {hc} و {ex}.',
+      fNote:'الفئة والنجوم ونوع الإقامة تصفّي قائمة نُزُل. وما عليه {i} ينتقل أيضاً إلى {hc} و {ex}، وفي {bk} و {ag} تختاره داخل الموقع.',
+      fClear:'امسح الفلاتر', fShow:n=>n?'اعرض '+P('ar',n,HOTELS_AR):'اعرض النتائج', fAll:'كل المناطق', fNone:'بدون فلاتر', fOn:n=>P('ar',n,{one:'فلتر واحد',two:'فلتران',few:'# فلاتر',many:'# فلتراً',other:'# فلتر'}),
+      areaH:n=>'وين تسكن في '+n+'؟', areaP:'اختر المنطقة اللي تناسب رحلتك.', favTab:n=>'مفضلتي ('+n+')',
+      pfBase1:'بالتواريخ والنزلاء والغرف',pfBase0:'بالتواريخ والنزلاء',pfNoD1:'بالنزلاء والغرف، والتواريخ تختارها في الموقع',pfNoD0:'بالنزلاء، والتواريخ تختارها في الموقع',
+      pfAll:'ومع فلاترك',pfBut:'ومع فلاترك، ما عدا نوع الإقامة',pfType:'ونوع الإقامة تختاره في الموقع',pfNone:'والفلاتر تختارها في الموقع',pfNoneRooms:'والفلاتر وعدد الغرف تختارها في الموقع',pfRooms:'وعدد الغرف تختاره في الموقع',
+      mobNote:'على الجوال: إذا طلع لك خيار التطبيق، اختر «متابعة إلى الموقع». كل موقع ينفتح في نافذة جديدة.',
+      cardsH:'افتح كل الفنادق في موقع حجز', cardsAll:n=>'أو افتح كل فنادق '+n+' في موقع حجز', cardsAll1:n=>'افتح كل فنادق '+n+' في موقع حجز',
+      order:'بالترتيب الأبجدي، والعمولة لا تغيّر الترتيب.', withD:s=>'تنفتح بتواريخك: '+s+'.', noD:'تنفتح بدون تواريخ لين تأكد تواريخك فوق.',
+      allOf:n=>'فنادق '+n, open:(h,s)=>'افتح '+h+' في '+s+' (نافذة جديدة)', opened:s=>'انفتح '+s+' في نافذة جديدة. ارجع هنا متى ما حبيت.',
       helpP:'عندك ملاحظة أو استفسار؟ راسلنا على info@nuzultravel.com',helpB:'راسلنا',
       y1t:'✔ بدون رسوم من عندنا',y1p:'نُزُل لا يتقاضى منك أي رسوم.',y2t:'✔ الدفع عند موقع الحجز',y2p:'الحجز والدفع يتمّان في موقع الحجز نفسه.',y3t:'✔ راجع الشروط قبل الدفع',y3p:'التعديل والإلغاء عن طريق موقع الحجز، فراجع شروطه قبل الدفع.',
       back:'→ الرجوع للصفحة الرئيسية', privacy:'سياسة الخصوصية', flagCred:'أعلام الدول على هذا الجهاز: Twemoji من تويتر والمساهمين،', credH:'حقوق الصور', credP:'الصور من ويكيميديا كومنز و Unsplash و Pexels بتراخيص حرة، وكل الحقوق لأصحابها:',
       disc:'نُزُل موقع مستقل. يتم الحجز والدفع عند مواقع الحجز نفسها مثل Booking.com و Hotels.com و Expedia، وقد نحصل على عمولة دون أي تكلفة إضافية عليك.',
       mailSub:'ملاحظة من موقع نُزُل', mailBody:(n,ci,co,a)=>'السلام عليكم،\n\n\n\n(بحثي في نُزُل: '+n+'، من '+ci+' إلى '+co+'، عدد البالغين '+a+')',
-      genTip:'احجز بدري قدر الإمكان، وفعّل «إلغاء مجاني» عشان تقدر تغيّر لو لقيت سعر أحسن.',
-      hsSub:'اضغط على الفندق عشان تقارن السعر لتواريخك على مواقع الحجز.',hsNote:'* المسافات ووقت المشي تقريبية. السعر النهائي يظهر في موقع الحجز. الصور من ويكيميديا كومنز و Unsplash و Pexels بحقوق أصحابها، و«صورة المنطقة» تعني إن الصورة للمنطقة مو للفندق نفسه.',
-      cardsAll:n=>'شوف كل فنادق '+n+' على مواقع الحجز', all:'الكل', walk:'🚶 ', cheaper:'💲 اقتصادي', cheaperB:'💲 اقتصادي', areaPic:'📷 صورة المنطقة', cmp:'شوف الأسعار ←', shQ:'شوف السعر لتواريخك على:', shGo:'شوف السعر', shClose:'إغلاق', shNote:'السعر يختلف بين المواقع، فقارن بينها قبل ما تحجز. الحجز والدفع يتمان عند الموقع اللي تختاره. على الجوال: اختر «متابعة إلى الموقع» إذا ما عندك تطبيقهم. قد نحصل على عمولة من الحجز عبر هذه الروابط، بدون أي تكلفة إضافية عليك.', favTab:n=>'♥ مفضلتي ('+n+')', favAdd:'أضف للمفضلة', favRm:'حذف من المفضلة', chH:'🔔 العروض توصلك أول بأول', chP:'عروض الفنادق والمواسم في قناتنا، بدون إزعاج.', chWa:'قناة واتساب', chTg:'تيليجرام', noH:'ما فيه فنادق مختارة تطابق الفلاتر. شوف كل الفنادق تحت 👇'},
+      genTip:'احجز بدري قدر الإمكان، وفعّل «إلغاء مجاني» عشان تقدر تغيّر خططك.',
+      hsSub:'اختر الفندق عشان تشوفه لتواريخك في مواقع الحجز.',hsNote:'* المسافات ووقت المشي تقريبية. السعر النهائي يظهر في موقع الحجز. الصور من ويكيميديا كومنز و Unsplash و Pexels بحقوق أصحابها، و«صورة المنطقة» تعني إن الصورة للمنطقة مو للفندق نفسه.',
+      all:'الكل', areaPic:'صورة المنطقة', cmp:'شوف الفندق', shClose:'إغلاق', favAdd:'أضف للمفضلة', favRm:'حذف من المفضلة', favAddN:n=>'احفظ '+n+' في المفضلة', favRmN:n=>'احذف '+n+' من المفضلة',
+      favOn:'انحفظ في المفضلة.', favOff:'انشال من المفضلة.', undo:'تراجع',
+      chH:'🔔 العروض توصلك أول بأول', chP:'عروض الفنادق والمواسم في قناتنا، بدون إزعاج.', chWa:'قناة واتساب', chTg:'تيليجرام',
+      noH:'ما فيه فنادق مختارة تطابق الفلاتر.', noH2:n=>'امسح الفلاتر، أو افتح كل فنادق '+n+' في مواقع الحجز تحت.',
+      gate:'الإطلالة وأقرب باب: تحقّق منهما في موقع الحجز', gateNote:p=>'قبل الحجز: تأكّد من الإطلالة وأقرب باب '+p+' في صفحة الفندق على موقع الحجز. ما نذكر إطلالة أو باباً إلا إذا تحققنا منه.',
+      walkOf:(w,p)=>w+' '+p,
+      // التواريخ (v2 المرحلة 3، D4 F2): بدون تواريخ اختارها الزائر، نقترح ونعرضها كـ«تواريخ مقترحة»، وروابط الحجز بدون تواريخ لين يأكدها
+      sugg:'تواريخ مقترحة', sdsP:'مواقع الحجز تنفتح بدونها لين تأكدها.', suggHint:'ما اخترت تواريخ بعد. مواقع الحجز تنفتح بدونها لين تأكدها.', suggOk:'أكّد التواريخ', suggDone:'تمام، مواقع الحجز صارت تنفتح بتواريخك.',
+      editDates:s=>'تعديل التواريخ: '+s, editGuests:s=>'تعديل النزلاء: '+s,
+      // فهم البحث (D4 F4)
+      fixQ:n=>'قصدك '+n+'؟', fixP:(n,t)=>'عرضنا لك فنادق '+n+' بدل «'+t+'».', fixAs:t=>'ابحث عن «'+t+'» مثل ما كتبته',
+      chkP:t=>'ما عندنا قائمة فنادق جاهزة لـ «'+t+'». نتأكد إنه اسم مكان…',
+      okP:t=>'ما عندنا قائمة فنادق جاهزة لـ «'+t+'». تقدر تكمل بحثك في مواقع الحجز تحت، أو تختار من وجهاتنا:',
+      noP:t=>'ما عندنا «'+t+'» في وجهاتنا، وما قدرنا نتأكد إنه اسم مكان. اختر من وجهاتنا، أو تأكّد من الكتابة:', noGo:t=>'متأكد؟ ابحث عن «'+t+'» في مواقع الحجز',
+      meanP:'هل تقصد:',
+      // صفحة الفندق (D4 F3): أول نظرة فيها مواقع الحجز
+      trip:'رحلتك', tripEdit:'تعديل', sumCin:'الوصول', sumCout:'المغادرة', sumStay:'المدة', sumGuests:'النزلاء', sumRooms:'الغرف',
+      shSites:'افتح الفندق في موقع حجز', shSitesPick:'افتح هذا الاختيار في موقع حجز', shNote:'الحجز والدفع يتمّان في الموقع اللي تختاره، ونُزُل ما ياخذ منك أي رسوم. قد نحصل على عمولة من الحجز عبر هذه الروابط، بدون أي تكلفة إضافية عليك.',
+      fact:{agH:'الفندق أول النتائج',bkH:'صفحة الفندق نفسها',egH:'صفحة الفندق والغرف',egS:'بحث باسم الفندق',bkP:'الوجهة مع الفلتر',egP:'الوجهة مع الفلتر',egPno:'الوجهة، والفلتر في الموقع',noDates:'بدون تواريخ',roomsSite:'والغرف في الموقع'},
+      essH:'ما حول الفندق', essP:'قبل ما تختار، شوف المساجد والمطاعم الحلال والصيدليات القريبة.', ess:[['مساجد قريبة','mosque'],['مطاعم حلال','halal restaurants'],['صيدليات','pharmacy']], essMap:'على الخريطة', essNote:'تفتح في خرائط {g}، وما فيها عمولة.',
+      share:'أرسلها لأهلك', shareP:'شارك الفندق وتواريخك برابط من نُزُل.', shareT:(h,c)=>h+(c?' في '+c:'')+'، شوفه على نُزُل: ',
+      nusukH:'تصريح العمرة', nusukMk:'يصدر تصريح العمرة من تطبيق «نسك» الرسمي، وليس من نُزُل أو مواقع الحجز.', nusukMd:'تصريح العمرة وموعد زيارة الروضة الشريفة يصدران من تطبيق «نسك» الرسمي، وليس من نُزُل أو مواقع الحجز.',
+      nearP:'مواقع الحجز تبحث حول المكان وترتّب الفنادق حسب المسافة منه. قائمة نُزُل مرتّبة أصلاً حسب وقت المشي.'},
     en:{brand:'Nuzul',tagline:'نُزُل',other:'العربية',cardsDisc:'We may earn a commission on bookings made through these links, at no extra cost to you.',edit:'✏️ Edit search',update:'Update',errDest:'Type the city you want to visit.',destL:'Destination',cinL:'Check-in',coutL:'Check-out',adultsL:'Adults',roomsL:'Rooms',
-      title:n=>'Hotels in '+n, nights:n=>n+(n===1?' night':' nights'), adults:n=>n+(n===1?' adult':' adults'), kids:n=>n+(n===1?' child':' children'), kidsL:'Children', agesL:'Each child’s age at check-in', ageOpt:'Age', age0:'Under 1', ageN:i=>'Child '+i+' age', rooms:n=>n+(n===1?' room':' rooms'),
-      qH:'Compare prices on:',fH:'🎯 Narrow it down (optional)',fNear:'Location',fType:'Stay type',fBudget:'Budget/night',fStars:'Stars',fMore:'Extras',fSort:'Sort by',
+      title:n=>'Hotels in '+n, nights:n=>P('en',n,'night'), adults:n=>P('en',n,'adult'), kids:n=>P('en',n,'child'), kidsL:'Children', agesL:'Each child’s age at check-in', ageOpt:'Age', age0:'Under 1', ageN:i=>'Child '+i+' age', rooms:n=>P('en',n,'room'),
+      hotelsN:n=>P('en',n,{one:'# hotel',other:'# hotels'}), starsN:n=>P('en',n,{one:'# star',other:'# stars'}),
+      fH:'Filters',fBtn:'Filters',fNear:'Location',fType:'Stay type',fStars:'Stars',fCls:'Class',fMore:'Extras',fSort:'Sort by',fArea:'Area',
+      ours:'NUZUL’s list', both:'NUZUL’s list and the booking sites', sites:'Booking sites', sortS:'NUZUL’s list; rating on the booking sites', carry:'carries over to the booking sites',
       any:'Any', types:{hotel:'🏨 Hotel',apartment:'🏢 Apartment',resort:'🏝️ Resort',villa:'🏡 Villa'},
-      budget:{eco:'💲 Under $100',mid:'💲💲 $100–250',lux:'💎 $250+'}, stars:{3:'3★ & up',4:'4★ & up',5:'5★ only'},
-      rating8:'⭐ Rated 8+', freeCancel:'↩️ Free cancellation', sort:{best:'Best match',price:'By price',rating:'Top rated'}, pfBase1:'Destination, dates, guests and rooms',pfBase0:'Destination, dates and guests',pfAll:'With your filters',pfBut:'With your filters, except stay type',pfType:'Choose the stay type on the site',pfNone:'Choose filters on the site',pfNoneRooms:'Choose filters and rooms on the site',pfRooms:'Choose the number of rooms on the site',pfH:'Opens with:',ctaS:'See hotels',mobNote:'On mobile, if you are offered the app, choose “Continue to website”. Each site opens in a new tab.',
-      cardsH:'Compare your search across booking sites', cardsNote:'We open your search on each site with your destination, dates and guests. Prices sometimes differ, so compare before you book.',
-      bk:{badge:'',pts:[],cta:'See hotels on Booking',sm:'Booking results open in a new tab'},
-      ag:{badge:'',pts:[],cta:'See hotels on Agoda',sm:'Agoda results open in a new tab'},
-      hc:{badge:'',pts:[],cta:'See hotels on Hotels.com',mob:'📱 On mobile: tap "Continue to website" if you don\'t have the app',sm:'Hotels.com results open in a new tab'},
-      ex:{badge:'',pts:[],cta:'See hotels on Expedia',mob:'📱 On mobile: tap "Continue to website" if you don\'t have the app',sm:'Expedia results open in a new tab'},
+      stars:{3:'3★ & up',4:'4★ & up',5:'5★ only'}, cls:{5:'5★ Luxury',4:'4★ Mid-range',3:'3★ Economy'}, clsB:{5:'Luxury',4:'Mid-range',3:'Economy'},
+      rating8:'⭐ Rated 8+', freeCancel:'↩️ Free cancellation', sort:{best:'Best match',stars:'Stars first',rating:'Top rated'}, sortL:s=>'Sort: '+s,
+      fLegend:'Filters narrow NUZUL’s list; those marked {i} also carry over to {hc} and {ex}.',
+      fNote:'Class, stars and stay type narrow NUZUL’s list. Those marked {i} also carry over to {hc} and {ex}; on {bk} and {ag} you choose them on the site.',
+      fClear:'Clear filters', fShow:n=>n?'Show '+P('en',n,{one:'# hotel',other:'# hotels'}):'Show results', fAll:'All areas', fNone:'No filters', fOn:n=>P('en',n,{one:'# filter',other:'# filters'}),
+      areaH:n=>'Where to stay in '+n+'?', areaP:'Choose the area that suits your trip.', favTab:n=>'My favourites ('+n+')',
+      pfBase1:'With your dates, guests and rooms',pfBase0:'With your dates and guests',pfNoD1:'With your guests and rooms; choose dates on the site',pfNoD0:'With your guests; choose dates on the site',
+      pfAll:'and your filters',pfBut:'and your filters, except stay type',pfType:'choose the stay type on the site',pfNone:'choose filters on the site',pfNoneRooms:'choose filters and rooms on the site',pfRooms:'choose the number of rooms on the site',
+      mobNote:'On mobile, if you are offered the app, choose “Continue to website”. Each site opens in a new tab.',
+      cardsH:'Open all hotels on a booking site', cardsAll:n=>'Or open all hotels in '+n+' on a booking site', cardsAll1:n=>'Open all hotels in '+n+' on a booking site',
+      order:'In alphabetical order; commission doesn’t change it.', withD:s=>'They open with your dates: '+s+'.', noD:'They open without dates until you confirm yours above.',
+      allOf:n=>'hotels in '+n, open:(h,s)=>'Open '+h+' on '+s+' (new tab)', opened:s=>s+' opened in a new tab. Come back here any time.',
       helpP:'Have feedback or a question? Email us at info@nuzultravel.com',helpB:'Email us',
       y1t:'✔ No fees from us',y1p:'NUZUL does not charge you any fees.',y2t:'✔ Pay on the booking site',y2p:'Booking and payment happen on the booking site itself.',y3t:'✔ Check the terms before you pay',y3p:'Changes and cancellations are handled by the booking site, so check its terms before you pay.',
       back:'← Back to home', privacy:'Privacy policy', flagCred:'Country flags on this device: Twemoji by Twitter and contributors,', credH:'Photo credits', credP:'Photos from Wikimedia Commons, Unsplash and Pexels under free licences; all rights belong to their authors:',
-      disc:'Nuzul is an independent website. Bookings and payments are made on the booking sites themselves, such as Booking.com, Hotels.com and Expedia, and we may earn a commission at no extra cost to you.',
-      mailSub:'Feedback from the Nuzul website', mailBody:(n,ci,co,a)=>'Hello,\n\n\n\n(My Nuzul search: '+n+', '+ci+' to '+co+', adults: '+a+')',
-      genTip:'Book early, and turn on "Free cancellation" so you can switch if you find a better price.',
-      hsSub:'Tap a hotel to compare its price for your dates across the booking sites.',hsNote:'* Distances and walking times are approximate. The final price shows on the booking site. Photos from Wikimedia Commons, Unsplash and Pexels, credited to their authors; "Area photo" means the photo shows the area, not the hotel itself.',
-      cardsAll:n=>'See all hotels in '+n+' on the booking sites', all:'All', walk:'🚶 ', cheaper:'💲 Budget', cheaperB:'💲 Budget', areaPic:'📷 Area photo', cmp:'See prices →', shQ:'See the price for your dates on:', shGo:'See price', shClose:'Close', shNote:'Prices differ between sites, so compare them before you book. Booking and payment happen on the site you choose. On mobile, pick “Continue to site” if you do not have their app. We may earn a commission on bookings made through these links, at no extra cost to you.', favTab:n=>'♥ My favourites ('+n+')', favAdd:'Add to favourites', favRm:'Remove from favourites', chH:'🔔 Get deals first', chP:'Hotel and season deals in our channel. No spam.', chWa:'WhatsApp channel', chTg:'Telegram', noH:'No hand-picked hotels match these filters. See all hotels below 👇'}
+      disc:'NUZUL is an independent website. Bookings and payments are made on the booking sites themselves, such as Booking.com, Hotels.com and Expedia, and we may earn a commission at no extra cost to you.',
+      mailSub:'Feedback from the NUZUL website', mailBody:(n,ci,co,a)=>'Hello,\n\n\n\n(My NUZUL search: '+n+', '+ci+' to '+co+', adults: '+a+')',
+      genTip:'Book early, and turn on "Free cancellation" so you can change your plans.',
+      hsSub:'Choose a hotel to see it for your dates on the booking sites.',hsNote:'* Distances and walking times are approximate. The final price shows on the booking site. Photos from Wikimedia Commons, Unsplash and Pexels, credited to their authors; "Area photo" means the photo shows the area, not the hotel itself.',
+      all:'All', areaPic:'Area photo', cmp:'See the hotel', shClose:'Close', favAdd:'Add to favourites', favRm:'Remove from favourites', favAddN:n=>'Save '+n+' to favourites', favRmN:n=>'Remove '+n+' from favourites',
+      favOn:'Saved to your favourites.', favOff:'Removed from your favourites.', undo:'Undo',
+      chH:'🔔 Get deals first', chP:'Hotel and season deals in our channel. No spam.', chWa:'WhatsApp channel', chTg:'Telegram',
+      noH:'No hand-picked hotels match these filters.', noH2:n=>'Clear the filters, or open all hotels in '+n+' on the booking sites below.',
+      gate:'View and nearest gate: check them on the booking site', gateNote:p=>'Before you book: check the view and the nearest gate '+p+' on the hotel’s page on the booking site. We only mention a view or a gate once we have checked it.',
+      walkOf:(w,p)=>w+' '+p,
+      sugg:'Suggested dates', sdsP:'the sites open without them until you confirm.', suggHint:'You have not chosen dates yet. The booking sites open without them until you confirm.', suggOk:'Confirm', suggDone:'Done: the booking sites now open with your dates.',
+      editDates:s=>'Edit dates: '+s, editGuests:s=>'Edit guests: '+s,
+      fixQ:n=>'Did you mean '+n+'?', fixP:(n,t)=>'We are showing hotels in '+n+' instead of “'+t+'”.', fixAs:t=>'Search for “'+t+'” as typed',
+      chkP:t=>'We don’t have a ready hotel list for “'+t+'”. Checking that it is a place…',
+      okP:t=>'We don’t have a ready hotel list for “'+t+'”. You can continue on the booking sites below, or pick one of our destinations:',
+      noP:t=>'We couldn’t find “'+t+'” among our destinations or confirm it is a place. Pick one of our destinations, or check the spelling:', noGo:t=>'Sure? Search for “'+t+'” on the booking sites',
+      meanP:'Did you mean:',
+      trip:'Your trip', tripEdit:'Edit', sumCin:'Check-in', sumCout:'Check-out', sumStay:'Stay', sumGuests:'Guests', sumRooms:'Rooms',
+      shSites:'Open the hotel on a booking site', shSitesPick:'Open this pick on a booking site', shNote:'Booking and payment happen on the site you choose, and NUZUL charges you no fees. We may earn a commission on bookings made through these links, at no extra cost to you.',
+      fact:{agH:'Hotel listed first',bkH:'The hotel’s own page',egH:'Hotel page and rooms',egS:'Search by hotel name',bkP:'Destination and filter',egP:'Destination and filter',egPno:'Destination; filter on the site',noDates:'no dates',roomsSite:'rooms on the site'},
+      essH:'Around the hotel', essP:'Before you choose, see the mosques, halal restaurants and pharmacies nearby.', ess:[['Mosques nearby','mosque'],['Halal restaurants','halal restaurants'],['Pharmacies','pharmacy']], essMap:'On the map', essNote:'They open in {g} Maps, with no commission.',
+      share:'Send it to your family', shareP:'Share the hotel and your dates with a NUZUL link.', shareT:(h,c)=>h+(c?' in '+c:'')+', see it on NUZUL: ',
+      nusukH:'Umrah permit', nusukMk:'Umrah permits are issued by the official Nusuk app, not by NUZUL or the booking sites.', nusukMd:'Umrah permits and Rawdah visit slots are issued by the official Nusuk app, not by NUZUL or the booking sites.',
+      nearP:'The booking sites search around it and sort hotels by distance. NUZUL’s list is already in walking-time order.'}
   };
   // معلومات الوجهات: اسم عربي، نصيحة، ومَعلم للقرب
   const DEST = {
-    'makkah':{ar:'مكة المكرمة',near:{q:'Masjid al-Haram, Mecca',ar:'🕋 قريب من الحرم',en:'🕋 Near the Haram'},
-      tip:{ar:'<b>نصيحة مكة:</b> فعّل «قريب من الحرم» عشان ترتّب الفنادق حسب المسافة. أسعار رمضان والعشر الأواخر تتضاعف، فاحجز قبلها بشهرين على الأقل، وتأكد إن الفندق فيه إطلالة أو قريب من بوابة تناسبك.',en:'<b>Makkah tip:</b> turn on "Near the Haram" to sort by distance. Ramadan and the last ten nights can double prices, so book at least two months ahead.'}},
-    'madinah':{ar:'المدينة المنورة',near:{q:'Al-Masjid an-Nabawi, Medina',ar:'🕌 قريب من المسجد النبوي',en:'🕌 Near the Prophet\'s Mosque'},
+    'makkah':{ar:'مكة المكرمة',near:{q:'Masjid al-Haram, Mecca',ar:'🕋 قريب من الحرم',en:'🕋 Near the Haram'},to:{ar:'للحرم',en:'to the Haram'},nusuk:'Mk',
+      tip:{ar:'<b>نصيحة مكة:</b> فعّل «قريب من الحرم» عشان ترتّب الفنادق حسب المسافة. أسعار رمضان والعشر الأواخر تتضاعف، فاحجز قبلها بشهرين على الأقل، وتأكد إن الفندق فيه إطلالة أو قريب من بوابة تناسبك.',en:'<b>Makkah tip:</b> turn on "Near the Haram" to sort by distance. Ramadan and the last ten nights can double prices, so book at least two months ahead, and check that the hotel has the view or the gate that suits you.'}},
+    'madinah':{ar:'المدينة المنورة',near:{q:'Al-Masjid an-Nabawi, Medina',ar:'🕌 قريب من المسجد النبوي',en:'🕌 Near the Prophet\'s Mosque'},to:{ar:'للمسجد النبوي',en:'to the Prophet\'s Mosque'},nusuk:'Md',
       tip:{ar:'<b>نصيحة المدينة:</b> الفنادق في المنطقة المركزية تمشي للمسجد النبوي خلال دقايق. فعّل «قريب من المسجد النبوي» وقارن بين الموقعين.',en:'<b>Madinah tip:</b> central-area hotels are a few minutes\' walk from the mosque. Turn on "Near the Prophet\'s Mosque" and compare both sites.'}},
     'dubai':{ar:'دبي',tip:{ar:'<b>نصيحة دبي:</b> أسعار ديسمبر ويناير مرتفعة بسبب مهرجان دبي للتسوق والسنة الجديدة. الشقق الفندقية في داون تاون والمارينا تناسب العوائل.',en:'<b>Dubai tip:</b> December–January is peak season (Shopping Festival, New Year). Hotel apartments in Downtown and Marina suit families.'}},
     'abu dhabi':{ar:'أبوظبي',tip:{ar:'<b>نصيحة أبوظبي:</b> جزيرة ياس قريبة من الملاهي، والكورنيش أنسب للعوائل. وانتبه لعطلة اليوم الوطني، الأسعار ترتفع.',en:'<b>Abu Dhabi tip:</b> Yas Island is near the theme parks; the Corniche suits families. Prices rise around National Day.'}},
@@ -536,12 +608,13 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
     is_bomonti:['Hilton İstanbul Hotel.jpg','Hello40339','CC BY-SA 4.0'],
     is_zorlu:['Zorlu Center from Zincirlikuyu, Istanbul, 4 August 2026.jpg','FingerWiki','CC BY-SA 4.0']
   };
-  // فنادق مختارة (تحقّقت من وجودها على Booking نوفمبر 2026) — g: المنطقة، s: نجوم مؤكدة، img: صورة الفندق نفسه، v: خيار أوفر
+  // فنادق مختارة (تحقّقت من وجودها على Booking نوفمبر 2026) — g: المنطقة، s: نجوم مؤكدة، img: صورة الفندق نفسه.
+  // v (كان «خيار أوفر») ما يظهر من v2: الفئة (فاخر، متوسط، اقتصادي) تجي من النجوم المؤكدة s فقط، والفندق بدون نجوم مؤكدة بدون فئة
   const HG = {
     makkah:{ city:'Mecca', title:{ar:'🕋 فنادق مختارة قرب الحرم',en:'🕋 Hand-picked hotels near the Haram'}, groups:{
       abraj:{ar:'ملاصقة للحرم (أبراج البيت)',en:'Next to the Haram (Abraj Al Bait)',walk:{ar:'أقل من 5 دقائق مشي',en:'Under 5 min walk'}},
       jo:{ar:'جبل عمر',en:'Jabal Omar',walk:{ar:'حوالي 10 دقائق مشي',en:'About 10 min walk'}},
-      val:{ar:'قيمة ممتازة',en:'Great value',walk:{ar:'حوالي 10 دقائق مشي',en:'About 10 min walk'}} },
+      val:{ar:'فنادق أخرى قريبة',en:'More hotels nearby',walk:{ar:'حوالي 10 دقائق مشي',en:'About 10 min walk'}} },
       list:[
         {n:'Makkah Clock Royal Tower, A Fairmont Hotel',ar:'فيرمونت مكة برج الساعة',g:'abraj',s:5,img:'mk_abraj'},
         {n:'Raffles Makkah Palace',ar:'قصر رافلز مكة',g:'abraj',s:5,img:'mk_raffles',area:1},
@@ -561,7 +634,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
       ]},
     madinah:{ city:'Medina', title:{ar:'🕌 فنادق مختارة قرب المسجد النبوي',en:'🕌 Hand-picked hotels near the Prophet\'s Mosque'}, groups:{
       near:{ar:'الأقرب للمسجد النبوي',en:'Closest to the mosque',walk:{ar:'أقل من 10 دقائق مشي',en:'Under 10 min walk'}},
-      val:{ar:'قيمة ممتازة',en:'Great value',walk:{ar:'حوالي 15 دقيقة مشي',en:'About 15 min walk'}} },
+      val:{ar:'فنادق أخرى قريبة',en:'More hotels nearby',walk:{ar:'حوالي 15 دقيقة مشي',en:'About 15 min walk'}} },
       list:[
         {n:'Dar Al Taqwa Hotel',ar:'فندق دار التقوى',g:'near',img:'md_taqwa_hotel'},
         {n:'Zamzam Pullman Madina',ar:'بولمان زمزم المدينة',g:'near',s:5,img:'md_pullman',area:1},
@@ -582,7 +655,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
       palm:{ar:'نخلة جميرا',en:'Palm Jumeirah',info:{ar:'منتجعات على البحر وألعاب مائية',en:'Beach resorts & water parks'}},
       jumeirah:{ar:'جميرا',en:'Jumeirah',info:{ar:'شاطئ هادئ وسوق مدينة جميرا',en:'Quiet beach & Souk Madinat Jumeirah'}},
       marina:{ar:'المارينا وجي بي آر',en:'Marina & JBR',info:{ar:'ممشى البحر والمطاعم والشاطئ',en:'Beach walk, restaurants & the beach'}},
-      city:{ar:'مناطق ثانية',en:'Other areas',info:{ar:'أسعار أوفر وقريب من المترو',en:'Lower prices, near the metro'}} },
+      city:{ar:'مناطق ثانية',en:'Other areas',info:{ar:'قريب من المترو',en:'Near the metro'}} },
       list:[
         {n:'Address Downtown',ar:'العنوان داون تاون',g:'downtown',s:5,img:'dx_fountain',area:1},
         {n:'Palace Downtown',ar:'بالاس داون تاون',g:'downtown',s:5,img:'dx_palace'},
@@ -671,7 +744,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
     'kuala lumpur':{ city:'Kuala Lumpur', title:{ar:'🇲🇾 فنادق مختارة في كوالالمبور',en:'🇲🇾 Hand-picked hotels in Kuala Lumpur'}, groups:{
       klcc:{ar:'حول البرجين KLCC',en:'Around KLCC',info:{ar:'مشي لبرجي بتروناس وسوريا مول',en:'Walk to Petronas Towers & Suria'}},
       bb:{ar:'بوكيت بينتانق',en:'Bukit Bintang',info:{ar:'تسوق ومطاعم عربية',en:'Shopping & Arab restaurants'}},
-      city:{ar:'وسط المدينة',en:'City centre',info:{ar:'أسعار أوفر وقريب من المترو',en:'Lower prices, near the metro'}} },
+      city:{ar:'وسط المدينة',en:'City centre',info:{ar:'قريب من المترو',en:'Near the metro'}} },
       list:[
         {n:'Mandarin Oriental, Kuala Lumpur',ar:'ماندارين أورينتال كوالالمبور',g:'klcc',s:5,img:'kl_mo',area:1},
         {n:'Four Seasons Hotel Kuala Lumpur',ar:'فور سيزونز كوالالمبور',g:'klcc',s:5,img:'kl_fs'},
@@ -742,7 +815,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
       ]},
     'maldives':{ city:'Maldives', title:{ar:'🏝️ منتجعات مختارة في المالديف',en:'🏝️ Hand-picked resorts in the Maldives'}, groups:{
       res:{ar:'منتجعات الجزر',en:'Island resorts',info:{ar:'جزيرة خاصة وفلل على الماء',en:'Private island & water villas'}},
-      local:{ar:'جزر محلية (أوفر)',en:'Local islands (budget)',info:{ar:'قريب من المطار وأسعار أقل',en:'Near the airport, lower prices'}} },
+      local:{ar:'جزر محلية',en:'Local islands',info:{ar:'قريب من المطار',en:'Near the airport'}} },
       list:[
         {n:'Conrad Maldives Rangali Island',ar:'كونراد رانغالي',g:'res',s:5,img:'mv_conrad'},
         {n:'Niva Kurumba Maldives',ar:'نيفا كورومبا',g:'res',s:5,img:'mv_kurumba'},
@@ -860,146 +933,292 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
   S.rooms = Math.min(S.rooms, S.adults);
   if (S.cout <= S.cin) S.cout = fmt(addDays(localDay(S.cin),1));
   // تواريخ صارت ماضية في الرابط (رابط محفوظ، رحلة سابقة، أو تاريخ مكتوب يدوياً): ما نرسلها لمواقع الحجز.
-  // نخلي نفس عدد الليالي ونبدأ من بكرة، ونعرض سطر يوضح للزائر، ونحدّث الرابط.
+  // نقترح نفس عدد الليالي من بكرة، ونعرض سطر يوضح للزائر، ونحدّث الرابط (sd=1: تواريخ مقترحة، ما أكّدها الزائر)
   let datesMoved = false;
   if (S.cin < fmt(today)) {
     const n0 = Math.max(1, Math.round((localDay(S.cout) - localDay(S.cin)) / 864e5)), n = Math.min(30, n0);
     S.cin = fmt(addDays(today, 1)); S.cout = fmt(addDays(localDay(S.cin), n)); datesMoved = n0 > 30 ? 'cut' : true;
-    try { const u = new URLSearchParams(location.search); u.set('ci', S.cin); u.set('co', S.cout); history.replaceState(history.state, '', '?' + u.toString()); } catch(e){}
+    try { const u = new URLSearchParams(location.search); u.set('ci', S.cin); u.set('co', S.cout); u.set('sd', '1'); history.replaceState(history.state, '', '?' + u.toString()); } catch(e){}
+  }
+  // v2 المرحلة 3 (D4 F2، بدون تواريخ صامتة): التواريخ «مختارة» فقط إذا الرابط فيه وصول ومغادرة حقيقيين، ما تحرّكت، وما هي مقترحة (sd=1).
+  // غير كذا نعرض الإقامة الافتراضية كـ«تواريخ مقترحة» قابلة للتعديل، وروابط مواقع الحجز تنبني بدون تواريخ لين يأكدها الزائر
+  S.datesOk = isDate(qs.get('ci')) && isDate(qs.get('co')) && !datesMoved && qs.get('sd') !== '1';
+  function confirmDates(say){
+    S.datesOk = true;
+    try { const u = new URLSearchParams(location.search); u.set('ci', S.cin); u.set('co', S.cout); u.delete('sd'); history.replaceState(history.state, '', '?' + u.toString()); } catch(e){}
+    render();
+    if (say) toast(T[lang].suggDone);
   }
   function renderDNote(){
     const box = $('dnote'); if (!box) return;
     // F5: إقامة أطول من 30 ليلة — تنبيه لطيف فقط، والبحث يظل مسموح
     const nn = Math.round((localDay(S.cout) - localDay(S.cin)) / 864e5);
     const longStay = nn > 30;
-    if ((!datesMoved && !longStay) || box.dataset.closed) { box.hidden = true; return; }
+    if ((!datesMoved && !longStay) || box.dataset.closed || (datesMoved && S.datesOk)) { box.hidden = true; return; }
     box.hidden = false;
     $('dnx').onclick = () => { box.hidden = true; box.dataset.closed = '1'; };
     $('dnx').setAttribute('aria-label', lang === 'ar' ? 'إغلاق' : 'Close');
     if (!box.dataset.timer) box.dataset.timer = setTimeout(() => { box.hidden = true; box.dataset.closed = '1'; }, 12000);
     box.querySelector('p').textContent = datesMoved === 'cut'
       ? (lang === 'ar'
-        ? 'التواريخ صارت قديمة، فعرضنا 30 ليلة من بكرة (رحلتك كانت أطول). تقدر تغيّرها من «تعديل البحث».'
-        : 'Those dates had passed, so we show 30 nights from tomorrow (your trip was longer). Change them in “Edit search”.')
+        ? 'التواريخ صارت قديمة، فاقترحنا 30 ليلة من بكرة (رحلتك كانت أطول). أكّدها أو غيّرها فوق قبل ما تفتح مواقع الحجز.'
+        : 'Those dates had passed, so we suggest 30 nights from tomorrow (your trip was longer). Confirm or change them above before you open a booking site.')
       : datesMoved
       ? (lang === 'ar'
-        ? 'التواريخ صارت قديمة، فعرضنا نفس عدد الليالي من بكرة. تقدر تغيّرها من «تعديل البحث».'
-        : 'Those dates had passed, so we show the same nights from tomorrow. Change them in “Edit search”.')
+        ? 'التواريخ صارت قديمة، فاقترحنا نفس عدد الليالي من بكرة. أكّدها أو غيّرها فوق قبل ما تفتح مواقع الحجز.'
+        : 'Those dates had passed, so we suggest the same nights from tomorrow. Confirm or change them above before you open a booking site.')
       : (lang === 'ar'
         ? 'إقامتك أكثر من 30 ليلة. بعض مواقع الحجز ما تقبل الإقامات الطويلة، فإذا ما ظهرت نتائج جرّب تقسمها على حجزين.'
         : 'Your stay is longer than 30 nights. Some booking sites don’t accept long stays; if you see no results, try splitting it into two bookings.');
   }
   const tp = qs.get('t') || '';
-  const F = {type: ['hotel','apartment','resort','villa'].includes(tp) ? tp : '', budget:'', stars: tp === '5star' ? '5' : '', rating8:false, freeCancel:false, sort:'best', near:false};
+  // الفلاتر. cls: الفئة من النجوم المؤكدة (5 فاخر، 4 متوسط، 3 اقتصادي) وتصفّي قائمة نُزُل فقط. ما فيه فلتر سعر (قرار المالك 1)
+  const F = {type: ['hotel','apartment','resort','villa'].includes(tp) ? tp : '', stars: tp === '5star' ? '5' : '', cls: [], rating8:false, freeCancel:false, sort:'best', near:false};
+  function clearF(){ F.type = ''; F.stars = ''; F.cls = []; F.rating8 = false; F.freeCancel = false; F.sort = 'best'; HTAB = ''; }
+  const nOn = () => F.cls.length + (F.stars ? 1 : 0) + (F.type ? 1 : 0) + (F.rating8 ? 1 : 0) + (F.freeCancel ? 1 : 0) + (F.sort !== 'best' ? 1 : 0);
 
   const key = () => { const k = S.d.toLowerCase(); return DEST[k] ? k : (ALIAS[k] || ALIAS[S.d] || (DEST[k]?k:'')); };
-  // فهم البحث: إملاء مختلف، دولة، اسم فندق، أو خطأ إملائي (اقتراح فقط)
-  const Q = {kind:'', items:[], typed:'', open:'', country:null};
+  // فهم البحث: إملاء مختلف، دولة، اسم فندق، خطأ إملائي واضح (نصححه ونقول للزائر)، أو اقتراح «هل تقصد» فقط
+  const Q = {kind:'', items:[], typed:'', open:'', country:null, fix:null, known:false};
   const SR = window.NZ_SEARCH;
   if (SR) { Object.keys(ALIAS).forEach(a => SR.addAlias(a, ALIAS[a])); Object.keys(HG).forEach(k => SR.addHotels(k, HG[k].list)); }
+  // «ابحث مثل ما كتبته» من تنبيه التصحيح: بدون تصحيح تلقائي
+  let asTyped = qs.get('x') === '1';
+  // خطأ إملائي واضح (D4 F4): أقرب اسم على مسافة حرف واحد، وما فيه اسم ثاني على نفس المسافة
+  const sure = r => r && r.t === 'fuzzy' && r.list.length && typeof r.list[0].d === 'number' && r.list[0].d <= 1 && !(r.list[1] && r.list[1].d === r.list[0].d);
   function canon(){
-    Q.kind = ''; Q.items = []; Q.open = ''; Q.country = null; Q.typed = S.n || S.d;
+    Q.kind = ''; Q.items = []; Q.open = ''; Q.country = null; Q.fix = null; Q.known = false; Q.typed = S.n || S.d;
     if (key() || !SR) return;
-    const r = SR.resolve(S.n || S.d) || (S.n && S.n !== S.d ? SR.resolve(S.d) : null);
+    let r = SR.resolve(S.n || S.d) || (S.n && S.n !== S.d ? SR.resolve(S.d) : null);
+    if (r && r.t === 'fuzzy' && sure(r) && !asTyped) {
+      const c = r.list[0]; Q.fix = {typed: Q.typed, ar: c.ar, en: c.en}; r = c;
+    }
     if (!r) { Q.kind = 'none'; return; }
-    if (r.t === 'city') { if (DEST[r.key]) { S.d = r.en; S.n = ''; } else Q.kind = 'none'; return; }
+    if (r.t === 'city') { Q.known = true; if (DEST[r.key]) { S.d = r.en; S.n = ''; } else Q.kind = 'none'; return; }
     if (r.t === 'country') { Q.kind = 'country'; Q.country = r; Q.items = r.cities.filter(c => DEST[c.key]); return; }
-    if (r.t === 'hotel') { if (DEST[r.city.key]) { S.d = r.city.en; S.n = ''; Q.open = r.hotel.n; } else Q.kind = 'none'; return; }
+    if (r.t === 'hotel') { if (DEST[r.city.key]) { S.d = r.city.en; S.n = ''; Q.open = r.hotel.n; } else { Q.kind = 'none'; Q.known = true; } return; }
     if (r.t === 'hotels') { Q.kind = 'hotels'; Q.items = r.list; if (r.city && DEST[r.city.key]) { S.d = r.city.en; S.n = ''; } return; }
     if (r.t === 'fuzzy') { Q.kind = 'fuzzy'; Q.items = r.list; }
   }
   canon();
+  // v2 (D4 F4): روابط مواقع الحجز (بطاقات المواقع والاختيارات الجاهزة) بس لمكان نعرفه أو تأكدنا منه.
+  // نعرفه: وجهة في قوائمنا، أو دولة، أو اسم فندق في مدينة عندنا. غير كذا نسأل فحص المكان (C-N1، إحداثيات ويكيبيديا، محفوظ 7 أيام).
+  // 'yes' معروف أو مؤكد · 'wait' الفحص شغّال · 'no' ما تأكدنا (مو مكان، أو الفحص ما اكتمل) · 'go' الزائر طلب يكمل في مواقع الحجز
+  let PL = 'yes', plRun = 0;
+  function placeState(){
+    if (key() || Q.kind === 'country' || Q.known) return 'yes';
+    if (Q.kind === 'hotels') return 'no';
+    const v = wsec('plc')[S.d];
+    return v === true ? 'yes' : v === false ? 'no' : 'wait';
+  }
+  function checkPlace(){
+    PL = placeState();
+    if (PL !== 'wait') return;
+    const run = ++plRun, name = S.d;
+    placeCheck(name).then(v => { if (run !== plRun || S.d !== name) return; PL = v === true ? 'yes' : 'no'; render(); });
+  }
+  const linkOk = () => PL === 'yes' || PL === 'go';
   function renderNote(){
     const box = $('qnote'); if (!box) return;
-    if (!Q.kind) { box.hidden = true; box.innerHTML = ''; return; }
-    const ar = lang === 'ar', base = '&ci=' + S.cin + '&co=' + S.cout + '&a=' + S.adults + '&r=' + S.rooms + kidsQ();
+    if (!Q.kind && !Q.fix) { box.hidden = true; box.innerHTML = ''; return; }
+    const L = T[lang], ar = lang === 'ar', base = (S.datesOk ? '&ci=' + S.cin + '&co=' + S.cout : '') + '&a=' + S.adults + '&r=' + S.rooms + kidsQ();
     const chip = (d, label) => '<a class="qc" href="?d=' + encodeURIComponent(d) + base + '">' + esc(label) + '</a>';
     const cityChip = c => chip(c.en, ar ? c.ar : c.en);
-    let msg = '', chipsH = '';
-    if (Q.kind === 'country') { msg = ar ? 'في ' + Q.country.ar + ' عندنا قوائم فنادق جاهزة لهذي المدن:' : 'In ' + Q.country.en + ' we have ready hotel lists for:'; chipsH = Q.items.map(cityChip).join(''); }
-    else if (Q.kind === 'fuzzy') { msg = ar ? 'هل تقصد:' : 'Did you mean:'; chipsH = Q.items.map(x => x.t === 'city' ? cityChip(x) : chip(x.en, ar ? x.ar : x.en)).join(''); }
+    const six = () => ['dubai','makkah','istanbul','london','cairo','kuala lumpur'].map(k => SR.cities.find(c => c.key === k)).filter(Boolean).map(cityChip).join('');
+    let head = '', msg = '', chipsH = '', extra = '';
+    if (Q.fix) {
+      const nm = ar ? Q.fix.ar : Q.fix.en;
+      head = L.fixQ(nm); msg = L.fixP(nm, Q.fix.typed);
+      if (Q.kind === 'country') chipsH = Q.items.map(cityChip).join('');
+      extra = '<a class="qx" href="?d=' + encodeURIComponent(Q.fix.typed) + '&x=1' + base + '">' + esc(L.fixAs(Q.fix.typed)) + '</a>';
+    }
+    else if (Q.kind === 'country') { msg = ar ? 'في ' + Q.country.ar + ' عندنا قوائم فنادق جاهزة لهذي المدن:' : 'In ' + Q.country.en + ' we have ready hotel lists for:'; chipsH = Q.items.map(cityChip).join(''); }
+    else if (Q.kind === 'fuzzy') { msg = L.meanP; chipsH = Q.items.map(x => x.t === 'city' ? cityChip(x) : chip(x.en, ar ? x.ar : x.en)).join(''); }
     else if (Q.kind === 'hotels') { msg = ar ? 'فنادق تطابق بحثك، اختر واحد:' : 'Hotels matching your search:'; chipsH = Q.items.map(h => chip(h.n, ar && h.ar ? h.ar : h.n)).join(''); }
-    else { msg = ar ? 'ما عندنا قائمة فنادق جاهزة لـ «' + Q.typed + '». تقدر تكمل بحثك في مواقع الحجز تحت، أو تختار من وجهاتنا:' : 'We don’t have a ready hotel list for “' + Q.typed + '”. You can continue on the booking sites below, or pick one of our destinations:';
-      chipsH = ['dubai','makkah','istanbul','london','cairo','kuala lumpur'].map(k => SR.cities.find(c => c.key === k)).filter(Boolean).map(cityChip).join(''); }
-    box.innerHTML = '<p></p><div class="qcs">' + chipsH + '</div>';
-    box.querySelector('p').textContent = msg;
+    else { msg = PL === 'wait' ? L.chkP(Q.typed) : PL === 'no' ? L.noP(Q.typed) : L.okP(Q.typed); chipsH = six(); }
+    // ما تأكدنا إنه مكان: بدون روابط مواقع الحجز، والزائر يقدر يطلبها بنفسه لو هو متأكد (مثلاً قرية صغيرة، أو ويكيبيديا محجوبة عنده)
+    if (PL === 'no' && (Q.kind === 'none' || Q.kind === 'fuzzy')) extra = '<button type="button" class="qgo" id="qGo">' + esc(L.noGo(Q.typed)) + '</button>';
+    box.innerHTML = '<p>' + (head ? '<b class="qh"></b> ' : '') + '<span></span></p>' + (chipsH ? '<div class="qcs">' + chipsH + '</div>' : '') + extra;
+    if (head) box.querySelector('.qh').textContent = head;
+    box.querySelector('p > span').textContent = msg;
+    box.classList.toggle('fix', !!Q.fix);
+    const g = $('qGo'); if (g) g.onclick = () => { PL = 'go'; render(); const c = document.querySelector('#hl .hc .cmp, #cards .cta'); if (c) c.focus({preventScroll:true}); };
     box.hidden = false;
   }
   function openAsked(){
     if (!Q.open) return; const nm = Q.open; Q.open = '';
-    const k = key(), H = HG[k]; if (!H) return;
-    const i = H.list.findIndex(h => h.n === nm); const c = i >= 0 ? $('hl').children[i] : null;
-    if (c && c.classList.contains('hc') && c.textContent.indexOf(nm) >= 0) setTimeout(() => { c.scrollIntoView({block:'center'}); autoOpen = fromOutside; try { c.click(); } finally { autoOpen = false; } }, 350);
+    const c = [...$('hl').querySelectorAll('.hc')].find(x => x.dataset.n === nm);
+    if (c) setTimeout(() => { c.scrollIntoView({block:'center'}); autoOpen = fromOutside; try { c.click(); } finally { autoOpen = false; } }, 350);
   }
   const t = k => T[lang][k];
-  const nights = () => Math.max(1, Math.round((new Date(S.cout) - new Date(S.cin)) / 864e5));
+  const nights = () => Math.max(1, Math.round((localDay(S.cout) - localDay(S.cin)) / 864e5));
   const dispName = () => { const k = key(); if (lang === 'ar') { if (k) return (S.n && ALIAS[S.n] === k) ? S.n : (DEST[k].ar || S.d); return S.n && /[؀-ۿ]/.test(S.n) ? S.n : S.d; } return S.d; };
-  const dateTxt = s => new Date(s+'T12:00:00').toLocaleDateString(lang === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB', {day:'numeric', month:'short'});
+  const LOC = () => lang === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB';
+  const dateTxt = s => localDay(s).toLocaleDateString(LOC(), {day:'numeric', month:'short'});
+  // الفترة مختصرة مثل الرئيسية («17–20 ديسمبر»، «28 ديسمبر – 2 يناير»)
+  const rangeTxt = (a, b) => { const A = localDay(a), B = localDay(b), m = x => x.toLocaleDateString(LOC(), {month: lang === 'ar' ? 'long' : 'short'});
+    return A.getMonth() === B.getMonth() && A.getFullYear() === B.getFullYear() ? A.getDate() + '–' + B.getDate() + ' ' + m(A) : A.getDate() + ' ' + m(A) + ' – ' + B.getDate() + ' ' + m(B); };
   // بحث باسم دولة بالعربي (مثل «تايلاند»): مواقع الحجز تاخذ اسمها الإنجليزي اللي نعرفه (Thailand)، والصفحة تعرض الاسم مثل ما كتبه الزائر
   const linkName = () => (Q.kind === 'country' && Q.country && Q.country.en) || S.d;
   const place = () => { const k = key(); return (F.near && k && DEST[k].near) ? DEST[k].near.q : linkName(); };
-  const opts = () => ({cin:S.cin, cout:S.cout, adults:S.adults, rooms:S.rooms, ages:S.ages});
+  // روابط مواقع الحجز: التواريخ بس إذا الزائر اختارها أو أكّدها
+  const opts = () => ({cin:S.datesOk ? S.cin : '', cout:S.datesOk ? S.cout : '', adults:S.adults, rooms:S.rooms, ages:S.ages});
   function kidsQ(){ return S.ages.length ? '&c=' + S.ages.length + '&ca=' + S.ages.join(',') : ''; }
-  const kidsTxt = () => S.ages.length ? ' · 👶 ' + T[lang].kids(S.ages.length) : '';
+  const guestsTxt = () => { const L = T[lang]; return L.adults(S.adults) + (S.ages.length ? ' · ' + L.kids(S.ages.length) : '') + ' · ' + L.rooms(S.rooms); };
 
+  // أيقونات خطية بدل الإيموجي (24px، خط 1.8، D2 §4.6)
+  const svg = (p, c) => '<svg class="nzi' + (c ? ' ' + c : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>';
+  const IC = {
+    cal: svg('<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+    ppl: svg('<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><path d="M16 5.3a3 3 0 0 1 0 5.4M18 14.4c1.6.7 2.6 2.3 3 4.6"/>'),
+    pen: svg('<path d="M14.5 5.5l4 4M4.5 19.5l1.1-4.2L15.8 5.1a2 2 0 0 1 2.9 0l.2.2a2 2 0 0 1 0 2.9L8.7 18.4z"/>', 'nzi-s'),
+    pin: svg('<path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/>', 'nzi-s'),
+    star: '<svg class="nzi nzi-s nzi-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8l2.5 5.1 5.6.8-4 3.9.9 5.6L12 16.6l-5 2.6.9-5.6-4-3.9 5.6-.8z"/></svg>',
+    walk: svg('<circle cx="13.5" cy="4.5" r="1.8"/><path d="M12.5 8.5 10.5 14l-2.5 6M10.5 14l3 2.5 1 3.5M12.5 8.5l-3.5 2.5-1 3M12.5 8.5l2.5 3 3 1"/>', 'nzi-s nzi-walk'),
+    door: svg('<path d="M6 20.5V10a6 6 0 0 1 12 0v10.5M4 20.5h16M12 4v16.5"/>', 'nzi-s'),
+    ext: svg('<path d="M14 5h5v5M19 5l-8.5 8.5M18 13.5V18a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V7.5A1.5 1.5 0 0 1 6 6h4.5"/>', 'nzi-s nzi-ext'),
+    carry: svg('<path d="M14 5h5v5M19 5l-8.5 8.5M18 13.5V18a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V7.5A1.5 1.5 0 0 1 6 6h4.5"/>', 'nzi-s nzc-i'),
+    chev: svg('<path d="M6 9.5l6 6 6-6"/>', 'nzi-s'),
+    go: svg('<path d="M14.5 6l-6 6 6 6"/>', 'nzi-s nzi-go'),
+    heart: svg('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'),
+    cam: svg('<rect x="3.5" y="7" width="17" height="12.5" rx="2.5"/><path d="M8.5 7l1.5-2.5h4L15.5 7"/><circle cx="12" cy="13" r="3.2"/>', 'nzi-s'),
+    check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 'nzi-s'),
+    off: svg('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/><path d="M3 3l18 18"/>'),
+    share: svg('<path d="M12 3.5v11M8 7.5l4-4 4 4M5.5 12.5v5.5a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-5.5"/>', 'nzi-s'),
+    info: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>', 'nzi-s')
+  };
+  // سطر «صورة المنطقة» كامل مع أيقونة الكاميرا (تعني إن الصورة للمنطقة مو للفندق نفسه)
+  const labHtml = () => '<span class="lab">' + IC.cam + '<span>' + esc(T[lang].areaPic) + '</span></span>';
+  const labEl = () => { const s = document.createElement('span'); s.className = 'lab'; s.innerHTML = IC.cam + '<span></span>'; s.lastChild.textContent = T[lang].areaPic; return s; };
+  // أسماء المواقع والكلمات اللاتينية داخل النص العربي: lang و dir (D3-05)
+  const en = s => '<span lang="en" dir="ltr">' + esc(s) + '</span>';
+  const tpl = (s, m) => esc(s).replace(/\{(\w+)\}/g, (x, k) => m[k] || '');
+
+  // الشرائح: بعد الضغط تنرسم الأزرار من جديد، فنرجّع التركيز لنفس الزر عشان مستخدم الكيبورد وقارئ الشاشة ما يضيع مكانه
   function chips(el, list, cur, onPick){
     el.innerHTML = '';
-    list.forEach(([v, label, gold]) => {
+    list.forEach(([v, label]) => {
       const b = document.createElement('button'); b.type = 'button';
-      b.className = 'chip' + (gold ? ' gold' : '') + (cur(v) ? ' on' : '');
+      b.className = 'chip' + (cur(v) ? ' on' : '');
       b.setAttribute('aria-pressed', cur(v) ? 'true' : 'false'); b.dataset.v = String(v);
-      // بعد الضغط تنرسم الأزرار من جديد: نرجّع التركيز لنفس الزر عشان مستخدم الكيبورد وقارئ الشاشة ما يضيع مكانه
       b.textContent = label; b.onclick = () => { const kb = document.activeElement === b, id = el.id; onPick(v); render();
         if (kb) { const nb = [...document.querySelectorAll('#' + id + ' button')].find(x => x.dataset.v === String(v)); if (nb) nb.focus(); } };
       el.append(b);
     });
   }
+  const nearName = k => DEST[k].near[lang].replace(/^\S+\s+/, '');
+  function toggleCls(v){ F.cls = F.cls.includes(v) ? F.cls.filter(x => x !== v) : F.cls.concat(v).sort().reverse(); }
 
   function renderFilters(){
-    const L = T[lang], k = key();
-    $('nearRow').classList.toggle('show', !!(k && DEST[k].near));
-    if (k && DEST[k].near) chips($('nearChips'), [['1', DEST[k].near[lang], true]], () => F.near, () => { F.near = !F.near; });
-    chips($('typeChips'), [['', L.any], ...Object.entries(L.types)], v => F.type === v, v => F.type = v);
-    chips($('budgetChips'), [['', L.any], ...Object.entries(L.budget)], v => F.budget === v, v => F.budget = v);
+    const L = T[lang], k = key(), near = !!(k && DEST[k].near);
+    $('nearRow').classList.toggle('show', near);
+    if (near) chips($('nearChips'), [['1', nearName(k)]], () => F.near, () => { F.near = !F.near; });
+    chips($('clsChips'), [['5', L.cls[5]], ['4', L.cls[4]], ['3', L.cls[3]]], v => F.cls.includes(v), toggleCls);
     chips($('starChips'), [['', L.any], ...Object.entries(L.stars)], v => String(F.stars) === v, v => F.stars = v);
+    chips($('typeChips'), [['', L.any], ...Object.entries(L.types)], v => F.type === v, v => F.type = v);
     chips($('moreChips'), [['rating8', L.rating8], ['freeCancel', L.freeCancel]], v => F[v], v => F[v] = !F[v]);
     chips($('sortChips'), Object.entries(L.sort), v => F.sort === v, v => F.sort = v);
+    // سطر الشرح: إيش يصفّي قائمة نُزُل، وإيش ينتقل لمواقع الحجز (علامة ↗)
+    const m = {i: IC.carry + '<span class="nz-vh">' + esc(L.carry) + '</span>', hc: en('Hotels.com'), ex: en('Expedia'), bk: en('Booking.com'), ag: en('Agoda')};
+    $('fnote').innerHTML = tpl(L.fLegend, m);
+    const fn = $('sgxFN'); fn.dataset.own = '1'; fn.innerHTML = tpl(L.fNote, m);
+    renderBar();
   }
+  // الشريط الثابت (D1-07): «الفلاتر» يفتح اللوحة، والفئات تتبدّل بضغطة، والباقي يفتح اللوحة على مجموعته
+  function renderBar(){
+    const L = T[lang], k = key(), row = $('fchips'), a = document.activeElement, was = a && row.contains(a) ? a.dataset.k : '';
+    row.querySelectorAll('.nzb').forEach(x => x.remove());
+    const n = nOn(), cnt = $('fCount'); cnt.hidden = !n; cnt.textContent = n ? String(n) : '';
+    $('fToggle').setAttribute('aria-label', L.fBtn + (n ? ' (' + L.fOn(n) + ')' : ''));
+    $('fToggle').setAttribute('aria-expanded', $('fpanel').hidden ? 'false' : 'true');
+    const add = (kk, html, on, pressed, carry, fn) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'chip nzb' + (on ? ' on' : ''); b.dataset.k = kk;
+      if (pressed) b.setAttribute('aria-pressed', on ? 'true' : 'false'); else b.setAttribute('aria-haspopup', 'dialog');
+      b.innerHTML = html + (carry ? IC.carry + '<span class="nz-vh">(' + esc(L.carry) + ')</span>' : '') + (pressed ? '' : IC.chev);
+      b.onclick = fn; row.append(b); return b;
+    };
+    if (k && DEST[k].near) add('near', esc(nearName(k)), F.near, true, true, () => { F.near = !F.near; render(); });
+    ['5', '4', '3'].forEach(v => add('c' + v, esc(L.cls[v]), F.cls.includes(v), true, false, () => { toggleCls(v); render(); }));
+    const sa = HTAB && HTAB !== '_f' && HG[k] && HG[k].groups[HTAB];
+    if (HG[k] && Object.keys(HG[k].groups).length > 1 && linkOk()) add('area', IC.pin + esc(sa ? sa[lang] : L.fAll), !!sa, false, false, () => { const w = $('where'); w.scrollIntoView({block:'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); const c = w.querySelector('.chip.on') || w.querySelector('.chip'); if (c) setTimeout(() => c.focus({preventScroll:true}), 300); });
+    add('stars', esc(F.stars ? L.stars[F.stars] : L.fStars), !!F.stars, false, true, () => openF('stars'));
+    add('type', esc(F.type ? L.types[F.type].replace(/^\S+\s+/, '') : L.fType), !!F.type, false, true, () => openF('type'));
+    add('sort', esc(L.sortL(F.near && k && DEST[k].near ? (lang === 'ar' ? 'الأقرب للمكان' : 'Nearest') : L.sort[F.sort])), F.sort !== 'best', false, F.sort === 'rating', () => openF('sort'));
+    if (was) { const nb = row.querySelector('[data-k="' + was + '"]'); if (nb) nb.focus({preventScroll:true}); }
+  }
+  // لوحة «الفلاتر» (نافذة من تحت على الجوال): التركيز يدخلها ويبقى فيها، Escape والرجوع يقفلونها، والتركيز يرجع لمكانه
+  let fFrom = null;
+  function openF(g){
+    const p = $('fpanel'), sc = $('fscrim'); if (!p.hidden) return;
+    fFrom = document.activeElement;
+    p.hidden = false; sc.hidden = false; document.body.classList.add('shlock');
+    $('fToggle').setAttribute('aria-expanded', 'true');
+    requestAnimationFrame(() => requestAnimationFrame(() => { p.classList.add('on'); sc.classList.add('on'); }));
+    if (!(history.state && history.state.nzF)) { try { history.pushState(Object.assign({}, history.state, {nzF: 1}), ''); } catch(e){} }
+    paintDone();
+    const row = g && p.querySelector('.frow[data-g="' + g + '"]');
+    setTimeout(() => { if (row) { try { row.scrollIntoView({block:'nearest'}); } catch(e){} const b = row.querySelector('button.on') || row.querySelector('button'); if (b) b.focus({preventScroll:true}); } else $('fpH').focus({preventScroll:true}); }, 60);
+  }
+  function closeF(fromBack){
+    const p = $('fpanel'); if (p.hidden) return;
+    if (fromBack !== true && history.state && history.state.nzF) { try { history.back(); } catch(e){} }
+    p.classList.remove('on'); $('fscrim').classList.remove('on'); p.hidden = true; $('fscrim').hidden = true;
+    if ($('sh').hidden) document.body.classList.remove('shlock');
+    $('fToggle').setAttribute('aria-expanded', 'false');
+    const to = fFrom && fFrom.isConnected && !p.contains(fFrom) ? fFrom : $('fToggle'); fFrom = null;
+    try { to.focus({preventScroll:true}); } catch(e){}
+  }
+  function paintDone(){ const n = countList(); $('fpDone').textContent = T[lang].fShow(n); }
+  $('fToggle').addEventListener('click', () => openF(''));
+  $('fpX').onclick = () => closeF(); $('fpDone').onclick = () => closeF(); $('fscrim').onclick = () => closeF();
+  $('fpClear').onclick = () => { clearF(); render(); paintDone(); const b = $('clsChips').querySelector('button'); if (b) b.focus(); };
 
-  // ما يوصل لكل موقع فعلاً (partners.js): Hotels.com و Expedia تاخذ الفلاتر وعدد الغرف ما عدا نوع «منتجع»، و Booking.com و Agoda (عبر Stay22) تاخذ الوجهة والتواريخ والنزلاء (و«قريب من الحرم» لأنه يغيّر العنوان نفسه)
+  // ما يوصل لكل موقع فعلاً (partners.js): Hotels.com و Expedia تاخذ الفلاتر وعدد الغرف ما عدا نوع «منتجع»، و Booking.com و Agoda (عبر Stay22) تاخذ الوجهة والتواريخ والنزلاء (و«قريب من الحرم» لأنه يغيّر العنوان نفسه).
+  // الفئة والترتيب «النجوم أولاً» لقائمة نُزُل فقط، فما تنحسب هنا
   const EG_TYPES = ['hotel','apartment','villa'];
-  function activeF(full){ const a = []; if (F.type) a.push('type'); if (F.budget) a.push('budget'); if (F.stars) a.push('stars'); if (F.rating8) a.push('rating8'); if (F.freeCancel) a.push('freeCancel'); if (F.near && full) a.push('near'); if (F.sort && F.sort !== 'best') a.push('sort'); return a; }
+  function activeF(full){ const a = []; if (F.type) a.push('type'); if (F.stars) a.push('stars'); if (F.rating8) a.push('rating8'); if (F.freeCancel) a.push('freeCancel'); if (F.near && full) a.push('near'); if (F.sort === 'rating') a.push('sort'); return a; }
   function pState(full){
-    const L = T[lang], act = activeF(full);
-    if (full) {
-      if (!act.length) return ['', L.pfBase1];
-      const miss = act.includes('type') && !EG_TYPES.includes(F.type);
-      return miss ? ['part', act.length === 1 ? L.pfType : L.pfBut] : ['ok', L.pfAll];
-    }
-    const rooms = +S.rooms > 1;
-    if (act.length) return ['part', rooms ? L.pfNoneRooms : L.pfNone];
-    return rooms ? ['part', L.pfRooms] : ['', L.pfBase0];
+    const L = T[lang], act = activeF(full), rooms = +S.rooms > 1, sep = lang === 'ar' ? '، ' : '; ';
+    const base = full ? (S.datesOk ? L.pfBase1 : L.pfNoD1) : (S.datesOk ? L.pfBase0 : L.pfNoD0);
+    let st = S.datesOk ? '' : 'part', add = '';
+    if (full) { if (act.length) { const miss = act.includes('type') && !EG_TYPES.includes(F.type); add = miss ? (act.length === 1 ? L.pfType : L.pfBut) : L.pfAll; if (miss) st = 'part'; else if (!st) st = 'ok'; } }
+    else if (act.length) { add = rooms ? L.pfNoneRooms : L.pfNone; st = 'part'; }
+    else if (rooms) { add = L.pfRooms; st = 'part'; }
+    return [st, base + (add ? sep + add : '')];
   }
-  const TILE_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.5v-12M3 14.5h18v4M21 14.5V12a3 3 0 00-3-3h-7v5.5"/><circle cx="7" cy="11.5" r="1.8"/></svg>';
-  function card(cls, name, data, href, full){
-    const a = document.createElement('div');
-    a.className = 'pc' + (cls ? ' ' + cls : '');
+  // صف مواقع الحجز (D1-02، D1-03): أربع بطاقات متساوية بالترتيب الأبجدي، وفي كل وحدة معلومة مؤكدة غير السعر (إيش ينتقل لها من بحثك)
+  const SITES = [['agoda', 'Agoda', 0], ['booking', 'Booking.com', 0], ['expedia', 'Expedia', 1], ['hotels', 'Hotels.com', 1]];
+  function card(id, name, href, full){
+    const d = document.createElement('div'); d.className = 'pc'; d.dataset.site = id;
     const st = pState(full), L = T[lang];
-    a.innerHTML = '<div class="nm"><i aria-hidden="true">' + TILE_IC + '</i>' + esc(name) + '</div>' +
-      '<p class="pst' + (st[0] ? ' ' + st[0] : '') + '"><span>' + esc(L.pfH) + '</span> ' + esc(full ? L.pfBase1 : L.pfBase0) + (st[0] ? '<br><b>' + esc(st[1]) + '</b>' : '') + '</p>' +
-      '<a class="cta" target="_blank" rel="noopener sponsored" href="' + esc(href) + '" aria-label="' + esc(data.cta + ' — ' + data.sm) + '"><span class="cl">' + data.cta + '</span><span class="cs">' + L.ctaS + '</span> ↗</a>' +
-      (data.mob ? '<div class="mob">' + data.mob + '</div>' : '') +
-      '<small>' + data.sm + '</small>';
-    return a;
+    d.innerHTML = '<a class="cta" target="_blank" rel="noopener sponsored" href="' + esc(href) + '"><span class="nm">' + en(name) + IC.ext + '</span><span class="pst' + (st[0] ? ' ' + st[0] : '') + '"></span></a>';
+    d.querySelector('.pst').textContent = st[1];
+    d.querySelector('a').setAttribute('aria-label', L.open(L.allOf(dispName()), name) + ' — ' + st[1]);
+    return d;
   }
-
   function renderCards(){
-    const L = T[lang], p = place(), o = opts();
-    $('cards').innerHTML = '';
-    $('cards').append(card('', 'Hotels.com', L.hc, NUZUL.hotelsUrl(p, o, F, 'compare'), 1));
-    $('cards').append(card('', 'Expedia', L.ex, NUZUL.expediaUrl(p, o, F, 'compare'), 1));
-    $('cards').append(card('', 'Booking.com', L.bk, NUZUL.bookingCityUrl(p, o, lang), 0));
-    $('cards').append(card('', 'Agoda', L.ag, NUZUL.agodaCityUrl(p, o, lang), 0));
+    const L = T[lang], box = $('cards'), sec = $('cmp');
+    box.innerHTML = '';
+    if (PL === 'no') { sec.hidden = true; return; }
+    sec.hidden = false;
+    const curated = $('main').getAttribute('data-results-order') !== 'partners-first' && !$('hs').hidden;
+    $('cardsH').textContent = curated ? L.cardsAll(dispName()) : L.cardsAll1(dispName());
+    $('cardsNote').textContent = L.order + ' ' + (S.datesOk ? L.withD(rangeTxt(S.cin, S.cout) + ' · ' + guestsTxt()) : L.noD);
+    if (!linkOk()) return;   // الفحص شغّال: المكان محجوز، وبدون روابط لين نتأكد
+    const p = place(), o = opts();
+    const href = {agoda: NUZUL.agodaCityUrl(p, o, lang), booking: NUZUL.bookingCityUrl(p, o, lang), expedia: NUZUL.expediaUrl(p, o, F, 'compare'), hotels: NUZUL.hotelsUrl(p, o, F, 'compare')};
+    SITES.forEach(([id, name, full]) => box.append(card(id, name, href[id], full)));
+    box.querySelectorAll('a.cta').forEach(a => a.addEventListener('click', () => toast(L.opened(a.querySelector('[lang]').textContent))));
+  }
+  // رسالة قصيرة أسفل الشاشة (حفظ في المفضلة، فتح موقع حجز، تأكيد التواريخ)، مع زر تراجع اختياري
+  let toastT = 0;
+  function toast(msg, act, fn){
+    let el = $('nzToast');
+    if (!el) { el = document.createElement('div'); el.id = 'nzToast'; el.className = 'nzt'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.append(el); }
+    el.innerHTML = IC.check + '<span></span>' + (act ? '<button type="button"></button>' : '');
+    el.querySelector('span').textContent = msg;
+    if (act) { const b = el.querySelector('button'); b.textContent = act; b.onclick = () => { el.classList.remove('on'); fn(); }; }
+    el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), act ? 6000 : 4000);
   }
 
   // صورة فندق ما تحمّلت: نخفيها بدل أيقونة الصورة المكسورة. مستمع واحد بدل onerror داخل الـ HTML،
@@ -1009,10 +1228,11 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
     const im = IMG[k]; if (!im) return '';
     const L = T[lang]; credit(im[0], im[1], im[2], im[4]);
     // صور فنادقنا: على الجوال نرسل الجزء الظاهر فقط من الصورة (قصّة 320×360 من الوسط، نفس اللي يبيّن بالضبط)، وعلى الكمبيوتر نسخة 400 أو 640 حسب الشاشة
-    if (!im[3]) return '<div class="hi"><picture><source media="(max-width:560px)" srcset="/img/hotels/m/' + k + '.webp"><img loading="lazy" decoding="async" width="640" height="360" src="/img/hotels/' + k + '.webp" srcset="/img/hotels/s/' + k + '.webp 400w, /img/hotels/' + k + '.webp 640w" sizes="(max-width:700px) 100vw, (max-width:1000px) 50vw, 320px" data-full="/img/hotels/' + k + '.webp" alt="' + esc(alt) + '" data-fb="1"></picture>' +
-      (isArea ? '<span class="lab">' + L.areaPic + '</span>' : '') + '</div>';
+    // v2 (المرحلة 3): الصورة بعرض البطاقة فوق الاسم (D5)، فالجوال يطلب نسخة 640 أو 400 مثل الكمبيوتر
+    if (!im[3]) return '<div class="hi"><img loading="lazy" decoding="async" width="640" height="360" src="/img/hotels/' + k + '.webp" srcset="/img/hotels/s/' + k + '.webp 400w, /img/hotels/' + k + '.webp 640w" sizes="(max-width:599px) calc(100vw - 32px), (max-width:1000px) 50vw, 320px" data-full="/img/hotels/' + k + '.webp" alt="' + esc(alt) + '" data-fb="1">' +
+      (isArea ? labHtml() : '') + '</div>';
     return '<div class="hi"><img loading="lazy" decoding="async" width="640" height="360" src="' + (im[3] ? 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(im[0].replace(/ /g,'_')) + '?width=640' : '/img/hotels/' + k + '.webp') + '" alt="' + esc(alt) + '" data-fb="1">' +
-      (isArea ? '<span class="lab">' + L.areaPic + '</span>' : '') + '</div>';
+      (isArea ? labHtml() : '') + '</div>';
   }
 
   // صور من ويكيبيديا (تراخيص حرة فقط) للفنادق اللي ما لها صورة محفوظة: صورة الفندق، وإلا صورة المنطقة
@@ -1041,7 +1261,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
     if (b.dataset.loc) return; b.dataset.loc = '1';
     const im = new Image(); im.alt = ''; im.width = 480; im.height = 400; im.dataset.area = '1';
     im.onerror = () => { if (im.parentNode === b) { b.innerHTML = ''; b.classList.add('noimg'); } };
-    im.onload = () => { if (im.parentNode !== b) return; b.classList.remove('noimg'); const s = document.createElement('span'); s.className = 'lab'; s.textContent = T[lang].areaPic; b.append(s); };
+    im.onload = () => { if (im.parentNode !== b) return; b.classList.remove('noimg'); b.append(labEl()); };
     b.innerHTML = ''; b.append(im);
     im.src = '/img/cities/' + decodeURIComponent(String(city)).toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.webp';
   }
@@ -1091,7 +1311,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
       const im = new Image(); im.loading = 'lazy'; im.decoding = 'async'; im.width = 640; im.height = 360; im.alt = ''; im.dataset.area = '1';
       im.onerror = () => { if (im.parentNode === b) { collapse(b); settle(city); } };
       b.innerHTML = ''; b.classList.remove('noimg'); b.append(im);
-      const s = document.createElement('span'); s.className = 'lab'; s.textContent = T[lang].areaPic; b.append(s);
+      b.append(labEl());
       im.src = p.src; credit(p.file, p.who, p.lic);
     });
     settle(city);
@@ -1195,7 +1415,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
       if (area) { im.dataset.area = '1'; b.dataset.t = ts[idx]; }
       im.onerror = () => { b.classList.add('noimg'); if (b.dataset.gen) { if (im.parentNode === b) { collapse(b); settle(decodeURIComponent(b.dataset.c || '')); } } else localPic(b, b.dataset.c || ts[ts.length - 1]); }; b.classList.remove('noimg');
       b.innerHTML = ''; b.append(im);
-      if (area) { const s = document.createElement('span'); s.className = 'lab'; s.textContent = T[lang].areaPic; b.append(s); }
+      if (area) b.append(labEl());
       im.src = w.src;
       if (!(w.file in CREDITS)) { credit(w.file, w.who || '', w.lic || ''); if (!w.who) files[w.raw] = w; }
     });
@@ -1221,72 +1441,143 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
   }
 
   // أي وجهة ما لها قائمة فنادق مختارة: نعرض «اختيارات جاهزة» بنفس شكل البطاقات
+  // v2 (قرار المالك 1): «أسعار اقتصادية · أقل من 100 دولار» صار فئة من النجوم: «فنادق 3 نجوم». الفلتر class=3 يوصل Booking.com كما هو،
+  // و Hotels.com و Expedia يفتحون الوجهة والنجوم تختارها هناك (صفحة الفندق تقول هذا لكل موقع). cls: فئة الاختيار لما تكون نجوم محددة فقط
   function genericH(){
     const name = (S.d || '').trim(); if (!name) return null;
     const ar = dispName(), en = /[؀-ۿ]/.test(name) ? name : name;
     const P = [
-      ['فنادق 5 نجوم', '5-star hotels', {stars:'5'}, 5, 0, '5 نجوم فقط', '5 stars only'],
+      ['فنادق 5 نجوم', '5-star hotels', {stars:'5'}, 5, 5, '5 نجوم فقط', '5 stars only'],
       ['فنادق 4 نجوم وأعلى', '4-star hotels & up', {stars:'4'}, 4, 0, '4 نجوم فأكثر', '4 stars and up'],
       ['الأعلى تقييماً من النزلاء', 'Top rated by guests', {rating8:true, sort:'rating'}, 0, 0, 'تقييم 8 من 10 وأعلى', 'Rated 8 out of 10 and above'],
-      ['أسعار اقتصادية', 'Budget stays', {budget:'eco', sort:'price'}, 0, 1, 'أقل من 100 دولار لليلة، مرتبة حسب السعر', 'Under $100 a night, sorted by price'],
+      ['فنادق 3 نجوم', '3-star hotels', {filter:'class=3'}, 3, 3, 'الفئة الاقتصادية: 3 نجوم', 'Economy class: 3 stars'],
       ['شقق فندقية للعوائل', 'Serviced apartments', {type:'apartment'}, 0, 0, 'مساحة أكبر ومطبخ', 'More space and a kitchen'],
       ['حجز بإلغاء مجاني', 'Free cancellation', {freeCancel:true}, 0, 0, 'غرف فيها إلغاء مجاني', 'Rooms with free cancellation']
     ];
     return { gen: true, city: name, title: {ar: 'اختيارات جاهزة في ' + ar, en: 'Ready-made picks in ' + en},
       groups: { all: {ar: ar, en: en} },
-      list: P.map(p => { const o = {n: p[1], ar: p[0], g: 'all', f: p[2], info: {ar: p[5], en: p[6]}}; if (p[3]) o.s = p[3]; if (p[4]) o.v = 1; return o; }) };
+      list: P.map(p => { const o = {n: p[1], ar: p[0], g: 'all', f: p[2], info: {ar: p[5], en: p[6]}, cls: p[4]}; if (p[3]) o.s = p[3]; return o; }) };
   }
-
+  // الفئة من النجوم المؤكدة فقط (5 فاخر، 4 متوسط، 3 اقتصادي)؛ الفندق بدون نجوم مؤكدة بدون فئة
+  const clsOf = h => h.cls !== undefined ? h.cls : ([3, 4, 5].includes(h.s) ? h.s : 0);
+  let lastN = 0;
+  const countList = () => lastN;
+  // الوقائع المؤكدة للفندق: النجوم، المنطقة، الفئة؛ وقت المشي (مكة والمدينة)، والإطلالة والباب «تحقّق منهما في موقع الحجز»؛ وسطر المنطقة
+  function factsHtml(h, g, k){
+    const L = T[lang], c = clsOf(h), d = k && DEST[k], gi = h.info || g.info;
+    let x = '<div class="hm">' + (h.s ? '<span class="hst">' + IC.star + esc(L.starsN(h.s)) + '</span>' : '') + (h.f ? '' : '<span class="har">' + IC.pin + esc(g[lang]) + '</span>') + (c ? '<span class="hcl">' + esc(L.clsB[c]) + '</span>' : '') + '</div>';
+    if (g.walk && d && d.to) x += '<p class="hw">' + IC.walk + esc(L.walkOf(g.walk[lang], d.to[lang])) + '</p><p class="hgv">' + IC.door + esc(L.gate) + '</p>';
+    else if (gi && gi[lang]) x += '<p class="hinf">' + esc(gi[lang]) + '</p>';
+    return x;
+  }
   function renderHotels(){
-    const L = T[lang], k = key(), H = HG[k] || genericH(), box = $('hs');
+    const L = T[lang], k = key(), box = $('hs');
+    const H = HG[k] || (linkOk() ? genericH() : null);
     const hideType = F.type && F.type !== 'hotel';
-    if (!H || hideType) { box.hidden = true; CREDITS = {}; $('cardsH').textContent = L.cardsH; return; }
+    if (PL === 'wait' && !HG[k]) { box.hidden = hideType; $('hsTitle').textContent = ''; $('where').hidden = true; $('hl').innerHTML = ''; CREDITS = {}; lastN = 0; return; }
+    if (!H || hideType) { box.hidden = true; CREDITS = {}; lastN = 0; return; }
     box.hidden = false;
     $('hsTitle').textContent = (H.gen && genTitle(H.city) || H.title)[lang];
-    { const sb = box.querySelector('.sub'); if (sb) sb.textContent = H.gen ? (lang === 'ar' ? 'اضغط على الخيار عشان تشوفه لتواريخك على مواقع الحجز.' : 'Tap a pick to see it for your dates on the booking sites.') : L.hsSub; }
-    $('cardsH').textContent = L.cardsAll(dispName());
-    const hasV = H.list.some(h => h.v);
-    const nf = window.NZKEEP ? NZKEEP.favCount(k) : 0;
-    if (HTAB && !H.groups[HTAB] && !(HTAB === '_v' && hasV) && !(HTAB === '_f' && nf)) HTAB = '';
-    const tabs = [['', L.all], ...Object.entries(H.groups).map(([g, v]) => [g, v[lang]])];
-    if (hasV) tabs.push(['_v', L.cheaper]);
-    if (nf) tabs.push(['_f', L.favTab(nf)]);
-    chips($('htabs'), tabs, v => HTAB === v, v => HTAB = v);
-    $('htabs').style.display = tabs.length > 2 ? '' : 'none';
+    { const sb = box.querySelector('.sub'); if (sb) sb.textContent = H.gen ? (lang === 'ar' ? 'اختر الخيار عشان تشوفه لتواريخك في مواقع الحجز.' : 'Choose a pick to see it for your dates on the booking sites.') : L.hsSub; }
+    const nf = window.NZKEEP && !H.gen ? NZKEEP.favCount(k) : 0, groups = Object.keys(H.groups);
+    if (HTAB && !H.groups[HTAB] && !(HTAB === '_f' && nf)) HTAB = '';
+    // وين تسكن؟ (D1-06): كل منطقة بشريحة فيها سطر «يناسب…» من بياناتنا (أو وقت المشي في مكة والمدينة)
+    const where = $('where'); where.hidden = groups.length < 2 && !nf;
+    if (!where.hidden) {
+      $('whereH').textContent = L.areaH(dispName());
+      const tabs = [['', L.fAll, L.hotelsN(H.list.length)], ...groups.map(g => { const v = H.groups[g]; return [g, v[lang], v.walk ? v.walk[lang] : (v.info && v.info[lang]) || L.hotelsN(H.list.filter(h => h.g === g).length)]; })];
+      if (nf) tabs.push(['_f', L.favTab(nf), '']);
+      const ht = $('htabs'), a = document.activeElement, was = a && ht.contains(a) ? a.dataset.v : null;
+      ht.innerHTML = '';
+      tabs.forEach(([v, name, sub]) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'chip nza' + (HTAB === v ? ' on' : ''); b.dataset.v = v;
+        b.setAttribute('aria-pressed', HTAB === v ? 'true' : 'false');
+        b.innerHTML = '<span class="nza-t">' + (HTAB === v ? IC.check : '') + '<b></b></span>' + (sub ? '<small></small>' : '');
+        b.querySelector('b').textContent = name; if (sub) b.querySelector('small').textContent = sub;
+        b.onclick = () => { const kb = document.activeElement === b; HTAB = v; render(); if (kb) { const nb = [...$('htabs').querySelectorAll('button')].find(x => x.dataset.v === v); if (nb) nb.focus(); } };
+        ht.append(b);
+      });
+      if (was !== null) { const nb = [...ht.querySelectorAll('button')].find(x => x.dataset.v === was); if (nb && document.activeElement !== nb) nb.focus({preventScroll:true}); }
+    }
     const o = opts();
-    const cheap = h => h.v || h.g === 'val';
-    let list = H.list.filter(h => !HTAB || (HTAB === '_v' ? cheap(h) : HTAB === '_f' ? NZKEEP.isFav(k, h.n) : h.g === HTAB));
+    let list = H.list.filter(h => !HTAB || (HTAB === '_f' ? NZKEEP.isFav(k, h.n) : h.g === HTAB));
     if (F.stars) list = list.filter(h => h.s && h.s >= +F.stars);
-    if (F.budget === 'eco') list = list.filter(cheap);
-    if (F.budget === 'lux') list = list.filter(h => !cheap(h));
+    if (F.cls.length) list = list.filter(h => F.cls.includes(String(clsOf(h))));
+    // «النجوم أولاً» لقائمة نُزُل (الترتيب حسب السعر انشال: ما نعرض أسعار)
+    if (F.sort === 'stars') list = list.map((h, i) => [h, i]).sort((a, b) => ((b[0].s || 0) - (a[0].s || 0)) || (a[1] - b[1])).map(x => x[0]);
+    lastN = list.length;
     const hl = $('hl'); hl.innerHTML = ''; CREDITS = {};
-    if (!list.length) { hl.innerHTML = '<p class="sub">' + L.noH + '</p>'; return; }
+    let cnt = $('hCount'); if (!cnt) { cnt = document.createElement('p'); cnt.id = 'hCount'; cnt.className = 'hcount'; cnt.setAttribute('aria-live', 'polite'); hl.before(cnt); }
+    const sa = HTAB && HTAB !== '_f' && H.groups[HTAB];
+    cnt.textContent = H.gen ? '' : L.hotelsN(list.length) + (sa ? (lang === 'ar' ? ' في ' : ' in ') + sa[lang] : '');
+    if (!list.length) {
+      // F17: بطاقة واضحة فيها «امسح الفلاتر»
+      hl.innerHTML = '<div class="nzx" role="status">' + IC.off + '<div><p class="sub"></p><p class="nzx2"></p><button type="button" class="nz-btn-secondary" id="fClear2"></button></div></div>';
+      hl.querySelector('.sub').textContent = L.noH; hl.querySelector('.nzx2').textContent = L.noH2(dispName()); $('fClear2').textContent = L.fClear;
+      $('fClear2').onclick = () => { clearF(); render(); const c = document.querySelector('#hl .hc .cmp') || $('fToggle'); if (c) c.focus(); };
+      return;
+    }
+    // مجمّعة حسب المنطقة (D1-02) لما تكون «كل المناطق» والترتيب «الأنسب»
+    const grouped = !HTAB && F.sort === 'best' && groups.length > 1;
+    let gPrev = null;
     list.forEach(h => {
-      const g = H.groups[h.g], c = document.createElement('div'); c.className = 'hc';
+      const g = H.groups[h.g];
+      if (grouped && h.g !== gPrev) {
+        gPrev = h.g; const n = list.filter(x => x.g === h.g).length, sub = (g.walk ? g.walk[lang] : (g.info && g.info[lang]) || '');
+        const hh = document.createElement('h3'); hh.className = 'hgh'; hh.innerHTML = '<span></span><small></small>';
+        hh.firstChild.textContent = g[lang]; hh.lastChild.textContent = (sub ? sub + ' · ' : '') + L.hotelsN(n);
+        hl.append(hh);
+      }
+      const c = document.createElement('div'); c.className = 'hc'; c.dataset.n = h.n;
       const ef = h.f || {hotel: h.n}, rf = h.f ? 'pick' : 'hotel';
       const LC = H.gen ? linkName() : H.city;
       const bk = h.f ? NUZUL.bookingUrl(LC, o, h.f, lang) : NUZUL.bookingHotelUrl(h.c || LC, h.n, o, lang), eid = h.f ? 0 : (window.NZ_EID || {})[h.n], hc = eid ? NUZUL.hotelsHotelUrl(eid, o) : NUZUL.hotelsUrl(h.c || LC, o, ef, rf), ex = eid ? NUZUL.expediaHotelUrl(eid, o) : NUZUL.expediaUrl(h.c || LC, o, ef, rf), ag = h.f ? '' : NUZUL.agodaHotelUrl(h.c || LC, h.n, o, lang);
-      const gi = h.info || g.info; const extra = g.walk ? '<span>' + L.walk + esc(g.walk[lang]) + '</span>' : (gi ? '<span>✨ ' + esc(gi[lang]) + '</span>' : '');
-      const im = imgHtml(h.img, (lang === 'ar' ? h.ar : h.n), !!h.area) || wikiHtml(h, g, H); if (!im) c.classList.add('noi');
+      const nm = lang === 'ar' ? h.ar : h.n, hx = grouped ? 'h4' : 'h3';
+      const im = imgHtml(h.img, nm, !!h.area) || wikiHtml(h, g, H); if (!im) c.classList.add('noi');
       const on = !!(window.NZKEEP && NZKEEP.isFav(k, h.n));
       c.innerHTML = im +
-        '<div class="hx"><div class="hr"><div><div class="hn"></div>' + (lang === 'ar' ? '<div class="he"></div>' : '') + '</div>' +
-        (window.NZKEEP && !h.f ? '<button type="button" class="fv' + (on ? ' on' : '') + '" aria-pressed="' + on + '" aria-label="' + (on ? L.favRm : L.favAdd) + '" title="' + (on ? L.favRm : L.favAdd) + '">' + (on ? '♥' : '♡') + '</button>' : '') + '</div>' +
-        '<div class="hm">' + (h.s ? '<span class="st">' + '★'.repeat(h.s) + '</span>' : '') + (h.v ? '<span class="vv">' + L.cheaperB + '</span>' : '') + '<span>📍 ' + esc(g[lang]) + '</span>' + extra + '</div></div>' +
-        '<div class="hb"><button type="button" class="cmp">' + L.cmp + '</button></div>';
-      c.querySelector('.hn').textContent = lang === 'ar' ? h.ar : h.n;
-      if (lang === 'ar') c.querySelector('.he').textContent = h.f ? '' : h.n;
-      // البطاقة نفسها تنفتح بالضغط، ومن الكيبورد عن طريق زر «قارن» اللي داخلها (بدون عناصر تفاعلية متداخلة)
-      const open = () => openSheet(c, {h:h, g:g, city:(h.c || H.city), extra:extra, im:c.querySelector('.hi img'), hc:hc, ex:ex, bk:bk, ag:ag});
+        (window.NZKEEP && !h.f ? '<button type="button" class="fv' + (on ? ' on' : '') + '" aria-pressed="' + on + '"></button>' : '') +
+        '<div class="hx"><' + hx + ' class="hn"></' + hx + '>' + (lang === 'ar' && !h.f ? '<p class="he"><span lang="en" dir="ltr"></span></p>' : '') + factsHtml(h, g, k) + '</div>' +
+        '<div class="hb"><button type="button" class="cmp"><span></span>' + IC.go + '</button></div>';
+      c.querySelector('.hn').textContent = nm;
+      if (lang === 'ar' && !h.f) c.querySelector('.he span').textContent = h.n;
+      c.querySelector('.cmp span').textContent = L.cmp;
+      // البطاقة نفسها تنفتح بالضغط، ومن الكيبورد عن طريق زر «شوف الفندق» اللي داخلها (بدون عناصر تفاعلية متداخلة)
+      const open = () => openSheet(c, {h:h, g:g, city:(h.c || H.city), k:k, gen:!!H.gen, im:c.querySelector('.hi img'), eid:eid, hc:hc, ex:ex, bk:bk, ag:ag});
+      c._open = open;
       c.onclick = e => { if (e.target.closest('.fv')) return; open(); };
-      c.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === c) { e.preventDefault(); open(); } };
+      // المفضلة: زر على الصورة خارج زر الفندق، ورسالة قصيرة مع «تراجع» (D4 F22)
       const fb = c.querySelector('.fv');
-      if (fb) fb.onclick = () => { NZKEEP.toggleFav({city:k, d:S.d, cityAr:DEST[k] ? DEST[k].ar : '', n:h.n, ar:h.ar}); if (HTAB === '_f' && !NZKEEP.favCount(k)) HTAB = ''; renderHotels(); };
+      if (fb) {
+        fb.innerHTML = IC.heart; fb.setAttribute('aria-label', on ? L.favRmN(nm) : L.favAddN(nm));
+        const fav = () => NZKEEP.toggleFav({city:k, d:S.d, cityAr:DEST[k] ? DEST[k].ar : '', n:h.n, ar:h.ar});
+        const after = () => { if (HTAB === '_f' && !NZKEEP.favCount(k)) HTAB = ''; renderHotels(); renderBar(); };
+        fb.onclick = e => { e.stopPropagation(); const kb = document.activeElement === fb, added = fav(); after();
+          if (kb) { const nb = [...document.querySelectorAll('#hl .hc')].find(x => x.dataset.n === h.n); if (nb && nb.querySelector('.fv')) nb.querySelector('.fv').focus(); }
+          toast(added ? L.favOn : L.favOff, L.undo, () => { fav(); after(); }); };
+      }
       hl.append(c);
     });
     // أول صورة في القائمة هي أكبر عنصر يظهر للزائر: نحمّلها فوراً بدل التحميل الكسول
     { const fi = hl.querySelector('.hi img'); if (fi) { fi.loading = 'eager'; fi.fetchPriority = 'high'; } }
     fillWiki();
+  }
+  // مكة والمدينة (D4 F12، D3-09): زر «قرب الحرم» ظاهر، وملاحظة الإطلالة والباب، والإشارة لتطبيق «نسك» للتصاريح (نص بدون رابط)
+  function renderNear(){
+    const L = T[lang], k = key(), d = k && DEST[k], on = !!(d && d.near && linkOk());
+    const box = $('nearCard'); box.hidden = !on;
+    if (on) {
+      const a = document.activeElement, kb = a && a.id === 'nearSw';
+      box.innerHTML = '<span class="nzn-i">' + IC.walk + '</span><div><p class="nzn-t" id="nearL"></p><p class="nzn-p"></p></div><button type="button" role="switch" class="nzn-s" id="nearSw"><span></span></button>';
+      box.querySelector('.nzn-t').textContent = nearName(k); box.querySelector('.nzn-p').textContent = L.nearP;
+      const sw = $('nearSw'); sw.setAttribute('aria-checked', F.near ? 'true' : 'false'); sw.setAttribute('aria-labelledby', 'nearL');
+      sw.onclick = () => { F.near = !F.near; render(); $('nearSw').focus(); };
+      if (kb) sw.focus({preventScroll:true});
+    }
+    const nu = $('nusuk'); nu.hidden = !(d && d.nusuk && linkOk());
+    if (!nu.hidden) { $('nusukH').textContent = L.nusukH; $('nusukP').textContent = d.nusuk === 'Md' ? L.nusukMd : L.nusukMk; }
+    const gn = $('gateNote'); gn.hidden = !(d && d.to);
+    if (!gn.hidden) { gn.innerHTML = IC.door + '<span></span>'; gn.lastChild.textContent = L.gateNote(d.to[lang]); }
   }
 
   // لوحة المقارنة: تطلع من تحت فوق نفس الصفحة وفيها مواقع الحجز
@@ -1305,7 +1596,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
     // بيانات الرحلة بعد # (ما توصل للخادم ولا للإحصاءات)، والرجوع للفندق من الدليل يحفظ التواريخ والنزلاء والغرف والأطفال
     const tk = key() || '', gq = new URLSearchParams({h: h.n});
     if (h.ar) gq.set('ha', h.ar); if (city) gq.set('c', city); if (DEST[tk] && DEST[tk].ar) gq.set('cr', DEST[tk].ar);
-    gq.set('ci', S.cin); gq.set('co', S.cout); gq.set('ad', String(S.adults)); gq.set('rm', String(S.rooms));
+    if (S.datesOk) { gq.set('ci', S.cin); gq.set('co', S.cout); } gq.set('ad', String(S.adults)); gq.set('rm', String(S.rooms));
     if (S.ages.length) gq.set('ka', S.ages.join(','));
     return '<div class="shnr"><b>' + (ar ? 'حول الفندق' : 'Around the hotel') + '</b><span>' + (ar ? 'بعد ما تحجز، شوف أقرب الأماكن على الخريطة:' : 'After you book, see what is nearby on the map:') + '</span>' +
       '<a class="gd" href="/guide.html#' + esc(gq.toString()) + '">' + (ar ? 'افتح دليل رحلتك: كل الأماكن حول فندقك' : 'Open your trip guide: everything near your hotel') + '</a><div>' +
@@ -1331,52 +1622,85 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
   window.addEventListener('pageshow', backFromBooking);
   window.addEventListener('focus', backFromBooking);
   function openSheet(from, d){
-    const L = T[lang], h = d.h, sh = $('sh'), auto = autoOpen;
+    const L = T[lang], h = d.h, sh = $('sh'), auto = autoOpen, AR = lang === 'ar';
     shFrom = (from && from.contains && from.contains(document.activeElement)) ? document.activeElement : ((from && from.querySelector && from.querySelector('.cmp')) || from);
     const src = d.im && !d.im.closest('.hi').classList.contains('noimg') ? d.im.dataset.full || d.im.currentSrc || d.im.src : '';
-    const a = (cls, name, href) => '<a class="sha ' + cls + '" target="_blank" rel="noopener sponsored" href="' + esc(href) + '"><span>' + esc(name) + '</span><small>' + L.shGo + ' ↗</small></a>';
-        // صفحة الفندق (تصميم Signature): زر المفضلة على الصورة، ملخص رحلتك، وشريط سفلي يوديك لمواقع الحجز
-    const AR = lang === 'ar', dLong = x => new Date(x + 'T12:00:00').toLocaleDateString(AR ? 'ar-AE-u-nu-latn' : 'en-GB', {weekday:'short', day:'numeric', month:'long'});
-    const sumRow = (k, v) => '<div><dt>' + k + '</dt><dd>' + esc(v) + '</dd></div>';
+    const nm = AR ? h.ar : h.n, g = d.g, k = d.k;
+    // صفحة الفندق (v2 المرحلة 3، D4 F3): أول نظرة فيها الصورة (40% أو أقل من الطول)، الاسم، الوقائع، ملخص رحلتك، واختيار موقع الحجز بدون ضغطة زيادة
+    const dLong = x => localDay(x).toLocaleDateString(LOC(), {day:'numeric', month:'long'});
+    const sumRow = (k2, v) => '<div><dt>' + esc(k2) + '</dt><dd>' + esc(v) + '</dd></div>';
     const agesTxt = S.ages.length ? ' · ' + L.kids(S.ages.length) + ' (' + S.ages.map(x => x === 0 ? L.age0 : String(x)).join(AR ? '، ' : ', ') + ')' : '';
-    const sumHtml = '<div class="shd" id="shd"><b class="sdh">' + (AR ? 'ملخص رحلتك' : 'Your trip') + '</b><dl>' +
-      sumRow(AR ? 'الوصول' : 'Check-in', dLong(S.cin)) + sumRow(AR ? 'المغادرة' : 'Check-out', dLong(S.cout)) + sumRow(AR ? 'المدة' : 'Stay', L.nights(nights())) +
-      sumRow(AR ? 'النزلاء' : 'Guests', L.adults(S.adults) + agesTxt) + sumRow(AR ? 'الغرف' : 'Rooms', L.rooms(S.rooms)) + '</dl></div>';
-    const ctaHtml = '<div class="shcta" id="shcta"><span>' + (AR ? 'قارن على مواقع الحجز' : 'Compare on the booking sites') + '</span><button type="button" id="shgo">' + (AR ? 'اختر موقع الحجز' : 'Choose a booking site') + '</button></div>';
+    const sumHtml = '<div class="shd" id="shd"><div class="sdt"><b class="sdh">' + esc(L.trip) + '</b><button type="button" class="sde" id="shEdit">' + IC.pen + '<span>' + esc(L.tripEdit) + '</span></button></div><dl>' +
+      sumRow(L.sumCin, dLong(S.cin)) + sumRow(L.sumCout, dLong(S.cout)) + sumRow(L.sumStay, L.nights(nights())) + sumRow(L.sumRooms, L.rooms(S.rooms)) +
+      sumRow(L.sumGuests, L.adults(S.adults) + agesTxt) + '</dl>' +
+      (S.datesOk ? '' : '<p class="sds"><span><b>' + esc(L.sugg) + ':</b> ' + esc(L.sdsP) + '</span><button type="button" class="nz-btn-secondary" id="shOk">' + esc(L.suggOk) + '</button></p>') + '</div>';
+    // مواقع الحجز (D1-03، قرار المالك 3): أزرار متساوية ومحايدة بالترتيب الأبجدي، في كل وحدة معلومة مؤكدة من partners.js (إيش تفتح بالضبط)
+    const F2 = L.fact, sep = AR ? '، ' : '; ', o = opts(), rooms = +S.rooms > 1;
+    const egOk = h.f && !(h.f.filter && !h.f.stars && !h.f.type && !h.f.rating8 && !h.f.freeCancel);
+    const sites = [
+      d.ag ? {cls: 'b4', name: 'Agoda', href: d.ag, fact: F2.agH, s22: 1} : null,
+      {cls: 'b1', name: 'Booking.com', href: d.bk, fact: h.f ? F2.bkP : F2.bkH, s22: !h.f},
+      {cls: 'b3', name: 'Expedia', href: d.ex, fact: h.f ? (egOk ? F2.egP : F2.egPno) : (d.eid ? F2.egH : F2.egS)},
+      {cls: 'b2', name: 'Hotels.com', href: d.hc, fact: h.f ? (egOk ? F2.egP : F2.egPno) : (d.eid ? F2.egH : F2.egS)}
+    ].filter(Boolean).map(x => Object.assign(x, {fact: x.fact + (x.s22 && rooms ? sep + F2.roomsSite : '')}));
+    const siteHtml = sites.map(x => '<a class="sha ' + x.cls + '" target="_blank" rel="noopener sponsored" href="' + esc(x.href) + '" aria-label="' + esc(L.open(nm, x.name) + ' — ' + x.fact + (S.datesOk ? '' : sep + F2.noDates)) + '">' +
+      '<span lang="en" dir="ltr">' + esc(x.name) + '</span>' + IC.ext + '<small>' + esc(x.fact) + '</small></a>').join('');
+    // ما حول الفندق قبل الحجز (D3-11): المساجد والمطاعم الحلال والصيدليات، روابط خرائط بدون عمولة
+    const gm = t => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t + ' near ' + h.n + (d.city ? ', ' + d.city : ''));
+    const ESS = [svg('<path d="M6 20v-7a6 6 0 0 1 12 0v7M4 20h16M12 7V4.5M10 20v-3.5a2 2 0 0 1 4 0V20"/>'), svg('<path d="M7 3.5v7a2 2 0 0 0 2 2v8M11 3.5v7a2 2 0 0 1-2 2M9 3.5v6M16.5 20.5V3.5c-2 1-3 3.5-3 6.5v3.5h3"/>'), svg('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>')];
+    const essHtml = h.f ? '' : '<section class="shm" aria-labelledby="shMH"><h4 id="shMH">' + esc(L.essH) + '</h4><p>' + esc(L.essP) + '</p><div class="shmg">' +
+      L.ess.map((e, i) => '<a target="_blank" rel="noopener" href="' + esc(gm(e[1])) + '"><span class="shmi">' + ESS[i] + '</span><b>' + esc(e[0]) + '</b><small>' + esc(L.essMap) + IC.ext + '</small></a>').join('') +
+      '</div><p class="shmn">' + tpl(L.essNote, {g: en('Google')}) + '</p></section>';
+    // «أرسلها لأهلك» (D3-12، قرار المالك 6): مشاركة فقط، برابط صفحة نُزُل نفسها (ما فيه رابط شريك أبداً)
+    const shareHtml = h.f ? '' : '<div class="shsh"><a class="nz-btn-secondary shw" id="shWa" target="_blank" rel="noopener" href="' + esc(waLink(h, d)) + '">' + IC.share + '<span>' + esc(L.share) + '</span></a><p>' + esc(L.shareP) + '</p></div>';
+    // «احجز إقامتك وارجع لنا»: أيقونات خطية بدل الإيموجي
+    const PM = [svg('<path d="M5 9h14l-1 11H6z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/><path d="M9.5 14.5l2 2 3.5-3.5"/>'), svg('<path d="M7 3.5v7a2 2 0 0 0 2 2v8M11 3.5v7a2 2 0 0 1-2 2M9 3.5v6M16.5 20.5V3.5c-2 1-3 3.5-3 6.5v3.5h3"/>'),
+      svg('<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5c0 1 1 1.5 1 2.5M11.5 3.5c0 1 1 1.5 1 2.5"/>'), svg('<path d="M12 21v-6M12 15c-4 0-6-2.5-6-5.5S8.5 3 12 3s6 3.5 6 6.5-2 5.5-6 5.5z"/>'), svg('<circle cx="12" cy="12" r="7"/><path d="M12 5v14M5 12h14M7 7l10 10M17 7 7 17"/>')];
     $('shp').innerHTML = '<div class="shg" aria-hidden="true"><i></i></div><button type="button" class="shx" id="shx" aria-label="' + L.shClose + '">✕</button>' +
       (h.f || !window.NZKEEP ? '' : '<button type="button" class="shfv" id="shfv" aria-pressed="false" aria-label="' + L.favAdd + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 3.9 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.3 0 5.6 3.1 4.4 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/></svg></button>') +
-      (src ? '<div class="shi"><img alt="" src="' + esc(src) + '">' + ((h.area || (d.im && d.im.dataset.area)) ? '<span class="lab">' + L.areaPic + '</span>' : '') + '</div>' : '') +
-      '<div class="shb"><h3 id="shN"></h3>' + (lang === 'ar' ? '<div class="he" id="shE"></div>' : '') +
-      '<div class="hm">' + (h.s ? '<span class="st">' + '★'.repeat(h.s) + '</span>' : '') + (h.v ? '<span class="vv">' + L.cheaperB + '</span>' : '') + '<span>📍 ' + esc(d.g[lang]) + '</span>' + d.extra + '</div>' +
-      sumHtml +
-      '<div class="shq">' + L.shQ + '</div>' +
-      a('b2', 'Hotels.com', d.hc) + a('b3', 'Expedia', d.ex) + a('b1', 'Booking.com', d.bk) + (d.ag ? a('b4', 'Agoda', d.ag) : '') +
-      '<p class="shn">' + L.shNote + '</p>' +
-      (h.f ? '' : '<div class="shpm" id="shpm"><button type="button" class="pmh" id="pmh" aria-expanded="false" aria-controls="pml"><i class="pmi" aria-hidden="true">🎁</i><b>' + (lang === 'ar' ? 'احجز إقامتك وارجع لنا' : 'Book your stay, then come back') + '</b><span>' + (lang === 'ar' ? 'بعد ما تحجز، شوف أقرب المطاعم والكوفيهات والمساجد حول الفندق على الخريطة.' : 'After you book, see the nearest restaurants, cafés and mosques around the hotel on the map.') + '</span><em class="pmt" aria-hidden="true"><u>🍽️</u><u>☕</u><u>🌳</u><u>🎡</u></em><small class="pmc"><span class="pmo">' + (lang === 'ar' ? 'شوف القائمة ↓' : 'See the list ↓') + '</span><span class="pmx">' + (lang === 'ar' ? 'إخفاء القائمة ↑' : 'Hide the list ↑') + '</span></small></button><div class="pml" id="pml" hidden>' + nearHtml(h, d.city) + '</div></div>') + '</div>' + ctaHtml;
-    $('shN').textContent = lang === 'ar' ? h.ar : h.n;
-    if (lang === 'ar') $('shE').textContent = h.f ? '' : h.n;
+      (src ? '<div class="shi"><img alt="" src="' + esc(src) + '">' + ((h.area || (d.im && d.im.dataset.area)) ? labHtml() : '') + '</div>' : '') +
+      '<div class="shb' + (src ? '' : ' noi') + '"><h3 id="shN"></h3>' + (AR && !h.f ? '<p class="he"><span id="shE" lang="en" dir="ltr"></span></p>' : '') +
+      factsHtml(h, g, k) + sumHtml +
+      '<section class="shs" aria-labelledby="shSH"><h4 id="shSH">' + esc(h.f ? L.shSitesPick : L.shSites) + '</h4><p class="sho">' + esc(L.order) + '</p><div class="shgrid">' + siteHtml + '</div>' +
+      '<p class="shn">' + esc(L.shNote) + '</p></section>' + essHtml + shareHtml +
+      (h.f ? '' : '<div class="shpm" id="shpm"><button type="button" class="pmh" id="pmh" aria-expanded="false" aria-controls="pml"><i class="pmi" aria-hidden="true">' + PM[0] + '</i><b>' + (AR ? 'احجز إقامتك وارجع لنا' : 'Book your stay, then come back') + '</b><span>' + (AR ? 'بعد ما تحجز، شوف أقرب المطاعم والكوفيهات والمساجد حول الفندق على الخريطة.' : 'After you book, see the nearest restaurants, cafés and mosques around the hotel on the map.') + '</span><em class="pmt" aria-hidden="true"><u>' + PM[1] + '</u><u>' + PM[2] + '</u><u>' + PM[3] + '</u><u>' + PM[4] + '</u></em><small class="pmc"><span class="pmo">' + (AR ? 'شوف القائمة ↓' : 'See the list ↓') + '</span><span class="pmx">' + (AR ? 'إخفاء القائمة ↑' : 'Hide the list ↑') + '</span></small></button><div class="pml" id="pml" hidden>' + nearHtml(h, d.city) + '</div></div>') + '</div>';
+    $('shN').textContent = nm;
+    if (AR && !h.f) $('shE').textContent = h.n;
     $('shx').onclick = closeSheet;
     sh.dataset.went = '';
-    { const pm = $('pmh'); if (pm) pm.onclick = () => { const open = $('pml').hidden; nearOpen(open); if (open) setTimeout(() => { try { $('pml').scrollIntoView({behavior:'smooth', block:'nearest'}); } catch(e){} }, 60); }; }
-    // رحلاتي السابقة: نحفظ الفندق اللي فتحه الزائر، ولما يضغط موقع حجز نعلّمه (على جهازه فقط)
-    const tk = key() || '', trip = {city: tk, d: S.d, cityAr: DEST[tk] ? DEST[tk].ar : (S.n || ''), cn: d.city || '', n: h.n, ar: h.ar || '', ci: S.cin, co: S.cout, a: S.adults, r: S.rooms, k: S.ages.join(',')};
+    { const pm = $('pmh'); if (pm) pm.onclick = () => { const op = $('pml').hidden; nearOpen(op); if (op) setTimeout(() => { try { $('pml').scrollIntoView({behavior:'smooth', block:'nearest'}); } catch(e){} }, 60); }; }
+    // تعديل الرحلة: نقفل صفحة الفندق ونفتح لوحة التواريخ (التواريخ الجديدة تنطبق على الصفحة كلها)
+    $('shEdit').onclick = () => { closeSheet(); setTimeout(() => { const b = $('mDates'); if (b) b.click(); }, 380); };
+    { const ok = $('shOk'); if (ok) ok.onclick = () => { confirmDates(true); const c = [...document.querySelectorAll('#hl .hc')].find(x => x.dataset.n === h.n); if (c && c._open) { autoOpen = auto; try { c._open(); } finally { autoOpen = false; } setTimeout(() => { const f = $('shp').querySelector('.sha'); if (f) f.focus({preventScroll:true}); }, 80); } }; }
+    // رحلاتي السابقة: نحفظ الفندق اللي فتحه الزائر، ولما يضغط موقع حجز نعلّمه (على جهازه فقط). التواريخ بس إذا اختارها
+    const tk = key() || '', trip = {city: tk, d: S.d, cityAr: DEST[tk] ? DEST[tk].ar : (S.n || ''), cn: d.city || '', n: h.n, ar: h.ar || '', ci: S.datesOk ? S.cin : '', co: S.datesOk ? S.cout : '', a: S.adults, r: S.rooms, k: S.ages.join(',')};
     if (window.NZKEEP && !h.f && !auto) NZKEEP.addHistory(trip);
     { const fb = $('shfv'); if (fb) {
-        const sync = () => { const on = NZKEEP.isFav(tk, h.n); fb.classList.toggle('on', on); fb.setAttribute('aria-pressed', on ? 'true' : 'false'); fb.setAttribute('aria-label', on ? L.favRm : L.favAdd); };
+        const sync = () => { const on = NZKEEP.isFav(tk, h.n); fb.classList.toggle('on', on); fb.setAttribute('aria-pressed', on ? 'true' : 'false'); fb.setAttribute('aria-label', on ? L.favRmN(nm) : L.favAddN(nm)); };
         sync();
-        fb.onclick = () => { NZKEEP.toggleFav({city:tk, d:S.d, cityAr:DEST[tk] ? DEST[tk].ar : '', n:h.n, ar:h.ar}); if (HTAB === '_f' && !NZKEEP.favCount(tk)) HTAB = ''; sync(); renderHotels(); };
+        const fav = () => NZKEEP.toggleFav({city:tk, d:S.d, cityAr:DEST[tk] ? DEST[tk].ar : '', n:h.n, ar:h.ar});
+        const after = () => { if (HTAB === '_f' && !NZKEEP.favCount(tk)) HTAB = ''; sync(); renderHotels(); renderBar(); };
+        fb.onclick = () => { const added = fav(); after(); toast(added ? L.favOn : L.favOff, L.undo, () => { fav(); after(); }); };
     } }
-    { const go = $('shgo'), bar = $('shcta'), q = $('shp').querySelector('.shq');
-      if (go && q) go.onclick = () => { const rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; try { q.scrollIntoView({behavior: rm ? 'auto' : 'smooth', block: 'start'}); } catch(e){ q.scrollIntoView(); } setTimeout(() => { const f = $('shp').querySelector('.sha'); if (f) f.focus({preventScroll:true}); }, rm ? 0 : 450); };
-      if (shIO) { shIO.disconnect(); shIO = null; }
-      if (bar && q && 'IntersectionObserver' in window) { shIO = new IntersectionObserver(es => { const e = es[0]; bar.classList.toggle('hide', e.isIntersecting || (e.rootBounds && e.boundingClientRect.top < e.rootBounds.top)); }, {root: $('shp'), rootMargin: '0px 0px -140px 0px'}); shIO.observe(q); }
-    }
-    $('shp').querySelectorAll('.sha').forEach(x => x.addEventListener('click', () => { sh.dataset.went = '1'; if (window.NZKEEP && !h.f) { if (auto) NZKEEP.addHistory(trip); NZKEEP.markBooked(trip, x.querySelector('span') ? x.querySelector('span').textContent : ''); } }));
+    $('shp').querySelectorAll('.sha').forEach(x => x.addEventListener('click', () => { sh.dataset.went = '1'; const site = x.querySelector('span').textContent; if (window.NZKEEP && !h.f) { if (auto) NZKEEP.addHistory(trip); NZKEEP.markBooked(trip, site); } toast(L.opened(site)); }));
     sh.hidden = false; document.body.classList.add('shlock');
     // زر الرجوع في الجوال يسكّر اللوحة بدل ما يطلع من الصفحة
     if (!(history.state && history.state.nzSheet)) { try { history.pushState(Object.assign({}, history.state, {nzSheet: 1}), ''); } catch(e){} }
     requestAnimationFrame(() => requestAnimationFrame(() => sh.classList.add('on')));
     setTimeout(() => { try { $('shx').focus({preventScroll:true}); } catch(e){} }, 60);
+  }
+  // رابط المشاركة (قرار المالك 6): صفحة نُزُل للفندق نفسه، بالاسم الإنجليزي الفريد في d (مثل رابط «دليل رحلتك»)، والتواريخ بس إذا اختارها الزائر. ما فيه رابط شريك
+  const SITE = (() => { try { return new URL(document.querySelector('link[rel="canonical"]').href).origin; } catch (e) { return 'https://nuzultravel.com'; } })();
+  function shareUrl(h){
+    const u = new URLSearchParams({d: h.n});
+    if (S.datesOk) { u.set('ci', S.cin); u.set('co', S.cout); }
+    u.set('a', S.adults); u.set('r', S.rooms); if (S.ages.length) { u.set('c', S.ages.length); u.set('ca', S.ages.join(',')); }
+    if (lang === 'en') u.set('lang', 'en');
+    return SITE + '/results.html?' + u.toString();
+  }
+  function waLink(h, d){
+    const L = T[lang], k = d.k, city = lang === 'ar' ? ((k && DEST[k] && DEST[k].ar) || dispName()) : (d.city || S.d);
+    return 'https://wa.me/?text=' + encodeURIComponent(L.shareT(lang === 'ar' ? h.ar : h.n, city) + shareUrl(h));
   }
   function closeSheet(fromBack){
     const sh = $('sh'); if (sh.hidden || sh.dataset.closing) return;
@@ -1390,9 +1714,11 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
     const sh = $('sh'), p = $('shp');
     sh.addEventListener('click', e => { if (e.target === sh) closeSheet(); });
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') closeSheet();
-      // التنقل بزر Tab يبقى داخل اللوحة وهي مفتوحة
-      if (e.key === 'Tab' && !sh.hidden) {
+      const fp = $('fpanel'), fOpen = !fp.hidden;
+      if (e.key === 'Escape') { if (fOpen) closeF(); else closeSheet(); }
+      // التنقل بزر Tab يبقى داخل اللوحة وهي مفتوحة (لوحة الفلاتر أو صفحة الفندق)
+      if (e.key === 'Tab' && (fOpen || !sh.hidden)) {
+        const p = fOpen ? fp : $('shp');
         const f = [...p.querySelectorAll('a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(x => x.offsetParent !== null);
         if (!f.length) return;
         const first = f[0], last = f[f.length - 1], a = document.activeElement;
@@ -1400,7 +1726,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
         else if (!e.shiftKey && (a === last || !p.contains(a))) { e.preventDefault(); first.focus(); }
       }
     });
-    window.addEventListener('popstate', () => { if (!sh.hidden) closeSheet(true); });
+    window.addEventListener('popstate', () => { if (!$('fpanel').hidden) closeF(true); if (!sh.hidden) closeSheet(true); });
     // سحبة لتحت تسكّر اللوحة
     let y0 = null, dy = 0;
     p.addEventListener('touchstart', e => { y0 = p.scrollTop <= 0 ? e.touches[0].clientY : null; dy = 0; }, {passive:true});
@@ -1503,6 +1829,42 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
     } catch(e){}
   }
 
+  // رأس الصفحة (D5): شريحتين قابلتين للتعديل، التواريخ (أو «تواريخ مقترحة») والنزلاء، وسطر يشرح التواريخ المقترحة مع زر تأكيد
+  function renderMeta(){
+    const L = T[lang], d = rangeTxt(S.cin, S.cout) + ' · ' + L.nights(nights()), g = guestsTxt();
+    const a = document.activeElement, was = a && (a.id === 'mDates' || a.id === 'mGuests') ? a.id : '';
+    $('meta').innerHTML = '<button type="button" class="nzm' + (S.datesOk ? '' : ' sug') + '" id="mDates" aria-haspopup="dialog">' + IC.cal + '<span>' + (S.datesOk ? '' : '<b></b> · ') + '<i></i></span>' + IC.pen + '</button>' +
+      '<button type="button" class="nzm" id="mGuests" aria-haspopup="dialog">' + IC.ppl + '<span><i></i></span>' + IC.pen + '</button>';
+    const md = $('mDates'), mg = $('mGuests');
+    if (!S.datesOk) md.querySelector('b').textContent = L.sugg;
+    md.querySelector('i').textContent = d; mg.querySelector('i').textContent = g;
+    md.setAttribute('aria-label', L.editDates((S.datesOk ? '' : L.sugg + ': ') + d)); mg.setAttribute('aria-label', L.editGuests(g));
+    md.onclick = () => { fillForm(); const b = $('sgxRD'); if (b) b.click(); };
+    mg.onclick = () => { fillForm(); const b = $('sgxRG'); if (b) b.click(); };
+    const h = $('dHint'); h.hidden = S.datesOk;
+    if (!S.datesOk) { h.innerHTML = IC.info + '<span></span><button type="button" id="dOk"></button>'; h.querySelector('span').textContent = L.suggHint; $('dOk').textContent = L.suggOk;
+      $('dOk').onclick = () => { confirmDates(true); const b = $('mDates'); if (b) b.focus(); }; }
+    if (was) { const nb = $(was); if (nb) nb.focus({preventScroll:true}); }
+  }
+  // التواريخ من لوحة التواريخ (شريحة التواريخ أو «تعديل» في صفحة الفندق) تنطبق على الصفحة كلها فوراً وتعتبر مؤكدة.
+  // من نموذج «تعديل البحث» المفتوح تنتظر «تحديث» مثل قبل
+  $('eform').addEventListener('nz-dates', () => {
+    if ($('eform').classList.contains('on')) return;
+    setTimeout(() => {
+      const a = $('e_cin').value, b = $('e_cout').value; if (!isDate(a) || !isDate(b) || b <= a || a < fmt(today)) return;
+      S.cin = a; S.cout = b; confirmDates(false); const m = $('mDates'); if (m) m.focus({preventScroll:true});
+    }, 0);
+  });
+  $('eform').addEventListener('nz-guests', () => {
+    if ($('eform').classList.contains('on')) return;
+    setTimeout(() => {
+      const ages = [...$('e_ages').querySelectorAll('select')].map(x => x.value); if (ages.some(v => v === '')) return;
+      S.adults = Math.min(10, Math.max(1, +$('e_ad').value || 2)); S.rooms = Math.min(+$('e_rm').value || 1, S.adults); S.ages = ages.map(Number);
+      try { const u = new URLSearchParams(location.search); u.set('a', S.adults); u.set('r', S.rooms); if (S.ages.length) { u.set('c', S.ages.length); u.set('ca', S.ages.join(',')); } else { u.delete('c'); u.delete('ca'); } history.replaceState(history.state, '', '?' + u.toString()); } catch(e){}
+      render(); const m = $('mGuests'); if (m) m.focus({preventScroll:true});
+    }, 0);
+  });
+
   function render(){
     const L = T[lang], k = key();
     document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
@@ -1511,10 +1873,12 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
     if (!$('e_err').hidden) $('e_err').textContent = L.errDest;
     const n = dispName();
     $('title').textContent = L.title(n);
-    document.title = (lang === 'ar' ? 'نُزُل — ' : 'Nuzul — ') + L.title(n);
-    $('meta').innerHTML = '<span>📅 ' + dateTxt(S.cin) + ' – ' + dateTxt(S.cout) + ' · ' + L.nights(nights()) + '</span><span>👥 ' + L.adults(S.adults) + '</span>' + (S.ages.length ? '<span>👶 ' + L.kids(S.ages.length) + '</span>' : '') + '<span>🛏️ ' + L.rooms(S.rooms) + '</span>';
-    renderFilters(); renderHotels(); renderCards(); loadHero(); renderCredits(); renderNote(); renderDNote(); openAsked();
-    if (window.NZKEEP) NZKEEP.saveSearch(S, (k && DEST[k].ar) || S.n || S.d);
+    document.title = (lang === 'ar' ? 'نُزُل — ' : 'NUZUL — ') + L.title(n);
+    $('fpX').setAttribute('aria-label', L.shClose);
+    renderMeta(); renderFilters(); renderNear(); renderHotels(); renderCards(); renderBar(); loadHero(); renderCredits(); renderNote(); renderDNote(); openAsked();
+    if (!$('fpanel').hidden) paintDone();
+    // آخر بحث للزائر («كمّل بحثك» في الرئيسية): بس لمكان معروف أو مؤكد، والتواريخ بس إذا اختارها (غير كذا تطلع هناك «تواريخ مقترحة»)
+    if (window.NZKEEP && linkOk()) NZKEEP.saveSearch(S.datesOk ? S : Object.assign({}, S, {cin: '', cout: ''}), (k && DEST[k].ar) || S.n || S.d);
     $('tipTxt').innerHTML = (k && DEST[k].tip) ? DEST[k].tip[lang] : '<b>💡</b> ' + L.genTip;
     $('mailBtn').href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(L.mailSub) + '&body=' + encodeURIComponent(L.mailBody(n, S.cin, S.cout, S.adults));
   }
@@ -1557,7 +1921,9 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
     if (miss.length) { miss.forEach(x => x.classList.add('miss')); return miss[0].focus(); }
     const raw = v; const k = ALIAS[raw] || raw.toLowerCase();
     S.d = (DEST[k] && k === 'makkah') ? 'Makkah' : (DEST[k] && k === 'madinah') ? 'Madinah' : (DEST[k] ? k.replace(/\b\w/g, c => c.toUpperCase()) : raw);
-    S.n = raw; canon(); S.cin = isDate($('e_cin').value) ? $('e_cin').value : S.cin; S.cout = isDate($('e_cout').value) ? $('e_cout').value : S.cout;
+    asTyped = false; S.n = raw; canon(); checkPlace(); S.cin = isDate($('e_cin').value) ? $('e_cin').value : S.cin; S.cout = isDate($('e_cout').value) ? $('e_cout').value : S.cout;
+    // «تحديث»: الزائر شاف التواريخ في النموذج واعتمدها، فتنفتح بها مواقع الحجز
+    S.datesOk = true;
     if (S.cin < fmt(today)) { S.cin = fmt(addDays(today, 1)); if (S.cout <= S.cin) S.cout = fmt(addDays(localDay(S.cin), 3)); }
     if (S.cout <= S.cin) S.cout = fmt(addDays(localDay(S.cin),1));
     S.adults = +$('e_ad').value; S.rooms = Math.min(+$('e_rm').value, S.adults); F.near = false;
@@ -1572,6 +1938,7 @@ t.addEventListener('click',function(){set(!p.classList.contains('shut'));});
     render(); };
   // رجوع بزر «السابق» بعد تغيير اللغة في صفحة ثانية: نطبّق اللغة المحفوظة على الصفحة المرجّعة من الذاكرة
   window.addEventListener('pageshow', e => { if (!e.persisted) return; let s = ''; try { s = localStorage.getItem('nuzul_lang'); } catch (x) {} if ((s === 'en' || s === 'ar') && s !== lang) $('langBtn').click(); });
+  checkPlace();
   render();
 })();
 </script>

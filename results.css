@@ -1,0 +1,281 @@
+/* نُزُل v2 · المرحلة 3: صفحة النتائج وصفحة الفندق (D5 Results-Dubai، Results-Makkah، Hotel-sheet).
+   بعد signature.css في results.html فقط. ألوان من الرموز (tokens.css) فقط، والخطوط من الأدوار التسعة.
+   - صفحة صلبة بلون الصفحة بدل صورة الخلفية (D5): كل نص على سطح صلب، بدون هالة.
+   - الشريط الثابت للفلاتر، ولوحة «الفلاتر»، و«وين تسكن؟»، وبطاقات الفنادق، وصف مواقع الحجز، وصفحة الفندق، والرسالة القصيرة. */
+
+/* ---------- الصفحة: لون صلب بدون صورة الخلفية ---------- */
+html.sgx body.nz-res{background:var(--nz-bg)}
+html.sgx body.nz-res::before,html.sgx body.nz-res::after{content:none;display:none}
+html.sgx body.nz-res main{padding-top:var(--nz-space-4)}
+/* نص على سطح صلب: بدون هالة الصورة */
+html.sgx body.nz-res main *{text-shadow:none!important}
+/* شريط الوجهة: كحلي ثابت (والصورة فوقه لما تتحمّل، بنفس الطبقة الكحلية)، فالعنوان أبيض في الحالتين */
+html.sgx body.nz-res section.top,html[data-theme=dark].sgx body.nz-res section.top{background-color:var(--nz-p-navy);background-image:linear-gradient(160deg,var(--nz-p-navy) 0%,var(--nz-p-navy2) 100%)}
+html[data-theme=dark].sgx body.nz-res section.top{border-bottom:1px solid var(--nz-header-edge)}
+html.sgx body.nz-res section.top h1{color:var(--nz-p-white)}
+html.sgx body.nz-res section.top{padding:var(--nz-space-4) 0 var(--nz-space-5)}
+html.sgx body.nz-res section.top.ph{padding-top:72px}
+html.sgx body.nz-res section.top :is(.nzd,.nzm,.edit,.eform),html.sgx body.nz-res section.top :is(.nzd,.nzm,.edit,.eform) *{text-shadow:none!important}
+html.sgx body.nz-res section.top .meta .nzm span,html.sgx body.nz-res section.top.ph .meta .nzm span,html.sgx body.nz-res section.top.phs .meta .nzm span{display:inline;padding:0;border:0;border-radius:0;background:none;color:inherit;font:inherit;backdrop-filter:none;-webkit-backdrop-filter:none}
+/* «الفلاتر» شريحة مثل باقي الشرائح (كان زر عنوان اللوحة) */
+html.sgx #fToggle.chip{width:auto;justify-content:center;gap:6px;margin:0;padding:0 var(--nz-space-4);border:1px solid var(--nz-chip-border);border-radius:var(--nz-radius-pill);background:var(--nz-chip-bg);color:var(--nz-chip-fg);font:var(--nz-type-label-m);font-weight:var(--nz-fw-bold);text-align:center}
+html.sgx #fToggle .nzi{color:var(--nz-icon)}
+html.sgx body.nz-res :is(section.hs,section.cmp) > :is(h2,h3),html.sgx body.nz-res h2#cardsH,html.sgx body.nz-res h2#hsTitle,html.sgx body.nz-res .nzw > h3{color:var(--nz-text-heading);text-shadow:none}
+html.sgx body.nz-res :is(section.hs,section.cmp,.nzw) > p,html.sgx body.nz-res main > a.back{color:var(--nz-text-secondary);text-shadow:none}
+html.sgx body.nz-res main > a.back{color:var(--nz-text-link)}
+html.sgx body.nz-res .hs{margin:0 0 var(--nz-space-6)}
+html.sgx body.nz-res #hsTitle{font:var(--nz-type-title-l);margin:0}
+html.sgx body.nz-res .hs > .sub{margin:var(--nz-space-1) 0 var(--nz-space-3);font:var(--nz-type-label-m)}
+html.sgx body.nz-res .hs .hnote{margin-top:var(--nz-space-4);font:var(--nz-type-label-m)}
+.nz-vh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+
+/* ---------- أيقونات خطية (24px، خط 1.8) ---------- */
+html.sgx .nzi{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.sgx .nzi-s{width:16px;height:16px}
+html.sgx .nzi-star{fill:currentColor;stroke:none}
+html[dir=rtl].sgx .nzi-walk,html[dir=rtl].sgx .nzi-go{transform:scaleX(-1)}
+html[dir=ltr].sgx .nzi-go{transform:scaleX(-1)}
+
+/* ---------- رأس الصفحة: شريحتا التواريخ والنزلاء (D5)، وسطر التواريخ المقترحة على سطح صلب ---------- */
+html.sgx .top .meta{display:flex;flex-wrap:wrap;gap:var(--nz-space-2);margin-top:var(--nz-space-3);opacity:1}
+html.sgx .top .meta:empty{min-height:44px}
+html.sgx .nzm{display:inline-flex;align-items:center;gap:var(--nz-space-2);min-height:var(--nz-size-tap-min);padding:var(--nz-space-1) var(--nz-space-3);border:1px solid var(--nz-chip-border);border-radius:var(--nz-radius-pill);background:var(--nz-chip-bg);color:var(--nz-chip-fg);font:var(--nz-type-label-m);text-align:start;text-shadow:none;cursor:pointer}
+html.sgx .nzm i{font-style:normal}
+html.sgx .nzm b{font-weight:var(--nz-fw-bold);color:var(--nz-text-accent-gold)}
+html.sgx .nzm .nzi-s{color:var(--nz-icon)}
+html.sgx .nzm:focus-visible{outline:var(--nz-size-focus-ring) solid var(--nz-header-focus);outline-offset:var(--nz-size-focus-offset)}
+html.sgx .nzd{display:flex;flex-wrap:wrap;align-items:center;gap:var(--nz-space-2) var(--nz-space-3);margin:var(--nz-space-3) 0 0;padding:var(--nz-space-2) var(--nz-space-3);border-radius:var(--nz-radius-control);background:var(--nz-surface);color:var(--nz-text);font:var(--nz-type-label-m);text-shadow:none;max-width:640px}
+html.sgx .nzd[hidden]{display:none}
+html.sgx .nzd > span{flex:1 1 180px}
+html.sgx .nzd .nzi{color:var(--nz-text-accent-gold)}
+html.sgx .nzd button{min-height:var(--nz-size-tap-min);padding:0 var(--nz-space-4);border:1px solid var(--nz-button-secondary-border);border-radius:var(--nz-radius-control);background:var(--nz-button-secondary-bg);color:var(--nz-button-secondary-fg);font:var(--nz-type-label-m);font-weight:var(--nz-fw-bold);cursor:pointer}
+html.sgx .nzd button:focus-visible{outline:var(--nz-size-focus-ring) solid var(--nz-focus-ring);outline-offset:var(--nz-size-focus-offset)}
+
+/* ---------- تنبيه فهم البحث (تصحيح، اقتراحات، وجهة ما تأكدنا منها) ---------- */
+html.sgx body.nz-res .qnote{margin:0 0 var(--nz-space-4);padding:var(--nz-space-3) var(--nz-space-4)}
+html.sgx .qnote p{margin:0;font:var(--nz-type-label-l);font-weight:var(--nz-fw-medium);color:var(--nz-text)}
+html.sgx .qnote .qh{font-weight:var(--nz-fw-bold);color:var(--nz-text-heading)}
+html.sgx .qnote .qcs{display:flex;flex-wrap:wrap;gap:var(--nz-space-2);margin-top:var(--nz-space-2)}
+html.sgx .qnote :is(.qx,.qgo){display:inline-flex;align-items:center;min-height:var(--nz-size-tap-min);margin-top:var(--nz-space-2);padding:0;border:0;background:none;color:var(--nz-text-link);font:var(--nz-type-label-m);font-weight:var(--nz-fw-bold);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:start}
+html.sgx .qnote .qgo{padding:0 var(--nz-space-4);border:1px solid var(--nz-button-secondary-border);border-radius:var(--nz-radius-control);background:var(--nz-button-secondary-bg);color:var(--nz-button-secondary-fg);text-decoration:none}
+
+/* ---------- قرب الحرم (مكة والمدينة، D4 F12): بطاقة ظاهرة بزر تبديل ---------- */
+html.sgx .nzn{display:flex;align-items:center;gap:var(--nz-space-3);margin:0 0 var(--nz-space-3);padding:var(--nz-space-3) var(--nz-space-4);border:1px solid var(--nz-card-border);border-radius:var(--nz-radius-card);background:var(--nz-card-bg);color:var(--nz-card-fg);box-shadow:var(--nz-e1)}
+html.sgx .nzn[hidden]{display:none}
+html.sgx .nzn-i{flex:none;width:40px;height:40px;border-radius:var(--nz-radius-circle);background:var(--nz-p-teal);color:var(--nz-p-navy);display:flex;align-items:center;justify-content:center}
+html.sgx .nzn-i .nzi{width:22px;height:22px}
+html.sgx .nzn > div{flex:1;min-width:0}
+html.sgx .nzn-t{margin:0;font:var(--nz-type-label-l);color:var(--nz-text-heading)}
+html.sgx .nzn-p{margin:0;font:var(--nz-type-label-m);color:var(--nz-text-secondary)}
+html.sgx .nzn-s{flex:none;position:relative;width:56px;height:var(--nz-size-tap-min);padding:0;border:0;background:transparent;cursor:pointer}
+html.sgx .nzn-s::before{content:"";position:absolute;top:6px;inset-inline:2px;height:32px;border-radius:var(--nz-radius-pill);border:1px solid var(--nz-outline);background:var(--nz-surface)}
+html.sgx .nzn-s span{position:absolute;top:10px;inset-inline-start:6px;width:24px;height:24px;border-radius:var(--nz-radius-circle);background:var(--nz-outline);transition:inset-inline-start var(--nz-dur-s) var(--nz-ease-standard)}
+html.sgx .nzn-s[aria-checked=true]::before{background:var(--nz-selected);border-color:var(--nz-selected)}
+html.sgx .nzn-s[aria-checked=true] span{inset-inline-start:26px;background:var(--nz-on-selected)}
+html.sgx .nzn-s:focus-visible{outline:var(--nz-size-focus-ring) solid var(--nz-focus-ring);outline-offset:0;border-radius:var(--nz-radius-pill)}
+@media(prefers-reduced-motion:reduce){html.sgx .nzn-s span{transition:none}}
+
+/* ---------- الشريط الثابت للفلاتر (D1-07) ---------- */
+html.sgx .nzf{position:sticky;top:var(--nz-size-header);z-index:var(--nz-z-sticky);margin:0 -18px;padding:var(--nz-space-2) 0;background:var(--nz-surface);border-block:1px solid var(--nz-divider);box-shadow:var(--nz-e1)}
+html.sgx .nzf-row{position:relative;display:flex;gap:var(--nz-space-2);padding:0 18px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+/* the row is the containing block of the hidden «(ينتقل لمواقع الحجز)» labels, so they never widen the page */
+html.sgx .nzf-row .chip{position:relative}
+html.sgx .nzf-row::-webkit-scrollbar{display:none}
+html.sgx .nzf-row .chip{flex:none;gap:6px;white-space:nowrap;font:var(--nz-type-label-m);font-weight:var(--nz-fw-medium)}
+html.sgx .nzf-row .chip.on{font-weight:var(--nz-fw-bold)}
+html.sgx .nzf-n{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:var(--nz-radius-pill);background:var(--nz-selected);color:var(--nz-on-selected);font:var(--nz-type-label-m);font-weight:var(--nz-fw-bold);line-height:1}
+html.sgx .nzf-n[hidden]{display:none}
+html.sgx body.nz-res .nzf-note{margin:var(--nz-space-2) 0 var(--nz-space-4);font:var(--nz-type-label-m);color:var(--nz-text-secondary)}
+html.sgx .nzc-i{color:var(--nz-text-accent-teal)}
+html.sgx .chip.on .nzc-i{color:currentColor}
+html.sgx .nzf-note .nzc-i{vertical-align:-3px}
+@media(min-width:1001px){html.sgx .nzf{margin-inline:0;border-radius:var(--nz-radius-card);border:1px solid var(--nz-divider)}}
+
+/* ---------- لوحة «الفلاتر» (من تحت على الجوال، وسط الشاشة على الكمبيوتر) ---------- */
+html.sgx .nzs{position:fixed;inset:0;z-index:85;background:var(--nz-sheet-scrim);opacity:0;transition:opacity var(--nz-dur-m) var(--nz-ease-standard)}
+html.sgx .nzs[hidden]{display:none}
+html.sgx .nzs.on{opacity:1}
+html.sgx .panel.nzs-p{position:fixed;inset-inline:0;bottom:0;z-index:86;display:flex;flex-direction:column;max-height:88vh;margin:0;padding:0;border:0;border-radius:var(--nz-radius-sheet) var(--nz-radius-sheet) 0 0;background:var(--nz-sheet-bg);color:var(--nz-text);box-shadow:var(--nz-e3);transform:translateY(100%);transition:transform var(--nz-dur-m) var(--nz-ease-standard)}
+html.sgx .panel.nzs-p[hidden]{display:none}
+html.sgx .panel.nzs-p.on{transform:none}
+@media(min-width:700px){
+  html.sgx .panel.nzs-p{inset-inline:auto;left:50%;top:50%;bottom:auto;width:min(600px,92vw);max-height:84vh;border-radius:var(--nz-radius-sheet);transform:translate(-50%,-46%);opacity:0;transition:transform var(--nz-dur-m) var(--nz-ease-standard),opacity var(--nz-dur-m) var(--nz-ease-standard)}
+  html.sgx .panel.nzs-p.on{transform:translate(-50%,-50%);opacity:1}
+}
+@media(prefers-reduced-motion:reduce){html.sgx .nzs,html.sgx .panel.nzs-p{transition:none}}
+html.sgx .nzs-top{display:flex;align-items:center;justify-content:space-between;gap:var(--nz-space-3);padding:var(--nz-space-2) var(--nz-space-4);border-bottom:1px solid var(--nz-divider)}
+html.sgx .nzs-p .nzs-top h2{display:block;min-height:0;margin:0;font:var(--nz-type-title-l);color:var(--nz-text-heading);cursor:auto}
+html.sgx .nzs-top h2:focus{outline:none}
+html.sgx .nzs-top h2:focus-visible{outline:var(--nz-size-focus-ring) solid var(--nz-focus-ring);outline-offset:2px}
+html.sgx .nzs-x{flex:none;width:var(--nz-size-tap-min);height:var(--nz-size-tap-min);padding:0;border:0;border-radius:var(--nz-radius-circle);background:var(--nz-surface-raised);color:var(--nz-text-heading);display:flex;align-items:center;justify-content:center;cursor:pointer}
+html.sgx .nzs-x svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+html.sgx .nzs-x:focus-visible{outline:var(--nz-size-focus-ring) solid var(--nz-focus-ring);outline-offset:var(--nz-size-focus-offset)}
+html.sgx .nzs-p .sgx-fnote{margin:var(--nz-space-3) var(--nz-space-4) 0;font:var(--nz-type-label-m);color:var(--nz-text-secondary)}
+html.sgx .nzs-p .sgx-fnote .nzc-i{vertical-align:-3px}
+html.sgx .nzs-body{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:var(--nz-space-1) var(--nz-space-4) var(--nz-space-3)}
+html.sgx .nzs-body .frow{display:grid;gap:var(--nz-space-2);padding:var(--nz-space-3) 0;border-top:1px solid var(--nz-divider)}
+html.sgx .nzs-body .frow:first-child{border-top:0}
+html.sgx .nzs-body .frow.near{display:none}
+html.sgx .nzs-body .frow.near.show{display:grid}
+html.sgx .nzs-body .frow > b{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--nz-space-1) var(--nz-space-2);min-width:0;font:var(--nz-type-label-l);color:var(--nz-text-heading)}
+html.sgx .nzs-body .frow > b small{font:var(--nz-type-label-m);color:var(--nz-text-secondary)}
+html.sgx .nzs-body .frow > b small.nzc{color:var(--nz-text-accent-teal)}
+html.sgx .nzs-body .frow > b small.nzc::before{content:"\2197\00A0"}
+html.sgx .nzs-body .frow > span{display:flex;flex-wrap:wrap;gap:var(--nz-space-2)}
+html.sgx .nzs-foot{display:flex;align-items:center;justify-content:space-between;gap:var(--nz-space-3);padding:var(--nz-space-3) var(--nz-space-4) calc(var(--nz-space-3) + env(safe-area-inset-bottom));border-top:1px solid var(--nz-divider)}
+html.sgx .nzs-foot .nz-btn-primary{flex:1 1 auto;max-width:320px;min-height:var(--nz-size-control)}
+html.sgx .nzs-foot .nz-btn-tertiary{min-height:var(--nz-size-tap-min);padding:0 var(--nz-space-2);border:0;background:none;color:var(--nz-button-tertiary-fg);font:var(--nz-type-label-l);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* ---------- تصريح العمرة («نسك»، نص بدون رابط) وملاحظة الإطلالة والباب ---------- */
+html.sgx .nzu{display:flex;gap:var(--nz-space-3);margin:0 0 var(--nz-space-4);padding:var(--nz-space-3);border-radius:var(--nz-radius-control);background:var(--nz-surface-tint);color:var(--nz-text)}
+html.sgx .nzu[hidden]{display:none}
+html.sgx .nzu .nzi{margin-top:2px;color:var(--nz-text-heading)}
+html.sgx .nzu h2{margin:0;font:var(--nz-type-label-l);color:var(--nz-text-heading);text-shadow:none}
+html.sgx .nzu p{margin:var(--nz-space-0-5) 0 0;font:var(--nz-type-label-m);color:var(--nz-text)}
+html.sgx .nzgv{display:flex;gap:var(--nz-space-2);margin:var(--nz-space-3) 0 0;font:var(--nz-type-label-m);color:var(--nz-text-secondary)}
+html.sgx .nzgv[hidden]{display:none}
+html.sgx .nzgv .nzi{margin-top:2px}
+
+/* ---------- وين تسكن؟ (D1-06): شرائح المناطق بسطر «يناسب…» ---------- */
+html.sgx .nzw{margin:var(--nz-space-4) 0 0}
+html.sgx .nzw[hidden]{display:none}
+html.sgx .nzw > h3{margin:0;font:var(--nz-type-title-m)}
+html.sgx .nzw > p{margin:0 0 var(--nz-space-2);font:var(--nz-type-label-m)}
+html.sgx body.nz-res .htabs{display:flex;gap:var(--nz-space-2);margin:0 -18px;padding:0 18px var(--nz-space-1);overflow-x:auto;scrollbar-width:none}
+html.sgx .htabs .chip.nza{flex:none;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;min-height:64px;height:auto;padding:var(--nz-space-2) var(--nz-space-4);border-radius:var(--nz-radius-card);text-align:start;white-space:nowrap}
+html.sgx .htabs .nza-t{display:inline-flex;align-items:center;gap:6px}
+html.sgx .htabs .chip.nza b{font:var(--nz-type-label-l)}
+html.sgx .htabs .chip.nza small{font:var(--nz-type-label-m);color:var(--nz-text-secondary)}
+html.sgx .htabs .chip.nza.on small{color:var(--nz-on-selected)}
+html.sgx body.nz-res .htabs .chip:focus-visible{outline:var(--nz-size-focus-ring) solid var(--nz-focus-ring);outline-offset:var(--nz-size-focus-offset)}
+html.sgx .hcount{margin:var(--nz-space-4) 0 var(--nz-space-2);font:var(--nz-type-label-l);color:var(--nz-text-heading)}
+html.sgx .hcount:empty{display:none}
+
+/* ---------- قائمة الفنادق: مجمّعة حسب المنطقة، وبطاقة D5 (صورة، اسم بسطرين، المنطقة، الوقائع، زر واحد) ---------- */
+html.sgx body.nz-res .hl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--nz-space-4);align-items:start}
+html.sgx .hl > .hgh{grid-column:1/-1;display:flex;flex-direction:column;gap:var(--nz-space-0-5);margin:var(--nz-space-4) 0 0;font:var(--nz-type-title-m);color:var(--nz-text-heading)}
+html.sgx .hl > .hgh:first-child{margin-top:0}
+html.sgx .hl > .hgh small{font:var(--nz-type-label-m);color:var(--nz-text-secondary)}
+html.sgx body.nz-res .hc{position:relative;display:flex;flex-direction:column;height:100%;padding:0;cursor:pointer}
+html.sgx body.nz-res .hc .hi{position:relative;aspect-ratio:16/9;min-height:0;height:auto;border-radius:0}
+html.sgx body.nz-res .hc .hi .lab{top:auto;bottom:var(--nz-space-2);inset-inline-start:var(--nz-space-2);display:inline-flex;align-items:center;gap:6px;padding:var(--nz-space-1) 10px;border-radius:var(--nz-radius-pill);font:var(--nz-type-label-m);white-space:nowrap;max-width:calc(100% - 16px)}
+html.sgx body.nz-res .hc .hi .lab .nzi{display:inline-block}
+html.sgx body.nz-res .hc .fv{position:absolute;top:var(--nz-space-2);inset-inline-end:var(--nz-space-2);z-index:2;width:var(--nz-size-tap-min);height:var(--nz-size-tap-min);margin:0;padding:0;border:0;border-radius:var(--nz-radius-circle);background:rgb(var(--nz-p-navy-rgb) / .72);color:var(--nz-p-white);display:flex;align-items:center;justify-content:center}
+html.sgx body.nz-res .hc .fv .nzi{width:22px;height:22px}
+html.sgx body.nz-res .hc .fv.on{background:rgb(var(--nz-p-navy-rgb) / .72);border:0;color:var(--nz-p-gold)}
+html.sgx body.nz-res .hc .fv.on .nzi{fill:var(--nz-p-gold)}
+html.sgx body.nz-res .hc .fv:focus-visible{outline:var(--nz-size-focus-ring) solid var(--nz-p-gold);outline-offset:var(--nz-size-focus-offset)}
+html.sgx body.nz-res .hc.noi .fv{background:var(--nz-surface-raised);border:1px solid var(--nz-outline);color:var(--nz-text-heading)}
+html.sgx body.nz-res .hc.noi .fv.on{color:var(--nz-text-accent-gold);border-color:var(--nz-text-accent-gold)}
+html.sgx body.nz-res .hc.noi .fv.on .nzi{fill:var(--nz-text-accent-gold)}
+html.sgx body.nz-res .hc.noi .fv:focus-visible{outline-color:var(--nz-focus-ring)}
+html.sgx body.nz-res .hc.noi .hx{padding-inline-end:64px}
+html.sgx body.nz-res .hc .hx{flex:1 1 auto;display:flex;flex-direction:column;gap:var(--nz-space-2);padding:var(--nz-space-4) var(--nz-space-4) var(--nz-space-3)}
+html.sgx body.nz-res .hc .hn{margin:0;font:var(--nz-type-title-m);color:var(--nz-text-heading);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+html.sgx body.nz-res .hc .he,html.sgx .shb .he{direction:inherit;text-align:start;margin:-6px 0 0;font:var(--nz-type-label-m);color:var(--nz-text-secondary);overflow-wrap:anywhere}
+html.sgx body.nz-res .hc .hm,html.sgx .shb .hm{display:flex;flex-wrap:wrap;align-items:center;gap:6px var(--nz-space-4);margin:0;font:var(--nz-type-label-m);color:var(--nz-text)}
+html.sgx body.nz-res .hc .hm > span,html.sgx .shb .hm > span{display:inline-flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:6px;min-height:0;padding:0;border:0;border-radius:0;background:none;color:var(--nz-text);font:var(--nz-type-label-m);text-align:start}
+html.sgx body.nz-res .hc .hm .nzi-star,html.sgx .shb .hm .nzi-star{color:var(--nz-text-accent-gold)}
+html.sgx body.nz-res .hc .hm .har .nzi,html.sgx .shb .hm .har .nzi{color:var(--nz-icon)}
+html.sgx body.nz-res .hc .hm .hcl,html.sgx .shb .hm .hcl{padding:var(--nz-space-0-5) 10px;border-radius:var(--nz-radius-pill);background:var(--nz-surface-tint);color:var(--nz-text-heading)}
+html.sgx :is(body.nz-res .hc,.shb) :is(.hw,.hgv,.hinf){display:flex;align-items:center;gap:6px;margin:0;font:var(--nz-type-label-m);color:var(--nz-text)}
+html.sgx :is(body.nz-res .hc,.shb) .hw{font-weight:var(--nz-fw-medium)}
+html.sgx :is(body.nz-res .hc,.shb) .hw .nzi{color:var(--nz-text-accent-teal)}
+html.sgx :is(body.nz-res .hc,.shb) .hgv{color:var(--nz-text-secondary)}
+html.sgx :is(body.nz-res .hc,.shb) .hinf{font:var(--nz-type-body-m)}
+html.sgx body.nz-res .hc .hb{display:block;margin:0;padding:0 var(--nz-space-4) var(--nz-space-4)}
+html.sgx body.nz-res .hc .hb .cmp{display:flex;align-items:center;justify-content:center;gap:var(--nz-space-2);width:100%;min-height:var(--nz-size-control);height:auto;border-radius:var(--nz-radius-control);font:var(--nz-type-label-l)}
+@media(max-width:560px){
+  html.sgx body.nz-res .hl{grid-template-columns:minmax(0,1fr)}
+  html.sgx body.nz-res .hc{display:flex}
+  html.sgx body.nz-res .hc .hi{aspect-ratio:16/9;min-height:0}
+  html.sgx body.nz-res .hc .hx{padding:var(--nz-space-4) var(--nz-space-4) var(--nz-space-3)}
+  html.sgx body.nz-res .hc .hn{font:var(--nz-type-title-m)}
+  html.sgx body.nz-res .hc .hb{grid-column:auto;padding:0 var(--nz-space-4) var(--nz-space-4)}
+}
+/* لا نتيجة (F17): بطاقة صلبة واضحة فيها «امسح الفلاتر» */
+html.sgx .nzx{grid-column:1/-1;display:flex;gap:var(--nz-space-3);align-items:flex-start;padding:var(--nz-space-4);border:1px solid var(--nz-card-border);border-radius:var(--nz-radius-card);background:var(--nz-card-bg);color:var(--nz-card-fg);box-shadow:var(--nz-e1)}
+html.sgx .nzx > .nzi{width:24px;height:24px;color:var(--nz-icon);margin-top:2px}
+html.sgx .nzx p{margin:0;color:var(--nz-text)}
+html.sgx .nzx p.sub{font:var(--nz-type-label-l);color:var(--nz-text-heading);text-shadow:none}
+html.sgx .nzx .nzx2{margin-top:var(--nz-space-1);font:var(--nz-type-label-m);color:var(--nz-text-secondary)}
+html.sgx .nzx button{margin-top:var(--nz-space-3);min-height:var(--nz-size-control)}
+
+/* ---------- صف مواقع الحجز (D1-02): أربع بطاقات متساوية بالترتيب الأبجدي، تحت فنادق نُزُل ---------- */
+html.sgx body.nz-res .cmp{margin:0 0 var(--nz-space-6)}
+html.sgx body.nz-res #cardsH{margin:0;font:var(--nz-type-title-m)}
+html.sgx body.nz-res .cmp > .note{margin:var(--nz-space-1) 0 var(--nz-space-3);font:var(--nz-type-label-m);color:var(--nz-text-secondary)}
+html.sgx body.nz-res .cmp > .mnote{margin:var(--nz-space-3) 0 0;font:var(--nz-type-label-m);color:var(--nz-text-secondary)}
+html.sgx body.nz-res #cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--nz-space-2)}
+html.sgx body.nz-res #cards:empty{min-height:136px}
+@media(min-width:600px){html.sgx body.nz-res #cards{grid-template-columns:repeat(4,minmax(0,1fr))}html.sgx body.nz-res #cards:empty{min-height:64px}}
+@media(max-width:319px){html.sgx body.nz-res #cards{grid-template-columns:minmax(0,1fr)!important}html.sgx body.nz-res #cards:empty{min-height:280px}}
+html.sgx body.nz-res #cards .pc{display:block;height:100%;padding:0;border:0;border-radius:var(--nz-radius-control);box-shadow:none;overflow:hidden}
+html.sgx body.nz-res #cards .pc .cta{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:var(--nz-space-0-5);width:100%;height:100%;min-height:64px;margin:0;padding:var(--nz-space-2) var(--nz-space-3);border-radius:var(--nz-radius-control);text-align:start;white-space:normal;font:var(--nz-type-label-m)}
+html.sgx body.nz-res #cards .pc .nm{display:flex;align-items:center;justify-content:space-between;gap:var(--nz-space-2);font:var(--nz-type-label-l);color:var(--nz-button-secondary-fg)}
+html.sgx body.nz-res #cards .pc .pst{flex:none;margin:0;font:var(--nz-type-label-m);color:var(--nz-text-secondary)}
+html.sgx body.nz-res #cards .pc .pst.part{color:var(--nz-text-accent-gold)}
+html.sgx body.nz-res #cards .pc .pst.ok{color:var(--nz-text-secondary)}
+
+/* ---------- رسالة قصيرة (حفظ في المفضلة، فتح موقع حجز، تأكيد التواريخ) ---------- */
+html.sgx .nzt{position:fixed;inset-inline:var(--nz-space-3);bottom:calc(var(--nz-navh,0px) + var(--nz-space-3));z-index:95;max-width:560px;margin-inline:auto;display:flex;align-items:center;gap:var(--nz-space-3);padding:var(--nz-space-3) var(--nz-space-4);border-radius:var(--nz-radius-control);background:var(--nz-toast-bg);color:var(--nz-toast-fg);box-shadow:var(--nz-e2);font:var(--nz-type-label-m);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity var(--nz-dur-s) var(--nz-ease-standard),transform var(--nz-dur-s) var(--nz-ease-standard)}
+html.sgx .nzt.on{opacity:1;transform:none;pointer-events:auto}
+html.sgx .nzt > span{flex:1}
+html.sgx .nzt button{flex:none;min-height:var(--nz-size-tap-min);padding:0 var(--nz-space-2);border:0;background:none;color:var(--nz-toast-action);font:var(--nz-type-label-m);font-weight:var(--nz-fw-bold);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+html.sgx .nzt button:focus-visible{outline:var(--nz-size-focus-ring) solid var(--nz-toast-action);outline-offset:2px}
+body.shlock .nzt{bottom:var(--nz-space-4)}
+@media(prefers-reduced-motion:reduce){html.sgx .nzt{transition:none;transform:none}}
+
+/* ---------- صفحة الفندق: أول نظرة (D4 F3) ---------- */
+html.sgx .shi{height:min(32vh,270px)}
+@media(min-width:900px){html.sgx .shi{height:min(32vh,260px)}}
+html.sgx .shb{padding:var(--nz-space-4) var(--nz-space-4) var(--nz-space-6)}
+html.sgx .shb.noi{margin-top:0;padding-top:72px}
+html.sgx .shb h3{margin:0;font:var(--nz-type-title-l);color:var(--nz-text-heading)}
+html.sgx .shb .he{margin:0;font:var(--nz-type-label-m);color:var(--nz-text-secondary)}
+html.sgx .shb .hm{margin:var(--nz-space-2) 0 0}
+html.sgx .shb :is(.hw,.hgv,.hinf){margin-top:var(--nz-space-1)}
+html.sgx .shb .shd{margin:var(--nz-space-3) 0 0;padding:var(--nz-space-1) var(--nz-space-4) var(--nz-space-3)}
+html.sgx .shd .sdt{display:flex;align-items:center;justify-content:space-between;gap:var(--nz-space-2)}
+html.sgx .shd .sdh{margin:0}
+html.sgx .shd .sde{display:inline-flex;align-items:center;gap:6px;min-height:var(--nz-size-tap-min);padding:0;border:0;background:none;color:var(--nz-text-link);font:var(--nz-type-label-m);font-weight:var(--nz-fw-bold);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+html.sgx .shd .sde:focus-visible{outline:var(--nz-size-focus-ring) solid var(--nz-focus-ring);outline-offset:2px}
+html.sgx .shb .shd dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--nz-space-1) var(--nz-space-3);margin:0}
+html.sgx .shb .shd dl > div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;gap:0 6px;padding:0;border:0}
+html.sgx .shb .shd dl > div:last-child{grid-column:1/-1}
+html.sgx .shb .shd dt{font:var(--nz-type-label-m);color:var(--nz-text-secondary)}
+html.sgx .shb .shd dt::after{content:":"}
+html.sgx .shb .shd dd{margin:0;font:var(--nz-type-label-m);font-weight:var(--nz-fw-bold);color:var(--nz-text);text-align:start}
+html.sgx .shd .sds{display:flex;align-items:center;gap:var(--nz-space-3);margin:var(--nz-space-2) 0 0;padding-top:var(--nz-space-2);border-top:1px solid var(--nz-divider);font:var(--nz-type-label-m);color:var(--nz-text)}
+html.sgx .shd .sds > span{flex:1 1 auto;min-width:0}
+html.sgx .shd .sds b{color:var(--nz-text-accent-gold)}
+html.sgx .shd .sds .nzi{color:var(--nz-text-accent-gold)}
+html.sgx .shd .sds button{flex:none;min-height:var(--nz-size-tap-min);padding:0 var(--nz-space-3);white-space:nowrap}
+html.sgx .shs{margin-top:var(--nz-space-4)}
+html.sgx .shs h4,html.sgx .shm h4{margin:0;font:var(--nz-type-title-m);color:var(--nz-text-heading)}
+html.sgx .shs .sho{margin:var(--nz-space-0-5) 0 var(--nz-space-2);font:var(--nz-type-label-m);color:var(--nz-text-secondary)}
+html.sgx .shgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--nz-space-2)}
+html.sgx .shgrid .sha,html.sgx .shgrid .sha.b1,html.sgx .shgrid .sha.b2,html.sgx .shgrid .sha.b3,html.sgx .shgrid .sha.b4{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;gap:var(--nz-space-0-5) var(--nz-space-2);min-height:64px;height:auto;margin:0;padding:var(--nz-space-2) var(--nz-space-3);border-radius:var(--nz-radius-control);text-align:start;font:var(--nz-type-label-l);color:var(--nz-button-secondary-fg)}
+html.sgx .shgrid .sha > span{min-width:0;overflow-wrap:anywhere;white-space:nowrap}
+html.sgx .shgrid .sha small{grid-column:1/-1;padding:0;border-radius:0;background:none;font:var(--nz-type-label-m);font-weight:var(--nz-fw-regular);color:var(--nz-text-secondary)!important;white-space:normal}
+html.sgx .shgrid .sha:focus-visible{outline:var(--nz-size-focus-ring) solid var(--nz-focus-ring);outline-offset:var(--nz-size-focus-offset)}
+html.sgx .shs .shn{margin:var(--nz-space-2) 0 0;font:var(--nz-type-label-m);color:var(--nz-text-secondary)}
+html.sgx .shm{margin-top:var(--nz-space-6)}
+html.sgx .shm > p{margin:var(--nz-space-0-5) 0 var(--nz-space-2);font:var(--nz-type-label-m);color:var(--nz-text-secondary)}
+html.sgx .shmg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--nz-space-2)}
+html.sgx .shmg a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:104px;padding:10px 6px;border:1px solid var(--nz-card-border);border-radius:var(--nz-radius-card);background:var(--nz-card-bg);color:var(--nz-text-heading);text-align:center;text-decoration:none}
+html.sgx .shmg a:focus-visible{outline:var(--nz-size-focus-ring) solid var(--nz-focus-ring);outline-offset:var(--nz-size-focus-offset)}
+html.sgx .shmi{width:40px;height:40px;border-radius:var(--nz-radius-circle);background:var(--nz-p-teal);color:var(--nz-p-navy);display:flex;align-items:center;justify-content:center}
+html.sgx .shmi .nzi{width:22px;height:22px}
+html.sgx .shmg b{font:var(--nz-type-label-m);font-weight:var(--nz-fw-bold);color:var(--nz-text-heading)}
+html.sgx .shmg small{display:inline-flex;align-items:center;gap:4px;font:var(--nz-type-label-m);color:var(--nz-text-link);text-decoration:underline;text-underline-offset:3px}
+html.sgx .shm .shmn{margin:var(--nz-space-2) 0 0;font:var(--nz-type-label-m);color:var(--nz-text-secondary)}
+html.sgx .shsh{margin-top:var(--nz-space-6)}
+html.sgx .shsh .shw{display:flex;align-items:center;justify-content:center;gap:var(--nz-space-2);width:100%;min-height:var(--nz-size-control);text-decoration:none}
+html.sgx .shsh p{margin:var(--nz-space-2) 0 0;font:var(--nz-type-label-m);color:var(--nz-text-secondary);text-align:center}
+html.sgx .shpm{margin-top:var(--nz-space-6)}
+html.sgx .shpm .pmi svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.sgx .shpm .pmi{color:var(--nz-p-gold)}
+html.sgx .shpm .pmt{display:flex;gap:var(--nz-space-2)}
+html.sgx .shpm .pmt u{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--nz-p-sand2)}
+html.sgx .shpm .pmt u svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

@@ -57,6 +57,9 @@
   }
   function resultsUrl(d, n, dates, a, r, extra) {
     var p = new URLSearchParams({d: d, n: n || '', ci: dates.ci, co: dates.co, a: a || 2, r: r || 1});
+    // v2 (المرحلة 3، بدون تواريخ صامتة): تواريخ جددناها من بكرة (القديمة فاتت أو ما فيه تواريخ) هي اقتراح: sd=1،
+    // وصفحة النتائج تعرضها «تواريخ مقترحة» وروابط مواقع الحجز تنتظر تأكيد الزائر
+    if (dates.kept === false) p.set('sd', '1');
     if (extra) Object.keys(extra).forEach(function (k) { p.set(k, extra[k]); });
     return '/results.html?' + p.toString();
   }
