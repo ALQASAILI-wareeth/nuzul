@@ -119,9 +119,9 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     await pg.goto(B + '/results.html?d=Dubai', { waitUntil: 'domcontentloaded' });
     const kept = await pg.evaluate(() => document.documentElement.getAttribute('data-theme')); await sleep(400);
     ok('theme ' + scheme + ' device | the choice carries to the results page', kept === want, kept);
-    // مع خلفية التطبيق الصفحة نفسها صورة، فالوضع يبان في البطاقات: زجاج أبيض في الفاتح وكحلي في الداكن
+    // مع خلفية التطبيق الصفحة نفسها صورة، فالوضع يبان في البطاقات. v2 (16 ديسمبر): البطاقة سطح صلب من الرموز، أبيض في الفاتح و#0F1A2E في الداكن
     const bg = await pg.evaluate(() => { const c = getComputedStyle(document.querySelector('.pc')); return c.backgroundColor + ' | ' + c.backgroundImage; });
-    ok('theme ' + scheme + ' device | results cards match the theme', want === 'dark' ? /^rgb\(15, 26, 46\)|rgba\(17, 28, 48, 0\.8\)/.test(bg) : /rgba\(255, 255, 255, 0\.93\)/.test(bg), bg.slice(0, 110));
+    ok('theme ' + scheme + ' device | results cards match the theme (v2: the solid card surface of the theme)', want === 'dark' ? bg === 'rgb(15, 26, 46) | none' : bg === 'rgb(255, 255, 255) | none', bg.slice(0, 110));
     await pg.evaluate(() => localStorage.setItem('nuzul_theme', '<img src=x onerror=alert(1)>')); await pg.reload({ waitUntil: 'domcontentloaded' });
     const bad = await pg.evaluate(() => document.documentElement.getAttribute('data-theme'));
     ok('theme ' + scheme + ' device | a damaged saved value falls back to the device theme', bad === scheme, bad);
@@ -231,12 +231,16 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
       const r = s => document.querySelector(s).getBoundingClientRect(), hero = r('.hero'), box = r('.sbox'), head = r('.hero .wrap'), trust = r('.wrap.search > .trust');
       const a = c => { const m = c.match(/rgba?\(([^)]+)\)/); const v = m ? m[1].split(',').map(Number) : [0, 0, 0, 1]; return v.length > 3 ? v[3] : 1; };
       const f = [...document.querySelectorAll('.sbox .sgx-field, .sbox .f.dest')].map(x => getComputedStyle(x));
+      // v2 (16 ديسمبر، D5): الخانات حقول صلبة بإطار؛ لون السطح والإطار والنص من رموز الحقل في الوضعين
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark', want = dark ? { bg: 'rgb(11, 31, 58)', bd: 'rgb(174, 184, 199)', fg: 'rgb(238, 241, 246)' } : { bg: 'rgb(255, 255, 255)', bd: 'rgb(79, 88, 102)', fg: 'rgb(16, 24, 38)' };
+      const fe = [...document.querySelectorAll('.sbox .sgx-field, .sbox .f.dest')];
       return { photo: document.querySelector('.hero').classList.contains('has-img') || /url\(/.test(getComputedStyle(document.body, '::before').backgroundImage), top: Math.round(box.top - head.bottom), under: Math.round(hero.bottom - box.bottom), trust: Math.round(trust.top - hero.bottom), trustBox: Math.round(trust.top - box.bottom),
-        alpha: Math.max(...f.map(x => a(x.backgroundColor))), white: [...document.querySelectorAll('.sbox .sgx-field b, #dest')].every(x => { const m = getComputedStyle(x).color.match(/rgba?\(([^)]+)\)/); const v = m ? m[1].split(',').map(Number) : []; return v[0] === 255 && v[1] === 255 && v[2] === 255 && (v.length < 4 || v[3] >= 0.75); }), h: Math.round(box.height) };
+        alpha: Math.min(...f.map(x => a(x.backgroundColor))), fields: fe.length, solid: f.every(x => x.backgroundColor === want.bg && x.borderTopColor === want.bd && x.borderTopWidth === '1px'), tall: fe.every(x => x.getBoundingClientRect().height >= 56),
+        text: [...document.querySelectorAll('.sbox .sgx-field b:not(.ph), #dest')].every(x => getComputedStyle(x).color === want.fg), h: Math.round(box.height) };
     });
     // من 5 ديسمبر: الصورة خلفية الصفحة كلها وصفحة البحث فيها العنوان ثم الصندوق ثم سطر «نقارن لك بين»
     ok(tag + ' | whole box on the photo under the title, the next line starts below the box', g.photo && g.top >= 8 && g.trustBox >= 4, JSON.stringify(g));
-    ok(tag + ' | fields are see-through glass with white text', g.alpha <= 0.35 && g.white, JSON.stringify(g));
+    ok(tag + ' | fields are solid inputs (v2, D5): opaque field surface, 1px outline in the 7:1 outline colour, value text in the field text colour, 56px or taller', g.fields === 3 && g.alpha === 1 && g.solid && g.tall && g.text, JSON.stringify(g));
     await pg.evaluate(() => { document.getElementById('dest').value = ''; document.getElementById('go').click(); }); await sleep(250);
     const e = await pg.evaluate(() => { const x = document.getElementById('err'), r = x.getBoundingClientRect(), box = document.querySelector('.sbox').getBoundingClientRect(); return { shown: getComputedStyle(x).display !== 'none' && r.height > 0, above: Math.round(box.top - r.bottom), inside: r.left >= 0 && r.right <= innerWidth, h: Math.round(box.height) }; });
     ok(tag + ' | "type the city" shows above the box and the box keeps its height', e.shown && e.above >= 4 && e.inside && e.h === g.h, JSON.stringify(e));
@@ -447,7 +451,7 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     await pg.evaluate(() => document.fonts.ready); await sleep(300);
     // الشريط العلوي والسفلي الثابتين نخفيهم أثناء القياس (يتحركون مع التمرير، ومو هم المقصودين)
     await pg.addStyleTag({ content: 'html.sgx body::before,html.sgx body::after{background:#fff!important;animation:none!important;transform:none!important;-webkit-mask-image:none!important;mask-image:none!important}header,.sgx-bnav{visibility:hidden!important}.__nzh,.__nzh *{color:transparent!important;-webkit-text-fill-color:transparent!important}' });
-    const list = await pg.evaluate(() => { const out = []; let i = 0; const H = s => /rgba\(6, 16, 34, 0\.95\)/.test(s);
+    const list = await pg.evaluate(() => { const out = []; let i = 0; const H = s => /rgba\(7, 15, 31, 0\.95\)/.test(s);
       for (const e of document.querySelectorAll('body *')) {
         const cs = getComputedStyle(e); if (!H(cs.textShadow) || (e.parentElement && H(getComputedStyle(e.parentElement).textShadow))) continue;
         const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || e.closest('[hidden]')) continue;
@@ -573,19 +577,21 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     const g = await pg.evaluate(() => { const go = document.getElementById('go'), cs = getComputedStyle(go), af = getComputedStyle(go, '::after');
       const bs = [...document.querySelectorAll('.wrap.search > .nz-badges span')].map(x => x.getBoundingClientRect());
       const q = document.querySelector('.wrap.search .quick'), f = document.querySelector('footer').getBoundingClientRect();
-      return { goGlass: /rgba\(255, 255, 255, 0\.2/.test(cs.backgroundImage) && /gradient/.test(af.backgroundImage) && cs.color === 'rgb(255, 255, 255)',
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      return { goPrimary: cs.backgroundImage === 'none' && af.content === 'none' && cs.backgroundColor === (dark ? 'rgb(241, 223, 180)' : 'rgb(11, 31, 58)') && cs.color === (dark ? 'rgb(11, 31, 58)' : 'rgb(255, 255, 255)') && go.getBoundingClientRect().height >= 56 && cs.borderTopLeftRadius === '12px',
         stacked: bs.length === 3 && bs[1].top >= bs[0].bottom && bs[2].top >= bs[1].bottom, quick: !!q && q.getClientRects().length > 0,
         footerBelow: Math.round(f.top + scrollY) >= innerHeight - 2, dest: document.activeElement && document.activeElement.id };
     });
     ok(tag + ' | search page (' + (w < 900 ? 'bottom bar' : 'header «search» button') + '): «' + want2 + '» over the booking bar, the home screen and other sections hidden, the tab marked',
       s1.sv && s1.hash === '#search' && s1.hero && s1.box && !s1.bq && !s1.lux && s1.h1.length === 1 && s1.h1[0] === want2 && (w > 900 || s1.nav === 'search'), JSON.stringify(s1));
-    ok(tag + ' | search page: the search button is see-through glass with a gold rim and white text, the three badges stacked one above the other, no season row, the footer starts below the screen',
-      g.goGlass && g.stacked && !g.quick && g.footerBelow, JSON.stringify(g));
+    ok(tag + ' | search page: the search button is the v2 primary button (navy with white text, or gold with navy text in dark; 56px, 12px radius; no glass or gradient), the three badges stacked one above the other, no season row, the footer starts below the screen',
+      g.goPrimary && g.stacked && !g.quick && g.footerBelow, JSON.stringify(g));
     await pg.focus('#dest'); await sleep(150);
     const fz = await pg.evaluate(() => { const i = document.getElementById('dest'), f = i.closest('.f.dest'), ci = getComputedStyle(i), cf = getComputedStyle(f);
-      return { focused: document.activeElement === i, outline: ci.outlineStyle, border: cf.borderTopColor, ring: cf.boxShadow }; });
-    ok(tag + ' | search page: the destination field has no box drawn inside it when focused (owner, 6 Dec); the whole field gets a gold ring instead',
-      fz.focused && fz.outline === 'none' && fz.border === 'rgb(241, 223, 180)' && /rgb\(241, 223, 180\)/.test(fz.ring), JSON.stringify(fz));
+      return { focused: document.activeElement === i, outline: ci.outlineStyle, border: cf.borderTopColor, ring: cf.boxShadow, ringColour: document.documentElement.getAttribute('data-theme') === 'dark' ? 'rgb(241, 223, 180)' : 'rgb(11, 31, 58)' }; });
+    // v2 (16 ديسمبر): الحقل صار سطحاً فاتحاً في الفاتح، فالحلقة الذهبية (1.3:1 على الأبيض) صارت كحلية؛ في الداكن ذهبية. 3:1 وأكثر على سطح الحقل في الوضعين
+    ok(tag + ' | search page: the destination field has no box drawn inside it when focused (owner, 6 Dec); the whole field gets the focus ring instead (v2: navy in light, gold in dark)',
+      fz.focused && fz.outline === 'none' && fz.border === fz.ringColour && fz.ring.includes(fz.ringColour), JSON.stringify(fz));
     // اقتراحات من أول حرف (طلب المالك 6 ديسمبر: «اضغط حرف يعطيني خيارات»): مدن ودول بأعلامها، فوق حقلي التواريخ والنزلاء، والضغط يعبّي الحقل
     await pg.keyboard.type(lang === 'ar' ? 'س' : 's'); await sleep(300);
     const sg = await pg.evaluate(() => { const box = document.getElementById('sg'), its = [...box.querySelectorAll('.sgi')];
@@ -619,11 +625,12 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
       await pg.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true });
       await pg.goto(B + '/' + (lang === 'en' ? '#en' : ''), { waitUntil: 'load' }); await sleep(700);
       const sh = await pg.evaluate(() => { const an = document.getAnimations().filter(a => /^nzShine/.test(a.animationName)), tiles = [...document.querySelectorAll('#bqGrid a.nz-bqi')];
-        return { n: an.length, tiles: tiles.length, names: [...new Set(an.map(a => a.animationName))], delays: an.map(a => a.effect.getTiming().delay).sort((x, y) => x - y), dur: an.map(a => a.effect.getTiming().duration),
+        return { n: an.length, tiles: tiles.length, names: [...new Set(an.map(a => a.animationName))], delays: an.map(a => a.effect.getTiming().delay).sort((x, y) => x - y), dur: an.map(a => a.effect.getTiming().duration), iters: [...new Set(an.map(a => a.effect.getTiming().iterations))],
           clipped: tiles.every(a => getComputedStyle(a).overflow === 'hidden'),
           props: [...new Set(an.flatMap(a => a.effect.getKeyframes().flatMap(k => Object.keys(k).filter(x => !['offset', 'computedOffset', 'easing', 'composite'].includes(x)))))] }; });
-      ok('shine ' + lang + ' | each season icon has a light band sweeping across it, one after the other from the start of the line, moving by transform only, inside the icon',
-        sh.n === 7 && sh.tiles === 7 && sh.names.length === 1 && sh.names[0] === (lang === 'ar' ? 'nzShineR' : 'nzShine') && sh.delays.join(',') === '0,200,400,600,800,1000,1200' && sh.dur.every(d => d === 4800) && sh.clipped && sh.props.join(',') === 'transform', JSON.stringify(sh));
+      // v2 (16 ديسمبر، D4 F15 وWCAG 2.2.2): اللمعة تمر مرة وحدة (تكرار واحد، 500ms أو أقل لكل أيقونة) بدل التكرار كل 4.8 ثانية بلا نهاية
+      ok('shine ' + lang + ' | each season icon has a light band sweeping across it once (one iteration, 500ms or less), one after the other from the start of the line, moving by transform only, inside the icon',
+        sh.n === 7 && sh.tiles === 7 && sh.names.length === 1 && sh.names[0] === (lang === 'ar' ? 'nzShineR' : 'nzShine') && sh.delays.join(',') === '0,200,400,600,800,1000,1200' && sh.dur.every(d => d > 0 && d <= 500) && sh.iters.length === 1 && sh.iters[0] === 1 && sh.clipped && sh.props.join(',') === 'transform', JSON.stringify(sh));
       await ctx.close();
     }
   }
@@ -831,7 +838,7 @@ function readable(rootSel) {
     const tc = parse(cs.color); if (!tc || tc[3] === 0 || /rgba\(0, 0, 0, 0\)/.test(cs.webkitTextFillColor || '')) continue;
     if (parseFloat(cs.fontSize) < 1 || onPhoto(e)) continue;
     // نص على الصورة نفسها بهالة كحلية: يُقاس بالبكسل على صورة بيضاء كاملة (القسم 13)
-    if (/rgba\(6, 16, 34, 0\.95\)/.test(cs.textShadow)) { halo.push(name(e)); continue; }
+    if (/rgba\(7, 15, 31, 0\.95\)/.test(cs.textShadow)) { halo.push(name(e)); continue; }
     const bg = behind(e); if (bg === SKIP) continue;
     const size = parseFloat(cs.fontSize), weight = +cs.fontWeight || 400, need = size >= 24 || (size >= 18.66 && weight >= 700) ? 3 : 4.5;
     let min = 99; for (const b of bg) { const t = blend([tc[0], tc[1], tc[2], tc[3] * op], b); min = Math.min(min, ratio(t, b)); }
