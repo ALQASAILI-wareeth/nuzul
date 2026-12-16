@@ -34,6 +34,10 @@ const ALPHA = ['Agoda', 'Booking.com', 'Expedia', 'Hotels.com'];
     ok('static | the star classes are written once: 5★ فاخر, 4★ متوسط, 3★ اقتصادي (and 5★ Luxury, 4★ Mid-range, 3★ Economy)', html.includes("cls:{5:'5★ فاخر',4:'4★ متوسط',3:'3★ اقتصادي'}") && html.includes("cls:{5:'5★ Luxury',4:'4★ Mid-range',3:'3★ Economy'}"));
     ok('static | the booking-site ordering note: «بالترتيب الأبجدي، والعمولة لا تغيّر الترتيب»', html.includes("order:'بالترتيب الأبجدي، والعمولة لا تغيّر الترتيب.'"));
     ok('static | no «اختيار نُزُل» badge: the repository does not document how the curated lists were chosen', !/اختيار نُزُل|NUZUL pick/i.test(html + css));
+    // the S2 log left this for Stage 3: the results page's own counts move to the one plural helper (main wrote «ليلتين» / n+' ليالي' by hand)
+    const hand = html.match(/n\s*===\s*2\s*\?\s*'(ليلتين|ليلتان|بالغين|بالغان|طفلين|طفلان|غرفتين|غرفتان)'|\+\s*' (ليالي|بالغين|أطفال|غرف)'|n\s*===\s*1\s*\?\s*' (night|adult|child|room)'/g) || [];
+    const helped = ['ar', 'en'].every(l => ['nights', 'adults', 'kids', 'rooms'].every(k => html.includes(k + ":n=>P('" + l + "',")));
+    ok('static | counts come from the one plural helper (NZ_PLURAL): nights, adults, children and rooms in both languages, and no hand-written plural rule is left in results.html', helped && !hand.length, hand.slice(0, 3).join(' | '));
     ok('static | results.css uses tokens only (no raw colour outside data-URI icons) and no font size under 14px', !/#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d/.test(css.replace(/url\("data:[^"]*"\)/g, '')) && !/font-size:\s*(1[0-3]|[0-9])px/.test(css)); }
 
   const b = await p.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });

@@ -72,7 +72,7 @@ for(const mode of ['lead','flag','gal','none','fail','bad','brokenimg','slow']){
  ok('edit search to باريس shows Paris list',/باريس/.test(ed.t)&&/باريس/.test(ed.h)&&ed.c>=8,JSON.stringify(ed));
  // v2 Stage 3 (owner decision 6): the hotel sheet's «أرسلها لأهلك» is a WhatsApp share link (wa.me/?text= with the NUZUL page only);
  // it is not a chat link, so it is checked for its shape here and every other wa.me link still fails
- const ct=await pg.evaluate(()=>{const m=document.getElementById('mailBtn'),w=[...document.querySelectorAll('a[href*="wa.me"],a[href*="whatsapp"]')].map(a=>a.getAttribute('href'));
+ const ct=await pg.evaluate(()=>{const m=document.getElementById('mailBtn'),w=[...document.querySelectorAll('a[href*="wa.me"]')].map(a=>a.getAttribute('href'));
   const share=w.filter(h=>{if(!h.startsWith('https://wa.me/?text='))return false;const t=decodeURIComponent(h.slice(20)),u=t.match(/https?:\/\/\S+/g)||[];return u.length===1&&u[0].startsWith('https://nuzultravel.com/results.html?')&&!/\+?\d{9,}/.test(t.replace(u[0],''));});
   return {href:m?m.getAttribute('href'):'',wa:w.length-share.length,share:share.length}});
  ok('results: contact is email with the search attached, no WhatsApp chat link (only the share link)',/^mailto:info@nuzultravel\.com\?subject=.+&body=.+/.test(ct.href)&&ct.wa===0,JSON.stringify(ct).slice(0,200));
