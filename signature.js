@@ -20,7 +20,7 @@
       x.font = '100px "Twemoji Mozilla","Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji","EmojiOne Color","Android Emoji",sans-serif';
       x.scale(0.01, 0.01);
       var px = function (s, c) { x.clearRect(0, 0, 100, 100); x.fillStyle = c; x.fillText(s, 0, 0); return x.getImageData(0, 0, 1, 1).data.join(','); };
-      var colour = function (s) { var w = px(s, '#fff'), k = px(s, '#000'); return k === w && k.indexOf('0,0,0,') !== 0; };
+      var colour = function (s) { var w = px(s, '#FFFFFF'), k = px(s, '#070F1F'); return k === w && k.indexOf('0,0,0,') !== 0; };
       if (window.__nzNoFlags !== 1 && !(colour('😊') && !colour('🇨🇭'))) return;
       var src = "url(/fonts/twemoji-country-flags.woff2) format('woff2')",
         ur = 'U+1F1E6-1F1FF,U+1F3F4,U+E0062-E0063,U+E0065,U+E0067,U+E006C,U+E006E,U+E0073-E0074,U+E0077,U+E007F', css = '';
@@ -92,7 +92,7 @@
   function today() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate(), 12); }
   function nightsBetween(a, b) { return Math.round((day(b) - day(a)) / 864e5); }
   var fmtCache = {};
-  function fmt(s, o) { var k = (ar() ? 'ar' : 'en') + JSON.stringify(o); var f = fmtCache[k] || (fmtCache[k] = new Intl.DateTimeFormat(ar() ? 'ar-AE' : 'en-GB', o)); return f.format(day(s)); }
+  function fmt(s, o) { var k = (ar() ? 'ar' : 'en') + JSON.stringify(o); var f = fmtCache[k] || (fmtCache[k] = new Intl.DateTimeFormat(ar() ? 'ar-AE-u-nu-latn' : 'en-GB', o)); return f.format(day(s)); }
   function firstDow() {
     try { var L = new Intl.Locale(navigator.language || (ar() ? 'ar-AE' : 'en-GB')); var w = L.getWeekInfo ? L.getWeekInfo() : L.weekInfo; if (w && w.firstDay) return w.firstDay % 7; } catch (e) {}
     return ar() ? 6 : 1;
@@ -194,11 +194,11 @@
     // ----- التقويم -----
     var sel = { a: '', b: '' }, draft = null, focusDay = '';
     function calHtml() {
-      var t0 = today(), start = new Date(t0.getFullYear(), t0.getMonth(), 1, 12), fd = firstDow(), out = '', nf = new Intl.NumberFormat(ar() ? 'ar-AE' : 'en-GB');
-      var wd = []; for (var i = 0; i < 7; i++) { var d0 = new Date(2024, 0, 7 + ((fd + i) % 7), 12); wd.push(new Intl.DateTimeFormat(ar() ? 'ar-AE' : 'en-GB', { weekday: 'narrow' }).format(d0)); }
+      var t0 = today(), start = new Date(t0.getFullYear(), t0.getMonth(), 1, 12), fd = firstDow(), out = '', nf = new Intl.NumberFormat(ar() ? 'ar-AE-u-nu-latn' : 'en-GB');
+      var wd = []; for (var i = 0; i < 7; i++) { var d0 = new Date(2024, 0, 7 + ((fd + i) % 7), 12); wd.push(new Intl.DateTimeFormat(ar() ? 'ar-AE-u-nu-latn' : 'en-GB', { weekday: 'narrow' }).format(d0)); }
       for (var m = 0; m < 13; m++) {
         var first = new Date(start.getFullYear(), start.getMonth() + m, 1, 12), y = first.getFullYear(), mo = first.getMonth();
-        var name = new Intl.DateTimeFormat(ar() ? 'ar-AE' : 'en-GB', { month: 'long', year: 'numeric' }).format(first);
+        var name = new Intl.DateTimeFormat(ar() ? 'ar-AE-u-nu-latn' : 'en-GB', { month: 'long', year: 'numeric' }).format(first);
         var lead = (first.getDay() - fd + 7) % 7, dim = new Date(y, mo + 1, 0).getDate();
         out += '<section class="sgx-m" aria-label="' + name + '"><h3>' + name + '</h3><div class="sgx-wd" aria-hidden="true">' + wd.map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div><div class="sgx-g">';
         for (var e = 0; e < lead; e++) out += '<span></span>';
@@ -713,8 +713,8 @@
   function gold() {
     if ($('nzGold')) return;
     D.body.insertAdjacentHTML('beforeend', '<svg id="nzGold" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden"><defs>' +
-      '<linearGradient id="nzGoldD" gradientUnits="userSpaceOnUse" x1="3" y1="2" x2="21" y2="22"><stop offset="0" stop-color="#9A7330"/><stop offset=".55" stop-color="#6E5018"/><stop offset="1" stop-color="#57400F"/></linearGradient>' +
-      '<linearGradient id="nzGoldL" gradientUnits="userSpaceOnUse" x1="3" y1="2" x2="21" y2="22"><stop offset="0" stop-color="#FBF0D2"/><stop offset=".5" stop-color="#EBCF92"/><stop offset="1" stop-color="#D2A65A"/></linearGradient>' +
+      '<linearGradient id="nzGoldD" gradientUnits="userSpaceOnUse" x1="3" y1="2" x2="21" y2="22"><stop offset="0" stop-color="#7A5B22"/><stop offset=".55" stop-color="#7A5B22"/><stop offset="1" stop-color="#7A5B22"/></linearGradient>' +
+      '<linearGradient id="nzGoldL" gradientUnits="userSpaceOnUse" x1="3" y1="2" x2="21" y2="22"><stop offset="0" stop-color="#F1DFB4"/><stop offset=".5" stop-color="#D6B172"/><stop offset="1" stop-color="#D6B172"/></linearGradient>' +
       '</defs></svg>');
   }
   function start() {

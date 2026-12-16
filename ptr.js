@@ -6,8 +6,8 @@
   function make() {
     el = D.createElement('div');
     el.setAttribute('aria-hidden', 'true');
-    el.style.cssText = 'position:fixed;top:0;left:50%;z-index:200;width:42px;height:42px;margin-left:-21px;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(6,47,82,.25);display:flex;align-items:center;justify-content:center;transform:translateY(-60px);opacity:0;pointer-events:none';
-    el.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#0062A8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.6-5.900"/><path d="M20 4v5h-5"/></svg>';
+    el.style.cssText = 'position:fixed;top:0;left:50%;z-index:200;width:42px;height:42px;margin-left:-21px;border-radius:50%;background:var(--nz-surface);box-shadow:0 4px 14px rgb(var(--nz-p-navy-rgb) / .25);display:flex;align-items:center;justify-content:center;transform:translateY(-60px);opacity:0;pointer-events:none';
+    el.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--nz-p-navy2)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.6-5.900"/><path d="M20 4v5h-5"/></svg>';
     D.body.appendChild(el);
   }
   function top() { return (window.pageYOffset || D.documentElement.scrollTop || 0) <= 0; }

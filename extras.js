@@ -80,16 +80,16 @@
   css.textContent =
     '.extras{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}' +
     '@media(max-width:860px){.extras{grid-template-columns:repeat(2,1fr)}}' +
-    '.xt{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;font:inherit;font-weight:800;font-size:15px;color:var(--navy);cursor:pointer;text-align:start;min-height:56px;transition:border-color .2s,background .2s}' +
+    '.xt{display:flex;align-items:center;gap:10px;background:var(--nz-surface);border:1.5px solid var(--nz-divider);border-radius:14px;padding:12px;font:inherit;font-weight:700;font-size:var(--nz-fs-body-m);color:var(--nz-text-heading);cursor:pointer;text-align:start;min-height:56px;transition:border-color var(--nz-dur-m),background var(--nz-dur-m)}' +
     '.xt .ic{font-size:24px;flex:0 0 auto}' +
-    '.xt:hover{border-color:var(--sand)}' +
-    '.xt.on{border-color:var(--navy);background:var(--navy);color:#fff}' +
-    '.extra{grid-column:1/-1;background:var(--card);border:1.5px solid var(--navy);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:6px}' +
-    '.extra b{color:var(--navy);font-size:18px}' +
-    '.extra span{color:var(--muted);font-size:15px}' +
-    '.extra small{color:var(--muted);font-size:13px;margin-top:4px}' +
+    '.xt:hover{border-color:var(--nz-p-sand)}' +
+    '.xt.on{border-color:var(--nz-p-navy);background:var(--nz-p-navy);color:var(--nz-p-white)}' +
+    '.extra{grid-column:1/-1;background:var(--nz-surface);border:1.5px solid var(--nz-p-navy);border-radius:var(--nz-radius-card);padding:16px;display:flex;flex-direction:column;gap:6px}' +
+    '.extra b{color:var(--nz-text-heading);font-size:var(--nz-fs-title-m)}' +
+    '.extra span{color:var(--nz-text-secondary);font-size:var(--nz-fs-body-m)}' +
+    '.extra small{color:var(--nz-text-secondary);font-size:var(--nz-fs-label-m);margin-top:4px}' +
     '.extra .pv{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}' +
-    '.extra .pv a{flex:1 1 150px;white-space:nowrap;text-align:center;padding:11px 10px;border-radius:10px;background:var(--navy2);color:#fff;font-weight:700;font-size:15px;text-decoration:none;transition:opacity .2s}' +
+    '.extra .pv a{flex:1 1 150px;white-space:nowrap;text-align:center;padding:11px 10px;border-radius:10px;background:var(--nz-p-navy2);color:var(--nz-p-white);font-weight:700;font-size:var(--nz-fs-body-m);text-decoration:none;transition:opacity var(--nz-dur-m)}' +
     '.extra .pv a:hover{opacity:.88}';
   document.head.appendChild(css);
 
