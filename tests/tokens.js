@@ -263,9 +263,11 @@ const SCAN = (allowed) => {
     const sec = theme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(11, 31, 58)';
     ok('buttons ' + theme + ': the 4 booking-site buttons are equal secondary (outlined) buttons, 56px, 12px radius', p.length === 4 && p.every(x => x.h >= 56 && x.rad === '12px' && x.bw === '1px' && x.bg === sec) && new Set(p.map(x => x.h)).size === 1, JSON.stringify(p));
     await tap(pg, '#hl .hc', 1100);
-    const sh = await pg.evaluate(() => { const q = (s) => { const e = document.querySelector(s); if (!e) return null; const c = getComputedStyle(e); return { h: Math.round(e.getBoundingClientRect().height), rad: c.borderTopLeftRadius, bg: c.backgroundColor }; }; return { cta: q('.shcta button'), site: q('.sha') }; });
-    const pri = theme === 'light' ? 'rgb(11, 31, 58)' : 'rgb(241, 223, 180)';
-    ok('buttons ' + theme + ': the hotel page has one primary button (48px) and its booking sites are 56px secondary rows, all on the 12px radius', sh.cta && sh.cta.h >= 48 && sh.cta.bg === pri && sh.cta.rad === '12px' && sh.site && sh.site.h >= 56 && sh.site.rad === '12px' && sh.site.bg === sec, JSON.stringify(sh));
+    // v2 Stage 3 (D4 F3, owner decision 3): the «اختر موقع الحجز» primary button is gone; the four sites are in the first view as equal neutral
+    // buttons, so this checks all four (size, radius, surface, outline) and that no primary button competes with them
+    const sh = await pg.evaluate(() => { const q = e => { const c = getComputedStyle(e); return { h: Math.round(e.getBoundingClientRect().height), rad: c.borderTopLeftRadius, bg: c.backgroundColor, bd: c.borderTopColor, bw: c.borderTopWidth }; };
+      return { pri: [...document.querySelectorAll('#shp .nz-btn-primary, #shp .shcta button')].filter(e => e.getBoundingClientRect().width > 0).length, sites: [...document.querySelectorAll('#shp .sha')].map(q) }; });
+    ok('buttons ' + theme + ': the hotel page\'s 4 booking sites are equal secondary (outlined) rows, 56px or taller, on the 12px radius, and no primary button competes with them', sh.pri === 0 && sh.sites.length === 4 && sh.sites.every(x => x.h >= 56 && x.rad === '12px' && x.bg === sec && x.bw === '1px') && new Set(sh.sites.map(x => JSON.stringify(x))).size === 1, JSON.stringify(sh));
     await done(pg);
   }
 
@@ -300,10 +302,11 @@ const SCAN = (allowed) => {
     const r = await pg.evaluate(() => ({ h1: getComputedStyle(document.getElementById('bqH')).fontFamily, h2: [...document.querySelectorAll('h2')].map(h => getComputedStyle(h).fontFamily).filter(f => /Playfair/.test(f)).length }));
     ok('fonts: in English the hero line is the only display-face line (Playfair), section titles are Tajawal', /Playfair/.test(r.h1) && r.h2 === 0, JSON.stringify(r));
     await done(pg); }
-  { // F17: the empty-filter note is on a solid card, readable
+  { // F17: the empty-filter note is on a solid card, readable. v2 Stage 3: the $ budget chips became star classes (owner decision 1), so the
+    // empty list comes from 5 stars + «3★ اقتصادي»; the note is the card .nzx (with «امسح الفلاتر», tested in results.js) instead of p.sub
     const pg = await page(); await go(pg, DUBAI, 1500); await tap(pg, '#fToggle', 600);
-    await tap(pg, '#starChips button[data-v="5"]', 500); await tap(pg, '#budgetChips button[data-v="eco"]', 800);
-    const r = await pg.evaluate(() => { const p = document.querySelector('#hl > p.sub'); if (!p) return null; const c = getComputedStyle(p); return { bg: c.backgroundColor, fg: c.color, pad: c.paddingTop, rad: c.borderTopLeftRadius, t: p.textContent.slice(0, 30) }; });
+    await tap(pg, '#starChips button[data-v="5"]', 500); await tap(pg, '#clsChips button[data-v="3"]', 800);
+    const r = await pg.evaluate(() => { const p = document.querySelector('#hl > .nzx'), t = p && p.querySelector('p.sub'); if (!p || !t) return null; const c = getComputedStyle(p); return { bg: c.backgroundColor, fg: getComputedStyle(t).color, pad: c.paddingTop, rad: c.borderTopLeftRadius, t: t.textContent.slice(0, 30) }; });
     const lum = s => { const n = s.match(/[\d.]+/g).map(Number).slice(0, 3).map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * n[0] + 0.7152 * n[1] + 0.0722 * n[2]; };
     const opaque = r && !/rgba\(.*,\s*0?\.\d+\)$/.test(r.bg) && r.bg !== 'rgba(0, 0, 0, 0)';
     const ratio = r ? (Math.max(lum(r.fg), lum(r.bg)) + 0.05) / (Math.min(lum(r.fg), lum(r.bg)) + 0.05) : 0;
@@ -363,22 +366,24 @@ const SCAN = (allowed) => {
     let pg = await page({ theme }); await go(pg, DUBAI, 1500);
     res.push(...await pg.evaluate(GLYPHS, [['the pencil icon on «تعديل البحث»', '#editBtn svg', 'svg'], ['the filter heading icon', '#fToggle svg', 'svg'], ['the bell icon on the always-navy channel panel', '.chn b svg', 'svg']]));
     await tap(pg, '#fToggle', 600);
-    res.push(...await pg.evaluate(GLYPHS, [['the icons on unselected filter chips', '#typeChips .chip:not(.on) svg, #budgetChips .chip:not(.on) svg', 'svg']]));
-    await tap(pg, '#starChips button[data-v="5"]', 500); await tap(pg, '#budgetChips button[data-v="eco"]', 800);
-    res.push(...await pg.evaluate(GLYPHS, [['the arrow icon in the empty-filter note (F17)', '#hl > p.sub svg', 'svg']]));
+    res.push(...await pg.evaluate(GLYPHS, [['the icons on unselected filter chips', '#typeChips .chip:not(.on) svg, #clsChips .chip:not(.on) svg', 'svg']]));
+    await tap(pg, '#starChips button[data-v="5"]', 500); await tap(pg, '#clsChips button[data-v="3"]', 800);
+    res.push(...await pg.evaluate(GLYPHS, [['the icon in the empty-filter card (F17)', '#hl > .nzx > svg', 'svg']]));
     await done(pg);
     pg = await page({ theme }); await go(pg, '/#business', 1500);
     res.push(...await pg.evaluate(GLYPHS, [['the chevron on the folded business card', '.nz-fold i', 'border']]));
     await go(pg, '/#how', 1500);
     const steps = await pg.evaluate(GLYPHS, [['the digits on the step badges', '.step .n', 'text']]);
     await done(pg);
-    pg = await page({ theme }); await go(pg, DUBAI, 1500); await tap(pg, '#hl .hc', 1100); await tap(pg, '#shgo', 1100);
-    const pill = await pg.evaluate(GLYPHS, [['the «شوف السعر» pill text on a booking-site row', '.sha small', 'text']]);
-    const pillBg = await pg.evaluate(() => { const s = document.querySelector('.sha small'); return s ? [getComputedStyle(s).backgroundColor, getComputedStyle(s.closest('.sha')).backgroundColor] : null; });
+    // v2 Stage 3: the «شوف السعر» pill on each booking-site row is gone (no price talk; D4 F3); each row now carries one plain fact about what
+    // it opens, in secondary text. Checked: the fact and the site name reach 4.5:1 on the row, the ↗ icon 3:1, and the four rows look the same
+    pg = await page({ theme }); await go(pg, DUBAI, 1500); await tap(pg, '#hl .hc', 1100);
+    const pill = await pg.evaluate(GLYPHS, [['the fact text on a booking-site row', '#shp .sha small', 'text'], ['the site name on a booking-site row', '#shp .sha > span', 'text'], ['the new-tab icon on a booking-site row', '#shp .sha > svg', 'svg']]);
+    const pillBg = await pg.evaluate(() => [...document.querySelectorAll('#shp .sha')].map(a => { const c = getComputedStyle(a), s = getComputedStyle(a.querySelector('small')); return c.backgroundColor + c.borderTopColor + s.color + s.backgroundColor; }));
     await done(pg);
     const low = res.filter(x => !x.n || x.min < 3);
     ok('glyphs ' + theme + ': icons and drawn chevrons reach 3:1 against the surface behind them (' + res.map(x => x.label.replace(/^the /, '') + ' ' + x.min).join('; ') + ')', !low.length, JSON.stringify(low));
-    ok('glyphs ' + theme + ': the step digits reach 4.5:1 on their badge, and the booking-site row pill is visible and its text reaches 4.5:1', steps[0].n === 3 && steps[0].min >= 4.5 && pill[0].n >= 4 && pill[0].min >= 4.5 && !!pillBg && pillBg[0] !== pillBg[1], JSON.stringify([steps, pill, pillBg]));
+    ok('glyphs ' + theme + ': the step digits reach 4.5:1 on their badge; on the hotel page each booking-site row\'s name and fact reach 4.5:1 and its icon 3:1, and the four rows look the same', steps[0].n === 3 && steps[0].min >= 4.5 && pill[0].n >= 4 && pill[0].min >= 4.5 && pill[1].n >= 4 && pill[1].min >= 4.5 && pill[2].n >= 4 && pill[2].min >= 3 && pillBg.length === 4 && new Set(pillBg).size === 1, JSON.stringify([steps, pill, pillBg]));
   }
   for (const [w, h] of [[320, 640], [390, 844]]) for (const lang of ['ar', 'en']) {
     const pg = await page({ lang, vp: { width: w, height: h, isMobile: true, hasTouch: true } }); await go(pg, MAKKAH, 1800);
@@ -386,9 +391,12 @@ const SCAN = (allowed) => {
     ok('area photo label ' + lang + ' ' + w + 'px: «' + (r[0] ? r[0].t : '?') + '» is shown whole on every hotel card (no ellipsis, inside the photo)', r.length >= 3 && r.every(x => x.sw <= x.cw + 1 && x.inside), JSON.stringify(r.slice(0, 3)));
     await done(pg);
   }
-  { const pg = await page({ lang: 'en' }); await go(pg, DUBAI, 1500); await tap(pg, '#hl .hc', 1200);
-    const r = await pg.evaluate(() => { const b = document.querySelector('.shcta button'); if (!b) return null; const rg = document.createRange(); rg.selectNodeContents(b); const lines = new Set([...rg.getClientRects()].map(x => Math.round(x.top))).size; return { t: b.textContent.trim(), h: Math.round(b.getBoundingClientRect().height), lines }; });
-    ok('hotel page (EN, 390px): the primary button «' + (r && r.t) + '» stays on one line at 56px or less', !!r && r.lines === 1 && r.h <= 56, JSON.stringify(r));
+  { // v2 Stage 3: the hotel page's primary button is gone (the sites are in the first view); the check moves to the four site buttons:
+    // each site name stays on one line (English, 390px, the longest «Booking.com»/«Hotels.com»), and the trip «تعديل» button too
+    const pg = await page({ lang: 'en' }); await go(pg, DUBAI, 1500); await tap(pg, '#hl .hc', 1200);
+    const r = await pg.evaluate(() => { const one = e => { const rg = document.createRange(); rg.selectNodeContents(e); return new Set([...rg.getClientRects()].map(x => Math.round(x.top))).size; };
+      return { sites: [...document.querySelectorAll('#shp .sha > span')].map(e => [e.textContent, one(e)]), edit: (() => { const e = document.getElementById('shEdit'); return e ? [e.textContent.trim(), one(e.querySelector('span')), Math.round(e.getBoundingClientRect().height)] : null; })() }; });
+    ok('hotel page (EN, 390px): each booking-site name stays on one line, and the «Edit» trip button too (44px or taller)', r.sites.length === 4 && r.sites.every(x => x[1] === 1) && !!r.edit && r.edit[1] === 1 && r.edit[2] >= 44, JSON.stringify(r));
     await done(pg); }
   await b.close();
   report();

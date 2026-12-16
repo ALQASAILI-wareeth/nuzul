@@ -21,7 +21,11 @@ const BANNED = [
   'ابحث مرة واحدة،<br>', 'Search once.<br>',
   // Retired on 16 Dec 2026 with the v2 search-first home (owner approval of the v2 direction and the D5 mockups; D4 F1): «باقتك لهذا
   // الموسم» ("your package") as the main heading, and «اختر حجزك» as the search page title. The promise line and «ابحث عن فندق» replace them.
-  'باقتك <span>لهذا الموسم</span>', 'Your picks <span>this season</span>', 'اختر <span>حجزك</span>', 'Choose your <span>stay</span>'
+  'باقتك <span>لهذا الموسم</span>', 'Your picks <span>this season</span>', 'اختر <span>حجزك</span>', 'Choose your <span>stay</span>',
+  // Retired on 16 Dec 2026 with v2 Stage 3 (owner decision 1: star classes, no currency amounts; D4 F3: one CTA «شوف الفندق»):
+  // the $ budget chips and the "Under $100" pick, the price sort, the 💲 badge, the «قيمة ممتازة» group, and the old card CTA.
+  "cmp:'شوف الأسعار ←'", "cmp:'See prices →'", "cheaperB:'💲 اقتصادي'", "budget:{eco", "أقل من 100", "Under $100", "$100–250", "100 دولار",
+  "'حسب السعر'", "'By price'", "قيمة ممتازة", "'Great value'", "'أسعار أوفر", "'Lower prices"
 ];
 const REQUIRED = [
   ['index.html', '<title>نُزُل — اختر فندقك وقارن بين مواقع الحجز</title>'],
@@ -37,7 +41,12 @@ const REQUIRED = [
   ['index.html', '✔ Booking-site support'], ['index.html', 'Contact details are in your booking confirmation.'],
   ['index.html', 'https://nuzultravel.com/og.png?v=20261124'],
   ['results.html', '<title>نُزُل — قارن مواقع حجز الفنادق</title>'],
-  ['results.html', "cmp:'شوف الأسعار ←'"], ['results.html', "cmp:'See prices →'"], ['results.html', "cheaperB:'💲 اقتصادي'"],
+  // v2 Stage 3 (16 Dec 2026; owner decisions 1, 3 and 6): one CTA per hotel, star classes instead of budgets, the booking-site
+  // ordering note, the share link's label, and the honest view/gate fallback for Makkah and Madinah
+  ['results.html', "cmp:'شوف الفندق'"], ['results.html', "cmp:'See the hotel'"],
+  ['results.html', "cls:{5:'5★ فاخر',4:'4★ متوسط',3:'3★ اقتصادي'}"], ['results.html', "cls:{5:'5★ Luxury',4:'4★ Mid-range',3:'3★ Economy'}"],
+  ['results.html', "order:'بالترتيب الأبجدي، والعمولة لا تغيّر الترتيب.'"], ['results.html', "order:'In alphabetical order; commission doesn’t change it.'"],
+  ['results.html', "share:'أرسلها لأهلك'"], ['results.html', "gate:'الإطلالة وأقرب باب: تحقّق منهما في موقع الحجز'"],
   ['manifest.webmanifest', '"name": "نُزُل — قارن مواقع حجز الفنادق"']
 ];
 const FILES = ['index.html', 'results.html', 'manifest.webmanifest', 'home.js', 'extras.js', 'business.js', 'polish.js', 'guide.html', 'guide.js'];
@@ -49,10 +58,17 @@ for (const f of FILES) {
 }
 for (const [f, r] of REQUIRED) { if (read(f).includes(r)) pass++; else fails.push(f + ' is missing approved wording: ' + r); }
 // Customer contact is by email only (owner decision, 24 Nov 2026): no WhatsApp chat link or phone number in the pages.
+// v2 Stage 3 (owner decision 6, 16 Dec 2026): the one WhatsApp link allowed is the share link «أرسلها لأهلك» on the results page,
+// https://wa.me/?text=… with no phone number (share only, not support). Any other wa.me or WhatsApp address still fails here.
 for (const f of ['index.html', 'results.html', 'privacy.html', 'home.js', 'business.js']) {
-  const s = read(f);
-  if (/wa\.me\/|971504113342/.test(s)) fails.push(f + ' still contains a WhatsApp chat link or the phone number'); else pass++;
+  const s = read(f), wa = s.match(/wa\.me\/[^'"\s<>)]*|api\.whatsapp\.com[^'"\s<>)]*|whatsapp:\/\/[^'"\s<>)]*/gi) || [];
+  const bad = wa.filter(u => !(f === 'results.html' && u === 'wa.me/?text='));
+  if (bad.length || /971504113342|\+?971\s?50\s?411/.test(s)) fails.push(f + ' still contains a WhatsApp chat link or the phone number: ' + bad.join(' ')); else pass++;
 }
+{ const s = read('results.html'), m = s.match(/function waLink\(h, d\)\{[\s\S]*?\n  \}/);
+  // the share text holds the NUZUL page link only (shareUrl builds it from the canonical address), never a partner link
+  if (m && /return 'https:\/\/wa\.me\/\?text=' \+ encodeURIComponent\(L\.shareT\([^)]*\) \+ shareUrl\(h\)\);/.test(m[0]) && !/NUZUL\.|\.bk|\.hc|\.ex|\.ag|href/.test(m[0])) pass++;
+  else fails.push('results.html: the WhatsApp share link must carry the NUZUL page link only (shareUrl), never a partner link'); }
 if (read('results.html').includes('id="mailBtn" href="mailto:info@nuzultravel.com"')) pass++; else fails.push('results.html: email contact button missing');
 try { JSON.parse(read('manifest.webmanifest')); pass++; } catch (e) { fails.push('manifest.webmanifest is not valid JSON'); }
 if (fs.existsSync(path.join(root, 'og.png')) && fs.statSync(path.join(root, 'og.png')).size > 20000) pass++; else fails.push('og.png missing or too small');
@@ -78,5 +94,5 @@ for (const f of PUBLISHED) {
   for (const re of PATTERNS) { if (re.test(s)) fails.push(f + ' contains a claim NUZUL does not make: ' + re); else pass++; }
 }
 fails.forEach(x => console.log('FAIL', x));
-console.log('total', FILES.length * BANNED.length + REQUIRED.length + 2 + 6 + extra + PUBLISHED.length * PATTERNS.length, 'pass', pass);
+console.log('total', FILES.length * BANNED.length + REQUIRED.length + 2 + 6 + 1 + extra + PUBLISHED.length * PATTERNS.length, 'pass', pass);
 if (fails.length) process.exitCode = 1;

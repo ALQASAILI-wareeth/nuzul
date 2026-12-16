@@ -43,12 +43,16 @@ const clockAt = iso => `(() => { const T = new Date(${JSON.stringify(iso)}).getT
     ok('B-20 a real leap day (29/2/2028) is still accepted', /2028-02-29>2028-03-02/.test(leap), leap);
   }
 
-  // A-01: built-in JavaScript property names as the destination must not break the results page
+  // A-01: built-in JavaScript property names as the destination must not break the results page.
+  // v2 Stage 3 (D4 F4): such a name is not one of our destinations and not confirmed as a place (no network here), so the page offers our
+  // destinations and NO booking link; the visitor's own «search anyway» then builds the 4 booking-site cards, still without errors
   for (const d of ['constructor', '__proto__', 'toString', 'hasOwnProperty', 'valueOf']) {
     const pg = await page();
     await pg.goto(B + '/results.html?d=' + encodeURIComponent(d), { waitUntil: 'networkidle2' }); await sleep(500);
-    const r = await pg.evaluate(() => ({ cards: document.querySelectorAll('#cards .pc').length, title: (document.getElementById('title') || {}).textContent || '' }));
-    ok('A-01 results.html?d=' + d + ' opens without errors and with the 4 booking-site cards', !pg._e.length && r.cards === 4, JSON.stringify({ errors: pg._e.slice(0, 2), r }));
+    const r = await pg.evaluate(() => ({ cards: document.querySelectorAll('#cards .pc').length, partner: [...document.querySelectorAll('a[href]')].filter(a => /stay22|hotels\.com|expedia|booking\.com|agoda|dpbolvw/.test(a.href)).length, sugg: document.querySelectorAll('#qnote .qc').length, title: (document.getElementById('title') || {}).textContent || '' }));
+    await pg.evaluate(() => { const g = document.getElementById('qGo'); if (g) g.click(); }); await sleep(300);
+    const r2 = await pg.evaluate(() => ({ cards: document.querySelectorAll('#cards .pc').length, title: (document.getElementById('title') || {}).textContent || '' }));
+    ok('A-01 results.html?d=' + d + ' opens without errors: our destinations and no booking link at first, then the 4 booking-site cards after «search anyway»', !pg._e.length && r.cards === 0 && r.partner === 0 && r.sugg === 6 && r2.cards === 4 && r2.title.includes(d), JSON.stringify({ errors: pg._e.slice(0, 2), r, r2 }));
     await done(pg);
   }
   { const pg = await page();
@@ -350,6 +354,8 @@ const clockAt = iso => `(() => { const T = new Date(${JSON.stringify(iso)}).getT
   // D-07 / C-04: the booking-site cards no longer imitate the partners' logos (red "H", Expedia-yellow plane, "B." on Booking blue, Agoda "a").
   // All four tiles are one NUZUL tile (navy, or gold in dark mode) with the same icon, the same size as before, and the brand is named in plain
   // text next to it. No partner brand colour is left in results.html.
+  // v2 Stage 3 (D5 Results, owner decision 3): the cards became one compact equal row in alphabetical order, with no tile at all: the brand is
+  // named in text (marked lang=en dir=ltr) with the same new-tab icon on every card (hidden from screen readers), and the cards look identical.
   { const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'results.html'), 'utf8');
     const brand = ['#003580', '#FDDB32', '#1F2D5C', '#191E3B'].filter(c => src.toUpperCase().includes(c));
     ok('D-07 results.html carries no partner brand colour (Booking blue, Expedia yellow, Agoda navy) and the card calls pass no colour or letter', !brand.length && !/card\('[^']*', '#/.test(src), brand.join(' '));
@@ -358,12 +364,13 @@ const clockAt = iso => `(() => { const T = new Date(${JSON.stringify(iso)}).getT
       await pg.evaluateOnNewDocument(t => { try { localStorage.setItem('nuzul_theme', t); } catch (e) {} }, theme);
       await pg.setViewport({ width: w, height: h, isMobile: w < 900, hasTouch: w < 900 });
       await pg.goto(B + '/results.html?d=Dubai', { waitUntil: 'networkidle2' }); await sleep(400);
-      const r = await pg.evaluate(() => [...document.querySelectorAll('#cards .pc')].map(c => { const i = c.querySelector('.nm i'), s = getComputedStyle(i), q = i.getBoundingClientRect();
-        return { name: c.querySelector('.nm').textContent.trim(), letters: i.textContent.trim(), icon: i.querySelectorAll('svg path').length, hidden: i.getAttribute('aria-hidden'), bg: s.backgroundColor + ' ' + s.backgroundImage, ink: s.color, w: Math.round(q.width), h: Math.round(q.height), cta: getComputedStyle(c.querySelector('.cta')).backgroundImage + getComputedStyle(c.querySelector('.cta')).backgroundColor }; }));
+      const r = await pg.evaluate(() => [...document.querySelectorAll('#cards .pc')].map(c => { const a = c.querySelector('.cta'), s = getComputedStyle(a), nm = c.querySelector('.nm'), en = nm.querySelector('[lang="en"][dir="ltr"]'), svgs = [...nm.querySelectorAll('svg')], q = a.getBoundingClientRect();
+        return { name: nm.textContent.trim(), en: !!en && en.textContent === nm.textContent.trim(), tile: c.querySelectorAll('.nm i, img').length, icon: svgs.length, path: svgs.map(x => x.innerHTML).join(''), hidden: svgs.every(x => x.getAttribute('aria-hidden') === 'true'),
+          look: s.backgroundColor + ' ' + s.backgroundImage + ' ' + s.borderTopColor + ' ' + s.color, ink: getComputedStyle(nm).color, w: Math.round(q.width), h: Math.round(q.height) }; }));
       const one = k => new Set(r.map(x => x[k])).size === 1, old = /rgb\((0, 53, 128|211, 47, 47|253, 219, 50|31, 45, 92)\)/;
-      ok('D-07 ' + theme + ' ' + w + 'px: the four booking-site tiles are one NUZUL tile (same background and icon, no letters, no brand colour), ' + size + 'px as before, hidden from screen readers, brands named in text',
-        r.length === 4 && r.map(x => x.name).join(',') === 'Hotels.com,Expedia,Booking.com,Agoda' && r.every(x => x.letters === '' && x.icon === 1 && x.hidden === 'true' && x.w === size && x.h === size && !old.test(x.bg)) &&
-        one('bg') && one('ink') && one('cta') && (theme === 'dark' ? /gradient/.test(r[0].bg) : /rgb\(11, 31, 58\)/.test(r[0].bg)), JSON.stringify(r[0]) + ' n=' + r.length);
+      ok('D-07 ' + theme + ' ' + w + 'px: the four booking-site cards are one NUZUL card in alphabetical order (no tile, no letters, no brand colour, the same new-tab icon hidden from screen readers, the same size and look), brands named in text marked as English',
+        r.length === 4 && r.map(x => x.name).join(',') === 'Agoda,Booking.com,Expedia,Hotels.com' && r.every(x => x.en && x.tile === 0 && x.icon === 1 && x.hidden && !old.test(x.look) && !old.test(x.ink) && x.h >= 56) &&
+        one('look') && one('ink') && one('path') && one('w') && one('h'), JSON.stringify(r[0]) + ' n=' + r.length);
     }
     await done(pg); }
 
@@ -372,9 +379,13 @@ const clockAt = iso => `(() => { const T = new Date(${JSON.stringify(iso)}).getT
   for (const [ci, co] of [['2027-02-29', '2027-03-03'], ['2027-02-30', '2027-03-02']]) {
     const pg = await page({ clock: '2026-12-15T10:00:00+04:00' });
     await pg.goto(B + '/results.html?d=Dubai&ci=' + ci + '&co=' + co + '&a=2&r=1', { waitUntil: 'networkidle2' }); await sleep(400);
-    const r = await pg.evaluate(() => ({ meta: document.getElementById('meta').textContent, links: [...document.querySelectorAll('#cards .pc .cta')].map(a => decodeURIComponent(decodeURIComponent(a.href))) }));
+    const r = await pg.evaluate(() => ({ meta: document.getElementById('meta').textContent, sug: document.getElementById('mDates').classList.contains('sug'), links: [...document.querySelectorAll('#cards .pc .cta')].map(a => decodeURIComponent(decodeURIComponent(a.href))) }));
     const nights = (r.meta.match(/(\d+)\s*(ليال|ليلة|nights?)/) || [])[1];
-    ok('A2-02 impossible check-in ' + ci + ' with check-out ' + co + ': the default stay (16–19 Dec, 3 nights) is shown and sent to all 4 booking cards, not a stay up to ' + co, nights === '3' && r.links.length === 4 && r.links.every(h => h.includes('2026-12-16') && h.includes('2026-12-19') && !h.includes(co)), JSON.stringify({ meta: r.meta, l: r.links.map(h => h.slice(0, 40)) }));
+    // v2 Stage 3 (D4 F2): the default stay is a suggestion; no date reaches a booking site until the visitor confirms it, and then exactly 16–19 Dec
+    await pg.evaluate(() => document.getElementById('dOk').click()); await sleep(300);
+    const r2 = await pg.evaluate(() => [...document.querySelectorAll('#cards .pc .cta')].map(a => decodeURIComponent(decodeURIComponent(a.href))));
+    ok('A2-02 impossible check-in ' + ci + ' with check-out ' + co + ': the default stay (16–19 Dec, 3 nights) is shown as suggested dates, no date goes to the 4 booking cards until confirmed, then 16–19 Dec, never a stay up to ' + co,
+      nights === '3' && r.sug && r.links.length === 4 && r.links.every(h => !/checkin=|startDate=|chkin=/i.test(h) && !h.includes(co)) && r2.length === 4 && r2.every(h => h.includes('2026-12-16') && h.includes('2026-12-19') && !h.includes(co)), JSON.stringify({ meta: r.meta, l: r.links.map(h => h.slice(0, 40)), l2: r2.map(h => h.slice(0, 40)) }));
     await done(pg); }
   // A1-01: business-plan flight links carry the day and month only (DDMM): a leg gets a dated link only when the next such day is the leg's own date;
   // otherwise the general flight search (same partner link as the services section), with the date still written on the leg
@@ -398,6 +409,9 @@ const clockAt = iso => `(() => { const T = new Date(${JSON.stringify(iso)}).getT
   // A1-02: the approved commission sentence sits right under the booking-site cards (Arabic and English)
   for (const lang of ['ar', 'en']) {
     const pg = await page(); await pg.goto(B + '/results.html?d=Dubai' + (lang === 'en' ? '&lang=en' : ''), { waitUntil: 'networkidle2' }); await sleep(400);
+    // v2 Stage 3: the booking-site row now comes after the hotel list (curated first), so it is scrolled into view first: below the
+    // first screen the cards wait for their entrance (polish-r.js moves them up 14px when they appear), and the gap is measured after it
+    await pg.evaluate(() => document.getElementById('cards').scrollIntoView({ block: 'center' })); await sleep(900);
     const r = await pg.evaluate(() => { const p = document.querySelector('#cmp [data-i="cardsDisc"]'), last = [...document.querySelectorAll('#cards .pc')].pop(); if (!p || !last) return null;
       return { text: p.textContent, gap: Math.round(p.getBoundingClientRect().top - last.getBoundingClientRect().bottom), shown: p.offsetHeight > 0 && getComputedStyle(p).display !== 'none', after: p.previousElementSibling && p.previousElementSibling.id }; });
     const want = lang === 'ar' ? 'قد نحصل على عمولة من الحجز عبر هذه الروابط، بدون أي تكلفة إضافية عليك.' : 'We may earn a commission on bookings made through these links, at no extra cost to you.';
@@ -493,9 +507,14 @@ const clockAt = iso => `(() => { const T = new Date(${JSON.stringify(iso)}).getT
       const pg = await wpage(); await pg.goto(B + q(d), { waitUntil: 'networkidle2' }); await sleep(1200); const s = await look(pg);
       ok('C-N1 browser: unlisted place «' + d + '» keeps its header photo, photo cards and named title' + (en ? ' (checked through its English article)' : ''), s.hero && s.pics >= 3 && s.title.includes(d) && s.plc[d] === true && nCheck(pg) === 1 + en && pg._e.length === 0, JSON.stringify(s) + ' checks=' + nCheck(pg) + ' ' + pg._e.join('|'));
       await pg.browserContext().close(); }
+    // v2 Stage 3 (D4 F4): a name that is not a place gets our destinations and no booking link at all; only the visitor's own «search anyway»
+    // brings the general title, the ready-made picks and the 4 booking cards. In both steps: no Wikipedia photo, and no image is asked for
     for (const d of ['The Birth of Venus', 'مولد فينوس', 'محمد صلاح']) {
-      const pg = await wpage(); await pg.goto(B + q(d), { waitUntil: 'networkidle2' }); await sleep(1200); const s = await look(pg);
-      ok('C-N1 browser: a link naming «' + d + '» (not a place) shows no Wikipedia photo, a general title, the booking cards, and asks Wikipedia for no image', !s.hero && s.pics === 0 && /لبحثك/.test(s.title) && s.cards >= 5 && s.plc[d] === false && nImg(pg, 'pageimages') === 0 && nImg(pg, 'generator=images') === 0 && pg._e.length === 0 && await pg.evaluate(() => document.querySelectorAll('#cards .pc .cta').length === 4), JSON.stringify(s) + ' ' + pg._e.join('|'));
+      const pg = await wpage(); await pg.goto(B + q(d), { waitUntil: 'networkidle2' }); await sleep(1200); const s0 = await look(pg);
+      const p0 = await pg.evaluate(() => ({ partner: [...document.querySelectorAll('a[href]')].filter(a => /stay22|hotels\.com|expedia|booking\.com|agoda|dpbolvw/.test(a.href)).length, sugg: document.querySelectorAll('#qnote .qc').length }));
+      await pg.evaluate(() => document.getElementById('qGo').click()); await sleep(800); const s = await look(pg);
+      ok('C-N1 browser: a link naming «' + d + '» (not a place) shows no Wikipedia photo and no booking link, only our destinations; after «search anyway» a general title, the ready-made picks and the booking cards; it asks Wikipedia for no image',
+        !s0.hero && s0.pics === 0 && s0.cards === 0 && p0.partner === 0 && p0.sugg === 6 && !s.hero && s.pics === 0 && /لبحثك/.test(s.title) && s.cards >= 5 && s.plc[d] === false && nImg(pg, 'pageimages') === 0 && nImg(pg, 'generator=images') === 0 && pg._e.length === 0 && await pg.evaluate(() => document.querySelectorAll('#cards .pc .cta').length === 4), JSON.stringify({ s0, p0, s }) + ' ' + pg._e.join('|'));
       await pg.browserContext().close(); }
     { // Wikipedia unreachable for the check: no photo now, nothing saved; the next visit (network back) shows the photo
       const pg = await wpage(); pg._down = true; await pg.goto(B + q('براغ'), { waitUntil: 'networkidle2' }); await sleep(900); const s1 = await look(pg);

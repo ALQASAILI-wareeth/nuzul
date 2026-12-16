@@ -3,6 +3,8 @@
 const p = require(process.env.PUPPETEER || 'puppeteer-core');
 const BASE = process.env.BASE || 'http://localhost:8765';
 // [typed, expectation]  city:<Arabic list title contains> | country:<n chips> | hotel (sheet opens) | hotels (several chips) | mean:<chip> | none
+//                       | fix:<Arabic city name> (v2 Stage 3, D4 F4: a confident typo is corrected, with the notice «قصدك …؟», a link to search the
+//                         text as typed, and the 4 booking sites for the corrected city). none: our destinations and no partner link at all
 const CASES = [
   ['دبي','city:دبي'],['دبى','city:دبي'],['Dubai','city:دبي'],['DUBAI','city:دبي'],['فنادق دبي','city:دبي'],
   ['مكة','city:الحرم'],['مكه','city:الحرم'],['مكه المكرمه','city:الحرم'],['Mecca','city:الحرم'],
@@ -12,7 +14,7 @@ const CASES = [
   ['المغرب','country:1'],['Morocco','country:1'],['تركيا','country:2'],['Turkey','country:2'],['مصر','country:2'],['السعودية','country:4'],['تايلند','country:2'],['UK','country:1'],['امريكا','country:3'],['عُمان','country:2'],
   ['Atlantis The Palm','hotel'],['العنوان داون تاون','hotel'],['Address Downtown','hotel'],['Fairmont Makkah','hotel'],['فيرمونت مكة','hotel'],
   ['هيلتون','hotels'],['Rove','hotels'],['Hilton Makkah','hotels'],
-  ['Dubay','mean:دبي'],['Dubia','mean:دبي'],['istambul','mean:إسطنبول'],['عمان','mean:عمّان'],
+  ['Dubay','fix:دبي'],['Dubia','fix:دبي'],['istambul','fix:إسطنبول'],['اسطنبل','fix:إسطنبول'],['عمان','mean:عمّان'],
   ['Zzzland','none'],['١٢٣','none'],['Zurich','none'],
   // Audit 14 Dec 2026: two-letter city names inside hotel names ("La" = Los Angeles), Arabic country names,
   // the Arabic «جبل عمر» for all Jabal Omar hotels, and built-in JavaScript property names as the destination
@@ -40,7 +42,9 @@ const SETS = { JO: ['Conrad Jabal Omar Makkah', 'Jabal Omar Hyatt Regency Makkah
       title: document.getElementById('hsTitle').textContent, rows: document.querySelectorAll('#hl > .hc').length,
       note: q && !q.hidden ? q.querySelector('p').textContent : '', chips: q && !q.hidden ? [...q.querySelectorAll('.qc')].map(a => a.textContent) : [],
       chipD: q && !q.hidden ? [...q.querySelectorAll('.qc')].map(a => new URL(a.href).searchParams.get('d')) : [], open: new URLSearchParams(location.search).get('d') || '',
-      shText: (document.getElementById('sh') || {}).textContent || '',
+      shText: (document.getElementById('sh') || {}).textContent || '', asTyped: !!(q && !q.hidden && q.querySelector('a.qx[href*="x=1"]')),
+      links: [...document.querySelectorAll('#cards .pc a.cta')].map(a => decodeURIComponent(decodeURIComponent(a.href))),
+      partner: [...document.querySelectorAll('a[href]')].filter(a => /stay22|hotels\.com|expedia|booking\.com|agoda|dpbolvw/.test(a.href)).length,
       sheet: !!document.querySelector('.sheet.on,#sheet.on,.sh.on') }; });
     const [kind, arg] = exp.split(':'); let ok = false;
     if (kind === 'city') ok = r.title.includes(arg) && !r.note && !r.sheet;
@@ -50,8 +54,9 @@ const SETS = { JO: ['Conrad Jabal Omar Makkah', 'Jabal Omar Hyatt Regency Makkah
     if (kind === 'set') ok = /تطابق/.test(r.note) && r.chipD.length === SETS[arg].length && SETS[arg].every(n => r.chipD.includes(n));
     if (kind === 'open') ok = r.sheet && !r.note && r.shText.includes(arg);
     if (kind === 'mean') ok = /هل تقصد/.test(r.note) && r.chips.includes(arg);
-    if (kind === 'none') ok = /ما عندنا/.test(r.note) && r.chips.length === 6;
-    if (ok) pass++; else fails.push(typed + ' => expected ' + exp + ' got ' + JSON.stringify(r).slice(0, 200));
+    if (kind === 'fix') { const en = { 'دبي': 'Dubai', 'إسطنبول': 'Istanbul' }[arg]; ok = r.title.includes(arg) && r.note.includes('قصدك ' + arg + '؟') && r.asTyped && r.links.length === 4 && r.links.every(h => h.includes(en) && !h.includes(typed)); }
+    if (kind === 'none') ok = /ما عندنا/.test(r.note) && r.chips.length === 6 && r.partner === 0;
+    if (ok) pass++; else fails.push(typed + ' => expected ' + exp + ' got ' + JSON.stringify(Object.assign({}, r, { links: r.links.length })).slice(0, 260));
   }
   // home list and shared index must list the same 48 cities
   await pg.goto(BASE + '/', {waitUntil: 'domcontentloaded'});

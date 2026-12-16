@@ -85,21 +85,29 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     const ctx = await b.createBrowserContext(); const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
     await pg.setRequestInterception(true); pg.on('request', r => (r.url().startsWith(B) ? r.continue() : r.abort()));
     await pg.setViewport({ width: w, height: h });
-    await pg.goto(B + '/results.html?d=Dubai&a=3&r=2&ca=0,17', { waitUntil: 'load' }); await sleep(700);
-    const r = await pg.evaluate(() => {
+    // v2 Stage 3 (D4 F2): without chosen dates the cards say the dates are chosen on the site, so this check uses dates the visitor chose;
+    // the four cards are in alphabetical order (owner decision 3), so each one is found by its site
+    const t5 = new Date(); t5.setDate(t5.getDate() + 5); const ci = t5.toISOString().slice(0, 10); t5.setDate(t5.getDate() + 3); const co = t5.toISOString().slice(0, 10);
+    await pg.goto(B + '/results.html?d=Dubai&a=3&r=2&ca=0,17&ci=' + ci + '&co=' + co, { waitUntil: 'load' }); await sleep(700);
+    const card = () => {
       const pcs = [...document.querySelectorAll('#cards .pc')], hs = pcs.map(x => Math.round(x.getBoundingClientRect().height));
       const ctas = pcs.map(x => Math.round(x.querySelector('.cta').getBoundingClientRect().height));
       const note = (document.getElementById('sgxFN') || {}).textContent || '';
-      const st = pcs.map(x => x.querySelector('.pst').className);
+      const st = Object.fromEntries(pcs.map(x => [x.dataset.site, x.querySelector('.pst').className + ' | ' + x.querySelector('.pst').textContent]));
       const e = getComputedStyle(document.getElementById('editBtn'));
-      return { n: pcs.length, same: new Set(hs).size === 1, ctas: new Set(ctas).size === 1, note: /Booking\.com/.test(note) && /Expedia/.test(note), bk: st[2].includes('part') && st[3].includes('part'), eg: !st[0].includes('part'), editBg: e.backgroundColor };
-    });
-    ok(w + ' results | 4 site cards, same height, same button height', r.n === 4 && r.same && r.ctas, JSON.stringify(r));
+      return { n: pcs.length, order: pcs.map(x => x.dataset.site).join(','), same: new Set(hs).size === 1, ctas: new Set(ctas).size === 1, note: /Booking\.com/.test(note) && /Expedia/.test(note), bk: /part/.test(st.booking) && /part/.test(st.agoda), eg: !/part/.test(st.hotels) && !/part/.test(st.expedia), st, editBg: e.backgroundColor };
+    };
+    const r = await pg.evaluate(card);
+    ok(w + ' results | 4 site cards in alphabetical order, same height, same button height', r.n === 4 && r.order === 'agoda,booking,expedia,hotels' && r.same && r.ctas, JSON.stringify(r));
     ok(w + ' results | filter note says which sites get the filters', r.note);
-    ok(w + ' results | Booking.com and Agoda flagged for rooms, Hotels.com not', r.bk && r.eg);
+    ok(w + ' results | Booking.com and Agoda flagged for rooms, Hotels.com and Expedia not', r.bk && r.eg, JSON.stringify(r.st));
     ok(w + ' results | edit button is solid (readable on the dark header)', r.editBg === 'rgb(255, 255, 255)', r.editBg);
-    const links = await pg.evaluate(() => [...document.querySelectorAll('#cards .cta')].map(a => decodeURIComponent(decodeURIComponent(a.href))));
-    ok(w + ' results | children and ages reach every site', /children=1_0,2_17|children=1_0%2C2_17/.test(links[0]) && /children=1_0,2_17/.test(links[1]) && /childrenAges=0,17/.test(links[2]) && /childrenAges=0,17/.test(links[3]), links.map(l => l.slice(0, 60)).join(' | '));
+    const links = await pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('#cards .pc')].map(c => [c.dataset.site, decodeURIComponent(decodeURIComponent(c.querySelector('.cta').href))])));
+    ok(w + ' results | children and ages reach every site', /children=1_0,2_17|children=1_0%2C2_17/.test(links.hotels) && /children=1_0,2_17/.test(links.expedia) && /childrenAges=0,17/.test(links.booking) && /childrenAges=0,17/.test(links.agoda), Object.values(links).map(l => l.slice(0, 60)).join(' | '));
+    // the same search without chosen dates: every card says the dates are chosen on the site, and no link carries a date
+    await pg.goto(B + '/results.html?d=Dubai&a=3&r=2&ca=0,17', { waitUntil: 'load' }); await sleep(700);
+    const r0 = await pg.evaluate(card), l0 = await pg.evaluate(() => [...document.querySelectorAll('#cards .cta')].map(a => decodeURIComponent(decodeURIComponent(a.href))));
+    ok(w + ' results | without chosen dates, all four cards say the dates are chosen on the site and no link carries a date (v2 S3, D4 F2)', r0.n === 4 && r0.same && Object.values(r0.st).every(x => /part/.test(x) && /التواريخ تختارها في الموقع/.test(x)) && l0.every(l => !/checkin=|startDate=|chkin=/i.test(l)) && l0.every(l => /children/.test(l)), JSON.stringify(r0.st));
     ok(w + ' results | no page errors', errs.length === 0, errs[0] || '');
     await ctx.close();
   }
@@ -173,14 +181,20 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     const href = await pg.evaluate(() => document.querySelector('#sgxView .sgx-vgo').getAttribute('href'));
     await pg.goto(B + href, { waitUntil: 'load' }); await sleep(1200);
     const hp = await pg.evaluate(() => { const sh = document.getElementById('sh'), p = document.getElementById('shp'), x = document.getElementById('shx').getBoundingClientRect(), f = document.getElementById('shfv'); const r = p.getBoundingClientRect();
-      return { open: !sh.hidden, full: Math.round(r.height) >= innerHeight - 2 && Math.round(r.width) === innerWidth, backStart: x.left > innerWidth / 2, fav: f && f.getAttribute('aria-pressed'), rows: p.querySelectorAll('.shd dl > div').length, cta: !document.getElementById('shcta').classList.contains('hide'), sites: p.querySelectorAll('.sha').length, nav: getComputedStyle(document.getElementById('sgxNav')).display }; });
-    ok('app | hotel page: full screen, back on the start side (RTL), saved favourite shown, 5 summary rows, 4 sites, bar visible, bottom nav hidden', hp.open && hp.full && hp.backStart && hp.fav === 'true' && hp.rows === 5 && hp.cta && hp.sites === 4 && hp.nav === 'none', JSON.stringify(hp));
+      // v2 Stage 3 (D4 F3): the booking sites are in the first view (no «اختر موقع الحجز» bar); all four end above the bottom of the screen
+      const sb = [...p.querySelectorAll('.sha')].map(a => Math.round(a.getBoundingClientRect().bottom));
+      return { open: !sh.hidden, full: Math.round(r.height) >= innerHeight - 2 && Math.round(r.width) === innerWidth, backStart: x.left > innerWidth / 2, fav: f && f.getAttribute('aria-pressed'), rows: p.querySelectorAll('.shd dl > div').length, inView: sb.length === 4 && sb.every(y => y > 0 && y <= innerHeight), noBar: !document.getElementById('shcta') && !document.getElementById('shgo'), sites: p.querySelectorAll('.sha').length, nav: getComputedStyle(document.getElementById('sgxNav')).display }; });
+    ok('app | hotel page: full screen, back on the start side (RTL), saved favourite shown, 5 summary rows, 4 sites in the first view without the extra bar, bottom nav hidden', hp.open && hp.full && hp.backStart && hp.fav === 'true' && hp.rows === 5 && hp.inView && hp.noBar && hp.sites === 4 && hp.nav === 'none', JSON.stringify(hp));
     await pg.evaluate(() => document.getElementById('shfv').click()); await sleep(250);
     const unf = await pg.evaluate(() => [document.getElementById('shfv').getAttribute('aria-pressed'), JSON.parse(localStorage.getItem('nuzul_favs')).length]);
     ok('app | heart on the hotel page removes the favourite', unf[0] === 'false' && unf[1] === 0, unf.join(' '));
-    await pg.evaluate(() => document.getElementById('shgo').click()); await sleep(1100);
-    const sc = await pg.evaluate(() => { const q = document.querySelector('#shp .shq').getBoundingClientRect(); return { top: Math.round(q.top), hide: document.getElementById('shcta').classList.contains('hide'), focus: document.activeElement.classList.contains('sha') }; });
-    ok('app | "choose a booking site" scrolls to the sites, hides the bar, focuses the first site', sc.top < 300 && sc.hide && sc.focus, JSON.stringify(sc));
+    // v2 Stage 3: the old «اختر موقع الحجز» bar scrolled to the sites; now they are in the first view, so the keyboard reaches the first
+    // site in a few Tabs from the close button (close, favourite, edit trip, confirm dates), with no scrolling
+    const sc = await pg.evaluate(() => { document.getElementById('shx').focus(); return 0; });
+    let steps = 0, onSite = false;
+    for (; steps < 6 && !onSite; steps++) { await pg.keyboard.press('Tab'); await sleep(60); onSite = await pg.evaluate(() => document.activeElement.classList.contains('sha') && document.activeElement.querySelector('span').textContent === 'Agoda'); }
+    const top = await pg.evaluate(() => document.getElementById('shp').scrollTop);
+    ok('app | the first booking site (Agoda) is reached by keyboard in a few Tabs from the close button, without scrolling the hotel page', sc === 0 && onSite && steps <= 5 && top === 0, JSON.stringify({ steps, onSite, top }));
     await pg.keyboard.press('Escape'); await sleep(450);
     ok('app | hotel page closes, bottom nav back', await pg.evaluate(() => document.getElementById('sh').hidden && getComputedStyle(document.getElementById('sgxNav')).display !== 'none'));
     ok('app | no page errors', errs.length === 0, errs[0] || '');
@@ -285,7 +299,7 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     await pg.evaluate(() => document.getElementById('gBack').click()); await sleep(1800);
     const bk = await pg.evaluate(() => ({ path: location.pathname, open: !!document.querySelector('#sh.open, #sh[open], #sh:not([hidden])') && getComputedStyle(document.getElementById('sh')).visibility !== 'hidden',
       name: (document.getElementById('shN') || {}).textContent || '', sum: (document.getElementById('shd') || {}).textContent || '' }));
-    ok('guide | following "back to your hotel" opens that same hotel with the dates, guests, rooms and children kept', bk.path === '/results.html' && bk.open && /بالاس داون تاون|Palace Downtown/.test(bk.name) && /2 بالغين|2 adults/.test(bk.sum) && /طفلين|طفلان|2 أطفال|2 children/.test(bk.sum) && /(5|٥)/.test(bk.sum) && /(9|٩)/.test(bk.sum), JSON.stringify(bk));
+    ok('guide | following "back to your hotel" opens that same hotel with the dates, guests, rooms and children kept', bk.path === '/results.html' && bk.open && /بالاس داون تاون|Palace Downtown/.test(bk.name) && /2 بالغين|بالغان|2 adults/.test(bk.sum) && /طفلين|طفلان|2 أطفال|2 children/.test(bk.sum) && /(5|٥)/.test(bk.sum) && /(9|٩)/.test(bk.sum), JSON.stringify(bk));
     ok('guide | privacy: no analytics script, referrer policy strict-origin-when-cross-origin, nothing requested from other sites on load', g.scripts.length === 1 && /^guide\.js/.test(g.scripts[0]) && g.ref === 'strict-origin-when-cross-origin' && ext0.length === 0, JSON.stringify([g.scripts, g.ref, ext0]));
     // رابط قديم بـ ? ينتقل لـ # (ما تظل بيانات الرحلة في عنوان الصفحة)
     await go('/guide.html?h=' + encodeURIComponent('Palace Downtown') + '&c=Dubai');
@@ -367,14 +381,16 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
       // الجوال بالطول: نسختين من نفس الصورة، من فوق ومن تحت، تلتقي بالتدريج في السما بالنص؛ غيره: تغطي الشاشة من وسطها
       // v2 المرحلة 2 (16 ديسمبر، D1-01 وD2-4 «ولا نص على صورة»): الرئيسية ولوحة البحث صارت بلون الصفحة الصلب (رمز الصفحة ورمز اللوحة)،
       //     بدون طبقة الصورة ولا تنزيلها. الصورة باقية لـ«المزيد» والأقسام والنتائج، وفحوصها هنا كما هي
-      const phone = w < 600 && h >= w;
-      if (page === 'home' || page === 'search') {
+      // v2 المرحلة 3 (16 ديسمبر، D5 Results): النتائج كذلك صارت صفحة صلبة بلون الصفحة (ولا نص على صورة)، فتُفحص مثل الرئيسية.
+      //     الصورة باقية لـ«المزيد» والأقسام، وفحص مرورها مع التمرير صار في صفحة الوجهات (تحت)
+      const phone = w < 600 && h >= w, solid = page === 'home' || page === 'search' || page === 'results', pname = { home: 'home', search: 'search sheet', results: 'results page' }[page];
+      if (solid) {
         const sd = await pg.evaluate(() => { const s = getComputedStyle(document.body, '::before'), a = getComputedStyle(document.body, '::after'), sv = document.body.classList.contains('sgx-sv');
           const tok = v => { const d = document.createElement('div'); d.style.background = 'var(' + v + ')'; document.body.append(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; };
           return { before: s.display === 'none' || s.content === 'none', after: a.display === 'none' || a.content === 'none', body: getComputedStyle(document.body).backgroundColor, want: tok(sv ? '--nz-sheet-bg' : '--nz-bg'), sv }; });
-        ok(tag + ' | no photo layer on the ' + (page === 'home' ? 'home' : 'search sheet') + ' (v2 S2): the body is the solid ' + (page === 'home' ? 'page' : 'sheet') + ' colour from the tokens, navy under it as before, nothing sideways',
+        ok(tag + ' | no photo layer on the ' + pname + ' (v2 S2, S3 for results): the body is the solid ' + (page === 'search' ? 'sheet' : 'page') + ' colour from the tokens, navy under it as before, nothing sideways',
           sd.before && sd.after && sd.body === sd.want && /^rgb\(/.test(sd.want) && sd.sv === (page === 'search') && g.html === 'rgb(11, 31, 58)' && g.over <= 0, JSON.stringify(sd));
-        ok(tag + ' | no background photo is downloaded for the ' + (page === 'home' ? 'home' : 'search sheet') + ' (it used to fetch the ' + (w > h ? 'wide' : 'tall') + ' AVIF before the first screen)', !reqs.some(u => /\/img\/bg\//.test(u)), JSON.stringify(reqs.filter(u => /img\/(bg|hero)\//.test(u))));
+        ok(tag + ' | no background photo is downloaded for the ' + pname + ' (it used to fetch the ' + (w > h ? 'wide' : 'tall') + ' AVIF before the first screen)', !reqs.some(u => /\/img\/bg\//.test(u)), JSON.stringify(reqs.filter(u => /img\/(bg|hero)\//.test(u))));
       } else {
         ok(tag + ' | one fixed layer behind everything, at least the screen height, cover, no repeat, navy under it while it loads; still (no movement) when the visitor asks for less motion',
           g.pos === 'fixed' && g.z === '-1' && g.top === '0px' && g.hgt >= g.vh && /cover/.test(g.size) && /no-repeat/.test(g.rep) && g.html === 'rgb(11, 31, 58)' && g.over <= 0 && g.anim === 'none' && g.tf === 'none', JSON.stringify(g));
@@ -394,7 +410,7 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
       await pg.evaluate(() => scrollTo(0, 0)); await sleep(200);
       const rd = await pg.evaluate(readable, 'body');
       // v2 المرحلة 2: الرئيسية ولوحة البحث بدون صورة، فكل نص فيها يُحسب على سطحه هنا (ولا واحد يعتمد على الهالة)؛ التذييل في لوحة البحث صار يُحسب هنا كذلك
-      if (page === 'home' || page === 'search') ok(tag + ' | every text is AA on its solid surface, and none relies on the photo halo any more (' + rd.n + ' checked)', rd.n >= (page === 'home' ? 20 : 40) && rd.bad.length === 0 && rd.halo.length === 0, rd.bad.slice(0, 4).join(' ; ') + (rd.halo.length ? ' halo: ' + rd.halo.slice(0, 4).join(',') : ''));
+      if (solid) ok(tag + ' | every text is AA on its solid surface, and none relies on the photo halo any more (' + rd.n + ' checked)', rd.n >= (page === 'home' ? 20 : 40) && rd.bad.length === 0 && rd.halo.length === 0, rd.bad.slice(0, 4).join(' ; ') + (rd.halo.length ? ' halo: ' + rd.halo.slice(0, 4).join(',') : ''));
       else ok(tag + ' | every text on a glass surface is AA even with pure white or pure black passing behind it (' + rd.n + ' checked; ' + rd.halo.length + ' on the photo itself, measured below)', rd.n >= (page === 'more' ? 7 : 21) && rd.bad.length === 0 && rd.halo.length > 3, rd.bad.slice(0, 4).join(' ; '));
     }
     // الطباعة ووضع التباين العالي: بدون صورة (صفحة أنواع الإقامة، فيها الأيقونات الزجاجية)
@@ -411,14 +427,16 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     await ctx.close();
   }
   // الصورة كاملة: الطبقة بطول الصورة على عرض الشاشة، وتمر مع التمرير من أولها (فوق) لين آخرها (تحت الشاشة بالضبط) خلال أول أربع شاشات،
-  // بنفس السرعة مهما طالت الصفحة (صفحات، 5 ديسمبر مساءً: ما تقفز لما يكبر المحتوى). صفحة النتائج طويلة فنقيس فيها
+  // بنفس السرعة مهما طالت الصفحة (صفحات، 5 ديسمبر مساءً: ما تقفز لما يكبر المحتوى). كانت تُقاس في صفحة النتائج لأنها طويلة؛ v2 المرحلة 3:
+  // النتائج صارت بدون صورة، فنقيس في صفحة الوجهات (فيها الصورة) بعد ما نطوّلها لست شاشات (نفس الآلية، نفس المسافات)
+  const LONG = '/?p=d#destinations', tall = pg => pg.evaluate(() => { document.body.style.minHeight = (7 * innerHeight) + 'px'; });
   for (const [w, h, wide] of [[390, 844, 0], [768, 1024, 0], [844, 390, 1], [1366, 900, 1], [1920, 1080, 1]]) {
     const ctx = await b.createBrowserContext(); const pg = await ctx.newPage(); const errs = [];
     pg.on('pageerror', e => errs.push(e.message));
     await pg.setRequestInterception(true); pg.on('request', r => r.url().startsWith(B) ? r.continue() : r.abort());
     await pg.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
     await pg.setViewport({ width: w, height: h, hasTouch: w < 900, isMobile: w < 900 });
-    await pg.goto(B + '/results.html?d=Dubai&n=%D8%AF%D8%A8%D9%8A', { waitUntil: 'load' }); await sleep(900);
+    await pg.goto(B + LONG, { waitUntil: 'load' }); await tall(pg); await sleep(900);
     const at = async y => { const yy = await pg.evaluate(y => { scrollTo(0, y); return scrollY; }, y); await sleep(250);
       return pg.evaluate(yy => { const s = getComputedStyle(document.body, '::before'); const m = new DOMMatrix(s.transform === 'none' ? undefined : s.transform); return { y: yy, H: parseFloat(s.height), ty: Math.round(m.m42 * 10) / 10, vh: innerHeight, anim: s.animationName }; }, yy); };
     const max = await pg.evaluate(() => document.documentElement.scrollHeight - innerHeight);
@@ -437,7 +455,7 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     await pg.setRequestInterception(true); pg.on('request', r => r.url().startsWith(B) ? r.continue() : r.abort());
     await pg.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
     await pg.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true });
-    await pg.goto(B + '/results.html?d=Dubai&n=%D8%AF%D8%A8%D9%8A', { waitUntil: 'load' }); await sleep(800);
+    await pg.goto(B + LONG, { waitUntil: 'load' }); await tall(pg); await sleep(800);
     const v = async y => { await pg.evaluate(y => scrollTo(0, y), y); await sleep(200); return pg.evaluate(() => [document.documentElement.classList.contains('nz-panjs'), document.documentElement.style.getPropertyValue('--nz-pan'), Math.round(scrollY)]); };
     const a = await v(0), m = await v(2 * 844), z = await v(4 * 844), e = await v(99999);
     ok('app background | without scroll-linked animation support, the script feeds the same share (0 at the top, 0.5 after two screens, 1 after four and after)', a[0] && +a[1] === 0 && Math.abs(+m[1] - 0.5) < 0.02 && +z[1] === 1 && +e[1] === 1 && z[2] === 4 * 844, JSON.stringify([a, m, z, e]));
@@ -478,10 +496,10 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
           const fs = parseFloat(s.fontSize), fw = +s.fontWeight || 400; if (!(fs >= 24 || (fs >= 18.66 && fw >= 700))) big = false; }
         e.dataset.nzh = String(i++); out.push({ id: e.dataset.nzh, name: e.tagName.toLowerCase() + (e.id ? '#' + e.id : e.classList[0] ? '.' + e.classList[0] : ''), t: e.textContent.trim().slice(0, 24), lt, big }); }
       return out; });
-    if (page === 'home' || page === 'search') {
+    if (page === 'home' || page === 'search' || page === 'results') {
       // v2 المرحلة 2: ما فيه صورة في الرئيسية ولا لوحة البحث، فما فيه نص يحتاج الهالة (كان يُقاس هنا عنوان الرئيسية وعنوان البحث وسطر «نقارن لك بين»).
-      //     كل نصوصها تُحسب على سطحها في فحص القراءة فوق (القسم 13)
-      ok('app background halo ' + scheme + ' ' + w + ' ' + page + ' | no text here sits on the photo any more (v2 S2: solid page), so none carries the photo halo; all of it is checked on its own surface above', list.length === 0, JSON.stringify(list.slice(0, 4)));
+      //     v2 المرحلة 3: ونفس الشي صفحة النتائج (كان يُقاس هنا عنوانها على الصورة). كل نصوصها تُحسب على سطحها في فحص القراءة فوق (القسم 13)
+      ok('app background halo ' + scheme + ' ' + w + ' ' + page + ' | no text here sits on the photo any more (v2 S2' + (page === 'results' ? '/S3' : '') + ': solid page), so none carries the photo halo; all of it is checked on its own surface above', list.length === 0, JSON.stringify(list.slice(0, 4)));
       ok('app background halo ' + scheme + ' ' + w + ' ' + page + ' | no page errors', errs.length === 0, errs[0] || '');
       await ctx.close(); continue;
     }

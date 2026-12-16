@@ -122,10 +122,12 @@ const why = s => { const w = [];
 
         // 2) صفحة البحث: التواريخ الافتراضية (باكر بتوقيت الزائر، 3 ليالي)، والتقويم يبدأ من اليوم
         await pg.evaluate(() => { location.hash = 'search'; }); await sleep(450);
+        // v2 Stage 3 (D4 F2, no silent dates): the default stay (tomorrow, 3 nights, in the visitor's own time) is what the date field holds,
+        // and the search link carries no date the visitor did not choose (the results page then suggests that same stay)
         const link = await pg.evaluate(site => { const d = document.getElementById('dest'); d.value = site === 'ar' ? 'إسطنبول' : 'Istanbul'; d.dispatchEvent(new Event('input', { bubbles: true })); d.dispatchEvent(new Event('change', { bubbles: true }));
           const g = document.getElementById('go'); return g ? g.getAttribute('href') : ''; }, site);
-        const q = new URLSearchParams((link || '').split('?')[1] || '');
-        ok(tag + ' | search: default stay is tomorrow (1 Jan 2027) for 3 nights in the visitor\'s own time', q.get('ci') === CI && q.get('co') === CO, 'ci=' + q.get('ci') + ' co=' + q.get('co'));
+        const q = new URLSearchParams((link || '').split('?')[1] || ''), fd = await pg.evaluate(() => [document.getElementById('cin').value, document.getElementById('cout').value]);
+        ok(tag + ' | search: default stay is tomorrow (1 Jan 2027) for 3 nights in the visitor\'s own time, and the search link carries no date until the visitor picks one', fd[0] === CI && fd[1] === CO && !q.has('ci') && !q.has('co') && !!q.get('d'), 'field ' + fd.join('>') + ' link ci=' + q.get('ci') + ' co=' + q.get('co'));
         const btn = await pg.evaluateHandle(() => [...document.querySelectorAll('.sgx-dates')].find(x => x.getBoundingClientRect().height > 0) || null).then(h => h.asElement());
         if (btn) {
           await btn.click(); await sleep(500);
@@ -147,19 +149,27 @@ const why = s => { const w = [];
           await pg.keyboard.press('Escape'); await sleep(250);
         } else ok(tag + ' | calendar opens', false, 'no dates button');
 
-        // 3) النتائج: التواريخ المعروضة وعدد الليالي وروابط مواقع الحجز
-        await pg.goto(B + (link || '/results.html?d=Istanbul&ci=' + CI + '&co=' + CO + '&a=2&r=1'), { waitUntil: 'networkidle2' }); await sleep(700);
-        const r = await pg.evaluate((site, CI, CO) => {
-          const N = x => x.replace(/[\u0660-\u0669]/g, c => String(c.charCodeAt(0) - 0x660)).replace(/[\u200E\u200F\u061C]/g, '');
-          const loc = site === 'ar' ? 'ar-AE' : 'en-GB', f = s => { const a = s.split('-'); return N(new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short' }).format(new Date(+a[0], +a[1] - 1, +a[2], 12))); };
+        // 3) النتائج: التواريخ المعروضة وعدد الليالي وروابط مواقع الحجز. v2 المرحلة 3: الرابط من البحث بدون تواريخ، فالنتائج تقترح نفس الإقامة
+        //    («تواريخ مقترحة» 1–4 يناير، بشكل مختصر لما يكون الشهر واحد)، وروابط مواقع الحجز بدون تواريخ لين يضغط الزائر «أكّد التواريخ»، وبعدها 1 و4 يناير بالضبط
+        await pg.goto(B + (link || '/results.html?d=Istanbul&a=2&r=1'), { waitUntil: 'networkidle2' }); await sleep(700);
+        const look = () => pg.evaluate((site, CI, CO) => {
+          const N = x => x.replace(/[\u0660-\u0669]/g, c => String(c.charCodeAt(0) - 0x660)).replace(/[\u200E\u200F\u061C\u2060]/g, '');
+          const loc = site === 'ar' ? 'ar-AE' : 'en-GB', day = s => new Date(+s.split('-')[0], +s.split('-')[1] - 1, +s.split('-')[2], 12), m = s => new Intl.DateTimeFormat(loc, { month: site === 'ar' ? 'long' : 'short' }).format(day(s));
+          const f = s => N(new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short' }).format(day(s)));
+          const want = m(CI) === m(CO) ? N(day(CI).getDate() + '–' + day(CO).getDate() + ' ' + m(CI)) : f(CI) + ' – ' + f(CO);
           const body = N(document.body.innerText);
-          const hrefs = [...document.querySelectorAll('a[href^="http"]')].map(a => a.href).filter(h => !/nuzultravel\.com|wikipedia|wikimedia|google\.|facebook|instagram|x\.com|threads|t\.me|whatsapp|tiktok|snapchat|youtube|pinterest|medium|quora|creativecommons|pexels|unsplash/.test(h));
+          const hrefs = [...document.querySelectorAll('a[href^="http"]')].map(a => a.href).filter(h => !/nuzultravel\.com|wikipedia|wikimedia|google\.|facebook|instagram|x\.com|threads|t\.me|whatsapp|wa\.me|tiktok|snapchat|youtube|pinterest|medium|quora|creativecommons|pexels|unsplash/.test(h));
           const wrong = []; let withDates = 0;
           hrefs.forEach(h => { let u = h; try { u = decodeURIComponent(decodeURIComponent(h)); } catch (e) {} const ds = u.match(/20\d\d-\d\d-\d\d/g) || []; if (ds.length) withDates++; ds.forEach(d => { if (d !== CI && d !== CO) wrong.push(d + ' in ' + h.slice(0, 50)); }); });
-          return { shown: body.indexOf(f(CI)) >= 0 && body.indexOf(f(CO)) >= 0, want: f(CI) + ' – ' + f(CO), links: hrefs.length, withDates, wrong: wrong.slice(0, 2) };
+          const md = document.getElementById('mDates');
+          return { shown: body.indexOf(want) >= 0, want, sug: !!md && md.classList.contains('sug'), links: hrefs.length, withDates, wrong: wrong.slice(0, 2) };
         }, site, CI, CO);
-        ok(tag + ' | results: the stay shows as 1 Jan – 4 Jan in the site language', r.shown, 'expected ' + r.want);
-        ok(tag + ' | results: every booking-site link carries 1 Jan and 4 Jan, no other day', r.links > 3 && r.withDates > 0 && r.wrong.length === 0, r.links + ' links, ' + r.withDates + ' dated' + (r.wrong.length ? '; ' + r.wrong.join(' ; ') : ''));
+        const r0 = await look();
+        ok(tag + ' | results: the suggested stay shows as 1–4 Jan in the site language, marked as suggested', r0.shown && r0.sug, 'expected ' + r0.want);
+        ok(tag + ' | results: before the visitor confirms the dates, no booking-site link carries a date (D4 F2)', r0.links > 3 && r0.withDates === 0, r0.links + ' links, ' + r0.withDates + ' dated');
+        await pg.evaluate(() => { const b = document.getElementById('dOk'); if (b) b.click(); }); await sleep(400);
+        const r = await look();
+        ok(tag + ' | results: after «confirm», the stay still shows as 1–4 Jan and every booking-site link carries 1 Jan and 4 Jan, no other day', r.shown && !r.sug && r.links > 3 && r.withDates >= 4 && r.wrong.length === 0, r.links + ' links, ' + r.withDates + ' dated' + (r.wrong.length ? '; ' + r.wrong.join(' ; ') : ''));
         s = await pg.evaluate(scan); ok(tag + ' | results: nothing broken on the screen', !why(s).length, why(s).join('; '));
 
         // 4) دليل رحلتك لنفس الإقامة

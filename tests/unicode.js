@@ -45,12 +45,20 @@ const show = s => Array.from(s.slice(-6)).map(c => 'U+' + c.codePointAt(0).toStr
       r.continue(); });
     return pg;
   }
-  // حالة الصفحة بعد أي بحث: الاسم المستخدم (من خانة التعديل)، البطاقات، وروابط الحجز تنفك بدون خطأ
-  const read = pg => pg.evaluate(() => { const $ = id => document.getElementById(id); $('editBtn').click(); const name = $('e_dest').value; $('editBtn').click();
+  // حالة الصفحة بعد أي بحث: الاسم المستخدم (من خانة التعديل)، البطاقات، وروابط الحجز تنفك بدون خطأ.
+  // v2 المرحلة 3 (D4 F4): نص مو من وجهاتنا وما تأكدنا إنه مكان (هنا ويكيبيديا ترد بدون صفحات) ما يطلع له أي رابط حجز؛ ننتظر نتيجة الفحص،
+  // نتأكد إن الصفحة بدون روابط شركاء، وبعدين نضغط «متأكد؟ ابحث عن…» (اختيار الزائر نفسه) ونفحص الروابط والبطاقات مثل قبل
+  const settle = async () => { const $ = id => document.getElementById(id);
+    for (let i = 0; i < 80 && !$('qGo') && !document.querySelector('#cards .pc'); i++) await new Promise(r => setTimeout(r, 50));
+    // a name the page could not confirm (it offers «search anyway») must have no partner link yet; a known one («Paris») has them at once
+    const pre = $('qGo') ? [...document.querySelectorAll('a[href]')].filter(a => /stay22|hotels\.com|expedia|booking\.com|agoda|dpbolvw/.test(a.href)).length : 0;
+    if ($('qGo')) $('qGo').click(); return pre; };
+  const read = pg => pg.evaluate(async settle => { const pre = await (new Function('return (' + settle + ')()'))(); const $ = id => document.getElementById(id); $('editBtn').click(); const name = $('e_dest').value; $('editBtn').click();
     let links = 0, badLinks = 0; document.querySelectorAll('#cards .pc a.cta').forEach(a => { links++; try { decodeURIComponent(a.href); } catch (e) { badLinks++; } });
-    return { name, cards: document.querySelectorAll('#hl .hc').length, links, badLinks }; });
+    return { name, cards: document.querySelectorAll('#hl .hc').length, links, badLinks, pre }; }, settle.toString());
   const judge = (input, s, errs) => { const want = spec(input); const why = [];
     if (errs) why.push('script error');
+    if (s.pre) why.push(s.pre + ' partner links before the visitor asked for them');
     if (s.cards < 1 || s.links !== 4 || s.badLinks) why.push('cards=' + s.cards + ' links=' + s.links + ' badLinks=' + s.badLinks);
     if (!wellFormed(s.name)) why.push('half a character left in the name');
     if (s.name.length > MAX) why.push('name longer than ' + MAX);
@@ -87,9 +95,9 @@ const show = s => Array.from(s.slice(-6)).map(c => 'U+' + c.codePointAt(0).toStr
   // 3) الاسم المعروض بالعربي (n) مع وجهة غير مدرجة: نفس القص
   for (const [label, tail] of [TAILS[0], TAILS[2], TAILS[6], TAILS[5]]) { const pg = await page(); const input = 'ب'.repeat(MAX - 1) + tail + 'بب';
     await pg.goto(B + '/results.html?d=Zzzland&n=' + encodeURIComponent(input), { waitUntil: 'networkidle2' }); await sleep(300);
-    const s = await pg.evaluate(() => { const $ = id => document.getElementById(id); $('editBtn').click(); const name = $('e_dest').value; $('editBtn').click();
+    const s = await pg.evaluate(async settle => { const pre = await (new Function('return (' + settle + ')()'))(); const $ = id => document.getElementById(id); $('editBtn').click(); const name = $('e_dest').value; $('editBtn').click();
       let links = 0, badLinks = 0; document.querySelectorAll('#cards .pc a.cta').forEach(a => { links++; try { decodeURIComponent(a.href); } catch (e) { badLinks++; } });
-      return { name, cards: document.querySelectorAll('#hl .hc').length, links, badLinks, title: document.getElementById('title').textContent }; });
+      return { name, cards: document.querySelectorAll('#hl .hc').length, links, badLinks, pre, title: document.getElementById('title').textContent }; }, settle.toString());
     const why = judge(input, s, pg._e.length); if (!wellFormed(s.title)) why.push('half a character in the page title');
     ok('link, Arabic display name | ' + label + ' | cut lands inside the character', why.length === 0, why[0] || ''); await pg.browserContext().close(); }
 

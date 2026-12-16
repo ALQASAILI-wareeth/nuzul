@@ -34,7 +34,8 @@ for(const mode of ['lead','flag','gal','none','fail','bad','brokenimg','slow']){
 // B) functional on results
 {const pg=await page('lead');await pg.goto(B+'/results.html?d=Dubai&ci=2026-12-10&co=2026-12-13&a=2&r=1',{waitUntil:'networkidle2'});await sleep(800);
  // open filters and click every chip
- await pg.evaluate(()=>{const p=document.getElementById('fpanel');if(p.classList.contains('shut'))document.getElementById('fToggle').click();});await sleep(200);
+ // v2 Stage 3: the filters are a sheet (hidden until «الفلاتر» is pressed) instead of a collapsed panel (.shut)
+ await pg.evaluate(()=>{const p=document.getElementById('fpanel');if(p.hidden||p.classList.contains('shut'))document.getElementById('fToggle').click();});await sleep(300);
  const n=await pg.evaluate(()=>document.querySelectorAll('#fpanel .chip').length);let bad=0;
  for(let i=0;i<n;i++){await pg.evaluate(i=>{const c=document.querySelectorAll('#fpanel .chip')[i];c&&c.click();},i);await sleep(60);
   const r=await pg.evaluate(()=>({pc:document.querySelectorAll('.pc .cta').length,hrefs:[...document.querySelectorAll('.pc .cta')].every(a=>/^https:\/\/(www\.)?(hotels|expedia|booking|stay22)\.com/.test(a.href))}));if(r.pc<2||!r.hrefs)bad++;}
@@ -45,10 +46,11 @@ for(const mode of ['lead','flag','gal','none','fail','bad','brokenimg','slow']){
  ok('tabs each show hotels',tb.every(x=>x>0),tb.join(','));
  // sheet
  await pg.evaluate(()=>document.querySelector('.hc').click());await sleep(500);
- const sh=await pg.evaluate(()=>({open:!document.getElementById('sh').hidden,links:[...document.querySelectorAll('.sha')].map(a=>a.href),name:document.getElementById('shN').textContent}));
- ok('sheet opens with 4 links (Hotels.com, Expedia, Booking.com, Agoda)',sh.open&&sh.links.length===4&&sh.links.every(h=>h.startsWith('https://')),sh.name);
- ok('sheet: Booking.com and Agoda go through Stay22 with our aid',/^https:\/\/www\.stay22\.com\/allez\/booking\?aid=nuzul&/.test(sh.links[2])&&/^https:\/\/www\.stay22\.com\/allez\/agoda\?aid=nuzul&/.test(sh.links[3])&&/hotelname=/.test(sh.links[3]),sh.links[3]);
- ok('sheet links carry tracking',/camref=1011l6vPKX/.test(decodeURIComponent(sh.links[0]))&&/camref=1101l6yQPk/.test(decodeURIComponent(sh.links[1])));
+ // v2 Stage 3 (owner decision 3): the four sites are equal buttons in alphabetical order, so each link is found by its site name
+ const sh=await pg.evaluate(()=>({open:!document.getElementById('sh').hidden,names:[...document.querySelectorAll('.sha')].map(a=>a.querySelector('span').textContent),links:Object.fromEntries([...document.querySelectorAll('.sha')].map(a=>[a.querySelector('span').textContent,a.href])),name:document.getElementById('shN').textContent}));
+ ok('sheet opens with 4 links in alphabetical order (Agoda, Booking.com, Expedia, Hotels.com)',sh.open&&sh.names.join(',')==='Agoda,Booking.com,Expedia,Hotels.com'&&Object.values(sh.links).every(h=>h.startsWith('https://')),sh.name+' '+sh.names.join(','));
+ ok('sheet: Booking.com and Agoda go through Stay22 with our aid',/^https:\/\/www\.stay22\.com\/allez\/booking\?aid=nuzul&/.test(sh.links['Booking.com'])&&/^https:\/\/www\.stay22\.com\/allez\/agoda\?aid=nuzul&/.test(sh.links.Agoda)&&/hotelname=/.test(sh.links.Agoda),sh.links.Agoda);
+ ok('sheet links carry tracking',/camref=1011l6vPKX/.test(decodeURIComponent(sh.links['Hotels.com']))&&/camref=1101l6yQPk/.test(decodeURIComponent(sh.links.Expedia)));
  // «احجز إقامتك وارجع لنا»: قائمة «حول الفندق» تنفتح وتنقفل داخل نفس البطاقة، ولما يرجع من موقع الحجز تنفتح لحالها
  const nl=await pg.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));const b=document.getElementById('pmh'),l=document.getElementById('pml');if(!b||!l)return 'missing';
   const r=[l.hidden,b.getAttribute('aria-expanded'),document.querySelectorAll('#shp .shnr').length,!!l.querySelector('.shnr')];b.click();await w(150);
@@ -68,8 +70,12 @@ for(const mode of ['lead','flag','gal','none','fail','bad','brokenimg','slow']){
  await pg.evaluate(()=>{document.getElementById('editBtn').click();const d=document.getElementById('e_dest');d.value='باريس';document.getElementById('e_ad').value='3';document.getElementById('e_go').click();});await sleep(1200);
  const ed=await pg.evaluate(()=>({t:document.getElementById('title').textContent,h:document.getElementById('hsTitle').textContent,url:location.search,c:document.querySelectorAll('.hc').length}));
  ok('edit search to باريس shows Paris list',/باريس/.test(ed.t)&&/باريس/.test(ed.h)&&ed.c>=8,JSON.stringify(ed));
- const ct=await pg.evaluate(()=>{const m=document.getElementById('mailBtn');return {href:m?m.getAttribute('href'):'',wa:document.querySelectorAll('a[href*="wa.me"]').length}});
- ok('results: contact is email with the search attached, no WhatsApp chat link',/^mailto:info@nuzultravel\.com\?subject=.+&body=.+/.test(ct.href)&&ct.wa===0,JSON.stringify(ct).slice(0,200));
+ // v2 Stage 3 (owner decision 6): the hotel sheet's «أرسلها لأهلك» is a WhatsApp share link (wa.me/?text= with the NUZUL page only);
+ // it is not a chat link, so it is checked for its shape here and every other wa.me link still fails
+ const ct=await pg.evaluate(()=>{const m=document.getElementById('mailBtn'),w=[...document.querySelectorAll('a[href*="wa.me"],a[href*="whatsapp"]')].map(a=>a.getAttribute('href'));
+  const share=w.filter(h=>{if(!h.startsWith('https://wa.me/?text='))return false;const t=decodeURIComponent(h.slice(20)),u=t.match(/https?:\/\/\S+/g)||[];return u.length===1&&u[0].startsWith('https://nuzultravel.com/results.html?')&&!/\+?\d{9,}/.test(t.replace(u[0],''));});
+  return {href:m?m.getAttribute('href'):'',wa:w.length-share.length,share:share.length}});
+ ok('results: contact is email with the search attached, no WhatsApp chat link (only the share link)',/^mailto:info@nuzultravel\.com\?subject=.+&body=.+/.test(ct.href)&&ct.wa===0,JSON.stringify(ct).slice(0,200));
  ok('results: no JS errors, no missing files',pg._errs.length===0&&pg._404.length===0,pg._errs.join('|')+pg._404.join(','));await pg.close();}
 // C) home page
 {const pg=await page('lead');await pg.goto(B+'/',{waitUntil:'networkidle2'});await sleep(1500);

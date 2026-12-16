@@ -55,14 +55,16 @@ const stay = href => { const u = decodeURIComponent(decodeURIComponent(href || '
         return { n, bad: bad.length, first: bad.slice(0, 2).join(' '), href: $('go').getAttribute('href') || '' }; });
       ok(tag + ' | home: each of 366 check-in dates fills check-out with the next day, no error, search enabled',
         h.n === 366 && h.bad === 0 && /ci=2028-12-31&co=2029-01-01/.test(h.href), 'wrong=' + h.bad + (h.first ? ' e.g. ' + h.first : ''));
-      // 3) صفحة النتائج بدون تواريخ في الرابط: نفس التواريخ الافتراضية، ورابط الحجز يحملها
+      // 3) صفحة النتائج بدون تواريخ في الرابط: نفس التواريخ الافتراضية. v2 المرحلة 3 (D4 F2): هي «تواريخ مقترحة»، فرابط الحجز بدون تواريخ
+      //    لين يأكدها الزائر، وبعد «أكّد التواريخ» يحملها بالضبط. (البطاقات صارت بالترتيب الأبجدي، فنقرأ بطاقة Hotels.com باسمها)
       const r0 = ymdIn(tz, new Date());
       await pg.goto(B + '/results.html?d=Dubai', { waitUntil: 'networkidle2' }); await sleep(300);
-      const r = await pg.evaluate(() => { const $ = id => document.getElementById(id); $('editBtn').click(); const a = document.querySelector('#cards .pc a.cta');
-        return { cin: $('e_cin').value, cout: $('e_cout').value, min: $('e_cin').min, href: a ? a.href : '' }; });
+      const r = await pg.evaluate(() => { const $ = id => document.getElementById(id), hc = () => { const a = document.querySelector('#cards .pc[data-site="hotels"] a.cta'); return a ? a.href : ''; };
+        const h0 = hc(); $('dOk').click(); const h1 = hc(); $('editBtn').click();
+        return { cin: $('e_cin').value, cout: $('e_cout').value, min: $('e_cin').min, href: h0, href2: h1 }; });
       const r1 = ymdIn(tz, new Date());
-      ok(tag + ' | results: default dates are tomorrow and three nights later, and the booking link carries them',
-        [r0, r1].some(t => r.min === t && r.cin === plus(t, 1) && r.cout === plus(t, 4) && stay(r.href) === plus(t, 1) + '>' + plus(t, 4)), 'got ' + r.cin + '>' + r.cout + ' link ' + stay(r.href));
+      ok(tag + ' | results: default dates are tomorrow and three nights later, suggested: the booking link carries no date until they are confirmed, then exactly those',
+        [r0, r1].some(t => r.min === t && r.cin === plus(t, 1) && r.cout === plus(t, 4) && stay(r.href) === 'none' && !/startDate|chkin/.test(decodeURIComponent(decodeURIComponent(r.href))) && stay(r.href2) === plus(t, 1) + '>' + plus(t, 4)), 'got ' + r.cin + '>' + r.cout + ' link ' + stay(r.href) + ' then ' + stay(r.href2));
       // 4) نموذج تعديل البحث: كل يوم في 2028 كتاريخ وصول ← المغادرة وأقل تاريخ لها = اليوم التالي
       const e = await pg.evaluate(() => { const $ = id => document.getElementById(id); const bad = [];
         const next = s => { const a = s.split('-').map(Number); return new Date(Date.UTC(a[0], a[1] - 1, a[2] + 1)).toISOString().slice(0, 10); }; let n = 0;
@@ -75,7 +77,7 @@ const stay = href => { const u = decodeURIComponent(decodeURIComponent(href || '
       const u = await pg.evaluate(list => { const $ = id => document.getElementById(id); const bad = [];
         const next = s => { const a = s.split('-').map(Number); return new Date(Date.UTC(a[0], a[1] - 1, a[2] + 1)).toISOString().slice(0, 10); };
         for (const ci of list) { $('e_dest').value = 'Dubai'; $('e_cin').value = ci; $('e_cout').value = ci; $('e_go').click();
-          const q = new URLSearchParams(location.search), a = document.querySelector('#cards .pc a.cta'), l = decodeURIComponent(decodeURIComponent(a ? a.href : ''));
+          const q = new URLSearchParams(location.search), a = document.querySelector('#cards .pc[data-site="hotels"] a.cta'), l = decodeURIComponent(decodeURIComponent(a ? a.href : ''));
           if (q.get('ci') !== ci || q.get('co') !== next(ci) || l.indexOf('startDate=' + ci + '&endDate=' + next(ci)) < 0) bad.push(ci + '>' + q.get('co')); }
         return { n: list.length, bad: bad.length, first: bad.slice(0, 2).join(' ') }; }, EDGE);
       ok(tag + ' | results update: same-day check-out is corrected to the next day (' + EDGE.length + ' dates around clock changes, month ends, leap day)', u.bad === 0, 'wrong=' + u.bad + (u.first ? ' e.g. ' + u.first : ''));
@@ -83,7 +85,7 @@ const stay = href => { const u = decodeURIComponent(decodeURIComponent(href || '
       let badLoad = [];
       for (const [ci, co] of [['2028-03-12', '2028-03-12'], ['2028-12-31', '2028-06-01'], ['2028-02-29', '2028-02-29']]) {
         await pg.goto(B + '/results.html?d=Dubai&ci=' + ci + '&co=' + co, { waitUntil: 'networkidle2' }); await sleep(200);
-        const s = await pg.evaluate(() => { const a = document.querySelector('#cards .pc a.cta'); return { href: a ? a.href : '', meta: document.getElementById('meta').textContent }; });
+        const s = await pg.evaluate(() => { const a = document.querySelector('#cards .pc[data-site="hotels"] a.cta'); return { href: a ? a.href : '', meta: document.getElementById('meta').textContent }; });
         if (stay(s.href) !== ci + '>' + plus(ci, 1) || /Invalid|NaN/.test(s.meta)) badLoad.push(ci + ' link ' + stay(s.href));
       }
       ok(tag + ' | results link with check-out not after check-in: corrected to the next day on load', badLoad.length === 0, badLoad.join(' ; '));

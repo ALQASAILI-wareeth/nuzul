@@ -11,7 +11,8 @@
 //    the dialogs and the section pages. Text drawn straight on a photo is measured by pixels in tests/signature.js and skipped here;
 //    disabled controls are skipped (WCAG exempts them).
 // 4) Narrow phones (S1): favourites and trips cards stay inside a 320 and a 360 px screen, the hotel name is not cut, targets stay 44px.
-// 5) Focus over the photo (S6): in light mode the folded-section button and the results area tabs get the gold focus ring.
+// 5) Focus over the photo (S6): in light mode the folded-section button gets the gold focus ring. v2 Stage 3: the results page is a solid page
+//    (no photo behind the area tabs), so its area tabs get the standard ring (navy in light, gold in dark) at 3:1 or more against the page.
 // Usage: PUPPETEER=<puppeteer-core> CHROME=<chrome> BASE=http://127.0.0.1:8765 node tests/contrast.js     (--static: part 1 only)
 // Every request outside the local server is aborted, so nothing reaches partners, Wikipedia or analytics.
 'use strict';
@@ -173,6 +174,13 @@ const LAST = { d: 'Dubai', n: 'دبي', name: 'دبي', ci: '2030-01-10', co: '2
       await pg.keyboard.press('Tab'); await sleep(100);   // a keystroke first: focus from the keyboard (focus-visible)
       const r = await pg.evaluate(s => { const e = document.querySelector(s); if (!e) return { found: false }; e.scrollIntoView({ block: 'center' }); e.focus(); const c = getComputedStyle(e);
         return { found: true, fv: e.matches(':focus-visible'), colour: c.outlineColor, style: c.outlineStyle, width: parseFloat(c.outlineWidth), photo: getComputedStyle(document.documentElement).getPropertyValue('--nz-appbg').trim() }; }, sel);
+      if (u === DUBAI) {
+        // v2 Stage 3: solid page, so the standard ring; its contrast against the page colour behind the tabs is checked as well
+        const pg2 = await pg.evaluate(() => getComputedStyle(document.body).backgroundColor);
+        const L = c => { const v = c.match(/[\d.]+/g).slice(0, 3).map(Number).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+        const k = (Math.max(L(r.colour), L(pg2)) + 0.05) / (Math.min(L(r.colour), L(pg2)) + 0.05);
+        ok('focus on the solid results page ' + theme + ' | ' + name + ' get the standard focus ring (' + (theme === 'dark' ? 'gold' : 'navy') + '), 3:1 or more against the page (v2 S3: no photo behind them any more)', r.found && r.fv && r.colour === (theme === 'dark' ? 'rgb(241, 223, 180)' : 'rgb(11, 31, 58)') && r.style === 'solid' && r.width >= 2 && k >= 3, J(Object.assign(r, { page: pg2, ratio: +k.toFixed(2) })));
+      } else
       ok('focus on the photo ' + theme + ' | ' + name + ' gets the gold focus ring (it was navy on the dark photo in light mode) (S6)', r.found && r.fv && r.colour === 'rgb(241, 223, 180)' && r.style === 'solid' && r.width >= 2, J(r));
     } catch (e) { ok('focus on the photo ' + theme + ' | ' + name + ' | run', false, e.message.slice(0, 200)); }
     await pg.browserContext().close();
