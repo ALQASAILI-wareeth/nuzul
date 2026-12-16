@@ -68,21 +68,26 @@ function fakeClock(target) {
 // فحص الصفحة الظاهرة: كلمات برمجية، أرقام أو تقويم غير متوقع، صفحة أعرض من الشاشة، صور مكسورة
 function scan() {
   const vis = el => { const r = el.getBoundingClientRect(), s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
-  const texts = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  let n; while ((n = w.nextNode())) { const el = n.parentElement; if (!el || el.closest('script,style,noscript,template')) continue; const t = n.nodeValue.trim(); if (t && vis(el)) texts.push(t); }
-  const all = texts.join(' | ');
-  const bad = (all.match(/\b(undefined|NaN|Invalid Date|\[object Object\])\b|\bnull\b/g) || []).slice(0, 3);
+  // v2 (16 Dec 2026, D3-06 and owner decision 10): the dates panel has a deliberate Hijri line, marked .nz-hj. A Hijri year is accepted
+  // there only, in Western digits; a Hijri (or Buddhist) year anywhere else still counts as a calendar leaking from the browser.
+  const texts = [], hijri = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let n; while ((n = w.nextNode())) { const el = n.parentElement; if (!el || el.closest('script,style,noscript,template')) continue; const t = n.nodeValue.trim(); if (t && vis(el)) (el.closest('.nz-hj') ? hijri : texts).push(t); }
+  const all = texts.join(' | '), hj = hijri.join(' | ');
+  const bad = ((all + ' | ' + hj).match(/\b(undefined|NaN|Invalid Date|\[object Object\])\b|\bnull\b/g) || []).slice(0, 3);
   // أرقام بخطوط ما يستخدمها الموقع (تايلندي، ديفاناغاري، بنغالي، فارسي) وسنوات بالتقويم البوذي أو الهجري
-  const digits = (all.match(/[๐-๙०-९০-৯۰-۹]+/g) || []).slice(0, 3);
+  const digits = ((all + ' | ' + hj).match(/[๐-๙०-९০-৯۰-۹]+/g) || []).slice(0, 3);
   const years = (all.match(/\b25[67]\d\b|\b144[0-9]\b|[٢][٥][٦٧][٠-٩]|[١][٤][٤][٠-٩]/g) || []).slice(0, 3);
+  // the Hijri lines themselves: Western digits only, Umm al-Qura years 1448-1449 (Dec 2026 to Dec 2027), never a Buddhist year
+  const hijriBad = (hj.match(/[٠-٩]|\b25[67]\d\b/g) || []).slice(0, 3);
   const se = document.scrollingElement;
   const over = se.scrollWidth - window.innerWidth;
   const broken = [...document.images].filter(i => vis(i) && i.complete && i.naturalWidth === 0 && i.getAttribute('src')).map(i => i.getAttribute('src').slice(0, 60)).slice(0, 3);
-  return { bad, digits, years, over, broken, lang: document.documentElement.lang, dir: document.documentElement.dir, chars: all.length };
+  return { bad, digits, years, hijri: hijri.length, hijriYears: (hj.match(/\b144[89]\b/g) || []).length, hijriBad, over, broken, lang: document.documentElement.lang, dir: document.documentElement.dir, chars: all.length };
 }
 const why = s => { const w = [];
   if (s.bad.length) w.push('shows ' + s.bad.join(', ')); if (s.digits.length) w.push('foreign digits ' + s.digits.join(' '));
-  if (s.years.length) w.push('other-calendar year ' + s.years.join(' ')); if (s.over > 1) w.push('page ' + s.over + 'px wider than the screen');
+  if (s.years.length) w.push('other-calendar year ' + s.years.join(' ')); if (s.hijriBad.length) w.push('Hijri line not in Western digits or not Hijri ' + s.hijriBad.join(' '));
+  if (s.over > 1) w.push('page ' + s.over + 'px wider than the screen');
   if (s.broken.length) w.push('broken image ' + s.broken.join(', ')); if (s.chars < 40) w.push('page almost empty'); return w; };
 
 (async () => {
@@ -137,6 +142,8 @@ const why = s => { const w = [];
           ok(tag + ' | calendar: month and weekday names in the site language, not the browser\'s', cal.headsOk && cal.wdOk, cal.heads.join(' / '));
           ok(tag + ' | calendar: quick picks start today or later and end after they start', cal.chips.length > 0 && cal.chips.every(c => { const [a, b2] = c.split('>'); return a >= TODAY && b2 > a; }), cal.chips.join(' '));
           s = await pg.evaluate(scan); ok(tag + ' | calendar: nothing broken on the screen', !why(s).length, why(s).join('; '));
+          // v2 (D3-06): the Hijri line is there for every visitor, whatever the browser's own calendar, in Western digits (Umm al-Qura 1448/1449)
+          ok(tag + ' | calendar: the Hijri second line shows Umm al-Qura years in Western digits, and only there', s.hijri >= 1 && s.hijriYears >= 1 && !s.hijriBad.length && !s.years.length, JSON.stringify({ hijri: s.hijri, years: s.hijriYears, bad: s.hijriBad, leaked: s.years }));
           await pg.keyboard.press('Escape'); await sleep(250);
         } else ok(tag + ' | calendar opens', false, 'no dates button');
 

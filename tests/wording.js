@@ -18,15 +18,20 @@ const BANNED = [
   'عادةً أقل', 'بسعر أهدأ', 'New York for less', 'نحدّثها كل أسبوع', 'updated weekly', 'كل أسبوع في قناتنا', 'بسعر ثابت', 'بأسعار واضحة',
   '600 يورو', '€600', 'بنفس السعر', 'خدمة بالعربي', 'Arabic support', 'جهّزنا لك قائمة', 'احجز إقامتك بثقة', 'Book your stay with confidence',
   // Retired on 5 Dec 2026 with the new home page (owner approval «اعتمد», mockup 2): the old two-line title above the search bar.
-  'ابحث مرة واحدة،<br>', 'Search once.<br>'
+  'ابحث مرة واحدة،<br>', 'Search once.<br>',
+  // Retired on 16 Dec 2026 with the v2 search-first home (owner approval of the v2 direction and the D5 mockups; D4 F1): «باقتك لهذا
+  // الموسم» ("your package") as the main heading, and «اختر حجزك» as the search page title. The promise line and «ابحث عن فندق» replace them.
+  'باقتك <span>لهذا الموسم</span>', 'Your picks <span>this season</span>', 'اختر <span>حجزك</span>', 'Choose your <span>stay</span>'
 ];
 const REQUIRED = [
   ['index.html', '<title>نُزُل — اختر فندقك وقارن بين مواقع الحجز</title>'],
-  ['index.html', 'اختر <span>حجزك</span>'], ['index.html', 'باقتك <span>لهذا الموسم</span>'], ['index.html', 'أضف لرحلتك'], ['index.html', '✔ بدون رسوم من عندنا'],
+  // v2 (16 Dec 2026): the home's one promise line (its H1), in both languages, and the search sheet's title
+  ['index.html', '<span class="nz-pl">قارن مواقع حجز الفنادق</span>'], ['index.html', '<span class="nz-ps">بالعربي، وبدون رسوم من عندنا.</span>'], ['index.html', 'أضف لرحلتك'], ['index.html', '✔ بدون رسوم من عندنا'],
+  ['index.html', "h1: 'ابحث عن فندق'"], ['index.html', "h1: 'Find a hotel'"],
   ['index.html', 'content="نُزُل — قارن مواقع حجز الفنادق واحجز بثقة"'],
   ['index.html', 'ابحث مرة وحدة وقارن بين أشهر مواقع الحجز، بدون رسوم من عندنا.'],
   ['index.html', 'شروط كل غرفة، ومنها الإلغاء، تظهر لك في موقع الحجز قبل الدفع.'],
-  ['index.html', 'Choose your <span>stay</span>'], ['index.html', 'Your picks <span>this season</span>'], ['index.html', '✔ No fees from us'],
+  ['index.html', '<span class="nz-pl">Compare hotel booking sites</span>'], ['index.html', '<span class="nz-ps">In Arabic, with no fees from us.</span>'], ['index.html', '✔ No fees from us'],
   ['index.html', 'The terms of each room, including cancellation, are shown on the booking site before you pay.'],
   ['index.html', '✔ الدعم من موقع الحجز'], ['index.html', 'وطرق التواصل معها في تأكيد حجزك.'],
   ['index.html', '✔ Booking-site support'], ['index.html', 'Contact details are in your booking confirmation.'],

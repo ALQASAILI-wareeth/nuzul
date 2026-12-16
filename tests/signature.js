@@ -217,8 +217,9 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     ok(scheme + ' ' + w + ' | readability pages: no page errors', errs.length === 0, errs[0] || '');
     await ctx.close();
   }
-  // 11) مربع البحث الشفاف فوق صورة الواجهة (طلب المالك 2 ديسمبر): المربع كله فوق الصورة، تحته شريط منها، والسطر اللي بعده تحت الصورة،
-  //     الخانات زجاج شفاف ونصها أبيض، ورسالة «اكتب المدينة» تطلع فوق المربع بدون ما يتغيّر طوله
+  // 11) مربع البحث في صفحة «بحث» (v2 المرحلة 2، 16 ديسمبر، D5 Search). كان «مربع زجاج فوق صورة الواجهة» (طلب المالك 2 ديسمبر)،
+  //     والآن اللوحة صفحة صلبة بدون صورة: العنوان ثم المربع كله تحته ثم سطر «نقارن لك بين». الخانات حقول صلبة بإطار (خانة الوجهة هي الحقل نفسه)،
+  //     ورسالة «اكتب المدينة» تحت خانة الوجهة مباشرة داخل المربع بلون الخطأ (D4 F14)، والخانة معلّمة وموصوفة بالرسالة ومركّزة، وما يتحرك شي فوقها
   for (const scheme of ['light', 'dark']) for (const [w, h] of [[320, 640], [390, 844], [768, 1024], [1024, 768], [1366, 900]]) for (const lang of ['ar', 'en']) {
     const ctx = await b.createBrowserContext(); const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
     await pg.setRequestInterception(true); pg.on('request', r => (r.url().startsWith(B) ? r.continue() : r.abort()));
@@ -226,25 +227,30 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     await pg.setViewport({ width: w, height: h, hasTouch: w < 900, isMobile: w < 900 });
     await pg.goto(B + '/' + (lang === 'en' ? '#en' : ''), { waitUntil: 'load' }); await sleep(900);
     await pg.evaluate(() => { location.hash = 'search'; }); await sleep(400);
-    const tag = 'search glass ' + scheme + ' ' + w + ' ' + lang;
+    const tag = 'search card ' + scheme + ' ' + w + ' ' + lang;
     const g = await pg.evaluate(() => {
-      const r = s => document.querySelector(s).getBoundingClientRect(), hero = r('.hero'), box = r('.sbox'), head = r('.hero .wrap'), trust = r('.wrap.search > .trust');
+      const r = s => document.querySelector(s).getBoundingClientRect(), box = r('.sbox'), head = r('#top h1'), trust = r('.wrap.search > .trust'), bs = getComputedStyle(document.body, '::before');
       const a = c => { const m = c.match(/rgba?\(([^)]+)\)/); const v = m ? m[1].split(',').map(Number) : [0, 0, 0, 1]; return v.length > 3 ? v[3] : 1; };
-      const f = [...document.querySelectorAll('.sbox .sgx-field, .sbox .f.dest')].map(x => getComputedStyle(x));
-      // v2 (16 ديسمبر، D5): الخانات حقول صلبة بإطار؛ لون السطح والإطار والنص من رموز الحقل في الوضعين
+      // v2 (16 ديسمبر، D5): الخانات حقول صلبة بإطار؛ لون السطح والإطار والنص من رموز الحقل في الوضعين. خانة الوجهة: الحقل هو input نفسه
       const dark = document.documentElement.getAttribute('data-theme') === 'dark', want = dark ? { bg: 'rgb(11, 31, 58)', bd: 'rgb(174, 184, 199)', fg: 'rgb(238, 241, 246)', focus: 'rgb(241, 223, 180)' } : { bg: 'rgb(255, 255, 255)', bd: 'rgb(79, 88, 102)', fg: 'rgb(16, 24, 38)', focus: 'rgb(11, 31, 58)' };
-      const fe = [...document.querySelectorAll('.sbox .sgx-field, .sbox .f.dest')];
-      return { photo: document.querySelector('.hero').classList.contains('has-img') || /url\(/.test(getComputedStyle(document.body, '::before').backgroundImage), top: Math.round(box.top - head.bottom), under: Math.round(hero.bottom - box.bottom), trust: Math.round(trust.top - hero.bottom), trustBox: Math.round(trust.top - box.bottom),
+      const fe = [...document.querySelectorAll('.sbox .sgx-field, .sbox #dest')], f = fe.map(x => getComputedStyle(x));
+      return { photo: document.querySelector('.hero').classList.contains('has-img') || (bs.display !== 'none' && bs.content !== 'none' && /url\(/.test(bs.backgroundImage)), page: a(getComputedStyle(document.body).backgroundColor),
+        top: Math.round(box.top - head.bottom), trustBox: Math.round(trust.top - box.bottom),
         // (on a computer the destination field already has the focus: its outline is then the focus colour)
         alpha: Math.min(...f.map(x => a(x.backgroundColor))), fields: fe.length, solid: f.every((x, i) => x.backgroundColor === want.bg && x.borderTopWidth === '1px' && (x.borderTopColor === want.bd || (fe[i].matches(':focus-within') && x.borderTopColor === want.focus))), tall: fe.every(x => x.getBoundingClientRect().height >= 56),
-        text: [...document.querySelectorAll('.sbox .sgx-field b:not(.ph), #dest')].every(x => getComputedStyle(x).color === want.fg), h: Math.round(box.height) };
+        // القيم و«اختر التواريخ» نفسها (b.ph) بلون نص الحقل
+        text: [...document.querySelectorAll('.sbox .sgx-field b, #dest')].every(x => getComputedStyle(x).color === want.fg), h: Math.round(box.height), destY: Math.round(r('#dest').top + scrollY), titleY: Math.round(head.bottom + scrollY) };
     });
-    // من 5 ديسمبر: الصورة خلفية الصفحة كلها وصفحة البحث فيها العنوان ثم الصندوق ثم سطر «نقارن لك بين»
-    ok(tag + ' | whole box on the photo under the title, the next line starts below the box', g.photo && g.top >= 8 && g.trustBox >= 4, JSON.stringify(g));
-    ok(tag + ' | fields are solid inputs (v2, D5): opaque field surface, 1px outline in the 7:1 outline colour, value text in the field text colour, 56px or taller', g.fields === 3 && g.alpha === 1 && g.solid && g.tall && g.text, JSON.stringify(g));
+    ok(tag + ' | the sheet: its title, the whole card under it, then the trust line below the card, on a solid page with no photo behind it (v2 S2, D5 Search)', !g.photo && g.page === 1 && g.top >= 8 && g.trustBox >= 4, JSON.stringify(g));
+    ok(tag + ' | fields are solid inputs (v2, D5): the destination input itself, dates and guests; opaque field surface, 1px outline in the 7:1 outline colour (focus colour on the focused one), values and the «choose dates» text in the field text colour, 56px or taller', g.fields === 3 && g.alpha === 1 && g.solid && g.tall && g.text, JSON.stringify(g));
     await pg.evaluate(() => { document.getElementById('dest').value = ''; document.getElementById('go').click(); }); await sleep(250);
-    const e = await pg.evaluate(() => { const x = document.getElementById('err'), r = x.getBoundingClientRect(), box = document.querySelector('.sbox').getBoundingClientRect(); return { shown: getComputedStyle(x).display !== 'none' && r.height > 0, above: Math.round(box.top - r.bottom), inside: r.left >= 0 && r.right <= innerWidth, h: Math.round(box.height) }; });
-    ok(tag + ' | "type the city" shows above the box and the box keeps its height', e.shown && e.above >= 4 && e.inside && e.h === g.h, JSON.stringify(e));
+    const e = await pg.evaluate(() => { const x = document.getElementById('err'), r = x.getBoundingClientRect(), i = document.getElementById('dest'), d = i.getBoundingClientRect(), box = document.querySelector('.sbox').getBoundingClientRect(), hd = document.getElementById('sgxHD').getBoundingClientRect();
+      const rtl = document.documentElement.dir === 'rtl', dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      return { shown: getComputedStyle(x).display !== 'none' && r.height > 0 && x.textContent.trim().length > 5, gap: Math.round(r.top - d.bottom), inBox: r.top >= box.top && r.bottom <= box.bottom + 0.5, start: Math.round(rtl ? d.right - r.right : r.left - d.left), narrow: r.width <= d.width + 1, aboveDates: Math.round(hd.top - r.bottom), inside: r.left >= 0 && r.right <= innerWidth, errH: Math.round(r.height),
+        colour: getComputedStyle(x).color === (dark ? 'rgb(255, 180, 171)' : 'rgb(179, 38, 30)'), inv: i.getAttribute('aria-invalid'), desc: (i.getAttribute('aria-describedby') || '').split(/\s+/).includes('err'), focus: document.activeElement === i,
+        destY: Math.round(d.top + scrollY), titleY: Math.round(document.querySelector('#top h1').getBoundingClientRect().bottom + scrollY), h: Math.round(box.height) }; });
+    ok(tag + ' | "type the city" shows right under the destination field, inside the card, in the error colour (D4 F14; it used to sit above the card); the field is marked invalid, described by the message and focused; the title and the field stay where they were, and the card grows only by the message',
+      e.shown && e.gap >= 4 && e.gap <= 16 && e.inBox && Math.abs(e.start) <= 2 && e.narrow && e.inside && e.colour && e.inv === 'true' && e.desc && e.focus && (w > 860 || e.aboveDates >= 4) && e.destY === g.destY && e.titleY === g.titleY && e.h >= g.h && e.h - g.h <= e.errH + 16, JSON.stringify(e));
     ok(tag + ' | no page errors', errs.length === 0, errs[0] || '');
     await ctx.close();
   }
@@ -359,17 +365,24 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
           over: document.documentElement.scrollWidth - document.documentElement.clientWidth, html: getComputedStyle(document.documentElement).backgroundColor }; });
       // الرئيسية (صفحات، 5 ديسمبر مساءً): الصورة بعرض الشاشة ثابتة فوق الشريط السفلي، بدون حواف (المالك 18:41).
       // الجوال بالطول: نسختين من نفس الصورة، من فوق ومن تحت، تلتقي بالتدريج في السما بالنص؛ غيره: تغطي الشاشة من وسطها
+      // v2 المرحلة 2 (16 ديسمبر، D1-01 وD2-4 «ولا نص على صورة»): الرئيسية ولوحة البحث صارت بلون الصفحة الصلب (رمز الصفحة ورمز اللوحة)،
+      //     بدون طبقة الصورة ولا تنزيلها. الصورة باقية لـ«المزيد» والأقسام والنتائج، وفحوصها هنا كما هي
       const phone = w < 600 && h >= w;
-      if (page === 'home') ok(tag + ' | the photo fills the width, still, ending on the bottom bar, no soft sides' + (phone ? ': one copy from its top (map and airliner) and one from its bottom (terrace and sea), meeting in the sky' : ': it covers the screen from its centre'),
-        g.pos === 'fixed' && g.z === '-1' && g.top === '0px' && Math.abs(g.hgt - (g.vh - g.nh)) <= 1 && g.bottom === g.nh + 'px' && /no-repeat/.test(g.rep) && g.html === 'rgb(11, 31, 58)' && g.over <= 0 && g.anim === 'none' && g.tf === 'none' &&
-        (phone ? g.size === '100% auto' && /^50% 0(px|%)$/.test(g.bpos) && !!g.after && g.after.img && g.after.size === '100% auto' && g.after.pos === '50% 100%' && /linear-gradient/.test(g.after.mask) && g.after.bottom === g.nh + 'px'
-               : g.size === 'cover' && g.bpos === '50% 50%' && !g.after), JSON.stringify(g));
-      else ok(tag + ' | one fixed layer behind everything, at least the screen height, cover, no repeat, navy under it while it loads; still (no movement) when the visitor asks for less motion',
-        g.pos === 'fixed' && g.z === '-1' && g.top === '0px' && g.hgt >= g.vh && /cover/.test(g.size) && /no-repeat/.test(g.rep) && g.html === 'rgb(11, 31, 58)' && g.over <= 0 && g.anim === 'none' && g.tf === 'none', JSON.stringify(g));
-      // بالطول: الصورة الطويلة؛ بالعرض: النسخة العريضة. ينزل ملف واحد بس (AVIF)، والثاني ما ينطلب. وما فيه أي طبقة تعتيم فوق الصورة
-      const want = w > h ? 'nuzul-bg-wide' : 'nuzul-bg', other = w > h ? 'nuzul-bg' : 'nuzul-bg-wide';
-      ok(tag + ' | the right photo for the screen shape (' + want + '), only its AVIF is downloaded, and nothing is laid over it (no darkening layer)',
-        g.img.includes(want + '.avif') && !/svg\+xml|gradient/.test(g.img) && reqs.some(u => u.endsWith('/img/bg/' + want + '.avif')) && !reqs.some(u => /\/img\/bg\/nuzul-bg(-wide)?\.(webp|jpg)$/.test(u) || u.endsWith('/img/bg/' + other + '.avif')), JSON.stringify(reqs.filter(u => /img\/(bg|hero)\//.test(u))));
+      if (page === 'home' || page === 'search') {
+        const sd = await pg.evaluate(() => { const s = getComputedStyle(document.body, '::before'), a = getComputedStyle(document.body, '::after'), sv = document.body.classList.contains('sgx-sv');
+          const tok = v => { const d = document.createElement('div'); d.style.background = 'var(' + v + ')'; document.body.append(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; };
+          return { before: s.display === 'none' || s.content === 'none', after: a.display === 'none' || a.content === 'none', body: getComputedStyle(document.body).backgroundColor, want: tok(sv ? '--nz-sheet-bg' : '--nz-bg'), sv }; });
+        ok(tag + ' | no photo layer on the ' + (page === 'home' ? 'home' : 'search sheet') + ' (v2 S2): the body is the solid ' + (page === 'home' ? 'page' : 'sheet') + ' colour from the tokens, navy under it as before, nothing sideways',
+          sd.before && sd.after && sd.body === sd.want && /^rgb\(/.test(sd.want) && sd.sv === (page === 'search') && g.html === 'rgb(11, 31, 58)' && g.over <= 0, JSON.stringify(sd));
+        ok(tag + ' | no background photo is downloaded for the ' + (page === 'home' ? 'home' : 'search sheet') + ' (it used to fetch the ' + (w > h ? 'wide' : 'tall') + ' AVIF before the first screen)', !reqs.some(u => /\/img\/bg\//.test(u)), JSON.stringify(reqs.filter(u => /img\/(bg|hero)\//.test(u))));
+      } else {
+        ok(tag + ' | one fixed layer behind everything, at least the screen height, cover, no repeat, navy under it while it loads; still (no movement) when the visitor asks for less motion',
+          g.pos === 'fixed' && g.z === '-1' && g.top === '0px' && g.hgt >= g.vh && /cover/.test(g.size) && /no-repeat/.test(g.rep) && g.html === 'rgb(11, 31, 58)' && g.over <= 0 && g.anim === 'none' && g.tf === 'none', JSON.stringify(g));
+        // بالطول: الصورة الطويلة؛ بالعرض: النسخة العريضة. ينزل ملف واحد بس (AVIF)، والثاني ما ينطلب. وما فيه أي طبقة تعتيم فوق الصورة
+        const want = w > h ? 'nuzul-bg-wide' : 'nuzul-bg', other = w > h ? 'nuzul-bg' : 'nuzul-bg-wide';
+        ok(tag + ' | the right photo for the screen shape (' + want + '), only its AVIF is downloaded, and nothing is laid over it (no darkening layer)',
+          g.img.includes(want + '.avif') && !/svg\+xml|gradient/.test(g.img) && reqs.some(u => u.endsWith('/img/bg/' + want + '.avif')) && !reqs.some(u => /\/img\/bg\/nuzul-bg(-wide)?\.(webp|jpg)$/.test(u) || u.endsWith('/img/bg/' + other + '.avif')), JSON.stringify(reqs.filter(u => /img\/(bg|hero)\//.test(u))));
+      }
       // التذييل صار في «المزيد» وصفحات الأقسام (الرئيسية شاشة وحدة بدونه)
       if (page === 'more') {
         ok(tag + ' | the old bridge photo is not downloaded any more, and the footer says the background is AI-generated (ChatGPT, OpenAI)',
@@ -380,7 +393,9 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
       for (let y = 0; y <= 1; y += 0.25) { await pg.evaluate(f => scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * f), y); await sleep(120); }
       await pg.evaluate(() => scrollTo(0, 0)); await sleep(200);
       const rd = await pg.evaluate(readable, 'body');
-      ok(tag + ' | every text on a glass surface is AA even with pure white or pure black passing behind it (' + rd.n + ' checked; ' + rd.halo.length + ' on the photo itself, measured below)', (page === 'home' ? rd.n >= 0 : rd.n >= (page === 'search' ? 6 : page === 'more' ? 7 : 21)) && rd.bad.length === 0 && rd.halo.length > 3, rd.bad.slice(0, 4).join(' ; '));
+      // v2 المرحلة 2: الرئيسية ولوحة البحث بدون صورة، فكل نص فيها يُحسب على سطحه هنا (ولا واحد يعتمد على الهالة)؛ التذييل في لوحة البحث صار يُحسب هنا كذلك
+      if (page === 'home' || page === 'search') ok(tag + ' | every text is AA on its solid surface, and none relies on the photo halo any more (' + rd.n + ' checked)', rd.n >= (page === 'home' ? 20 : 40) && rd.bad.length === 0 && rd.halo.length === 0, rd.bad.slice(0, 4).join(' ; ') + (rd.halo.length ? ' halo: ' + rd.halo.slice(0, 4).join(',') : ''));
+      else ok(tag + ' | every text on a glass surface is AA even with pure white or pure black passing behind it (' + rd.n + ' checked; ' + rd.halo.length + ' on the photo itself, measured below)', rd.n >= (page === 'more' ? 7 : 21) && rd.bad.length === 0 && rd.halo.length > 3, rd.bad.slice(0, 4).join(' ; '));
     }
     // الطباعة ووضع التباين العالي: بدون صورة (صفحة أنواع الإقامة، فيها الأيقونات الزجاجية)
     await pg.goto(B + '/?p=types#types', { waitUntil: 'load' }); await sleep(600);
@@ -463,6 +478,13 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
           const fs = parseFloat(s.fontSize), fw = +s.fontWeight || 400; if (!(fs >= 24 || (fs >= 18.66 && fw >= 700))) big = false; }
         e.dataset.nzh = String(i++); out.push({ id: e.dataset.nzh, name: e.tagName.toLowerCase() + (e.id ? '#' + e.id : e.classList[0] ? '.' + e.classList[0] : ''), t: e.textContent.trim().slice(0, 24), lt, big }); }
       return out; });
+    if (page === 'home' || page === 'search') {
+      // v2 المرحلة 2: ما فيه صورة في الرئيسية ولا لوحة البحث، فما فيه نص يحتاج الهالة (كان يُقاس هنا عنوان الرئيسية وعنوان البحث وسطر «نقارن لك بين»).
+      //     كل نصوصها تُحسب على سطحها في فحص القراءة فوق (القسم 13)
+      ok('app background halo ' + scheme + ' ' + w + ' ' + page + ' | no text here sits on the photo any more (v2 S2: solid page), so none carries the photo halo; all of it is checked on its own surface above', list.length === 0, JSON.stringify(list.slice(0, 4)));
+      ok('app background halo ' + scheme + ' ' + w + ' ' + page + ' | no page errors', errs.length === 0, errs[0] || '');
+      await ctx.close(); continue;
+    }
     const bad = []; let n = 0, skip = 0;
     for (const el of list) {
       const sel = '[data-nzh="' + el.id + '"]';
@@ -497,7 +519,7 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
       if (!r) { skip++; continue; } n++;
       if (r.ratio < r.need) bad.push(el.name + ' "' + el.t + '" ' + r.ratio.toFixed(2) + '/' + r.need);
     }
-    ok('app background halo ' + scheme + ' ' + w + ' ' + page + ' | every text placed on the photo itself stays AA even if the whole photo were white (' + n + ' of ' + list.length + ' measured, letter against the pixels right around it)', n >= (page === 'home' ? 1 : page === 'more' ? 2 : 3) && skip <= 1 && bad.length === 0, bad.slice(0, 4).join(' ; ') + (skip ? ' skipped ' + skip : ''));
+    ok('app background halo ' + scheme + ' ' + w + ' ' + page + ' | every text placed on the photo itself stays AA even if the whole photo were white (' + n + ' of ' + list.length + ' measured, letter against the pixels right around it)', n >= (page === 'more' ? 2 : 3) && skip <= 1 && bad.length === 0, bad.slice(0, 4).join(' ; ') + (skip ? ' skipped ' + skip : ''));
     ok('app background halo ' + scheme + ' ' + w + ' ' + page + ' | no page errors', errs.length === 0, errs[0] || '');
     await ctx.close();
   }
@@ -519,9 +541,11 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     await ctx.close();
   }
 
-  // 14) الرئيسية الجديدة (5 ديسمبر 2026، اعتماد المالك «التصوّر ٢»): أول شاشة الصورة كاملة وعليها «باقتك لهذا الموسم» بخط أميري،
-  //     ووجهات الموسم أيقونات زجاج فيها صورة المدينة واسمها (كل وحدة تفتح نتائجها)، و«أضف لرحلتك» (كل خدمة تفتح بطاقتها).
-  //     شريط الحجز صار في صفحة «بحث» (#search) بعنوان «اختر حجزك»، وزره زجاج شفاف والشارات فوق بعض. باقي الأقسام تحت أول شاشة كما هي
+  // 14) الرئيسية (v2 المرحلة 2، 16 ديسمبر 2026، D1-01 وD4 R1/F1/F2/F9): تبدأ بالبحث. شريط كحلي فيه وعد نُزُل، وهو العنوان الرئيسي الوحيد
+  //     (سطره الأول بخط العرض)، ومربع البحث تحته مباشرة في أول شاشة، ثم «وجهات هذا الموسم» صوراً بإطار ذهبي وأسماؤها على شريط كحلي،
+  //     و«أضف لرحلتك» تحتها (كل خدمة تفتح بطاقتها). الوجهة تسأل عن التواريخ أول بدل ما تفتح النتائج بتواريخ ما اختارها الزائر.
+  //     صفحة «بحث» (#search) لوحة عنوانها «ابحث عن فندق»، وزرها الأساسي والشارات فوق بعض. باقي الأقسام صفحات كما هي.
+  //     كانت (5 ديسمبر، «التصوّر ٢»): شاشة وحدة بالصورة و«باقتك لهذا الموسم» بخط أميري، والوجهات أيقونات زجاج تفتح النتائج مباشرة، والبحث «اختر حجزك»
   for (const [w, h] of [[390, 844], [1366, 900]]) for (const lang of ['ar', 'en']) {
     const ctx = await b.createBrowserContext(); const pg = await ctx.newPage(); const errs = [];
     pg.on('pageerror', e => errs.push(e.message));
@@ -533,18 +557,19 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     const tag = 'new home ' + w + ' ' + lang;
     const st = () => pg.evaluate(() => {
       const vis = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
-      const h1 = [...document.querySelectorAll('h1')].filter(vis);
-      return { sv: document.body.classList.contains('sgx-sv'), hash: location.hash, h1: h1.map(x => x.textContent.trim()), h1font: h1[0] ? getComputedStyle(h1[0]).fontFamily : '',
-        bq: vis(document.getElementById('season')), hero: vis(document.querySelector('#main > .hero')), box: vis(document.getElementById('sform')),
-        lux: vis(document.getElementById('luxury')), dests: vis(document.getElementById('destinations')),
-        oneScreen: document.documentElement.scrollHeight <= innerHeight + 1, foot: vis(document.querySelector('footer')), shown: [...document.querySelectorAll('#main > *')].filter(vis).map(x => x.id || x.className).join(','),
-        nav: (document.querySelector('#sgxNav [aria-current]') || { dataset: {} }).dataset.n || '', vh: innerHeight }; });
+      const h1 = [...document.querySelectorAll('h1')].filter(vis), nav = document.getElementById('sgxNav'), nh = nav && nav.getClientRects().length ? nav.getBoundingClientRect().height : 0, box = document.getElementById('sform').getBoundingClientRect();
+      return { sv: document.body.classList.contains('sgx-sv'), hash: location.hash, h1: h1.map(x => x.textContent.replace(/\s+/g, ' ').trim()),
+        band: vis(document.getElementById('band')), bq: vis(document.getElementById('season')), hero: vis(document.querySelector('#main > .hero')), box: vis(document.getElementById('sform')), boxIn: box.top >= 0 && box.bottom <= innerHeight - nh + 1,
+        lux: vis(document.getElementById('luxury')), dests: vis(document.getElementById('destinations')), foot: vis(document.querySelector('footer')),
+        shown: [...document.querySelectorAll('#main > *')].filter(vis).map(x => x.id || x.className).join(','), nav: (document.querySelector('#sgxNav [aria-current]') || { dataset: {} }).dataset.n || '', vh: innerHeight }; });
     const s0 = await st();
-    const want1 = lang === 'ar' ? 'باقتك لهذا الموسم' : 'Your picks this season', want2 = lang === 'ar' ? 'اختر حجزك' : 'Choose your stay';
-    // صفحات (5 ديسمبر مساءً، طلب المالك): الرئيسية شاشة وحدة بس، وباقي الأقسام صفحات
-    ok(tag + ' | home: one screen with the photo and «' + want1 + '» only: no search box, no old title, no other sections, no footer, nothing to scroll',
-      !s0.sv && s0.bq && !s0.hero && !s0.box && s0.h1.length === 1 && s0.h1[0] === want1 && !s0.lux && !s0.dests && !s0.foot && s0.shown === 'season' && s0.oneScreen && (w > 900 || s0.nav === 'home'), JSON.stringify(s0));
-    if (lang === 'ar') ok(tag + ' | the title is in the Amiri font, loaded from the site', /NZ Amiri/.test(s0.h1font) && await pg.evaluate(() => document.fonts.check('700 42px "NZ Amiri"', 'باقتك')), s0.h1font);
+    const want1 = lang === 'ar' ? 'قارن مواقع حجز الفنادق بالعربي، وبدون رسوم من عندنا.' : 'Compare hotel booking sites In Arabic, with no fees from us.', want2 = lang === 'ar' ? 'ابحث عن فندق' : 'Find a hotel';
+    ok(tag + ' | home: the NUZUL promise is the only H1, the whole search card right under it on the first screen, then the season destinations; no old title, no other sections, no footer',
+      !s0.sv && s0.band && s0.bq && !s0.hero && s0.box && s0.boxIn && s0.h1.length === 1 && s0.h1[0] === want1 && !s0.lux && !s0.dests && !s0.foot && s0.shown === 'band,wrap search,season' && (w > 900 || s0.nav === 'home'), JSON.stringify(s0));
+    // السطر الأول بخط العرض في اللغتين (كان: العربي فقط بأميري)، والخط محمّل من الموقع نفسه
+    const pf = await pg.evaluate(() => { const pl = document.querySelector('#bqH .nz-pl'), cs = getComputedStyle(pl), fam = cs.fontFamily.split(',')[0].replace(/["']/g, '').trim();
+      return { fam: cs.fontFamily, w: cs.fontWeight, fs: parseFloat(cs.fontSize), loaded: [...document.fonts].some(f => f.status === 'loaded' && f.family.replace(/["']/g, '') === fam && String(f.weight) === cs.fontWeight) }; });
+    ok(tag + ' | the first promise line is in the display face (' + (lang === 'ar' ? 'NZ Amiri' : 'Playfair Display') + '), loaded from the site, 32px or larger', (lang === 'ar' ? /^"?NZ Amiri/.test(pf.fam) : /^"?Playfair Display/.test(pf.fam)) && pf.loaded && pf.fs >= 32, JSON.stringify(pf));
     const t = await pg.evaluate(() => {
       const tiles = [...document.querySelectorAll('#bqGrid a.nz-bqi')], quick = [...document.querySelectorAll('#quick .qc')].map(q => q.textContent.trim());
       const r = tiles.map(a => a.getBoundingClientRect()), add = document.querySelector('#season .nz-bqs').getBoundingClientRect(), bottom = Math.max(...r.map(x => x.bottom));
@@ -552,11 +577,16 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
         sameH: r.every(x => Math.abs(x.height - r[0].height) < 1), addUnder: add.top >= bottom && add.top - bottom < 48,
         shineOff: tiles.every(a => getComputedStyle(a, '::before').animationName === 'none'),
         photos: tiles.every(a => { const i = a.querySelector('img'); return i && i.complete && i.naturalWidth > 0 && /\/img\/cities\/[a-z-]+\.webp$/.test(i.getAttribute('src')) && i.getAttribute('alt') === ''; }),
-        hrefs: tiles.every(a => /^\/results\.html\?d=/.test(a.getAttribute('href'))), glass: tiles.every(a => /gradient/.test(getComputedStyle(a, '::after').backgroundImage)),
+        hrefs: tiles.every(a => /^\/results\.html\?d=/.test(a.getAttribute('href'))),
+        // D4 F2: الرابط نفسه (لو انفتح في تبويب جديد) ما يحمل تواريخ ما اختارها الزائر
+        noDates: tiles.every(a => { const q = new URLSearchParams(a.getAttribute('href').split('?')[1] || ''); return !q.get('ci') && !q.get('co'); }),
+        // D4 F9: الاسم على شريط كحلي (78٪) بخط 16 عريض أبيض؛ الإطار ذهبي 2px بشكل القوس (كان: زجاج بحافة متدرجة)
+        label: tiles.every(a => { const c = getComputedStyle(a.querySelector('b')); return c.backgroundColor === 'rgba(11, 31, 58, 0.78)' && parseFloat(c.fontSize) >= 15 && +c.fontWeight >= 700 && c.color === 'rgb(255, 255, 255)'; }),
+        rim: tiles.every(a => { const c = getComputedStyle(a); return c.borderTopWidth === '2px' && c.borderTopColor === 'rgb(241, 223, 180)' && parseFloat(c.borderTopLeftRadius) >= 50; }),
         sv: [...document.querySelectorAll('#bqSv button.nz-bqv')].map(x => x.textContent.trim()) }; });
-    ok(tag + ' | season icons: the same destinations as the season list (' + t.n + '), each with its city photo and name in a glass frame with a gold rim, each a link to its results',
-      t.n >= 5 && t.same && t.photos && t.hrefs && t.glass, JSON.stringify(t).slice(0, 400));
-    ok(tag + ' | all season icons are the same height (owner, 6 Dec), «add to your trip» right under them, and the shine is still when the visitor asks for less motion',
+    ok(tag + ' | season destinations: the same as the season list (' + t.n + '), each with its city photo in a gold arch and its name on a navy strip (16px bold white, D4 F9), each a link to its results that carries no dates the visitor did not choose (D4 F2)',
+      t.n >= 5 && t.same && t.photos && t.hrefs && t.noDates && t.label && t.rim, JSON.stringify(t).slice(0, 500));
+    ok(tag + ' | all season destinations are the same height (owner, 6 Dec), «add to your trip» right under them, and the shine is still when the visitor asks for less motion',
       t.n === 7 && t.sameH && t.addUnder && t.shineOff, JSON.stringify({ n: t.n, sameH: t.sameH, addUnder: t.addUnder, shineOff: t.shineOff }));
     ok(tag + ' | «add to your trip»: five services (flights, airport transfer, car, tours, travel eSIM)', t.sv.length === 5 && (lang === 'ar' ? t.sv[0] === 'طيران' && t.sv[4] === 'إنترنت السفر' : t.sv[0] === 'Flights' && t.sv[4] === 'Travel eSIM'), JSON.stringify(t.sv));
     // الخدمة تفتح صفحة «كل ما تحتاجه لرحلتك» (#extras) وبطاقتها مفتوحة (طيران = البطاقة الثانية)
@@ -569,7 +599,7 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     // الرجوع من صفحة الخدمات يرجّع للرئيسية
     await pg.goBack(); await sleep(600);
     const sb = await st();
-    ok(tag + ' | Back from the services page returns to the home screen', !sb.sv && sb.bq && sb.shown === 'season' && sb.h1[0] === want1, JSON.stringify(sb));
+    ok(tag + ' | Back from the services page returns to the home (promise, search card, season destinations)', !sb.sv && sb.bq && sb.box && sb.shown === 'band,wrap search,season' && sb.h1[0] === want1, JSON.stringify(sb));
     // صفحة «بحث»: من الشريط السفلي (جوال) أو زر «بحث» فوق (كمبيوتر)
     await pg.evaluate(() => window.scrollTo(0, 0)); await sleep(200);
     if (w < 900) await pg.click('#sgxNav [data-n="search"]'); else await pg.click('header nav a.sgx-hs');
@@ -583,16 +613,18 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
         stacked: bs.length === 3 && bs[1].top >= bs[0].bottom && bs[2].top >= bs[1].bottom, quick: !!q && q.getClientRects().length > 0,
         footerBelow: Math.round(f.top + scrollY) >= innerHeight - 2, dest: document.activeElement && document.activeElement.id };
     });
-    ok(tag + ' | search page (' + (w < 900 ? 'bottom bar' : 'header «search» button') + '): «' + want2 + '» over the booking bar, the home screen and other sections hidden, the tab marked',
-      s1.sv && s1.hash === '#search' && s1.hero && s1.box && !s1.bq && !s1.lux && s1.h1.length === 1 && s1.h1[0] === want2 && (w > 900 || s1.nav === 'search'), JSON.stringify(s1));
+    ok(tag + ' | search page (' + (w < 900 ? 'bottom bar' : 'header «search» button') + '): «' + want2 + '» heads the sheet over the search card; the band, the season destinations and the other sections hidden; the tab marked',
+      s1.sv && s1.hash === '#search' && s1.hero && s1.box && !s1.band && !s1.bq && !s1.lux && s1.h1.length === 1 && s1.h1[0] === want2 && (w > 900 || s1.nav === 'search'), JSON.stringify(s1));
     ok(tag + ' | search page: the search button is the v2 primary button (navy with white text, or gold with navy text in dark; 56px, 12px radius; no glass or gradient), the three badges stacked one above the other, no season row, the footer starts below the screen',
       g.goPrimary && g.stacked && !g.quick && g.footerBelow, JSON.stringify(g));
     await pg.focus('#dest'); await sleep(150);
-    const fz = await pg.evaluate(() => { const i = document.getElementById('dest'), f = i.closest('.f.dest'), ci = getComputedStyle(i), cf = getComputedStyle(f);
-      return { focused: document.activeElement === i, outline: ci.outlineStyle, border: cf.borderTopColor, ring: cf.boxShadow, ringColour: document.documentElement.getAttribute('data-theme') === 'dark' ? 'rgb(241, 223, 180)' : 'rgb(11, 31, 58)' }; });
-    // v2 (16 ديسمبر): الحقل صار سطحاً فاتحاً في الفاتح، فالحلقة الذهبية (1.3:1 على الأبيض) صارت كحلية؛ في الداكن ذهبية. 3:1 وأكثر على سطح الحقل في الوضعين
-    ok(tag + ' | search page: the destination field has no box drawn inside it when focused (owner, 6 Dec); the whole field gets the focus ring instead (v2: navy in light, gold in dark)',
-      fz.focused && fz.outline === 'none' && fz.border === fz.ringColour && fz.ring.includes(fz.ringColour), JSON.stringify(fz));
+    const fz = await pg.evaluate(() => { const i = document.getElementById('dest'), ci = getComputedStyle(i), cw = getComputedStyle(i.closest('.f.dest'));
+      return { focused: document.activeElement === i, outline: ci.outlineStyle, border: ci.borderTopColor, ring: ci.boxShadow, wrap: cw.boxShadow === 'none' && (cw.borderTopStyle === 'none' || parseFloat(cw.borderTopWidth) === 0) && cw.outlineStyle === 'none',
+        ringColour: document.documentElement.getAttribute('data-theme') === 'dark' ? 'rgb(241, 223, 180)' : 'rgb(11, 31, 58)' }; });
+    // v2 (16 ديسمبر): الحقل صار سطحاً فاتحاً في الفاتح، فالحلقة الذهبية (1.3:1 على الأبيض) صارت كحلية؛ في الداكن ذهبية. 3:1 وأكثر على سطح الحقل في الوضعين.
+    //     المرحلة 2: خانة الوجهة هي الحقل نفسه (input بإطاره)، فالحلقة عليه، والغلاف حوله ما يرسم إطاراً ثانياً
+    ok(tag + ' | search page: the destination field has no box drawn inside it when focused (owner, 6 Dec); the field itself gets the focus ring (v2: navy in light, gold in dark), and nothing around it draws a second one',
+      fz.focused && fz.outline === 'none' && fz.border === fz.ringColour && fz.ring.includes(fz.ringColour) && fz.wrap, JSON.stringify(fz));
     // اقتراحات من أول حرف (طلب المالك 6 ديسمبر: «اضغط حرف يعطيني خيارات»): مدن ودول بأعلامها، فوق حقلي التواريخ والنزلاء، والضغط يعبّي الحقل
     await pg.keyboard.type(lang === 'ar' ? 'س' : 's'); await sleep(300);
     const sg = await pg.evaluate(() => { const box = document.getElementById('sg'), its = [...box.querySelectorAll('.sgi')];
@@ -609,12 +641,17 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     // الرجوع يرجّع للرئيسية
     await pg.goBack(); await sleep(600);
     const s2 = await st();
-    ok(tag + ' | Back returns to the home screen', !s2.sv && s2.bq && !s2.box && s2.h1[0] === want1, JSON.stringify(s2));
-    // وجهة من الأيقونات تفتح نتائجها
-    const name = await pg.evaluate(() => document.querySelector('#bqGrid a.nz-bqi b').textContent);
-    await Promise.all([pg.waitForNavigation({ waitUntil: 'load', timeout: 8000 }).catch(() => {}), pg.evaluate(() => document.querySelector('#bqGrid a.nz-bqi').click())]); await sleep(500);
-    const u = await pg.evaluate(() => location.pathname + location.search);
-    ok(tag + ' | tapping the first season icon opens its results', /^\/results\.html\?d=/.test(u) && decodeURIComponent(u).includes(name), u + ' ' + name);
+    ok(tag + ' | Back returns to the home (the promise and the search card, no sheet title)', !s2.sv && s2.bq && s2.box && !s2.hero && s2.h1[0] === want1, JSON.stringify(s2));
+    // وجهة من الصور (D4 F2): بدون تواريخ مختارة تسأل عنها أول (لوحة التواريخ باسم الوجهة، والصفحة ما تتغير)، واختصار تواريخ يفتح نتائجها بها
+    //     (كانت تفتح النتائج مباشرة بتواريخ ما اختارها الزائر)
+    const u0 = pg.url(), name = await pg.evaluate(() => document.querySelector('#bqGrid a.nz-bqi b').textContent);
+    await pg.evaluate(() => document.querySelector('#bqGrid a.nz-bqi').click()); await sleep(500);
+    const ask = await pg.evaluate(() => { const p = document.querySelector('.sgx-panel'), q = p && p.querySelector('.sgx-chip'); return { open: !!p && !p.hidden, title: (document.getElementById('sgxT') || {}).textContent || '', dest: document.getElementById('dest').value, a: q && q.getAttribute('data-a'), b: q && q.getAttribute('data-b') }; });
+    const u1 = pg.url();
+    await Promise.all([pg.waitForNavigation({ waitUntil: 'load', timeout: 8000 }).catch(() => {}), pg.evaluate(() => document.querySelector('.sgx-panel .sgx-chip').click())]); await sleep(500);
+    const u = await pg.evaluate(() => location.pathname + location.search), q = new URLSearchParams(u.split('?')[1] || '');
+    ok(tag + ' | tapping the first season destination asks for dates first (the dates sheet titled with the city, still on the home), and a date shortcut then opens its results with those dates',
+      ask.open && ask.title.includes(name) && ask.dest === name && u1 === u0 && /^\/results\.html\?d=/.test(u) && decodeURIComponent(u).includes(name) && !!ask.a && q.get('ci') === ask.a && q.get('co') === ask.b, JSON.stringify({ ask, u0, u1, u, name }));
     ok(tag + ' | no page errors', errs.length === 0, errs[0] || '');
     await ctx.close();
   }
@@ -694,27 +731,31 @@ const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (
     // الرئيسية من الشريط السفلي أو الشعار
     if (w < 900) await pg.click('#sgxNav [data-n="home"]'); else await pg.click('header a.logo');
     await sleep(600);
-    const hm = await pg.evaluate(() => ({ pg: document.body.classList.contains('nz-pg'), sv: document.body.classList.contains('sgx-sv'), shown: [...document.querySelectorAll('#main > *')].filter(x => x.getClientRects().length).map(x => x.id).join(',') }));
-    ok(tag + ' | «Home» returns to the one-screen home', !hm.pg && !hm.sv && hm.shown === 'season', JSON.stringify(hm));
+    const hm = await pg.evaluate(() => ({ pg: document.body.classList.contains('nz-pg'), sv: document.body.classList.contains('sgx-sv'), shown: [...document.querySelectorAll('#main > *')].filter(x => x.getClientRects().length).map(x => x.id || x.className).join(',') }));
+    // v2 المرحلة 2: الرئيسية = الشريط بالوعد، مربع البحث، وجهات الموسم (كانت: شاشة وحدة فيها وجهات الموسم بس)
+    ok(tag + ' | «Home» returns to the home (promise band, search card, season destinations)', !hm.pg && !hm.sv && hm.shown === 'band,wrap search,season', JSON.stringify(hm));
     ok(tag + ' | no page errors', errs.length === 0, errs[0] || '');
     await ctx.close();
   }
-  // الرئيسية شاشة وحدة على كل المقاسات، والصورة بعرض الشاشة ثابتة فوق الشريط السفلي بدون حواف (الجوال: نسختين تلتقي في السما)
+  // الرئيسية على كل المقاسات (v2 المرحلة 2، 16 ديسمبر): مربع البحث كله في أول شاشة فوق الشريط السفلي، صف الوجهات داخل عرض الشاشة
+  // (ينسحب جانبياً لحاله)، ما فيه تمرير جانبي للصفحة، بدون طبقة الصورة ولا تنزيلها؛ وفي آخر الصفحة كل خدمات «أضف لرحلتك» فوق الشريط السفلي.
+  // كانت: الرئيسية شاشة وحدة على كل المقاسات، والصورة بعرض الشاشة ثابتة فوق الشريط السفلي بدون حواف (الجوال: نسختين تلتقي في السما)
   for (const [w, h] of [[320, 640], [360, 740], [375, 667], [390, 844], [430, 932], [768, 1024], [900, 600], [1024, 600], [1280, 640], [1366, 768], [1536, 730]]) {
     const ctx = await b.createBrowserContext(); const pg = await ctx.newPage();
     await pg.setRequestInterception(true); pg.on('request', r => r.url().startsWith(B) ? r.continue() : r.abort());
     await pg.setViewport({ width: w, height: h, hasTouch: w < 900, isMobile: w < 900 });
     await pg.goto(B + '/', { waitUntil: 'networkidle2' }); await sleep(700);
     const r = await pg.evaluate(() => { const cs = getComputedStyle(document.body, '::before'), af = getComputedStyle(document.body, '::after'), nav = document.getElementById('sgxNav'), nh = nav && nav.getClientRects().length ? nav.getBoundingClientRect().height : 0;
-      const sv = [...document.querySelectorAll('#bqSv .nz-bqv')].map(x => x.getBoundingClientRect().bottom), tiles = [...document.querySelectorAll('#bqGrid a.nz-bqi')].map(x => x.getBoundingClientRect());
+      const box = document.getElementById('sform').getBoundingClientRect(), gEl = document.getElementById('bqGrid'), g = gEl.getBoundingClientRect(), tiles = [...gEl.querySelectorAll('a.nz-bqi')].map(x => x.getBoundingClientRect());
       const files = performance.getEntriesByType('resource').map(e => e.name.split('/').pop().split('?')[0]).filter(n => /nuzul-bg/.test(n));
-      return { sh: document.documentElement.scrollHeight, vh: innerHeight, nh: Math.round(nh), size: cs.backgroundSize, pos: cs.backgroundPosition, h: Math.round(parseFloat(cs.height)), bottom: cs.bottom, anim: cs.animationName, tr: cs.transform,
-        after: af.content === 'none' ? '' : af.backgroundSize + ' @ ' + af.backgroundPosition + ' / ' + (af.maskImage || af.webkitMaskImage || '').slice(0, 40),
-        svBottom: Math.round(Math.max(...sv)), tilesIn: tiles.every(t => t.left >= 0 && t.right <= innerWidth && t.top >= 0), files }; });
-    const phone = w < 600 && h >= w, want = h >= w ? 'nuzul-bg.avif' : 'nuzul-bg-wide.avif';
-    ok('pages home ' + w + 'x' + h + ' | the home fits one screen (nothing to scroll), every icon above the bottom bar, and the photo fills the width, still, with no soft sides' + (phone ? ' (two copies of it meeting in the sky)' : ''),
-      r.sh <= r.vh + 1 && r.svBottom <= r.vh - r.nh + 1 && r.tilesIn && Math.abs(r.h - (r.vh - r.nh)) <= 1 && r.bottom === r.nh + 'px' && r.anim === 'none' && r.tr === 'none' && r.files.includes(want) && !r.files.some(f => /fill/.test(f)) &&
-      (phone ? r.size === '100% auto' && /^50% 0(px|%)$/.test(r.pos) && /^100% auto @ 50% 100% \/ linear-gradient/.test(r.after) : r.size === 'cover' && r.pos === '50% 50%' && r.after === ''), JSON.stringify(r));
+      return { vh: innerHeight, nh: Math.round(nh), photo: (cs.display !== 'none' && cs.content !== 'none') || (af.display !== 'none' && af.content !== 'none'), boxTop: Math.round(box.top), boxBottom: Math.round(box.bottom),
+        grid: [Math.round(g.left), Math.round(g.right)], rowOk: getComputedStyle(gEl).overflowX !== 'visible' || tiles.every(t => t.left >= 0 && t.right <= innerWidth), n: tiles.length,
+        over: document.documentElement.scrollWidth - document.documentElement.clientWidth, files }; });
+    await pg.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await sleep(300);
+    const z = await pg.evaluate(() => { const nav = document.getElementById('sgxNav'), top = nav && nav.getClientRects().length ? nav.getBoundingClientRect().top : innerHeight, sv = [...document.querySelectorAll('#bqSv .nz-bqv')].map(x => x.getBoundingClientRect().bottom);
+      return { n: sv.length, svBottom: Math.round(Math.max(...sv)), navTop: Math.round(top) }; });
+    ok('pages home ' + w + 'x' + h + ' | the whole search card is on the first screen above the bottom bar, the destinations row stays inside the width (it scrolls sideways on its own), the page does not scroll sideways, no photo layer and no photo downloaded; at the end of the page every service sits above the bottom bar',
+      r.boxTop >= 0 && r.boxBottom <= r.vh - r.nh + 1 && r.n === 7 && r.grid[0] >= 0 && r.grid[1] <= w && r.rowOk && r.over <= 0 && !r.photo && r.files.length === 0 && z.n === 5 && z.svBottom <= z.navTop + 1, JSON.stringify([r, z]));
     await ctx.close();
   }
   { // ١) صورة الوجهة أعلى النتائج («ال Banner»): تغطي الشريط من وسطها بدون تكرار (كانت بمقاسها الأصلي من الزاوية ومكررة)
