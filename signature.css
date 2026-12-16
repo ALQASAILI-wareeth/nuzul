@@ -10,7 +10,8 @@ html.sgx :where(header,.hero,footer,.why,.top) :where(a,button,summary):focus-vi
 html.sgx header{background:var(--nz-header-bg);color:var(--nz-header-fg);box-shadow:none}
 html[data-theme=dark].sgx header{border-bottom:1px solid var(--nz-header-edge)}
 html.sgx .bar{height:var(--nz-size-header)}
-html.sgx .logo{gap:10px;font-size:22px;letter-spacing:0}
+/* الشعار ثابت كما هو في main: الكلمة بيضاء في الوضعين (لون الشريط العلوي في الداكن #EEF1F6 ما يوصلها؛ مراجعة R5، B2) */
+html.sgx .logo{gap:10px;font-size:22px;letter-spacing:0;color:var(--nz-p-white)}
 html.sgx .logo svg{width:34px;height:34px;padding:5px;background:var(--nz-p-white);border-radius:50%;box-sizing:border-box}
 html.sgx .logo > div{display:flex;align-items:center;gap:10px}
 html.sgx .logo small{font:600 11px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.28em;color:rgb(var(--nz-p-white-rgb) / .82);padding-inline-start:10px;border-inline-start:1px solid rgb(var(--nz-p-white-rgb) / .32);display:block}
