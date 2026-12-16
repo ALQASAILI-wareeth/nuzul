@@ -412,7 +412,7 @@ body.sgx-vopen{overflow:hidden}
 .sgx-vback{flex:0 0 auto;width:var(--nz-size-tap-min);height:var(--nz-size-tap-min);border-radius:var(--nz-radius-circle);border:1px solid var(--nz-button-secondary-border);background:var(--nz-button-secondary-bg);color:var(--nz-button-secondary-fg);padding:11px;cursor:pointer;margin-top:var(--nz-space-0-5)}
 html[dir=ltr] .sgx-vback svg{transform:scaleX(-1)}
 .sgx-vback svg,.sgx-vi svg,.sgx-vrm svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
-.sgx-vl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.sgx-vl{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .sgx-vc{display:flex;align-items:center;gap:var(--nz-space-3);padding:var(--nz-space-3);border-radius:var(--nz-radius-card);background:var(--nz-card-bg);color:var(--nz-card-fg);border:1px solid var(--nz-card-border);box-shadow:var(--nz-e0)}
 .sgx-vi{flex:0 0 auto;width:var(--nz-size-icon-tile);height:var(--nz-size-icon-tile);border-radius:var(--nz-radius-control);padding:12px;background:rgb(var(--nz-p-sand-rgb) / .14);color:var(--nz-text-accent-gold)}
 .sgx-vi.big{width:var(--nz-size-icon-empty);height:var(--nz-size-icon-empty);padding:18px;border-radius:var(--nz-radius-sheet);margin:0 auto var(--nz-space-3)}
@@ -421,6 +421,9 @@ html[dir=ltr] .sgx-vback svg{transform:scaleX(-1)}
 .sgx-vc small{font:var(--nz-type-label-m);color:var(--nz-text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sgx-went{font-style:normal;font:var(--nz-type-label-m);font-weight:var(--nz-fw-bold);color:var(--nz-success)}
 .sgx-vrm{flex:0 0 auto;width:var(--nz-size-tap-min);height:var(--nz-size-tap-min);border-radius:var(--nz-radius-circle);border:0;background:transparent;color:var(--nz-text-secondary);padding:12px;cursor:pointer}
+/* المفضلة ورحلاتي على الجوال (مراجعة R5، S1): البطاقة ما تطلع عن الشاشة أبداً (العمود minmax(0,1fr) فوق)، وتحت 600px زر «شوف الفندق»
+   في سطر لحاله آخر البطاقة مثل D5 Favourites، فيأخذ اسم الفندق العرض كله بدل ما ينقص لما كبر الزر في المرحلة 1 */
+@media(max-width:599px){.sgx-vc{flex-wrap:wrap;row-gap:0}.sgx-vc::after{content:"";order:1;flex:0 0 100%}.sgx-vc > .sgx-vgo{order:2;margin-top:var(--nz-space-2);margin-inline-start:auto}}
 .sgx-vh{margin:var(--nz-space-6) 0 0;font:var(--nz-type-title-m);color:var(--nz-text-heading)}
 .sgx-sumc{margin-top:var(--nz-space-3);padding:var(--nz-space-4);border-radius:var(--nz-radius-card);background:var(--nz-card-bg);color:var(--nz-card-fg);border:1px solid var(--nz-card-border)}
 .sgx-gl{margin:0 0 var(--nz-space-1);color:var(--nz-text-accent-gold);font:var(--nz-type-label-m);font-weight:var(--nz-fw-bold)}
