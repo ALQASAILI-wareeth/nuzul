@@ -15,17 +15,21 @@
   function num(v, lo, hi, d) { var n = (typeof v === 'number' || typeof v === 'string') ? Math.round(Number(v)) : NaN; return isFinite(n) && n !== 0 ? Math.min(hi, Math.max(lo, n)) : d; }
   function isYmd(s) { if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; var a = s.split('-'), d = new Date(+a[0], +a[1] - 1, +a[2], 12); return !isNaN(d) && ymd(d) === s; }
 
+  // صيغ العدد من مساعد واحد (plural.js، Intl.PluralRules): «ليلتان»، «3 ليالٍ»، «11 ليلة»…
+  function P(l, n, w) { return window.NZ_PLURAL ? window.NZ_PLURAL(l, n, w) : n + ' ' + w; }
   var T = {
     ar: {h: 'كمّل من وين وقفت', last: 'آخر بحث', go: 'كمّل بحثك', favH: 'مفضلتك', see: 'شوف السعر', rm: 'حذف من المفضلة',
-      nights: function (n) { return n === 1 ? 'ليلة' : n === 2 ? 'ليلتين' : n + ' ليالي'; }, ad: function (n) { return n === 1 ? 'بالغ واحد' : n + ' بالغين'; },
+      nights: function (n) { return P('ar', n, 'night'); }, ad: function (n) { return P('ar', n, 'adult'); }, kd: function (n) { return P('ar', n, 'child'); }, rm2: function (n) { return P('ar', n, 'room'); },
+      cont: 'كمّل بحثك', sugg: 'تواريخ مقترحة',
       histH: 'رحلاتي السابقة', histAll: function (n) { return 'عرض الكل (' + n + ')'; }, histLess: 'عرض أقل', histRm: 'حذف من السجل',
       histDel: 'حذف', histWent: 'فتحت موقع الحجز', histSite: function (x) { return 'فتحت ' + x; }, histNote: 'اسحب الرحلة لليمين عشان تحذفها. السجل محفوظ على جهازك فقط، وأضف نُزُل للشاشة الرئيسية عشان يبقى.',
       a2: '📲 خلّ نُزُل على شاشتك الرئيسية عشان توصله بضغطة.', a2ios: 'اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».', a2b: 'أضف', a2x: 'إغلاق'},
     en: {h: 'Pick up where you left off', last: 'Last search', go: 'Continue', favH: 'Your favourites', see: 'See price', rm: 'Remove from favourites',
-      nights: function (n) { return n + (n === 1 ? ' night' : ' nights'); }, ad: function (n) { return n + (n === 1 ? ' adult' : ' adults'); },
+      nights: function (n) { return P('en', n, 'night'); }, ad: function (n) { return P('en', n, 'adult'); }, kd: function (n) { return P('en', n, 'child'); }, rm2: function (n) { return P('en', n, 'room'); },
+      cont: 'Continue your search', sugg: 'Suggested dates',
       histH: 'My past trips', histAll: function (n) { return 'Show all (' + n + ')'; }, histLess: 'Show less', histRm: 'Remove from history',
-      histDel: 'Delete', histWent: 'Opened a booking site', histSite: function (x) { return 'Opened ' + x; }, histNote: 'Swipe a trip left to delete it. Saved on this device only; add Nuzul to your home screen to keep it.',
-      a2: '📲 Keep Nuzul on your home screen for one-tap access.', a2ios: 'Tap Share, then “Add to Home Screen”.', a2b: 'Add', a2x: 'Close'}
+      histDel: 'Delete', histWent: 'Opened a booking site', histSite: function (x) { return 'Opened ' + x; }, histNote: 'Swipe a trip left to delete it. Saved on this device only; add NUZUL to your home screen to keep it.',
+      a2: '📲 Keep NUZUL on your home screen for one-tap access.', a2ios: 'Tap Share, then “Add to Home Screen”.', a2b: 'Add', a2x: 'Close'}
   };
 
   /* ---------- آخر بحث ---------- */
@@ -221,6 +225,32 @@
     });
   }
 
+  /* ---------- بطاقة «كمّل بحثك» في الرئيسية (v2، المرحلة 2؛ D4 F11 وD1-14) ----------
+     للزائر اللي له بحث سابق (nuzul_last، نفس المفتاح بدون أي بيانات جديدة): المدينة والتواريخ والنزلاء، والضغط يفتح نفس البحث.
+     التواريخ اللي فاتت تصير من بكرة بنفس عدد الليالي، ونكتب عليها «تواريخ مقترحة» عشان الزائر يشوفها قبل أي رابط حجز.
+     مكانها محجوز قبل أول رسم (سكربت nzDir في index.html يضيف nz-ret على <html> لو فيه بحث سابق)، فما تتحرك الصفحة لما تتعبّى */
+  function dayMonth(s, ar) { var d = new Date(s + 'T12:00:00'); return d.getDate() + ' ' + new Intl.DateTimeFormat(ar ? 'ar-AE-u-nu-latn' : 'en-GB', {month: ar ? 'long' : 'short'}).format(d); }
+  function span(ci, co, ar) {
+    var a = new Date(ci + 'T12:00:00'), b = new Date(co + 'T12:00:00');
+    if (a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth()) return a.getDate() + '–' + dayMonth(co, ar);
+    return dayMonth(ci, ar) + ' – ' + dayMonth(co, ar);
+  }
+  var CONT_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3h3"/><path d="M12 8v4.2l2.8 1.8"/></svg>',
+    CONT_CH = '<svg class="nz-cv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>';
+  function renderCont() {
+    var a = document.getElementById('nzCont'); if (!a) return;
+    var l = last(), R = document.documentElement;
+    if (!l) { R.classList.remove('nz-ret'); a.removeAttribute('href'); a.textContent = ''; return; }
+    var L = T[lang()], ar = lang() === 'ar', kids = l.k ? l.k.split(',').length : 0;
+    var city = ar ? (l.name || l.n || l.d) : l.d;
+    a.setAttribute('href', l.url);
+    a.innerHTML = '<span class="nz-ci">' + CONT_IC + '</span><span class="nz-ct"><small></small><b></b><span></span></span>' + CONT_CH;
+    a.querySelector('small').textContent = L.cont + (l.kept ? '' : ' · ' + L.sugg);
+    a.querySelector('b').textContent = city + ' · ' + span(l.ci, l.co, ar);
+    a.querySelector('.nz-ct > span').textContent = L.nights(l.nights) + ' · ' + L.ad(l.a) + (kids ? ' · ' + L.kd(kids) : '') + ' · ' + L.rm2(l.r);
+    R.classList.add('nz-ret');
+  }
+
   /* ---------- أضف للشاشة الرئيسية (يظهر من الزيارة الثانية فقط) ---------- */
   function visits() { return num(get(K_VIS, 0), 0, 1e9, 0); }
   var deferred = null;
@@ -248,10 +278,11 @@
     // نعدّ الزيارة مرة وحدة في الجلسة
     try { if (!sessionStorage.getItem('nz_v')) { sessionStorage.setItem('nz_v', '1'); set(K_VIS, visits() + 1); } } catch (e) {}
     if (document.querySelector('.wrap.search')) {
-      renderHome();
-      var lb = document.getElementById('langBtn'); if (lb) lb.addEventListener('click', function () { setTimeout(renderHome, 0); });
-      window.addEventListener('hashchange', function () { setTimeout(renderHome, 0); });
-      window.addEventListener('pageshow', renderHome);
+      var both = function () { renderHome(); renderCont(); };
+      both();
+      var lb = document.getElementById('langBtn'); if (lb) lb.addEventListener('click', function () { setTimeout(both, 0); });
+      window.addEventListener('hashchange', function () { setTimeout(both, 0); });
+      window.addEventListener('pageshow', both);
     }
     setTimeout(maybeA2hs, 4000);
     var lb2 = document.getElementById('langBtn'); if (lb2) lb2.addEventListener('click', function () { setTimeout(function () { var o = document.getElementById('nza'); if (o) { o.remove(); maybeA2hs(); } }, 80); });
@@ -267,6 +298,7 @@
     var l = lastSearch(), dd = freshDates(ci || (l && l.ci) || '', co || (l && l.co) || '');
     return resultsUrl(str(hotel), '', dd, a || (l && l.a) || 2, r || (l && l.r) || 1, kidsX(l && !ci ? l.k : ''));
   }
-  window.NZKEEP = {addHistory: addHistory, markBooked: markBooked, history: hist, saveSearch: saveSearch, isFav: isFav, toggleFav: toggleFav, favCount: favCount, favs: favs, last: last, hotelUrl: hotelUrl};
+  window.NZKEEP = {addHistory: addHistory, markBooked: markBooked, history: hist, saveSearch: saveSearch, isFav: isFav, toggleFav: toggleFav, favCount: favCount, favs: favs, last: last, hotelUrl: hotelUrl,
+    span: function (ci, co) { return isYmd(ci) && isYmd(co) ? span(ci, co, lang() === 'ar') : ''; }};
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

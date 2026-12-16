@@ -32,27 +32,39 @@
       H.classList.add('nz-flagfont');
     } catch (e) {}
   })();
+  // صيغ العدد من مساعد واحد (plural.js، Intl.PluralRules('ar')): «ليلة، ليلتان، 3 ليالٍ، 11 ليلة»
+  function PL(n, w) { var l = ar() ? 'ar' : 'en'; return window.NZ_PLURAL ? window.NZ_PLURAL(l, n, w) : n + ' ' + w; }
   var TX = {
-    ar: { dates: 'التواريخ', pick: 'اختر التواريخ', guests: 'النزلاء والغرف', cin: 'الوصول', cout: 'المغادرة', done: 'تم', clear: 'مسح', close: 'إغلاق',
+    ar: { dates: 'التواريخ', pick: 'اختر التواريخ', guests: 'النزلاء والغرف', guestsF: 'النزلاء والغرف', cin: 'الوصول', cout: 'المغادرة', done: 'تم', clear: 'مسح', close: 'إغلاق',
       prev: 'الشهر السابق', next: 'الشهر التالي', tonight: 'الليلة', tomorrow: 'ليلة بكرة', wknd: 'هذا الويكند', nwknd: 'الويكند الجاي',
-      hintNone: 'إذا ما اخترت تواريخ، نبحث من بكرة لمدة 3 ليالي.', hintStart: 'اختر تاريخ المغادرة.', past: 'تاريخ فات',
+      hintNone: 'إذا ما اخترت تواريخ، نبحث من بكرة لمدة 3 ليالٍ.', hintAsk: 'اختر الوصول والمغادرة، أو اختصار من فوق.', hintStart: 'اختر تاريخ المغادرة.', past: 'تاريخ فات',
+      // الويكند حسب منطقة الزائر الزمنية (D3-04): الإمارات الجمعة إلى الأحد، والسعودية والكويت وقطر والبحرين وعُمان الخميس إلى السبت
+      wkNote: { ae: 'الويكند هنا حسب الإمارات: الجمعة إلى الأحد.', sa: 'الويكند هنا حسب السعودية: الخميس إلى السبت.', kw: 'الويكند هنا حسب الكويت: الخميس إلى السبت.',
+        qa: 'الويكند هنا حسب قطر: الخميس إلى السبت.', bh: 'الويكند هنا حسب البحرين: الخميس إلى السبت.', om: 'الويكند هنا حسب عُمان: الخميس إلى السبت.', '': 'الويكند هنا: الجمعة إلى الأحد.' },
+      // التاريخ الهجري (D3-06، قرار المالك 10): أم القرى بأرقام غربية، وكلمة «متوقع» لرمضان والعيد والحج
+      exp: 'متوقع', hjNote: 'التاريخ الهجري متوقع، وقد يختلف يوماً حسب رؤية الهلال.',
+      ev: { r: 'رمضان', f: 'عيد الفطر', h: 'الحج وعيد الأضحى' },
       adults: 'البالغون', adultsS: '18 سنة فأكثر · من 1 إلى 10', kids: 'الأطفال', kidsS: 'من 0 إلى 17 سنة · حتى 6 أطفال', rooms: 'الغرف', roomsS: 'من 1 إلى 5 · غرفة لكل بالغ كحد أقصى',
       limA: 'الحد الأعلى 10 بالغين في البحث الواحد.', limK: 'الحد الأعلى 6 أطفال في البحث الواحد.', limR5: 'الحد الأعلى 5 غرف في البحث الواحد.',
       limRA: 'كل غرفة تحتاج بالغاً واحداً على الأقل، فزِد البالغين لإضافة غرفة.', limRA1: 'ما يصير عدد البالغين أقل من عدد الغرف، فقلّل الغرف أول.',
       agesMiss: function (names) { return 'اختر ' + names.join(' و') + '.'; }, less: function (w) { return 'أقل ' + w; }, more: function (w) { return 'زيادة ' + w; },
-      n: function (k) { return k === 1 ? 'ليلة' : k === 2 ? 'ليلتان' : k <= 10 ? k + ' ليالٍ' : k + ' ليلة'; },
-      g: function (a, c, r) { return (a === 1 ? 'بالغ' : a === 2 ? 'بالغان' : a + ' بالغين') + (c ? ' · ' + (c === 1 ? 'طفل' : c === 2 ? 'طفلان' : c + ' أطفال') : '') + ' · ' + (r === 1 ? 'غرفة' : r === 2 ? 'غرفتان' : r + ' غرف'); },
+      n: function (k) { return PL(k, 'night'); },
+      g: function (a, c, r) { return PL(a, 'adult') + (c ? ' · ' + PL(c, 'child') : '') + ' · ' + PL(r, 'room'); },
       nav: ['الرئيسية', 'بحث', 'المفضلة', 'رحلاتي', 'المزيد'], navL: 'التنقل', pgMore: 'المزيد', pgMoreL: 'أقسام نُزُل', pgBack: 'رجوع إلى المزيد', noTrips: 'ما عندك رحلات محفوظة بعد. ابحث عن وجهة واضغط ♥ على الفندق اللي يعجبك، وبيظهر هنا آخر بحث ومفضلتك.' },
-    en: { dates: 'Dates', pick: 'Choose dates', guests: 'Guests and rooms', cin: 'Check-in', cout: 'Check-out', done: 'Done', clear: 'Clear', close: 'Close',
+    en: { dates: 'Dates', pick: 'Add dates', guests: 'Guests and rooms', guestsF: 'Guests', cin: 'Check-in', cout: 'Check-out', done: 'Done', clear: 'Clear', close: 'Close',
       prev: 'Previous month', next: 'Next month', tonight: 'Tonight', tomorrow: 'Tomorrow night', wknd: 'This weekend', nwknd: 'Next weekend',
-      hintNone: 'If you do not choose dates, we search from tomorrow for 3 nights.', hintStart: 'Choose your check-out date.', past: 'past date',
+      hintNone: 'If you do not choose dates, we search from tomorrow for 3 nights.', hintAsk: 'Choose check-in and check-out, or a shortcut above.', hintStart: 'Choose your check-out date.', past: 'past date',
+      wkNote: { ae: 'Weekend here follows the UAE: Friday to Sunday.', sa: 'Weekend here follows Saudi Arabia: Thursday to Saturday.', kw: 'Weekend here follows Kuwait: Thursday to Saturday.',
+        qa: 'Weekend here follows Qatar: Thursday to Saturday.', bh: 'Weekend here follows Bahrain: Thursday to Saturday.', om: 'Weekend here follows Oman: Thursday to Saturday.', '': 'Weekend here: Friday to Sunday.' },
+      exp: 'expected', hjNote: 'Hijri dates are expected and may differ by a day, depending on the moon sighting.',
+      ev: { r: 'Ramadan', f: 'Eid al-Fitr', h: 'Hajj and Eid al-Adha' },
       adults: 'Adults', adultsS: '18 and over · 1 to 10', kids: 'Children', kidsS: 'Ages 0 to 17 · up to 6', rooms: 'Rooms', roomsS: '1 to 5 · at most one room per adult',
       limA: 'Up to 10 adults per search.', limK: 'Up to 6 children per search.', limR5: 'Up to 5 rooms per search.',
       limRA: 'Each room needs at least one adult, so add an adult to add a room.', limRA1: 'Adults cannot be fewer than rooms, so remove a room first.',
       agesMiss: function (names) { return 'Choose ' + names.join(', ') + '.'; }, less: function (w) { return 'Fewer ' + w.toLowerCase(); }, more: function (w) { return 'More ' + w.toLowerCase(); },
-      n: function (k) { return k + (k === 1 ? ' night' : ' nights'); },
-      g: function (a, c, r) { return a + (a === 1 ? ' adult' : ' adults') + (c ? ' · ' + c + (c === 1 ? ' child' : ' children') : '') + ' · ' + r + (r === 1 ? ' room' : ' rooms'); },
-      nav: ['Home', 'Search', 'Favourites', 'My trips', 'More'], navL: 'Navigation', pgMore: 'More', pgMoreL: 'Nuzul sections', pgBack: 'Back to More', noTrips: 'No saved trips yet. Search for a destination and tap ♥ on a hotel you like; your last search and favourites will show here.' }
+      n: function (k) { return PL(k, 'night'); },
+      g: function (a, c, r) { return PL(a, 'adult') + (c ? ' · ' + PL(c, 'child') : '') + ' · ' + PL(r, 'room'); },
+      nav: ['Home', 'Search', 'Favourites', 'My trips', 'More'], navL: 'Navigation', pgMore: 'More', pgMoreL: 'NUZUL sections', pgBack: 'Back to More', noTrips: 'No saved trips yet. Search for a destination and tap ♥ on a hotel you like; your last search and favourites will show here.' }
   };
   function t(k) { return TX[ar() ? 'ar' : 'en'][k]; }
   var IC = {
@@ -96,6 +108,40 @@
   function firstDow() {
     try { var L = new Intl.Locale(navigator.language || (ar() ? 'ar-AE' : 'en-GB')); var w = L.getWeekInfo ? L.getWeekInfo() : L.weekInfo; if (w && w.firstDay) return w.firstDay % 7; } catch (e) {}
     return ar() ? 6 : 1;
+  }
+  // سوق الزائر من منطقته الزمنية (D3-04): الإمارات ويكندها الجمعة إلى الأحد، والسعودية والكويت وقطر والبحرين وعُمان الخميس إلى السبت، وغيرها الجمعة إلى الأحد
+  var MKT = { 'Asia/Dubai': 'ae', 'Asia/Riyadh': 'sa', 'Asia/Kuwait': 'kw', 'Asia/Qatar': 'qa', 'Asia/Bahrain': 'bh', 'Asia/Muscat': 'om' };
+  function market() { var z = ''; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {} return MKT[z] || ''; }
+  function wkStart() { var m = market(); return m && m !== 'ae' ? 4 : 5; }
+  // اسم اليوم القصير: «جمعة»، «أحد» (بدون «ال») في العربي، و«Fri» في الإنجليزي
+  function wd(s) { return ar() ? fmt(s, { weekday: 'long' }).replace(/^ال/, '') : fmt(s, { weekday: 'short' }); }
+  // فترة مختصرة: «18–20 ديسمبر»، أو «31 ديسمبر – 2 يناير» لو الشهر تغيّر
+  function span(a, b) {
+    var m = { month: ar() ? 'long' : 'short' }, da = day(a), db = day(b);
+    if (da.getFullYear() === db.getFullYear() && da.getMonth() === db.getMonth()) return da.getDate() + '–' + db.getDate() + ' ' + fmt(b, m);
+    return da.getDate() + ' ' + fmt(a, m) + ' – ' + db.getDate() + ' ' + fmt(b, m);
+  }
+  // ---------- التاريخ الهجري (D3-06، قرار المالك 10): تقويم أم القرى من المتصفح نفسه، بأرقام غربية، وكل ما ينكتب منه «متوقع» ----------
+  var hjF = {};
+  function hj(s) {
+    var k = ar() ? 'ar' : 'en', f = hjF[k] || (hjF[k] = new Intl.DateTimeFormat(ar() ? 'ar-SA-u-ca-islamic-umalqura-nu-latn' : 'en-GB-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }));
+    var n = hjF.n || (hjF.n = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric' }));
+    try {
+      var o = {}, p = {};
+      f.formatToParts(day(s)).forEach(function (x) { o[x.type] = x.value; });
+      n.formatToParts(day(s)).forEach(function (x) { p[x.type] = x.value; });
+      return { d: +p.day, m: +p.month, y: +String(p.year).replace(/\D/g, ''), name: o.month, year: String(o.year).replace(/\D/g, '') };
+    } catch (e) { return null; }
+  }
+  function hjText(h) { return h ? h.d + ' ' + h.name + ' ' + h.year : ''; }
+  // المناسبات المتوقعة: رمضان كله، عيد الفطر (1 شوال)، والحج وعيد الأضحى (8 إلى 13 ذو الحجة)
+  function hjEvent(h) { return !h ? '' : h.m === 9 ? 'r' : (h.m === 10 && h.d === 1) ? 'f' : (h.m === 12 && h.d >= 8 && h.d <= 13) ? 'h' : ''; }
+  // سطر الشهر الهجري تحت الشهر الميلادي: «رمضان – شوال 1448 (متوقع)»
+  function hjMonth(y, mo, dim) {
+    var a = hj(y + '-' + pad(mo + 1) + '-01'), b = hj(y + '-' + pad(mo + 1) + '-' + pad(dim)); if (!a || !b) return '';
+    var yr = function (h) { return h.year; };
+    var s = a.m === b.m ? a.name + ' ' + yr(a) : a.y === b.y ? a.name + ' – ' + b.name + ' ' + yr(b) : a.name + ' ' + yr(a) + ' – ' + b.name + ' ' + yr(b);
+    return s + ' (' + t('exp') + ')';
   }
 
   // ---------- لوحة مشتركة ----------
@@ -160,6 +206,13 @@
     if (lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (e) { lastFocus.focus(); }
   }
   function fire(el, type) { el.dispatchEvent(new Event(type, { bubbles: true })); }
+  // نقفل اللوحة ونفتح رابط (بعد اختيار التواريخ من اختصار وجهة). اللوحة أضافت خطوة في السجل، فنستبدلها بالرابط:
+  // الرجوع من النتائج يرجّع للصفحة نفسها بخطوة وحدة
+  function leaveTo(u) {
+    var was = pushed; close(true, true); pushed = false;
+    if (!u) return;
+    if (was) location.replace(u); else location.href = u;
+  }
 
   // ---------- النموذج (الرئيسية أو تعديل البحث في النتائج) ----------
   function Form(c) {
@@ -182,40 +235,55 @@
     function paintBtns() {
       var has = okIso(cin.value) && okIso(cout.value) && cout.value > cin.value && (picked || !isDefault());
       var nn = has ? nightsBetween(cin.value, cout.value) : 0;
-      dBtn.innerHTML = '<i>' + IC.cal + '</i><span><small>' + t('dates') + '</small><b class="' + (has ? '' : 'ph') + '">' +
-        (has ? fmt(cin.value, { day: 'numeric', month: 'short' }) + ' – ' + fmt(cout.value, { day: 'numeric', month: 'short' }) + ' · ' + t('n')(nn) : t('pick')) + '</b></span>';
+      // v2: الفترة مختصرة («17–20 ديسمبر») وعدد الليالي جنب «التواريخ»، عشان تنقرا كاملة في الخانة الصغيرة (D5)
+      dBtn.innerHTML = '<i>' + IC.cal + '</i><span><small>' + t('dates') + (has ? ' · ' + t('n')(nn) : '') + '</small><b class="' + (has ? '' : 'ph') + '">' +
+        (has ? span(cin.value, cout.value) : t('pick')) + '</b></span>';
       var a = +ad.value || 1, k = +kd.value || 0, r = +rm.value || 1;
-      gBtn.innerHTML = '<i>' + IC.ppl + '</i><span><small>' + t('guests') + '</small><b>' + t('g')(a, k, r) + '</b></span>';
+      gBtn.innerHTML = '<i>' + IC.ppl + '</i><span><small>' + t('guestsF') + '</small><b>' + t('g')(a, k, r) + '</b></span>';
       gBtn.classList.toggle('miss', missAges().length > 0);
     }
     [cin, cout, ad, kd, rm].forEach(function (el) { el.addEventListener('change', paintBtns); el.addEventListener('input', paintBtns); });
     if (ages) ages.addEventListener('change', paintBtns);
 
     // ----- التقويم -----
-    var sel = { a: '', b: '' }, draft = null, focusDay = '';
+    var sel = { a: '', b: '' }, draft = null, focusDay = '', ctx = '', pend = null;
     function calHtml() {
       var t0 = today(), start = new Date(t0.getFullYear(), t0.getMonth(), 1, 12), fd = firstDow(), out = '', nf = new Intl.NumberFormat(ar() ? 'ar-AE-u-nu-latn' : 'en-GB');
       var wd = []; for (var i = 0; i < 7; i++) { var d0 = new Date(2024, 0, 7 + ((fd + i) % 7), 12); wd.push(new Intl.DateTimeFormat(ar() ? 'ar-AE-u-nu-latn' : 'en-GB', { weekday: 'narrow' }).format(d0)); }
+      var EV = t('ev'), X = ' (' + t('exp') + ')', SEP = ar() ? '، ' : ', ';
       for (var m = 0; m < 13; m++) {
         var first = new Date(start.getFullYear(), start.getMonth() + m, 1, 12), y = first.getFullYear(), mo = first.getMonth();
         var name = new Intl.DateTimeFormat(ar() ? 'ar-AE-u-nu-latn' : 'en-GB', { month: 'long', year: 'numeric' }).format(first);
-        var lead = (first.getDay() - fd + 7) % 7, dim = new Date(y, mo + 1, 0).getDate();
-        out += '<section class="sgx-m" aria-label="' + name + '"><h3>' + name + '</h3><div class="sgx-wd" aria-hidden="true">' + wd.map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div><div class="sgx-g">';
+        var lead = (first.getDay() - fd + 7) % 7, dim = new Date(y, mo + 1, 0).getDate(), hm = hjMonth(y, mo, dim), seen = {};
+        // رأس الشهر: الميلادي، وتحته سطر هجري هادي (D5 Search)
+        out += '<section class="sgx-m" aria-label="' + name + (hm ? SEP + hm : '') + '"><div class="sgx-mh"><h3>' + name + '</h3>' + (hm ? '<p class="nz-hj">' + hm + '</p>' : '') + '</div><div class="sgx-wd" aria-hidden="true">' + wd.map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div><div class="sgx-g">';
         for (var e = 0; e < lead; e++) out += '<span></span>';
         for (var dd = 1; dd <= dim; dd++) {
-          var s = y + '-' + pad(mo + 1) + '-' + pad(dd), past = s < iso(t0);
-          out += '<button type="button" class="sgx-d" data-d="' + s + '" tabindex="-1"' + (past ? ' disabled' : '') + ' aria-label="' + fmt(s, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + (past ? ' — ' + t('past') : '') + '"><span>' + nf.format(dd) + '</span></button>';
+          var s = y + '-' + pad(mo + 1) + '-' + pad(dd), past = s < iso(t0), h = hj(s), ev = hjEvent(h);
+          if (ev) seen[ev] = 1;
+          // اسم اليوم كامل لقارئ الشاشة: الميلادي، والهجري «متوقع»، والمناسبة لو فيه
+          var lab = fmt(s, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + (h ? SEP + hjText(h) + X : '') + (ev ? SEP + EV[ev] : '') + (past ? ' — ' + t('past') : '');
+          out += '<button type="button" class="sgx-d' + (ev ? ' ev-' + ev : '') + '" data-d="' + s + '" tabindex="-1"' + (past ? ' disabled' : '') + ' aria-label="' + lab + '"><span>' + nf.format(dd) + '</span>' + (ev ? '<i class="sgx-mk" aria-hidden="true"></i>' : '') + '</button>';
         }
-        out += '</div></section>';
+        out += '</div>';
+        // دليل العلامات تحت الشهر اللي فيه مناسبة: «● رمضان (متوقع)»
+        var keys = ['r', 'f', 'h'].filter(function (k) { return seen[k]; });
+        if (keys.length) out += '<p class="sgx-lg">' + keys.map(function (k) { return '<span class="ev-' + k + '"><i class="sgx-mk" aria-hidden="true"></i>' + EV[k] + X + '</span>'; }).join('') + '</p>';
+        out += '</section>';
       }
-      return out;
+      return out + '<p class="sgx-hjn">' + t('hjNote') + '</p>';
     }
     function quick() {
-      // الويكند = الجمعة إلى الأحد. السبت: نكمّل الويكند الحالي من اليوم.
-      var t0 = today(), dow = t0.getDay(), wkA, wkB;
-      if (dow === 6) { wkA = t0; wkB = add(t0, 1); } else { wkA = add(t0, (5 - dow + 7) % 7); wkB = add(wkA, 2); }
-      var nA = dow === 6 ? add(t0, 6) : add(wkA, 7), nB = add(nA, 2);
-      return [['tonight', t0, add(t0, 1)], ['tomorrow', add(t0, 1), add(t0, 2)], ['wknd', wkA, wkB], ['nwknd', nA, nB]];
+      // الويكند حسب سوق الزائر (D3-04): يبدأ الجمعة (الإمارات وغيرها) أو الخميس (السعودية والكويت وقطر والبحرين وعُمان)، ليلتين.
+      // لو اليوم ثاني ليلة في الويكند (السبت أو الجمعة)، نكمّل الويكند الحالي من اليوم.
+      var t0 = today(), dow = t0.getDay(), S = wkStart(), wkA, wkB, nA;
+      if (dow === (S + 1) % 7) { wkA = t0; wkB = add(t0, 1); nA = add(t0, 6); } else { wkA = add(t0, (S - dow + 7) % 7); wkB = add(wkA, 2); nA = add(wkA, 7); }
+      return [['tonight', t0, add(t0, 1)], ['tomorrow', add(t0, 1), add(t0, 2)], ['wknd', wkA, wkB], ['nwknd', nA, add(nA, 2)]];
+    }
+    // السطر الثاني في الاختصار: اليوم والتاريخ، والويكند بأيامه مكتوبة («جمعة–أحد · 18–20 ديسمبر»)
+    function quickSub(k, a, b) {
+      if (k === 'tonight' || k === 'tomorrow') return fmt(a, { weekday: ar() ? 'long' : 'short' }) + ' ' + day(a).getDate() + ' ' + fmt(a, { month: ar() ? 'long' : 'short' });
+      return wd(a) + '–' + wd(b) + ' · ' + span(a, b);
     }
     function paintCal() {
       var box = panel.querySelector('.sgx-cal'); if (!box) return;
@@ -229,11 +297,14 @@
         b.tabIndex = d === focusDay ? 0 : -1;
       });
       var nn = both ? nightsBetween(sel.a, sel.b) : 0;
-      var side = function (lab, v) { return '<small>' + lab + (v ? ' · ' + fmt(v, { weekday: 'long' }) : '') + '</small><b>' + (v ? fmt(v, { day: 'numeric', month: 'long' }) : '—') + '</b>'; };
+      // كل طرف: الوصول/المغادرة واليوم، التاريخ، وتحته التاريخ الهجري (D3-06)
+      var side = function (lab, v) { return '<small>' + lab + (v ? ' · ' + fmt(v, { weekday: ar() ? 'long' : 'short' }) : '') + '</small><b>' + (v ? fmt(v, { day: 'numeric', month: 'long' }) : '—') + '</b>' + (v ? '<small class="nz-hj">' + hjText(hj(v)) + '</small>' : ''); };
       panel.querySelector('.sgx-dh').innerHTML = '<span>' + side(t('cin'), sel.a) + '</span>' +
         (both ? '<em class="sgx-nn">' + t('n')(nn) + '</em>' : '<i>' + IC.chev + '</i>') +
         '<span class="e">' + side(t('cout'), sel.b) + '</span>';
-      panel.querySelector('.sgx-hint').textContent = both ? fmt(sel.a, { day: 'numeric', month: 'long' }) + ' – ' + fmt(sel.b, { day: 'numeric', month: 'long' }) + ' · ' + t('n')(nn) : sel.a ? t('hintStart') : t('hintNone');
+      panel.querySelector('.sgx-hint').textContent = both ? fmt(sel.a, { day: 'numeric', month: 'long' }) + ' – ' + fmt(sel.b, { day: 'numeric', month: 'long' }) + ' · ' + t('n')(nn) : sel.a ? t('hintStart') : (ctx ? t('hintAsk') : t('hintNone'));
+      // زر «تم · 3 ليالٍ» (D5): عدد الليالي بصيغة العدد الصحيحة
+      var dn = panel.querySelector('[data-done]'); if (dn) dn.textContent = both ? t('done') + ' · ' + t('n')(nn) : t('done');
       [].forEach.call(panel.querySelectorAll('[data-q]'), function (q) { q.setAttribute('aria-pressed', q.getAttribute('data-a') === sel.a && q.getAttribute('data-b') === sel.b ? 'true' : 'false'); });
     }
     function openDates() {
@@ -242,21 +313,23 @@
       sel = draft ? { a: draft.a, b: draft.b } : { a: has ? cin.value : '', b: has ? cout.value : '' };
       if (sel.a && sel.a < iso(today())) sel = { a: '', b: '' };
       focusDay = sel.a || iso(today());
-      var q = quick().map(function (x) { return '<button type="button" class="sgx-chip" data-q="' + x[0] + '" data-a="' + iso(x[1]) + '" data-b="' + iso(x[2]) + '">' + t(x[0]) + '</button>'; }).join('');
-      open('<div class="sgx-grab" aria-hidden="true"></div><div class="sgx-top"><h2 id="sgxT">' + t('dates') + '</h2><button type="button" class="sgx-x" aria-label="' + t('close') + '">' + IC.x + '</button></div>' +
-        '<div class="sgx-dh" aria-live="polite"></div><div class="sgx-q">' + q + '</div>' +
+      var q = quick().map(function (x) { var a = iso(x[1]), b = iso(x[2]); return '<button type="button" class="sgx-chip" data-q="' + x[0] + '" data-a="' + a + '" data-b="' + b + '"><b>' + t(x[0]) + '</b><small>' + quickSub(x[0], a, b) + '</small></button>'; }).join('');
+      // من اختصار وجهة (askDates): العنوان فيه اسم الوجهة، وبعد «تم» تنفتح نتائجها
+      var title = t('dates') + (ctx ? ' · ' + escH(ctx) : '');
+      open('<div class="sgx-grab" aria-hidden="true"></div><div class="sgx-top"><h2 id="sgxT">' + title + '</h2><button type="button" class="sgx-x" aria-label="' + t('close') + '">' + IC.x + '</button></div>' +
+        '<div class="sgx-dh" aria-live="polite"></div><div class="sgx-q">' + q + '</div><p class="sgx-wkn">' + t('wkNote')[market()] + '</p>' +
         '<div class="sgx-mn"><button type="button" class="sgx-mb" data-mv="-1" aria-label="' + t('prev') + '">' + IC.chev + '</button><p class="sgx-hint" aria-live="polite"></p><button type="button" class="sgx-mb n" data-mv="1" aria-label="' + t('next') + '">' + IC.chev + '</button></div>' +
         '<div class="sgx-cal">' + calHtml() + '</div>' +
-        '<div class="sgx-foot"><button type="button" class="sgx-sec" data-clear>' + t('clear') + '</button><button type="button" class="sgx-pri" data-done>' + t('done') + '</button></div>', 'sgxT', function () {
+        '<div class="sgx-foot"><button type="button" class="nz-btn-tertiary sgx-clr" data-clear>' + t('clear') + '</button><button type="button" class="sgx-pri" data-done>' + t('done') + '</button></div>', 'sgxT', function () {
         paintCal();
-        onLeave = function () { draft = (sel.a || sel.b) ? { a: sel.a, b: sel.b } : null; };
+        onLeave = function () { draft = (sel.a || sel.b) ? { a: sel.a, b: sel.b } : null; ctx = ''; pend = null; };
         var cal = panel.querySelector('.sgx-cal');
         var f = panel.querySelector('.sgx-d[tabindex="0"]') || panel.querySelector('.sgx-d:not([disabled])');
         if (f) { f.tabIndex = 0; var m0 = f.closest('.sgx-m'); cal.scrollTop = Math.max(0, m0.offsetTop - cal.offsetTop); f.focus({ preventScroll: true }); }
         panel.querySelector('.sgx-x').onclick = function () { close(); };
         panel.querySelector('[data-clear]').onclick = function () { sel = { a: '', b: '' }; draft = null; paintCal(); };
-        panel.querySelector('[data-done]').onclick = function () { commitDates(); close(); };
-        [].forEach.call(panel.querySelectorAll('[data-q]'), function (b) { b.onclick = function () { buzz(); sel = { a: b.getAttribute('data-a'), b: b.getAttribute('data-b') }; focusDay = sel.a; paintCal(); commitDates(); close(); }; });
+        panel.querySelector('[data-done]').onclick = function () { if (commitDates() && pend) return leaveTo(pend()); close(); };
+        [].forEach.call(panel.querySelectorAll('[data-q]'), function (b) { b.onclick = function () { buzz(); sel = { a: b.getAttribute('data-a'), b: b.getAttribute('data-b') }; focusDay = sel.a; paintCal(); if (commitDates() && pend) return leaveTo(pend()); close(); }; });
         [].forEach.call(panel.querySelectorAll('[data-mv]'), function (b) {
           b.onclick = function () {
             var ms = [].slice.call(cal.querySelectorAll('.sgx-m')), top = cal.scrollTop + 8, cur = 0;
@@ -281,14 +354,32 @@
       });
     }
     function commitDates() {
-      if (!sel.a) return;
+      if (!sel.a) return false;
       if (!sel.b) sel.b = iso(add(day(sel.a), 1));
       picked = true; draft = null;
       cin.value = sel.a; fire(cin, 'input'); fire(cin, 'change');
       cout.min = iso(add(day(sel.a), 1)); cout.value = sel.b; fire(cout, 'input'); fire(cout, 'change');
       paintBtns();
+      return true;
     }
-    dBtn.addEventListener('click', openDates);
+    dBtn.addEventListener('click', function () { ctx = ''; pend = null; openDates(); });
+    // v2 (D4 F2): اختصار وجهة يسأل عن التواريخ أول. بعد «تم» أو اختصار: urlFn يبني رابط النتائج بالتواريخ اللي اختارها الزائر
+    function ask(label, urlFn) { ctx = String(label || '').slice(0, 80); pend = typeof urlFn === 'function' ? urlFn : null; openDates(); }
+    // تواريخ من بحث سابق اختاره الزائر بنفسه (اقتراح «بحثت مؤخراً»): تنكتب وتعتبر مختارة
+    function setDates(a, b) {
+      if (!okIso(a) || !okIso(b) || b <= a || a < iso(today())) return false;
+      sel = { a: a, b: b }; return commitDates();
+    }
+    // النزلاء من بحث سابق: البالغون ثم الغرف (ما تزيد عن البالغين) ثم الأطفال وأعمارهم، بنفس الأحداث اللي تطلقها اللوحة
+    function setGuests(a, r, list) {
+      a = Math.max(1, Math.min(10, Math.round(+a) || 2)); r = Math.max(1, Math.min(5, a, Math.round(+r) || 1));
+      list = (list || []).map(Number).filter(function (x) { return x >= 0 && x <= 17 && x === Math.floor(x); }).slice(0, 6);
+      ad.value = String(a); fire(ad, 'input'); fire(ad, 'change');
+      rm.value = String(r); fire(rm, 'input'); fire(rm, 'change');
+      kd.value = String(list.length); fire(kd, 'change');
+      selects().forEach(function (s, i) { if (i < list.length) { s.value = String(list[i]); fire(s, 'change'); } });
+      paintBtns();
+    }
 
     // ----- النزلاء والغرف -----
     // الغرف ما تزيد عن البالغين: Booking.com يرفض غرفة بدون بالغ، و Expedia/Hotels.com يحتاجون بالغ في كل غرفة
@@ -369,7 +460,7 @@
     window.addEventListener('hashchange', function () { setTimeout(paintBtns, 0); });
     if (c.onOpen) c.onOpen(function () { picked = true; draft = null; paintBtns(); });
     paintBtns();
-    return { paint: paintBtns };
+    return { paint: paintBtns, picked: function () { return picked && okIso(cin.value) && okIso(cout.value) && cin.value >= iso(today()) && cout.value > cin.value; }, ask: ask, setDates: setDates, setGuests: setGuests };
   }
 
   // ---------- صفحات الشريط السفلي: المفضلة ورحلاتي (من بيانات keep.js على جهاز الزائر فقط) ----------
@@ -378,12 +469,12 @@
       trips: 'رحلاتي', tripsS: 'آخر بحث والفنادق اللي فتحتها. محفوظة على جهازك فقط.', tripsE: 'ما عندك رحلات بعد.', tripsE2: 'ابحث عن وجهتك، وأي فندق تفتحه بيظهر هنا.',
       sum: 'ملخص رحلتك', last: 'آخر بحث', cin: 'الوصول', cout: 'المغادرة', stay: 'المدة', guests: 'النزلاء', rooms: 'الغرف', moved: 'تواريخك السابقة فاتت، فخليناها من بكرة بنفس عدد الليالي.',
       cont: 'كمّل بحثك', open: 'شوف الفندق', guide: 'دليل رحلتك', seen: 'فنادق فتحتها', went: function (x) { return x ? 'فتحت ' + x : 'فتحت موقع حجز'; }, rm: 'حذف من المفضلة', find: 'ابحث عن فندق', back: 'رجوع', more: 'عرض الكل', less: 'عرض أقل',
-      ad: function (n) { return n === 1 ? 'بالغ واحد' : n === 2 ? 'بالغان' : n + ' بالغين'; }, kd: function (n) { return n === 1 ? 'طفل' : n === 2 ? 'طفلان' : n + ' أطفال'; }, rm2: function (n) { return n === 1 ? 'غرفة' : n === 2 ? 'غرفتان' : n + ' غرف'; } },
+      ad: function (n) { return PL(n, 'adult'); }, kd: function (n) { return PL(n, 'child'); }, rm2: function (n) { return PL(n, 'room'); } },
     en: { fav: 'Favourites', favS: 'Hotels you saved. Kept on this device only.', favE: 'No favourite hotels yet.', favE2: 'Tap ♡ on any hotel and it will appear here so you can come back to it.',
       trips: 'My trips', tripsS: 'Your last search and the hotels you opened. Kept on this device only.', tripsE: 'No trips yet.', tripsE2: 'Search for a destination; any hotel you open will appear here.',
       sum: 'Your trip', last: 'Last search', cin: 'Check-in', cout: 'Check-out', stay: 'Stay', guests: 'Guests', rooms: 'Rooms', moved: 'Your earlier dates have passed, so we start from tomorrow for the same number of nights.',
       cont: 'Continue your search', open: 'See hotel', guide: 'Trip guide', seen: 'Hotels you opened', went: function (x) { return x ? 'Opened ' + x : 'Opened a booking site'; }, rm: 'Remove from favourites', find: 'Find a hotel', back: 'Back', more: 'Show all', less: 'Show less',
-      ad: function (n) { return n + (n === 1 ? ' adult' : ' adults'); }, kd: function (n) { return n + (n === 1 ? ' child' : ' children'); }, rm2: function (n) { return n + (n === 1 ? ' room' : ' rooms'); } }
+      ad: function (n) { return PL(n, 'adult'); }, kd: function (n) { return PL(n, 'child'); }, rm2: function (n) { return PL(n, 'room'); } }
   };
   function vx(k) { return VX[ar() ? 'ar' : 'en'][k]; }
   function escH(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -629,10 +720,16 @@
       }
     }
   }, true);
-  function eyebrow() {
-    var h = D.querySelector('.hero h1'); if (!h) return;
-    var e = $('sgxEye'); if (!e) { e = D.createElement('p'); e.id = 'sgxEye'; e.className = 'sgx-eyebrow'; h.parentNode.insertBefore(e, h); }
-    e.textContent = ar() ? 'مقارنة مواقع حجز الفنادق' : 'Hotel booking site comparison';
+  // v2 (المرحلة 2): سطر «مقارنة مواقع حجز الفنادق» المخفي فوق «اختر حجزك» انشال: الوعد صار العنوان الظاهر في الرئيسية (D4 F1).
+  // صفحة «بحث» (#search) صارت لوحة «ابحث عن فندق»: زر الإغلاق يرجع خطوة لو جينا من الرئيسية، وإلا يفتح الرئيسية
+  function svClose() {
+    var x = $('svClose'); if (!x) return;
+    x.addEventListener('click', function (e) {
+      e.preventDefault(); buzz();
+      if (prevPg === 'home' && curPg === 'search') { history.back(); return; }
+      try { history.pushState(null, '', location.pathname + location.search); } catch (er) { location.hash = ''; return; }
+      homeMode(); window.scrollTo(0, 0);
+    });
   }
   // ملاحظة الفلاتر في النتائج: وش يغيّر كل فلتر فعلاً (renderHotels يصفّي بالنجوم والميزانية والنوع فقط)
   function filterNote() {
@@ -728,14 +825,14 @@
       new MutationObserver(function () { setTimeout(function () { paintMore(); [].forEach.call(D.querySelectorAll('.nz-pgb'), paintBack); }, 0); }).observe(H, { attributes: true, attributeFilter: ['lang'] });
     }
     if (D.body.classList.contains('sgx-home')) {
-      eyebrow();
-      var lb0 = $('langBtn'); if (lb0) lb0.addEventListener('click', function () { setTimeout(eyebrow, 0); });
-      window.addEventListener('hashchange', function () { setTimeout(eyebrow, 0); });
       var sc = function () { D.body.classList.toggle('sgx-scrolled', window.scrollY > 24); };
       sc(); window.addEventListener('scroll', sc, { passive: true });
     }
     if ($('sform')) {
-      Form({ id: 'sgxH', cin: 'cin', cout: 'cout', ad: 'adults', kd: 'kids', rm: 'rooms', agesF: 'agesF', ages: 'ages', go: 'go', dest: 'dest', wrap: '.f' });
+      var HF = Form({ id: 'sgxH', cin: 'cin', cout: 'cout', ad: 'adults', kd: 'kids', rm: 'rooms', agesF: 'agesF', ages: 'ages', go: 'go', dest: 'dest', wrap: '.f' });
+      // v2 (المرحلة 2): واجهة صغيرة للرئيسية (اختصارات الوجهات واقتراحات «بحثت مؤخراً»): هل اختار الزائر تواريخ؟ اسأله عنها، أو اكتبها
+      if (HF) window.NZSGX = { picked: HF.picked, askDates: HF.ask, setDates: HF.setDates, setGuests: HF.setGuests };
+      svClose();
       bottomNav(true);
       // #deals صار صفحة بنفسه (homeMode)، فما يحتاج نزول له
     } else if ($('eform')) {

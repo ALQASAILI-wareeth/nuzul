@@ -190,4 +190,13 @@
 
   render();
   new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
+  // v2 (المرحلة 2): «اقتراحات الموسم» في خانة الوجهة قبل ما يكتب الزائر (search-ui.js): المدن اللي موسمها شغّال اليوم،
+  // بنفس نصوص هالعروض (الوسم والعنوان)، بدون تواريخ العرض: التواريخ يختارها الزائر بنفسه
+  window.NZ_SEASON = function (l) {
+    var L = l === 'en' ? 'en' : 'ar', today = new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10), seen = {};
+    return DEALS.filter(function (d) { return d.url.kind === 'search' && daysLeft(d.until) >= 0 && (!d.from || d.from <= today); })
+      .filter(function (d) { if (seen[d.url.city]) return false; seen[d.url.city] = 1; return true; })
+      .map(function (d) { return { en: d.url.city, sub: d[L].tag + ' · ' + d[L].h }; });
+  };
 })();

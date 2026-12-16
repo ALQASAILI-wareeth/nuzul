@@ -593,44 +593,10 @@ html.sgx .sgx-home .why .nz-ck,html[data-theme=dark].sgx .sgx-home .why .nz-ck{b
    وتحتها «أضف لرحلتك» بأيقونات زجاج صغيرة. شريط الحجز صار في صفحة «بحث» (#search) بعنوان «اختر حجزك»، وزره زجاج شفاف والكتابة واضحة،
    والشارات فوق بعض. باقي الأقسام كما هي تحت أول شاشة، ما انحذف شي. للتراجع: احذف هذا القسم كامل */
 @font-face{font-family:'NZ Amiri';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/amiri-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+200C-200F}
-html.sgx body.sgx-home:not(.sgx-sv) #main > :is(.hero,.wrap.search){display:none}
-html.sgx body.sgx-home.sgx-sv #main > section{display:none}
+html.sgx body.sgx-home:not(.sgx-sv) #main > .hero{display:none}
+html.sgx body.sgx-home.sgx-sv #main > :is(section,#band,.nz-contw){display:none}
 html.sgx body.sgx-home.sgx-sv #main{min-height:100vh;min-height:100svh}
-html.sgx .nz-bq{display:flex;flex-direction:column;align-items:center;min-height:100vh;min-height:100svh;padding:clamp(160px,33svh,300px) 16px calc(110px + env(safe-area-inset-bottom));text-align:center}
-/* سطر الواجهة الوحيد بخط العرض: أميري للعربي ثم Tajawal (المسافات ما تجيب Playfair بعد الحين، D2-8)، وPlayfair للإنجليزي */
-html.sgx .nz-bq h1{margin:0 0 var(--nz-space-4);font-family:var(--nz-font-display);font-weight:var(--nz-fw-bold);font-size:var(--nz-fs-display);line-height:var(--nz-lh-display);letter-spacing:0;color:var(--nz-p-white)}
-html.sgx .nz-bq h1 span{color:var(--nz-p-gold)}
-html.sgx .nz-bqg{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 10px;max-width:370px}
-html.sgx .nz-bqi{position:relative;display:block;width:82px;padding:5px 5px 8px;border-radius:41px 41px 18px 18px;text-decoration:none;color:var(--nz-p-white);background:linear-gradient(160deg,rgb(var(--nz-p-white-rgb) / .2),rgb(var(--nz-p-white-rgb) / .06));box-shadow:inset 0 1px 0 rgb(var(--nz-p-white-rgb) / .45),inset 0 -6px 14px -8px rgb(var(--nz-p-grad-mid-rgb) / .45),0 12px 26px -12px rgb(var(--nz-p-bg-dk-deep-rgb) / .7)}
-html.sgx .nz-bqi::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(150deg,rgb(var(--nz-p-white-rgb) / .9) 0%,rgb(var(--nz-p-gold-rgb) / .8) 35%,rgb(var(--nz-p-grad-end-rgb) / .65) 62%,rgb(var(--nz-p-gold-rgb) / .85) 100%);-webkit-mask:linear-gradient(var(--nz-p-bg-dk-deep) 0 0) content-box,linear-gradient(var(--nz-p-bg-dk-deep) 0 0);-webkit-mask-composite:xor;mask:linear-gradient(var(--nz-p-bg-dk-deep) 0 0) content-box exclude,linear-gradient(var(--nz-p-bg-dk-deep) 0 0)}
-html.sgx .nz-bqi img{display:block;width:72px;height:76px;object-fit:cover;border-radius:36px 36px 13px 13px;box-shadow:0 2px 6px rgb(var(--nz-p-bg-dk-deep-rgb) / .25)}
-html.sgx .nz-bqi b{display:block;margin-top:6px;font-size:var(--nz-fs-label-m);line-height:1.3;font-weight:700}
-html.sgx .nz-bqi:focus-visible,html.sgx .nz-bqv:focus-visible{outline:3px solid var(--nz-p-gold);outline-offset:3px}
-html.sgx .nz-bqi:active{transform:scale(.97)}
-html.sgx .nz-bqs{margin-top:var(--nz-space-4)}
-html.sgx .nz-bqs p{margin:0 0 var(--nz-space-2);font:var(--nz-type-title-m);color:var(--nz-p-gold)}
-html.sgx .nz-bqsr{display:flex;justify-content:center;gap:12px;max-width:100%}
-html.sgx .nz-bqv{display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 1 60px;min-width:0;padding:0;margin:0;border:0;background:none;color:var(--nz-p-white);font:inherit;cursor:pointer}
-html.sgx .nz-bqv span{position:relative;display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:linear-gradient(160deg,rgb(var(--nz-p-white-rgb) / .2),rgb(var(--nz-p-white-rgb) / .06));box-shadow:inset 0 1px 0 rgb(var(--nz-p-white-rgb) / .45),inset 0 -6px 14px -8px rgb(var(--nz-p-grad-mid-rgb) / .45),0 12px 26px -12px rgb(var(--nz-p-bg-dk-deep-rgb) / .7)}
-html.sgx .nz-bqv span::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(150deg,rgb(var(--nz-p-white-rgb) / .9) 0%,rgb(var(--nz-p-gold-rgb) / .8) 35%,rgb(var(--nz-p-grad-end-rgb) / .65) 62%,rgb(var(--nz-p-gold-rgb) / .85) 100%);-webkit-mask:linear-gradient(var(--nz-p-bg-dk-deep) 0 0) content-box,linear-gradient(var(--nz-p-bg-dk-deep) 0 0);-webkit-mask-composite:xor;mask:linear-gradient(var(--nz-p-bg-dk-deep) 0 0) content-box exclude,linear-gradient(var(--nz-p-bg-dk-deep) 0 0)}
-html.sgx .nz-bqv svg{width:22px;height:22px;fill:none;stroke:url(#nzGoldL) var(--nz-p-gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-html.sgx .nz-bqv b{font-size:var(--nz-fs-label-m);line-height:1.3;font-weight:700}
-/* شاشات ضيقة جداً (320): أربع وجهات بالصف وأيقونات الخدمات تصغر، بدون تمرير جانبي */
-@media(max-width:359px){html.sgx .nz-bqg{gap:10px 8px}html.sgx .nz-bqi{width:66px;padding:4px 4px 7px;border-radius:33px 33px 15px 15px}html.sgx .nz-bqi img{width:58px;height:62px;border-radius:29px 29px 11px 11px}html.sgx .nz-bqi b{font-size:var(--nz-fs-label-m)}html.sgx .nz-bqsr{gap:8px}html.sgx .nz-bqv span{width:42px;height:42px}html.sgx .nz-bqv b{font-size:var(--nz-fs-label-m)}}
-@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){html.sgx :is(.nz-bqi,.nz-bqv span){-webkit-backdrop-filter:blur(6px) saturate(1.5);backdrop-filter:blur(6px) saturate(1.5)}}
-@media(min-width:900px){
-  html.sgx .nz-bq{padding-top:clamp(150px,26vh,260px)}
-  html.sgx .nz-bq h1{font-size:var(--nz-fs-display);margin-bottom:20px}
-  html.sgx .nz-bqg{max-width:none;flex-wrap:nowrap;gap:16px}
-  html.sgx .nz-bqi{width:122px;padding:6px 6px 10px;border-radius:61px 61px 24px 24px}
-  html.sgx .nz-bqi img{width:110px;height:118px;border-radius:55px 55px 18px 18px}
-  html.sgx .nz-bqi b{font-size:var(--nz-fs-body-m);margin-top:8px}
-  html.sgx .nz-bqs{margin-top:var(--nz-space-6)}
-  html.sgx .nz-bqsr{gap:22px}html.sgx .nz-bqv{flex-basis:84px}html.sgx .nz-bqv span{width:58px;height:58px}html.sgx .nz-bqv svg{width:26px;height:26px}html.sgx .nz-bqv b{font-size:var(--nz-fs-label-m)}
-}
-/* صفحة «بحث»: العنوان «اختر حجزك» بخط أميري، بدون السطر الصغير فوقه والجملة تحته، وبدون أزرار الموسم (صارت في الرئيسية) */
-html.sgx body.sgx-home .hero .wrap > :is(#sgxEye,p){display:none}
-html.sgx body.sgx-home .hero .wrap > h1{font-family:var(--nz-font-display);font-weight:var(--nz-fw-bold);font-size:var(--nz-fs-display);line-height:var(--nz-lh-display);letter-spacing:0;margin:0}
+/* صفحة «بحث»: بدون أزرار الموسم المخفية (الاختصارات صارت تحت مربع البحث في الرئيسية) */
 html.sgx body.sgx-home .wrap.search .quick{display:none}
 /* زر البحث: الزر الرئيسي (كحلي في الفاتح، ذهبي في الداكن)، 56 بكسل، من قسم الأزرار آخر الملف */
 /* الشارات فوق بعض */
@@ -643,36 +609,16 @@ html.sgx header nav a.sgx-hs{display:none}
   html.sgx header nav a.sgx-hs svg{width:18px;height:18px;fill:none;stroke:var(--nz-header-accent);stroke-width:2;stroke-linecap:round}
   html.sgx body.sgx-sv header nav a.sgx-hs{background:rgb(var(--nz-p-white-rgb) / .12);border-color:var(--nz-header-fg)}
 }
-@media (prefers-contrast:more),(forced-colors:active){html.sgx :is(.nz-bqi,.nz-bqv span)::after{display:none}html.sgx .nz-bqv svg{stroke:currentColor}}
 
 /* ===== الرئيسية شاشة وحدة، وكل زر يفتح صفحته (5 ديسمبر 2026 مساءً: طلب المالك، واختياره «التصوّر ١» وتبويب «المزيد») =====
    - الرئيسية: «باقتك لهذا الموسم» بس، فوق الصورة كاملة ثابتة بكل تفاصيلها (وعلى الجانبين نفس الصورة ناعمة). بدون تمرير.
    - باقي الأقسام صارت صفحات بنفس محتواها ووظائفها: #luxury #destinations #deals #types #extras #business #how،
      وصفحة «المزيد» (#more) فيها أزرارها والتذييل. البحث (#search) والمفضلة ورحلاتي مثل ما هي. ما انحذف شي.
    للتراجع: احذف هذا القسم كامل، وأسطر «صفحات» في signature.js، وopenService في index.html */
-html.sgx body.sgx-home:not(.sgx-sv):not(.nz-pg) #main > :not(#season),
+html.sgx body.sgx-home:not(.sgx-sv):not(.nz-pg) #main > :not(#season,#band,.wrap.search,.nz-contw),
 html.sgx body.sgx-home:not(.sgx-sv):not(.nz-pg) footer{display:none}
 html.sgx body.sgx-home.nz-pg #main > :not(.nz-on){display:none}
 html.sgx body.sgx-home.nz-pg #main{padding-top:64px;min-height:70vh;min-height:70svh}
-/* الرئيسية بطول الشاشة بالضبط: المحتوى تحت فوق الشريط السفلي، وفوقه الخريطة والطيارة */
-html.sgx body.sgx-home:not(.sgx-sv):not(.nz-pg){padding-bottom:0}
-html.sgx body.sgx-home:not(.sgx-sv):not(.nz-pg) .nz-bq{justify-content:flex-end;padding:84px 16px calc(var(--nz-navh,0px) + 20px)}
-@media(min-width:900px){html.sgx body.sgx-home:not(.sgx-sv):not(.nz-pg) .nz-bq{justify-content:flex-start;padding:clamp(130px,24vh,250px) 16px 40px}}
-/* الصورة في الرئيسية بعرض الشاشة كاملة، ثابتة وواضحة، وبدون حواف (المالك 18:41: «ما عجبتني الحواف الناعمة»):
-   - الجوال بالطول: نسختين من نفس الصورة بعرض الشاشة، وحدة من فوق (الخريطة والطيارة) ووحدة من تحت (القوس والشرفة والبحر)،
-     تلتقي بالتدريج في السما الفاضية بالنص، فتبان كل تفاصيل الصورة في شاشة وحدة بدون قص للجوانب ولا تصغير.
-   - التابلت والشاشات العريضة: الصورة تغطي الشاشة من وسطها (العريضة على الكمبيوتر تدخل تقريباً كاملة).
-   الصورة تنتهي فوق الشريط السفلي بالضبط */
-html.sgx body.sgx-home:not(.sgx-sv):not(.nz-pg)::before{height:auto;bottom:var(--nz-navh,0px);animation:none;transform:none;background-size:cover;background-position:50% 50%;background-repeat:no-repeat}
-@media (orientation:portrait) and (max-width:599px){
-  html.sgx body.sgx-home:not(.sgx-sv):not(.nz-pg)::before{background-size:100% auto;background-position:50% 0}
-  html.sgx body.sgx-home:not(.sgx-sv):not(.nz-pg)::after{content:"";position:fixed;left:0;right:0;top:0;bottom:var(--nz-navh,0px);z-index:-1;pointer-events:none;
-    background-image:url("img/bg/nuzul-bg.jpg");background-image:image-set(url("img/bg/nuzul-bg.avif") type("image/avif"),url("img/bg/nuzul-bg.webp") type("image/webp"),url("img/bg/nuzul-bg.jpg") type("image/jpeg"));
-    background-size:100% auto;background-position:50% 100%;background-repeat:no-repeat;
-    -webkit-mask-image:linear-gradient(180deg,transparent 30%,var(--nz-p-bg-dk-deep) 52%);mask-image:linear-gradient(180deg,transparent 30%,var(--nz-p-bg-dk-deep) 52%)}
-}
-/* الجوالات الأقصر (مثل آيفون SE): نبدأ الدمج أنزل شوي عشان الطيارة تظل باينة */
-@media (orientation:portrait) and (max-width:599px) and (min-aspect-ratio:10/19){html.sgx body.sgx-home:not(.sgx-sv):not(.nz-pg)::after{-webkit-mask-image:linear-gradient(180deg,transparent 40%,var(--nz-p-bg-dk-deep) 60%);mask-image:linear-gradient(180deg,transparent 40%,var(--nz-p-bg-dk-deep) 60%)}}
 @media print{html.sgx body::after{display:none}}
 @media (prefers-contrast:more),(forced-colors:active){html.sgx body::after{display:none}}
 /* باقي الصفحات: الصورة تمر من أولها لآخرها خلال أول أربع شاشات من النزول، بنفس السرعة مهما طالت الصفحة أو قصرت،
@@ -713,9 +659,6 @@ html[data-theme=dark].sgx #nzkeep{background:transparent;border-color:transparen
 /* الخدمة المختارة في صفحة «كل ما تحتاجه لرحلتك» (الوضع الفاتح): ترجع كحلية والكتابة بيضاء.
    طبقة الزجاج كانت تغطيها بأبيض، فصارت الكتابة البيضاء على أبيض ما تنقرى */
 html.sgx .xt.on{background:var(--nz-selected);border-color:var(--nz-selected);color:var(--nz-on-selected)}
-/* الجوالات الأضيق من 390 (آيفون SE و360): أربع وجهات بالصف بدل ثلاث، عشان الرئيسية كلها تدخل في شاشة وحدة */
-@media(min-width:360px) and (max-width:389px){html.sgx .nz-bqg{gap:10px 8px}html.sgx .nz-bqi{width:74px;padding:4px 4px 7px;border-radius:37px 37px 16px 16px}html.sgx .nz-bqi img{width:66px;height:68px;border-radius:33px 33px 12px 12px}html.sgx .nz-bqi b{font-size:var(--nz-fs-label-m)}html.sgx .nz-bqsr{gap:10px}}
-@media(max-height:700px) and (max-width:899px){html.sgx body.sgx-home:not(.sgx-sv):not(.nz-pg) .nz-bq{padding-top:72px}html.sgx .nz-bq h1{font-size:var(--nz-fs-display);margin-bottom:12px}html.sgx .nz-bqs{margin-top:12px}}
 
 /* سطر حقوق أعلام Twemoji: يظهر بس لما المتصفح يستخدم خط الأعلام من الموقع (ويندوز). 5 ديسمبر 2026 */
 html:not(.nz-flagfont) .flagcred{display:none!important}
@@ -728,12 +671,6 @@ html.sgx footer .creds summary{display:inline-flex;align-items:center;min-height
    و«أضف لرحلتك» تحتها مثل ما هي. وحقل «إلى أين تسافر؟»: بدون المستطيل الأبيض داخله، واقتراحات المدن والدول
    تطلع من أول حرف فوق حقلي التواريخ والنزلاء (كانت تطلع وراهم). الخط ما تغيّر. للتراجع: احذف هذا القسم
    ====================================================================== */
-/* إطار ذهبي أوضح وتوهّج خفيف حول كل أيقونة */
-html.sgx .nz-bqi{overflow:hidden;isolation:isolate;
-  box-shadow:inset 0 1px 0 rgb(var(--nz-p-white-rgb) / .55),inset 0 -8px 16px -8px rgb(var(--nz-p-grad-mid-rgb) / .6),0 0 0 1px rgb(var(--nz-p-gold-rgb) / .18),0 0 20px -4px rgb(var(--nz-p-gold-rgb) / .5),0 12px 26px -12px rgb(var(--nz-p-bg-dk-deep-rgb) / .7)}
-html.sgx .nz-bqi::after{padding:1.5px;background:linear-gradient(150deg,var(--nz-p-white) 0%,var(--nz-p-gold) 28%,var(--nz-p-grad-end) 58%,var(--nz-p-gold) 82%,var(--nz-p-white) 100%)}
-/* نفس الارتفاع: على الجوال الاسم في شريط بسطرين في الوسط، فـ«المدينة المنورة» و«دبي» بنفس الطول */
-@media(max-width:899px){html.sgx .nz-bqi b{display:flex;align-items:center;justify-content:center;min-height:2.6em}}
 /* اللمعة: شريط ضوء مائل يعبر الأيقونات وحدة بعد الثانية من بداية السطر (يمين في العربي، يسار في الإنجليزي).
    تتحرك بـtransform بس (خفيفة على الجوال)، وبدون حركة لمن طلب «تقليل الحركة»، ومخفية في وضع التباين العالي */
 html.sgx .nz-bqi::before{content:"";position:absolute;z-index:2;top:-12%;bottom:-12%;left:0;width:46%;pointer-events:none;
@@ -753,16 +690,8 @@ html.sgx .nz-bqi::before{content:"";position:absolute;z-index:2;top:-12%;bottom:
 @keyframes nzShine{0%{transform:translateX(-120%) skewX(-16deg)}100%{transform:translateX(330%) skewX(-16deg)}}
 @keyframes nzShineR{0%{transform:translateX(330%) skewX(-16deg)}100%{transform:translateX(-120%) skewX(-16deg)}}
 @media (prefers-contrast:more),(forced-colors:active){html.sgx .nz-bqi::before{display:none}}
-/* كمبيوتر بعرض 900 إلى 999 (نافذة صغيرة أو آيباد بالعرض): السبع تصغر شوي عشان تدخل بالعرض بدون تمرير جانبي */
-@media(min-width:900px) and (max-width:999px){html.sgx .nz-bqg{gap:12px}html.sgx .nz-bqi{width:calc((100vw - 104px)/7)}html.sgx .nz-bqi img{width:100%;height:auto;aspect-ratio:110/118}}
-/* كمبيوتر بشاشة قصيرة (600 تقريباً): مسافة أقل فوق العنوان عشان الرئيسية تبقى شاشة وحدة */
-@media(min-width:900px) and (max-height:640px){html.sgx body.sgx-home:not(.sgx-sv):not(.nz-pg) .nz-bq{padding-top:clamp(84px,14vh,110px)}}
 /* «نقارن لك بين:» وأسماء المواقع: لو ما وسعها سطر وحد، تنزل الأسماء كلها سطر ثاني مع بعض */
 html.sgx .trust .tl{display:inline-block;white-space:nowrap}
-/* حقل الوجهة في صفحة «بحث»: بدون المستطيل داخل الحقل؛ الحقل كله ياخذ إطار التركيز (كحلي في الفاتح، ذهبي في الداكن: 3:1 وأكثر على سطح الحقل) */
-html.sgx body.sgx-home .wrap.search #dest:is(:focus,:focus-visible){outline:none}
-html.sgx body.sgx-home .wrap.search .f.dest:focus-within{border-color:var(--nz-input-border-focus);box-shadow:0 0 0 1px var(--nz-input-border-focus)}
-@media (forced-colors:active){html.sgx body.sgx-home .wrap.search .f.dest:focus-within{outline:2px solid CanvasText;outline-offset:2px}}
 /* الاقتراحات: الحقل فوق الحقول اللي تحته، والقائمة سطح قائمة (e2)، وكل اقتراح: العلم والمدينة، والدولة في الطرف */
 html.sgx body.sgx-home .wrap.search .sbox{position:relative;z-index:5}
 html.sgx body.sgx-home .wrap.search .f.dest{position:relative;z-index:6}
@@ -772,17 +701,6 @@ html.sgx body.sgx-home .wrap.search .sgi:last-child{border-bottom:0}
 html.sgx body.sgx-home .wrap.search .sgi .fl{flex:none;font-style:normal;font-size:21px;line-height:1}
 html.sgx body.sgx-home .wrap.search .sgi span{margin-inline-start:auto}
 html.sgx body.sgx-home .wrap.search .sgi:focus-visible{outline:var(--nz-size-focus-ring) solid var(--nz-focus-ring);outline-offset:-2px}
-/* 15 ديسمبر 2026 (A2-06): الرئيسية ما تقفز أثناء التحميل (CLS كان 0.14). مكان أيقونات الموسم وأزرار «أضف لرحلتك» محجوز بنفس مقاساتها فوق
-   قبل ما يبنيها السكربت (لو تغيّرت مقاساتها، حدّث الأرقام؛ tests/audit.js يقارن)، ومساحة الشريط السفلي من أول رسم، واللمعة العربية من أول نقطة في حركتها */
-html.sgx #bqGrid:empty{min-height:calc(2 * (5px + 76px + 6px + 2.6 * var(--nz-fs-label-m) + 8px) + 12px)}
-html.sgx #bqSv:empty{min-height:calc(46px + 5px + 2 * 1.3 * var(--nz-fs-label-m))}
-@media(max-width:359px){html.sgx #bqGrid:empty{min-height:calc(2 * (4px + 62px + 6px + 2.6 * var(--nz-fs-label-m) + 7px) + 10px)}html.sgx #bqSv:empty{min-height:calc(42px + 5px + 2 * 1.3 * var(--nz-fs-label-m))}}
-@media(max-width:319px){html.sgx #bqGrid:empty{min-height:calc(3 * (4px + 62px + 6px + 2.6 * var(--nz-fs-label-m) + 7px) + 2 * 10px)}}
-@media(min-width:360px) and (max-width:389px){html.sgx #bqGrid:empty{min-height:calc(2 * (4px + 68px + 6px + 2.6 * var(--nz-fs-label-m) + 7px) + 10px)}}
-@media(min-width:900px){html.sgx #bqGrid:empty{min-height:calc(6px + 118px + 8px + 1.3 * var(--nz-fs-body-m) + 10px)}html.sgx #bqSv:empty{min-height:calc(58px + 5px + 2 * 1.3 * var(--nz-fs-label-m))}}
-@media(min-width:900px) and (max-width:999px){html.sgx #bqGrid:empty{min-height:calc(6px + ((100vw - 104px) / 7 - 12px) * 118 / 110 + 8px + 1.3 * var(--nz-fs-body-m) + 10px)}}
-@keyframes nzBqShow{to{visibility:visible}}
-html.sgx .nz-bq:has(> #bqGrid:empty) > .nz-bqs{visibility:hidden;animation:nzBqShow 0s 3s forwards}
 @media(max-width:899px){html.sgx{--nz-navh:calc(78px + env(safe-area-inset-bottom,0px))}}
 @media (prefers-reduced-motion:no-preference){html[dir=rtl].sgx .nz-bqi::before{transform:translateX(330%) skewX(-16deg)}}
 
@@ -859,3 +777,170 @@ html.sgx .nz-rv{transition:opacity var(--nz-dur-xl) var(--nz-ease-enter),transfo
 @media(prefers-reduced-motion:reduce){html.sgx .shpm::after,html.sgx .shpm .pmi,html.sgx .shnr.back{animation:none}html.sgx .nz-rv{transition:none}}
 /* رسائل الخطأ: أيقونة قبل النص دائماً (اللون وحده ما يكفي: قرار المالك 7) */
 html.sgx :is(.err,.eerr,.bz-err,.bz-warn):not(:empty)::before{content:"";display:inline-block;flex:0 0 auto;width:1.15em;height:1.15em;margin-inline-end:var(--nz-space-1);vertical-align:-.22em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5.5M12 16.5h.01'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5.5M12 16.5h.01'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* ======================================================================
+   v2 المرحلة 2 (16 ديسمبر 2026): الرئيسية تبدأ بالبحث (D1-01، D4 R1/F1)، «كمّل بحثك» (F11، D1-14)، اختصارات الوجهات بالتواريخ أولاً
+   وأسماؤها على شريط كحلي (F2، F9)، لوحة «بحث» (D5 Search، F14)، والتواريخ: الويكند حسب السوق (D3-04)، السطر الهجري و«متوقع» (D3-06)،
+   و«تم · 3 ليالٍ». الرئيسية ولوحة البحث بلون الصفحة الصلب مثل لوحات D5 (D2-4: ولا نص على صورة)؛ صورة الخلفية باقية لـ«المزيد» والأقسام والنتائج.
+   ====================================================================== */
+/* --- الأوضاع والخلفية --- */
+html.sgx body.sgx-home:not(.nz-pg){background:var(--nz-bg)}
+html.sgx body.sgx-home.sgx-sv{background:var(--nz-sheet-bg)}
+html.sgx body.sgx-home:not(.nz-pg)::before,html.sgx body.sgx-home:not(.nz-pg)::after{content:none;display:none}
+/* النص بلغتين من أول رسم: CSS يختار حسب lang اللي يحطه nzDir قبل أول رسم */
+html[lang=en] .nz-ar,html:not([lang=en]) .nz-en{display:none}
+/* الرأس فوق الشريط الكحلي: بدون خط الحافة الداكن لين ينزل الزائر (D5 Home-dark) */
+html[data-theme=dark].sgx body.sgx-home:not(.sgx-sv):not(.nz-pg):not(.sgx-scrolled) header{border-bottom-color:transparent}
+
+/* --- الشريط الكحلي ووعد نُزُل (العنوان الرئيسي، خط العرض لسطره الأول فقط) --- */
+html.sgx .nz-band{background:var(--nz-header-bg);color:var(--nz-header-fg);padding:calc(var(--nz-size-header) + var(--nz-space-2)) 0 72px}
+html[data-theme=dark].sgx .nz-band{border-bottom:1px solid var(--nz-header-edge)}
+html.sgx #bqH.nz-promise{margin:0;font-family:var(--nz-font-display);font-weight:var(--nz-fw-regular);letter-spacing:0;text-shadow:none;max-width:none}
+html.sgx .nz-promise .nz-pl{display:block;font-family:var(--nz-font-display);font-weight:var(--nz-fw-bold);font-size:var(--nz-fs-display);line-height:var(--nz-lh-display);color:var(--nz-header-accent)}
+html.sgx .nz-promise .nz-ps{display:block;margin-top:var(--nz-space-1);font:var(--nz-type-body-l);color:var(--nz-header-fg-secondary)}
+
+/* --- مربع البحث: بطاقة صلبة تركب على الشريط (D5) --- */
+html.sgx body.sgx-home #main > .wrap.search{position:relative;z-index:5;margin-top:0}
+html.sgx body.sgx-home:not(.sgx-sv) #main > .wrap.search{margin-top:-56px}
+html.sgx body.sgx-home #main > .wrap.search > :is(.trust,.nz-badges){display:none}
+html.sgx body.sgx-home.sgx-sv #main > .wrap.search > .trust{display:block}
+html.sgx body.sgx-home.sgx-sv #main > .wrap.search > .nz-badges{display:flex}
+html.sgx #sform.sbox{position:relative;z-index:5;padding:var(--nz-space-4);gap:var(--nz-space-3);border-radius:var(--nz-radius-sheet)}
+/* الوجهة: الخانة نفسها حبة 56 بكسل، فيها أيقونة البحث واسمها، وحلقة التركيز على الخانة كلها (بدون مربع داخلها) */
+html.sgx #sform .f.dest{position:relative;z-index:6;padding:0;border:0;border-radius:var(--nz-radius-pill);background:none;box-shadow:none}
+html.sgx #sform .f.dest:focus-within{border:0;box-shadow:none}
+html.sgx #sform .f.dest .nz-dsi{position:absolute;z-index:1;inset-inline-start:var(--nz-space-4);top:16px;width:24px;height:24px;fill:none;stroke:var(--nz-text-heading);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+html.sgx #sform .f.dest label{position:absolute;z-index:1;inset-inline-start:52px;inset-inline-end:var(--nz-space-4);top:7px;margin:0;font:var(--nz-type-label-m);font-weight:var(--nz-fw-bold);line-height:1.3;color:var(--nz-text-heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+html.sgx #sform #dest{display:block;width:100%;height:var(--nz-size-control-lg);margin:0;padding-block:25px 5px;padding-inline:52px var(--nz-space-4);border:1px solid var(--nz-input-border);border-radius:var(--nz-radius-pill);background:var(--nz-input-bg);color:var(--nz-input-fg);font:var(--nz-fw-regular) var(--nz-fs-label-l)/1.4 var(--nz-font-ui);box-shadow:none;outline:none;text-overflow:ellipsis;transition:border-color var(--nz-dur-s) var(--nz-ease-standard),box-shadow var(--nz-dur-s) var(--nz-ease-standard)}
+html.sgx #sform #dest::placeholder{color:var(--nz-input-placeholder);opacity:1}
+html.sgx #sform #dest:is(:focus,:focus-visible){outline:none;border-color:var(--nz-input-border-focus);box-shadow:0 0 0 1px var(--nz-input-border-focus)}
+html.sgx #sform #dest[aria-invalid=true]{border-color:var(--nz-error);box-shadow:0 0 0 1px var(--nz-error)}
+@media (forced-colors:active){html.sgx #sform #dest:focus{outline:2px solid CanvasText;outline-offset:2px}}
+/* F14: رسالة الخطأ تحت خانة الوجهة مباشرة، بأيقونة ولون الخطأ المعتمد (D5 Business: «خطأ تحت الحقل») */
+html.sgx #sform > .err{position:static;grid-column:1/-1;margin:calc(-1 * var(--nz-space-1)) 0 0;padding:0 var(--nz-space-2);border:0;border-radius:0;background:none;box-shadow:none;text-align:start;font:var(--nz-type-label-m);font-weight:var(--nz-fw-bold);color:var(--nz-error)}
+/* التواريخ والنزلاء جنب بعض (D5)، والنص ينزل سطر ثاني لو طال بدل ما ينقص */
+html.sgx #sform .sgx-field{height:auto;min-height:var(--nz-size-control-lg);padding:var(--nz-space-2) 10px;gap:6px;border-radius:var(--nz-radius-control)}
+html.sgx #sform .sgx-field i{width:20px;height:20px}
+html.sgx #sform .sgx-field :is(small,b){white-space:normal;overflow:visible;text-overflow:clip}
+html.sgx #sform .sgx-field b.ph{color:var(--nz-input-fg);font-weight:var(--nz-fw-bold)}
+@media(max-width:860px){
+  html.sgx #sform.sbox{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html[lang=en].sgx #sform.sbox{grid-template-columns:minmax(0,4fr) minmax(0,5fr)}
+  html.sgx #sform.sbox > *{grid-column:1/-1;order:0}
+  html.sgx #sform.sbox > .sgx-field{grid-column:auto}
+  html.sgx #sform.sbox > .go{width:100%}
+}
+/* جنب بعض لين ما يضيق المكان: العربي من 360 بكسل، والإنجليزي من 375 (نصوصه أطول)؛ أضيق من كذا فوق بعض، بدون قص ولا سطر ثاني */
+@media(max-width:359px){html.sgx #sform.sbox > .sgx-field{grid-column:1/-1}}
+@media(max-width:374px){html[lang=en].sgx #sform.sbox > .sgx-field{grid-column:1/-1}}
+@media(min-width:861px){
+  html.sgx #sform.sbox > :is(.f.dest,.sgx-field,.go){grid-row:1}
+  html.sgx #sform.sbox > .err{grid-row:2}
+}
+/* التابلت: الشريط والمربع والبطاقة بعرض مريح بدل ما تمتد على الشاشة كلها (التخطيط الكامل في المرحلة 5) */
+@media(min-width:600px) and (max-width:899px){html.sgx body.sgx-home :is(.nz-band,#season) > .wrap,html.sgx body.sgx-home #main > :is(.wrap.search,.nz-contw){max-width:720px}}
+
+/* --- «كمّل بحثك» (D5): بطاقة رابط، أيقونة السجل، المدينة والتواريخ، والليالي والنزلاء --- */
+html.sgx .nz-contw{display:none}
+html.sgx.nz-ret body.sgx-home:not(.sgx-sv):not(.nz-pg) #main > .nz-contw{display:block;margin-top:var(--nz-space-4)}
+html.sgx .nz-cont{display:flex;align-items:center;gap:var(--nz-space-3);min-height:96px;padding:var(--nz-space-2) var(--nz-space-4);border:1px solid var(--nz-card-border);border-radius:var(--nz-radius-card);background:var(--nz-card-bg);color:var(--nz-card-fg);text-decoration:none;box-shadow:none}
+html.sgx .nz-cont:hover{border-color:var(--nz-outline)}
+html.sgx .nz-cont .nz-ci{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:var(--nz-radius-control);background:var(--nz-p-teal);color:var(--nz-p-navy)}
+html.sgx .nz-cont svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.sgx .nz-cont .nz-ct{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:var(--nz-space-0-5)}
+html.sgx .nz-cont :is(small,b,.nz-ct > span){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.sgx .nz-cont small{font:var(--nz-type-label-m);color:var(--nz-text-accent-gold)}
+html.sgx .nz-cont b{font:var(--nz-type-title-m);color:var(--nz-text-heading)}
+html.sgx .nz-cont .nz-ct > span{font:var(--nz-type-label-m);font-weight:var(--nz-fw-regular);color:var(--nz-text-secondary)}
+html.sgx .nz-cont .nz-cv{flex:0 0 auto;color:var(--nz-text-heading)}
+html[data-theme=dark].sgx .nz-cont .nz-cv{color:var(--nz-text)}
+html[dir=rtl].sgx .nz-cont .nz-cv{transform:scaleX(-1)}
+
+/* --- وجهات الموسم: اختصارات تحت البحث، قوس بصورة المدينة واسمها على شريط كحلي 16 بكسل (F9) --- */
+html.sgx body.sgx-home section#season{display:block;min-height:0;padding:var(--nz-space-6) 0 var(--nz-space-4);text-align:start}
+/* المسافة تحت آخر محتوى الرئيسية تتبع طول الشريط السفلي اللي يقيسه signature.js (يتغيّر مع الخط واللغة؛ A2-06) */
+html.sgx body.sgx-home:not(.sgx-sv):not(.nz-pg){padding-bottom:0}
+html.sgx body.sgx-home:not(.sgx-sv):not(.nz-pg) section#season{padding-bottom:calc(var(--nz-navh,0px) + var(--nz-space-5))}
+html.sgx body.sgx-home section#season :is(h2,span,b,a,p){text-shadow:none}
+html.sgx .nz-bqhd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 var(--nz-space-3)}
+html.sgx .nz-bqhd h2{margin:0;font:var(--nz-type-title-l);color:var(--nz-text-heading)}
+html.sgx .nz-bqall{display:inline-flex;align-items:center;min-height:var(--nz-size-tap-min);font:var(--nz-type-label-m);color:var(--nz-text-link);text-decoration:underline;text-underline-offset:3px}
+html.sgx .nz-bqg{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:var(--nz-space-3);max-width:none;margin:var(--nz-space-1) -18px 0;padding:6px 18px 10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-inline:18px;scrollbar-width:none}
+html.sgx .nz-bqg::-webkit-scrollbar{display:none}
+html.sgx .nz-bqi{position:relative;flex:0 0 auto;display:block;width:120px;height:160px;padding:0;overflow:hidden;isolation:isolate;border:2px solid var(--nz-p-gold);border-radius:60px 60px var(--nz-radius-card) var(--nz-radius-card);background:var(--nz-p-navy);color:var(--nz-photo-label-fg);text-decoration:none;box-shadow:none;scroll-snap-align:start}
+html.sgx .nz-bqi img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;border-radius:0;box-shadow:none}
+html.sgx .nz-bqi b{position:absolute;z-index:1;inset-inline:0;bottom:0;display:block;margin:0;padding:var(--nz-space-2) var(--nz-space-1);background:var(--nz-photo-label-bg);color:var(--nz-photo-label-fg);font:var(--nz-type-label-l);line-height:1.3;text-align:center}
+html.sgx .nz-bqi:focus-visible{outline:var(--nz-size-focus-ring) solid var(--nz-focus-ring);outline-offset:var(--nz-size-focus-offset)}
+html.sgx .nz-bqi:active{transform:none}
+@media(min-width:900px){html.sgx .nz-bqi{width:140px;height:180px;border-radius:70px 70px var(--nz-radius-card) var(--nz-radius-card)}}
+/* «أضف لرحلتك»: الخدمات الخمس أزرار دائرية على سطح صلب، والرمز ذهبي غامق (الفاتح) أو ذهبي (الداكن) */
+html.sgx #season .nz-bqs{margin-top:var(--nz-space-5)}
+html.sgx #season .nz-bqs p{margin:0 0 var(--nz-space-2);font:var(--nz-type-title-m);color:var(--nz-text-heading)}
+html.sgx #season .nz-bqsr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--nz-space-2);justify-content:start;max-width:520px}
+html.sgx #season .nz-bqv{display:flex;flex-direction:column;align-items:center;gap:var(--nz-space-1);min-width:0;padding:0;margin:0;border:0;background:none;color:var(--nz-text);font:inherit;cursor:pointer}
+html.sgx #season .nz-bqv span{position:relative;display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:var(--nz-radius-circle);background:var(--nz-card-bg);border:1px solid var(--nz-card-border);box-shadow:var(--nz-e1);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.sgx #season .nz-bqv span::after{content:none}
+html.sgx #season .nz-bqv svg{width:24px;height:24px;fill:none;stroke:var(--nz-text-accent-gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.sgx #season .nz-bqv b{display:block;min-height:2.6em;font:var(--nz-type-label-m);font-weight:var(--nz-fw-bold);line-height:1.3;text-align:center;color:var(--nz-text)}
+html.sgx #season .nz-bqv:focus-visible{outline:var(--nz-size-focus-ring) solid var(--nz-focus-ring);outline-offset:var(--nz-size-focus-offset);border-radius:var(--nz-radius-control)}
+/* مكان الاختصارات والخدمات محجوز قبل ما يبنيها السكربت (A2-06: الصفحة ما تقفز). لو تغيّرت المقاسات، حدّث الأرقام؛ tests/audit.js يقارن */
+html.sgx #bqGrid:empty{min-height:176px}
+@media(min-width:900px){html.sgx #bqGrid:empty{min-height:196px}}
+html.sgx #bqSv:empty{min-height:calc(52px + var(--nz-space-1) + 2 * 1.3 * var(--nz-fs-label-m))}
+@keyframes nzBqShow{to{visibility:visible}}
+html.sgx #season .wrap:has(> #bqGrid:empty) > .nz-bqs{visibility:hidden;animation:nzBqShow 0s 3s forwards}
+
+/* --- لوحة «بحث» (#search، D5 Search): رأس «ابحث عن فندق» وزر إغلاق، والحقول على سطح اللوحة --- */
+html.sgx body.sgx-home #top.hero{padding:calc(var(--nz-size-header) + var(--nz-space-2)) 0 var(--nz-space-2);background:var(--nz-sheet-bg);color:var(--nz-text);text-align:start;border-bottom:1px solid var(--nz-divider)}
+html.sgx body.sgx-home #top.hero::after{content:none;display:none}
+html.sgx body.sgx-home #top.hero .wrap{flex-direction:row;align-items:center;justify-content:space-between;gap:var(--nz-space-3)}
+html.sgx body.sgx-home #top.hero h1{margin:0;max-width:none;font:var(--nz-type-title-l);color:var(--nz-text-heading);letter-spacing:0;text-shadow:none}
+html.sgx .nz-svx{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:var(--nz-size-tap-min);height:var(--nz-size-tap-min);padding:11px;border:1px solid var(--nz-button-secondary-border);border-radius:var(--nz-radius-circle);background:var(--nz-button-secondary-bg);color:var(--nz-button-secondary-fg)}
+html.sgx .nz-svx svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+html.sgx body.sgx-home #top .nz-svx:focus-visible{outline-color:var(--nz-focus-ring)}
+html.sgx body.sgx-home.sgx-sv #sform.sbox{border:0;box-shadow:none;background:transparent;padding-inline:0}
+html.sgx body.sgx-home.sgx-sv #main > .wrap.search > p.trust,html.sgx body.sgx-home.sgx-sv #main > .wrap.search > p.trust :is(span,b){color:var(--nz-text-secondary);text-shadow:none}
+html.sgx body.sgx-home.sgx-sv #main > .wrap.search > p.trust b{color:var(--nz-text-heading)}
+html.sgx body.sgx-sv #nzkeep > :is(h2,h3){color:var(--nz-text-heading);text-shadow:none}
+html.sgx body.sgx-sv #nzkeep > p.hn{color:var(--nz-text-secondary);text-shadow:none}
+
+/* --- الاقتراحات: قبل الكتابة «بحثت مؤخراً» و«اقتراحات الموسم» (D1-11)، والخيار بأيقونة دائرية وسطرين --- */
+html.sgx body.sgx-home .wrap.search .sg{max-height:min(360px,60vh)}
+html.sgx .sg .sgg + .sgg{border-top:1px solid var(--nz-divider)}
+html.sgx .sg .sgh{margin:0;padding:var(--nz-space-2) var(--nz-space-4) 0;font:var(--nz-type-label-m);color:var(--nz-text-secondary)}
+html.sgx body.sgx-home .wrap.search .sgi.sgx2{min-height:64px;border-bottom:0}
+html.sgx .sgi .sgic{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:var(--nz-radius-circle);background:var(--nz-bg);color:var(--nz-text-heading)}
+html.sgx .sgi .sgic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.sgx body.sgx-home .wrap.search .sgi .sgt{display:flex;flex-direction:column;min-width:0;margin-inline-start:0;text-align:start}
+html.sgx .sgi .sgt b{font:var(--nz-type-label-l);color:var(--nz-text)}
+html.sgx .sgi .sgt small{font:var(--nz-type-label-m);color:var(--nz-text-secondary)}
+
+/* --- لوحة التواريخ: اختصارات بسطرين، ملاحظة الويكند، السطر الهجري، علامات رمضان والعيد والحج، و«مسح» نصّي --- */
+.sgx-q{gap:var(--nz-space-2)}
+/* الاختصارات بسطرين: أربعة بالصف في اللوحة العريضة (التابلت)، و2×2 في نافذة الكمبيوتر (480 بكسل) */
+@media(min-width:900px){.sgx-q{grid-template-columns:repeat(2,minmax(0,1fr))}}
+html.sgx .sgx-chip,.sgx-chip{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;min-height:var(--nz-size-control-lg);padding:var(--nz-space-1) var(--nz-space-3);text-align:start}
+.sgx-chip b{font:var(--nz-type-label-l);color:inherit}
+.sgx-chip small{font:var(--nz-type-label-m);color:var(--nz-text-secondary)}
+.sgx-chip[aria-pressed=true] small{color:inherit}
+.sgx-wkn{margin:var(--nz-space-1) 0 0;font:var(--nz-type-label-m);color:var(--nz-text-secondary);flex:0 0 auto}
+.sgx-dh small.nz-hj{font:var(--nz-type-label-m);color:var(--nz-text-secondary)}
+.sgx-m h3{position:static;padding:0;background:none}
+.sgx-mh{position:sticky;top:0;z-index:3;display:flex;flex-direction:column;align-items:center;padding:var(--nz-space-3) 0 var(--nz-space-1);background:var(--nz-sheet-bg);text-align:center}
+.sgx-mh .nz-hj{margin:0;font:var(--nz-type-label-m);color:var(--nz-text-secondary)}
+/* العلامات: نقطة لرمضان، حلقة لعيد الفطر، معيّن للحج وعيد الأضحى (الشكل يفرّقها، مو اللون وحده) */
+.sgx-d .sgx-mk{position:absolute;z-index:2;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--nz-text-accent-gold);pointer-events:none}
+.sgx-d.ev-f .sgx-mk{bottom:3px;width:8px;height:8px;margin-left:-4px;background:none;border:1.5px solid var(--nz-text-accent-teal);box-sizing:border-box}
+.sgx-d.ev-h .sgx-mk{bottom:4px;width:6px;height:6px;margin-left:-3px;border-radius:1px;background:none;border:1.5px solid var(--nz-text-accent-teal);box-sizing:border-box;transform:rotate(45deg)}
+.sgx-d:is(.a,.b) .sgx-mk{background:var(--nz-calendar-endpoint-fg);border-color:var(--nz-calendar-endpoint-fg)}
+.sgx-d.ev-f:is(.a,.b) .sgx-mk,.sgx-d.ev-h:is(.a,.b) .sgx-mk{background:none}
+.sgx-lg{display:flex;flex-wrap:wrap;gap:var(--nz-space-1) var(--nz-space-5);margin:var(--nz-space-2) 0 0;font:var(--nz-type-label-m);color:var(--nz-text-secondary)}
+.sgx-lg span{display:inline-flex;align-items:center;gap:var(--nz-space-2)}
+.sgx-lg .sgx-mk{position:relative;display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--nz-text-accent-gold)}
+.sgx-lg .ev-f .sgx-mk{width:9px;height:9px;background:none;border:1.5px solid var(--nz-text-accent-teal);box-sizing:border-box}
+.sgx-lg .ev-h .sgx-mk{width:7px;height:7px;border-radius:1px;background:none;border:1.5px solid var(--nz-text-accent-teal);box-sizing:border-box;transform:rotate(45deg)}
+.sgx-hjn{margin:var(--nz-space-3) 0 var(--nz-space-2);font:var(--nz-type-label-m);color:var(--nz-text-secondary);text-align:center}
+html.sgx .sgx-foot .sgx-clr{flex:0 0 auto;padding:0 var(--nz-space-3)}
+html.sgx .sgx-foot [data-done]{flex:1 1 auto;min-height:var(--nz-size-control-lg)}
+/* الشاشات القصيرة: نضغط المسافات عشان يبقى للتقويم مكان */
+@media(max-height:700px){.sgx-panel{max-height:min(94vh,94dvh)}html.sgx .sgx-chip,.sgx-chip{min-height:48px;padding:2px var(--nz-space-2)}.sgx-dh{padding:var(--nz-space-1) var(--nz-space-3)}.sgx-top{padding:var(--nz-space-1) 0}.sgx-mh{padding-top:var(--nz-space-2)}}

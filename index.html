@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" class="sgx">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KJ7GWm0rDQfKKK2xGF1SZv24aPbHQJIdiav3SCGeHv8=' 'sha256-TBKvZ8jh3n2uHQa0tcFBbjG/n3lkZZjDZlzlD/KpEjk=' 'sha256-ZpnUZHd+sAcnE5LgJjCljdM8P41s/eMaoI6XjLoRtaQ=' 'sha256-rmXxPJA/SbZjz3Mcat2FvGqc7NqnyrBJt3ety2zyQ5A=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KJ7GWm0rDQfKKK2xGF1SZv24aPbHQJIdiav3SCGeHv8=' 'sha256-TBKvZ8jh3n2uHQa0tcFBbjG/n3lkZZjDZlzlD/KpEjk=' 'sha256-WKJn+/aRcoh0+jJylm+UfVwtLruzkMEXkUkm8bUNrcQ=' 'sha256-ADOcxKdQI4YhoCAItIOwNKJvyAX/GQagiRaFxPlNjps=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script id="nzFrame">/* A-03: نُزُل ما يشتغل داخل إطار (iframe) في موقع ثاني. نفس الموقع والتطبيق المثبّت عادي، ولو ما اشتغل هالسكربت تنفتح الصفحة مثل قبل.
    داخل موقع ثاني: نكتب ملاحظة قصيرة مع رابط يفتح نُزُل لحاله، وباقي الصفحة يصير نص مخفي (ولا سكربت ولا إحصاءات ولا روابط حجز) */(function () {
   var w = window, d = document;
@@ -176,12 +176,10 @@
   .fl b{color:var(--nz-p-teal);font-weight:700}
 </style>
 <link rel="stylesheet" href="polish.css?v=20261216b">
-<link rel="preload" as="image" href="img/bg/nuzul-bg.avif" type="image/avif" media="(orientation: portrait)" fetchpriority="high">
-<link rel="preload" as="image" href="img/bg/nuzul-bg-wide.avif" type="image/avif" media="(orientation: landscape)" fetchpriority="high">
-<link rel="stylesheet" href="signature.css?v=20261216b">
+<link rel="stylesheet" href="signature.css?v=20261216c">
 <meta name="color-scheme" content="light dark">
 <script id="nzTheme">/* الوضع الداكن أو الفاتح قبل أول رسم: اختيار الزائر المحفوظ، وإلا إعداد جهازه */(function(){var t;try{t=localStorage.getItem('nuzul_theme')}catch(e){}if(t!=='dark'&&t!=='light')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',t)})()</script>
-<script id="nzDir">/* لغة الرئيسية واتجاهها قبل أول رسم (نفس اختيار سكربت الصفحة) */(function(){var l='ar';try{var s=localStorage.getItem('nuzul_lang');if(s==='en'||s==='ar')l=s}catch(e){}if(location.hash==='#en'||location.hash==='#ar')l=location.hash.slice(1);if(l==='en'){document.documentElement.lang='en';document.documentElement.dir='ltr'}})()</script>
+<script id="nzDir">/* لغة الرئيسية واتجاهها قبل أول رسم (نفس اختيار سكربت الصفحة). v2: ولو فيه بحث سابق (nuzul_last، نفس فحص keep.js) نحجز مكان بطاقة «كمّل بحثك» من أول رسم، وللإنجليزي نطلب خطوطه اللاتينية بدري (الوعد وعناوين الرئيسية) عشان ما يتغيّر التفاف السطور لما توصل */(function(){var l='ar',h=document.documentElement;try{var s=localStorage.getItem('nuzul_lang');if(s==='en'||s==='ar')l=s}catch(e){}if(location.hash==='#en'||location.hash==='#ar')l=location.hash.slice(1);if(l==='en'){h.lang='en';h.dir='ltr';['tajawal-latin-700-normal','tajawal-latin-400-normal','playfair-display-latin-700-normal'].forEach(function(f){var k=document.createElement('link');k.rel='preload';k.as='font';k.type='font/woff2';k.crossOrigin='anonymous';k.href='/fonts/'+f+'.woff2';document.head.appendChild(k)})}try{var v=JSON.parse(localStorage.getItem('nuzul_last'));if(v&&typeof v==='object'&&!Array.isArray(v)&&typeof v.d==='string'&&v.d.trim())h.classList.add('nz-ret')}catch(e){}})()</script>
 </head>
 <body class="sgx-home sgx-hasnav">
 
@@ -206,26 +204,31 @@
 </header>
 
 <main id="main">
-<section class="nz-bq" id="season" aria-labelledby="bqH">
-  <h1 id="bqH" data-h="bqH">باقتك <span>لهذا الموسم</span></h1>
-  <div class="nz-bqg" id="bqGrid"></div>
-  <div class="nz-bqs"><p data-i="bqSvL">أضف لرحلتك</p><div class="nz-bqsr" id="bqSv"></div></div>
-</section>
+<!-- v2 المرحلة 2 (D1-01، D4 R1/F1): الرئيسية تبدأ بالبحث. شريط كحلي فيه وعد واحد هو العنوان الرئيسي، وتحته مربع البحث مباشرة.
+     النص بالعربي والإنجليزي من أول رسم (يختار CSS حسب lang اللي يحطه nzDir)، فما يتغيّر طول الشريط لما يشتغل السكربت -->
+<div class="nz-band" id="band">
+  <div class="wrap">
+    <h1 id="bqH" class="nz-promise" data-h="bqH"><span class="nz-ar" lang="ar"><span class="nz-pl">قارن مواقع حجز الفنادق</span> <span class="nz-ps">بالعربي، وبدون رسوم من عندنا.</span></span><span class="nz-en" lang="en"><span class="nz-pl">Compare hotel booking sites</span> <span class="nz-ps">In Arabic, with no fees from us.</span></span></h1>
+  </div>
+</div>
+<!-- صفحة «بحث» (#search): رأس اللوحة «ابحث عن فندق» وزر الإغلاق (D5 Search) -->
 <div class="hero" id="top">
   <div class="wrap">
-    <p class="sgx-eyebrow" id="sgxEye">مقارنة مواقع حجز الفنادق</p>
-    <h1 data-h="h1">اختر <span>حجزك</span></h1>
-    <p data-i="heroP">نفتح بحثك في أربعة مواقع حجز، وأنت تقارن وتختار.</p>
+    <h1 data-i="h1">ابحث عن فندق</h1>
+    <a class="nz-svx" id="svClose" href="/" aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
   </div>
 </div>
 
 <div class="wrap search">
-  <form class="sbox sgx-form" id="sform">
+  <form class="sbox sgx-form" id="sform" aria-label="ابحث عن فندق">
     <div class="f dest">
+      <svg class="nz-dsi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
       <label for="dest" data-i="destL">إلى أين تسافر؟</label>
-      <input id="dest" list="cities" data-ph="destPh" placeholder="مثال: دبي، إسطنبول، القاهرة" autocomplete="off">
+      <input id="dest" list="cities" data-ph="destPh" placeholder="اكتب مدينة، مثل دبي أو إسطنبول" autocomplete="off">
       <datalist id="cities"></datalist>
     </div>
+    <!-- F14 (D4): رسالة الخطأ تحت خانة الوجهة مباشرة (كانت فوق المربع وتغطي العنوان) -->
+    <div class="err" id="err" role="status" aria-live="polite"></div>
     <button type="button" class="sgx-field sgx-dates" id="sgxHD" aria-haspopup="dialog"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></i><span><small>التواريخ</small><b class="ph">اختر التواريخ</b></span></button>
     <button type="button" class="sgx-field sgx-guests" id="sgxHG" aria-haspopup="dialog"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><path d="M16 5.3a3 3 0 010 5.4M18 14.4c1.6.7 2.6 2.300 3 4.600"/></svg></i><span><small>النزلاء والغرف</small><b>بالغان · غرفة</b></span></button>
     <div class="f d2 sgx-orig">
@@ -253,12 +256,24 @@
       <label id="agesL" data-i="agesL">عمر كل طفل وقت الوصول</label>
       <div class="al" id="ages" role="group" aria-labelledby="agesL"></div>
     </div>
-    <div class="err" id="err" role="status" aria-live="polite"></div>
     <div class="quick"><span data-i="quickL">وجهات هالموسم:</span><span id="quick"></span></div>
   </form>
   <p class="trust"><span data-i="trustL">نقارن لك بين:</span> <span class="tl"><b>Hotels.com</b> · <b>Expedia</b> · <b>Booking.com</b> · <b>Agoda</b></span></p>
   <div class="nz-badges"></div>
 </div>
+<!-- «كمّل بحثك» للزائر الراجع (D4 F11، D1-14): keep.js يعبّيها من آخر بحث محفوظ -->
+<div class="wrap nz-contw"><a class="nz-cont" id="nzCont"></a></div>
+<!-- وجهات الموسم صارت اختصارات تحت مربع البحث: الضغط يسأل عن التواريخ أول (D4 F2)، والاسم على شريط كحلي (F9) -->
+<section class="nz-bq" id="season" aria-labelledby="bqT">
+  <div class="wrap">
+    <div class="nz-bqhd">
+      <h2 id="bqT" data-i="bqT"><span class="nz-ar" lang="ar">وجهات هذا الموسم</span><span class="nz-en" lang="en">Destinations this season</span></h2>
+      <a class="nz-bqall" href="#destinations" data-i="bqAll"><span class="nz-ar" lang="ar">كل الوجهات</span><span class="nz-en" lang="en">All destinations</span></a>
+    </div>
+    <div class="nz-bqg" id="bqGrid"></div>
+    <div class="nz-bqs"><p data-i="bqSvL">أضف لرحلتك</p><div class="nz-bqsr" id="bqSv"></div></div>
+  </div>
+</section>
 
 <section id="luxury" class="sgx-luxs" aria-labelledby="lxH">
   <div class="wrap">
@@ -307,7 +322,7 @@
 
 <footer>
   <div class="wrap">
-    <b style="color:#FFFFFF" data-i="brand">نُزُل</b> — © <span id="yr"></span> <span data-i="rights">جميع الحقوق محفوظة.</span>
+    <b style="color:#FFFFFF" data-i="brandF">نُزُل</b> — © <span id="yr"></span> <span data-i="rights">جميع الحقوق محفوظة.</span>
     <p class="bgcred" data-i="bgCred">خلفية التطبيق: صورة مولّدة بالذكاء الاصطناعي (ChatGPT من OpenAI) خصيصاً لنُزُل.</p>
     <p class="pcred"><span data-i="heroCred">صورة الواجهة: جسر المقطع، أبوظبي — تصوير</span> <a href="https://commons.wikimedia.org/wiki/File:At_sunrise_bridge.jpg" target="_blank" rel="noopener">Sa7er90</a>، <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> <span data-i="heroCredM">(قُصّت وهُدّئت ألوانها)</span></p>
     <p class="bgcred"><span data-i="cityCred">صور الوجهات من موقعَي Pexels و Unsplash برخصهما المجانية</span> — <a href="/img/cities/CREDITS.md" target="_blank" rel="noopener" data-i="cityCredL">مصدر كل صورة</a></p>
@@ -348,12 +363,13 @@
 
   const T = {
     ar: {
-      title: 'نُزُل — اختر فندقك وقارن بين مواقع الحجز', brand: 'نُزُل', tagline: 'NUZUL', other: 'English',
+      title: 'نُزُل — اختر فندقك وقارن بين مواقع الحجز', brand: 'نُزُل', brandF: 'نُزُل', tagline: 'NUZUL', other: 'English',
       nav1: 'الوجهات', nav2: 'أنواع الإقامة', nav3: 'كيف نعمل',
-      h1: 'اختر <span>حجزك</span>',
-      bqH: 'باقتك <span>لهذا الموسم</span>', bqSvL: 'أضف لرحلتك', navS: 'بحث', navM: 'المزيد', sv: ['طيران','توصيل المطار','سيارة','جولات','إنترنت السفر'],
-      heroP: 'نفتح بحثك في أربعة مواقع حجز، وأنت تقارن وتختار.',
-      destL: 'إلى أين تسافر؟', destPh: 'مثال: دبي، إسطنبول، القاهرة', cinL: 'الوصول', coutL: 'المغادرة',
+      h1: 'ابحث عن فندق', close: 'إغلاق',
+      // الوعد (العنوان الرئيسي) وعنوان الاختصارات: في الصفحة باللغتين لأول رسم، وبعدها بلغة الزائر بس
+      bqH: '<span class="nz-pl">قارن مواقع حجز الفنادق</span> <span class="nz-ps">بالعربي، وبدون رسوم من عندنا.</span>', bqT: 'وجهات هذا الموسم', bqAll: 'كل الوجهات',
+      bqSvL: 'أضف لرحلتك', navS: 'بحث', navM: 'المزيد', sv: ['طيران','توصيل المطار','سيارة','جولات','إنترنت السفر'],
+      destL: 'إلى أين تسافر؟', destPh: 'اكتب مدينة، مثل دبي أو إسطنبول', cinL: 'الوصول', coutL: 'المغادرة',
       adultsL: 'البالغون', roomsL: 'الغرف', kidsL: 'الأطفال', agesL: 'عمر كل طفل وقت الوصول', ageOpt: 'العمر', age0: 'أقل من سنة', ageN: i => 'عمر الطفل ' + (['الأول','الثاني','الثالث','الرابع','الخامس','السادس'][i - 1] || i), errAges: 'اختر عمر كل طفل عشان تطلع لك الغرف والأسعار الصح.', searchB: '🔍 ابحث',
       altL: 'قارن السعر نفسه على موقع ثاني:', quickL: 'وجهات هالموسم:', trustL: 'نقارن لك بين:', showAll: n=>'عرض كل المدن ('+n+')', showLess: 'عرض أقل', errDest: 'اكتب المدينة اللي تبي تسافر لها.', errDates: 'اختر تاريخ الوصول والمغادرة.', errOrder: 'تاريخ المغادرة يجب أن يكون بعد تاريخ الوصول.', errPast: 'تاريخ الوصول راح، اختر تاريخ من اليوم وطالع.',
       destH: 'وجهات حول العالم', destSub: 'اضغط على أي مدينة لتشاهد الفنادق المتاحة فيها، أو ابحث عن أي مدينة في العالم من صفحة «بحث»',
@@ -371,12 +387,12 @@
       types: [['فنادق','خيارات لكل الميزانيات'],['شقق فندقية','مساحة ومطبخ للعائلة'],['منتجعات','استجمام وشواطئ'],['فلل وبيوت','خصوصية تامة'],['فنادق 5 نجوم','فخامة وخدمة راقية']]
     },
     en: {
-      title: 'Nuzul — Choose your hotel and compare booking sites', brand: 'Nuzul', tagline: 'نُزُل', other: 'العربية',
+      title: 'NUZUL — Choose your hotel and compare booking sites', brand: 'Nuzul', brandF: 'NUZUL', tagline: 'نُزُل', other: 'العربية',
       nav1: 'Destinations', nav2: 'Stay types', nav3: 'How it works',
-      h1: 'Choose your <span>stay</span>',
-      bqH: 'Your picks <span>this season</span>', bqSvL: 'Add to your trip', navS: 'Search', navM: 'More', sv: ['Flights','Airport transfer','Car','Tours','Travel eSIM'],
-      heroP: 'We open your search on four booking sites. You compare and choose.',
-      destL: 'Where are you going?', destPh: 'e.g. Paris, New York, Dubai', cinL: 'Check-in', coutL: 'Check-out',
+      h1: 'Find a hotel', close: 'Close',
+      bqH: '<span class="nz-pl">Compare hotel booking sites</span> <span class="nz-ps">In Arabic, with no fees from us.</span>', bqT: 'Destinations this season', bqAll: 'All destinations',
+      bqSvL: 'Add to your trip', navS: 'Search', navM: 'More', sv: ['Flights','Airport transfer','Car','Tours','Travel eSIM'],
+      destL: 'Where are you going?', destPh: 'Type a city, like Dubai or Istanbul', cinL: 'Check-in', coutL: 'Check-out',
       adultsL: 'Adults', roomsL: 'Rooms', kidsL: 'Children', agesL: 'Each child’s age at check-in', ageOpt: 'Age', age0: 'Under 1', ageN: i => 'Child ' + i + ' age', errAges: 'Please choose each child’s age so the sites show the right rooms and prices.', searchB: '🔍 Search',
       altL: 'Compare the same stay on another site:', quickL: 'In season now:', trustL: 'We compare:', showAll: n=>'Show all cities ('+n+')', showLess: 'Show less', errDest: 'Type the city you want to visit.', errDates: 'Choose your check-in and check-out dates.', errOrder: 'Check-out must be after check-in.', errPast: 'That check-in date has passed. Please pick today or later.',
       destH: 'Destinations around the world', destSub: 'Tap any city to see available hotels, or search any city in the world on the Search page',
@@ -388,8 +404,8 @@
       w1t: '✔ No fees from us', w1p: 'NUZUL does not charge you any fees.',
       w2t: '✔ Terms before you pay', w2p: 'The terms of each room, including cancellation, are shown on the booking site before you pay.',
       w3t: '✔ Booking-site support', w3p: 'The booking site\'s customer service helps with changes and cancellations. Contact details are in your booking confirmation.',
-      rights: 'All rights reserved.', bgCred: 'App background: an AI-generated image (ChatGPT by OpenAI), made for Nuzul.', cityCred: 'Destination photos from Pexels and Unsplash under their free licences', cityCredL: 'source of each photo', flagCred: 'Country flags on this device: Twemoji by Twitter and contributors,', heroCred: 'Banner photo: Al Maqta Bridge, Abu Dhabi — by', heroCredM: '(cropped, colours softened)', contact: 'Contact us:', follow: 'Follow us:', privacy: 'Privacy policy', waCh: 'WhatsApp Channel',
-      disc: 'Nuzul is an independent website that shows you places to stay. Bookings and payments are completed on the booking sites themselves, such as Booking.com and Hotels.com, and we may earn a commission on bookings made through our links at no extra cost to you.',
+      rights: 'All rights reserved.', bgCred: 'App background: an AI-generated image (ChatGPT by OpenAI), made for NUZUL.', cityCred: 'Destination photos from Pexels and Unsplash under their free licences', cityCredL: 'source of each photo', flagCred: 'Country flags on this device: Twemoji by Twitter and contributors,', heroCred: 'Banner photo: Al Maqta Bridge, Abu Dhabi — by', heroCredM: '(cropped, colours softened)', contact: 'Contact us:', follow: 'Follow us:', privacy: 'Privacy policy', waCh: 'WhatsApp Channel',
+      disc: 'NUZUL is an independent website that shows you places to stay. Bookings and payments are completed on the booking sites themselves, such as Booking.com and Hotels.com, and we may earn a commission on bookings made through our links at no extra cost to you.',
       regions: {all:'🌍 All', me:'Middle East', eu:'Europe', as:'Asia', af:'Africa', am:'Americas', oc:'Oceania'},
       types: [['Hotels','Options for every budget'],['Apartments','Space and a kitchen for families'],['Resorts','Relaxation and beaches'],['Villas & homes','Total privacy'],['5-star hotels','Luxury and fine service']]
     }
@@ -590,10 +606,20 @@
       a.innerHTML = '<div class="flag">' + c.f + '</div><b>' + name + '</b><span>' + sub + '</span>';
       a.addEventListener('mouseenter', () => a.href = resultsUrl(lang === 'ar' ? c.ar : c.en, currentOpts()));
       a.addEventListener('touchstart', () => a.href = resultsUrl(lang === 'ar' ? c.ar : c.en, currentOpts()), {passive:true});
-      // بالكيبورد (Enter) أو قارئ الشاشة ما فيه mouseenter ولا touchstart: نحدّث الرابط وقت الضغط نفسه بتواريخ الزائر ونزلائه
-      a.addEventListener('click', () => a.href = resultsUrl(lang === 'ar' ? c.ar : c.en, currentOpts()));
+      // بالكيبورد (Enter) أو قارئ الشاشة ما فيه mouseenter ولا touchstart: نحدّث الرابط وقت الضغط نفسه بتواريخ الزائر ونزلائه.
+      // v2 (D4 F2): لو ما اختار تواريخ بعد، نسأله عنها أول (لوحة التواريخ)، وبعدها تنفتح النتائج بالتواريخ اللي اختارها
+      a.addEventListener('click', e => { const nm = lang === 'ar' ? c.ar : c.en; a.href = resultsUrl(nm, currentOpts()); askFirst(e, nm); });
       $('grid').append(a);
     });
+  }
+  // v2 (D4 F2، D3-08): اختصار وجهة ما يرسل الزائر لمواقع الحجز بتواريخ ما اختارها. إذا ما اختار تواريخ (بالوحة أو من بحث سابق)،
+  // تنفتح لوحة التواريخ باسم الوجهة، و«تم» أو اختصار يفتح النتائج بها. إذا اختارها من قبل، الرابط يكمل بها مباشرة
+  function askFirst(e, name){
+    const S = window.NZSGX;
+    if (!S || S.picked()) return false;
+    if (e) e.preventDefault();
+    S.askDates(name, () => resultsUrl(name, currentOpts()));
+    return true;
   }
 
   // وجهات الموسم: مرتبة حسب مواسم سفر أهل الخليج (الطقس، الإجازات، مواسم العمرة)، مو عشوائية.
@@ -619,7 +645,7 @@
       const c = CITIES.find(x => x.en === en); if (!c) return;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'qc';
       b.textContent = lang === 'ar' ? c.ar : c.en;
-      b.onclick = () => { $('dest').value = lang === 'ar' ? c.ar : c.en; update(); renderTypes(); location.href = resultsUrl($('dest').value, currentOpts()); };
+      b.onclick = () => { $('dest').value = lang === 'ar' ? c.ar : c.en; update(); renderTypes(); if (!askFirst(null, $('dest').value)) location.href = resultsUrl($('dest').value, currentOpts()); };
       $('quick').append(b);
     });
     renderSeason();
@@ -655,7 +681,9 @@
       const im = new Image(); im.src = '/img/cities/' + slug + '.webp'; im.alt = ''; im.width = 480; im.height = 400; im.decoding = 'async';
       const b = document.createElement('b'); b.textContent = name;
       a.append(im, b);
-      a.onclick = e => { e.preventDefault(); $('dest').value = name; update(); renderTypes(); location.href = resultsUrl(name, currentOpts()); };
+      // الوجهة تنكتب في مربع البحث، والتواريخ: يسأل عنها أول لو ما اختارها الزائر (askFirst)، وإلا تنفتح النتائج بها
+      a.onclick = e => { e.preventDefault(); $('dest').value = name; $('dest').removeAttribute('aria-invalid'); $('dest').removeAttribute('aria-describedby'); update(); renderTypes();
+        if (!askFirst(null, name)) location.href = resultsUrl(name, currentOpts()); };
       g.append(a);
     });
     sv.innerHTML = '';
@@ -688,6 +716,7 @@
     document.querySelectorAll('[data-h]').forEach(el => { el.innerHTML = t(el.dataset.h); });
     document.querySelectorAll('[data-ph]').forEach(el => { el.placeholder = t(el.dataset.ph); });
     $('langBtn').textContent = t('other');
+    $('sform').setAttribute('aria-label', t('h1')); $('svClose').setAttribute('aria-label', t('close'));
     renderAges();
     $('cities').innerHTML = '';
     CITIES.forEach(c => $('cities').append(new Option(lang === 'ar' ? (c.ar + ' — ' + c.cAr) : (c.en + ' — ' + c.cEn), lang === 'ar' ? c.ar : c.en)));
@@ -712,12 +741,13 @@
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "467e088c51954c0e9555402613322308"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
-<script src="search-ui.js?v=20261206b"></script>
-<script src="keep.js?v=20261216a"></script>
+<script src="search-ui.js?v=20261216c"></script>
+<script src="plural.js?v=20261216c"></script>
+<script src="keep.js?v=20261216c"></script>
 <script src="extras.js?v=20261216a"></script>
-<script src="home.js?v=20261216b"></script>
+<script src="home.js?v=20261216c"></script>
 <script src="business-parser.js?v=20261214a"></script>
 <script src="business.js?v=20261216a"></script>
 <script src="polish.js?v=20261214a"></script>
 <script src="ptr.js?v=20261216a"></script>
-<script src="signature.js?v=20261216a"></script>
+<script src="signature.js?v=20261216c"></script>
