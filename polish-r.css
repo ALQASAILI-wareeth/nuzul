@@ -57,12 +57,12 @@ main{margin-top:-22px;position:relative;background:var(--nz-bg);background:linea
   .hc .hb .cmp{height:38px;padding:0 16px;font-size:var(--nz-fs-label-m);border-radius:999px;box-shadow:0 3px 8px rgb(var(--nz-p-sand-rgb) / .28);width:auto}
   .hc.noi .hb{grid-column:1}
 }
-.nze{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;flex:0 0 auto;color:var(--nz-p-navy2)}
+.nze{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;flex:0 0 auto;color:var(--nz-icon)}
 .top .nze,.chip.on .nze,.help .nze,.sha .nze,.hc .lab .nze,.shi .lab .nze,.pc .cta .nze{color:currentColor}
 .hm .nze{color:var(--nz-text-secondary)}.vv .nze{color:var(--nz-success)}
 .tip .ic .nze{width:26px;height:26px;color:var(--nz-text-accent-gold)}
-.edit .nze{color:var(--nz-p-navy2)}
-h2 .nze,h3 .nze{color:var(--nz-p-teal)}
+.edit .nze{color:currentColor}
+h2 .nze,h3 .nze{color:var(--nz-text-accent-teal)}
 .top.ph h1,.top.phs h1{text-shadow:0 1px 3px rgb(var(--nz-p-navy-rgb) / .7),0 2px 16px rgb(var(--nz-p-navy-rgb) / .55)}
 .top.ph .meta span,.top.phs .meta span{background:rgb(var(--nz-p-navy-rgb) / .42);border-color:rgb(var(--nz-p-white-rgb) / .3)}
 

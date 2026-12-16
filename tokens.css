@@ -194,6 +194,8 @@
   --nz-text-accent-gold-rgb: 122 91 34;
   --nz-text-accent-teal: #0B7480;
   --nz-text-accent-teal-rgb: 11 116 128;
+  --nz-icon: #1D4B73;
+  --nz-icon-rgb: 29 75 115;
   --nz-text-on-inverse: #FFFFFF;
   --nz-text-on-inverse-rgb: 255 255 255;
   --nz-text-secondary-on-inverse: #E9DCC0;
@@ -319,6 +321,8 @@ html[data-theme=dark]{
   --nz-text-accent-gold-rgb: 226 196 138;
   --nz-text-accent-teal: #5FD6E0;
   --nz-text-accent-teal-rgb: 95 214 224;
+  --nz-icon: #AEB8C7;
+  --nz-icon-rgb: 174 184 199;
   --nz-text-on-inverse: #101826;
   --nz-text-on-inverse-rgb: 16 24 38;
   --nz-text-secondary-on-inverse: #4F5866;

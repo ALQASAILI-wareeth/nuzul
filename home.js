@@ -2,7 +2,7 @@
 // لتحديث العروض: عدّل مصفوفة DEALS فقط. أي عرض ينتهي تاريخه (until) يختفي تلقائياً.
 (function () {
   var DEALS = [
-    { img: "maldives", r: "all", until: "2026-12-03", color: "#B3261E", url: {"kind": "home"},
+    { img: "maldives", r: "all", until: "2026-12-03", color: "#7A5B22", url: {"kind": "home"},
       ar: { tag: "الجمعة البيضاء · Hotels.com", h: "خصم يصل إلى 50% على فنادق مختارة", p: "تخفيضات Hotels.com السنوية شغالة الحين لما تحجز قبل 3 ديسمبر. الخصم على فنادق مختارة، فقارن السعر قبل ما تحجز.", cta: "شوف العروض" },
       en: { tag: "Black Friday · Hotels.com", h: "Up to 50% off select hotels", p: "The Hotels.com yearly sale is on when you book by 3 December. The discount applies to select hotels, so compare before you book.", cta: "See the deals" } },
     { img: "new-york", r: "all", until: "2026-12-01", color: "#1D4B73", url: {"kind": "expedia-deals"},
@@ -11,16 +11,16 @@
     { img: "new-york", r: "all", from: "2026-12-02", until: "2027-12-31", color: "#1D4B73", url: {"kind": "expedia-deals"},
       ar: { tag: "عروض Expedia", h: "صفحة العروض المحدّثة", p: "Expedia تجمع عروضها الحالية في صفحة وحدة وتحدّثها باستمرار: فنادق وطيران وباقات. طلّ عليها قبل ما تحجز.", cta: "صفحة العروض" },
       en: { tag: "Expedia deals", h: "The always-updated deals page", p: "Expedia keeps its current offers on one page and updates it regularly: hotels, flights and packages. Check it before you book.", cta: "Deals page" } },
-    { img: "abu-dhabi", r: "me", until: "2026-12-03", color: "#0E6B47", url: {"kind": "search", "city": "Abu Dhabi", "cin": "2026-12-02", "cout": "2026-12-05"},
+    { img: "abu-dhabi", r: "me", until: "2026-12-03", color: "#0B7480", url: {"kind": "search", "city": "Abu Dhabi", "cin": "2026-12-02", "cout": "2026-12-05"},
       ar: { tag: "عيد الاتحاد 55", h: "إجازة طويلة؟ خلّها قريبة", p: "إجازة 2 و3 ديسمبر. فنادق ومنتجعات في أبوظبي والإمارات القريبة لعطلة نهاية أسبوع طويلة.", cta: "احجز الإجازة" },
       en: { tag: "UAE National Day", h: "A long weekend close to home", p: "Public holiday on 2–3 December. Hotels and resorts in Abu Dhabi for a long weekend.", cta: "Book your break" } },
     { img: "dubai", r: "me", until: "2027-01-17", color: "#7A5B22", url: {"kind": "search", "city": "Dubai", "cin": "2026-12-04", "cout": "2026-12-07"},
       ar: { tag: "مهرجان دبي للتسوق", h: "تسوّق وألعاب نارية في دبي", p: "من 4 ديسمبر إلى 17 يناير: خصومات المولات والحفلات والألعاب النارية. اختر فندق قريب من الفعاليات.", cta: "فنادق دبي" },
       en: { tag: "Dubai Shopping Festival", h: "Shopping and fireworks in Dubai", p: "4 December to 17 January: mall sales, concerts and fireworks. Pick a hotel close to the action.", cta: "Dubai hotels" } },
-    { img: "makkah", r: "me", until: "2027-01-31", color: "#0E6B47", url: {"kind": "search", "city": "Makkah", "cin": "2026-12-17", "cout": "2026-12-20"},
+    { img: "makkah", r: "me", until: "2027-01-31", color: "#0B7480", url: {"kind": "search", "city": "Makkah", "cin": "2026-12-17", "cout": "2026-12-20"},
       ar: { tag: "عمرة الشتاء", h: "أجواء معتدلة في مكة", p: "الشتاء أريح وقت للعمرة مع العائلة. قارن الفنادق القريبة من الحرم على مواقع الحجز واحجز بدري.", cta: "فنادق مكة" },
       en: { tag: "Winter Umrah", h: "Mild weather in Makkah", p: "Winter is the most comfortable season for Umrah with family. Compare hotels near the Haram and book early.", cta: "Makkah hotels" } },
-    { img: "madinah", r: "me", from: "2027-01-10", until: "2027-03-08", color: "#0E6B47", url: {"kind": "search", "city": "Madinah", "cin": "2027-02-18", "cout": "2027-02-21"},
+    { img: "madinah", r: "me", from: "2027-01-10", until: "2027-03-08", color: "#0B7480", url: {"kind": "search", "city": "Madinah", "cin": "2027-02-18", "cout": "2027-02-21"},
       ar: { tag: "رمضان", h: "عمرة رمضان: احجز بدري", p: "رمضان متوقع يبدأ حوالي 8 فبراير 2027 حسب رؤية الهلال. فنادق مكة والمدينة القريبة من الحرمين تمتلي بسرعة، فاحجز من الحين.", cta: "فنادق المدينة" },
       en: { tag: "Ramadan", h: "Ramadan Umrah: book early", p: "Ramadan is expected to begin around 8 February 2027, subject to moon sighting. Hotels near the Two Holy Mosques fill up fast.", cta: "Madinah hotels" } },
     { img: "cairo", r: "me", until: "2027-03-31", color: "#7A5B22", url: {"kind": "search", "city": "Cairo", "cin": "2027-01-14", "cout": "2027-01-18"},
@@ -35,13 +35,13 @@
     { img: "bangkok", r: "as", until: "2027-02-28", color: "#1D4B73", url: {"kind": "search", "city": "Bangkok", "cin": "2027-01-07", "cout": "2027-01-11"},
       ar: { tag: "الموسم المعتدل", h: "بانكوك بدون حر ورطوبة", p: "من نوفمبر لفبراير أبرد وأجف شهور السنة في بانكوك، وأريح وقت للأسواق والمعابد.", cta: "فنادق بانكوك" },
       en: { tag: "Cool season", h: "Bangkok without the heat", p: "November to February are Bangkok’s coolest, driest months, ideal for markets and temples.", cta: "Bangkok hotels" } },
-    { img: "tokyo", r: "as", from: "2027-01-15", until: "2027-04-10", color: "#B3261E", url: {"kind": "search", "city": "Tokyo", "cin": "2027-03-27", "cout": "2027-03-31"},
+    { img: "tokyo", r: "as", from: "2027-01-15", until: "2027-04-10", color: "#7A5B22", url: {"kind": "search", "city": "Tokyo", "cin": "2027-03-27", "cout": "2027-03-31"},
       ar: { tag: "موسم الساكورا", h: "أزهار الكرز في طوكيو", p: "الأزهار تتفتح عادةً أواخر مارس وأوائل أبريل، والموعد يتغير شوي كل سنة. الفنادق تنحجز بدري في هالأسبوعين.", cta: "فنادق طوكيو" },
       en: { tag: "Sakura season", h: "Cherry blossom in Tokyo", p: "Blossom usually peaks in late March and early April, shifting a little each year. Hotels book up early for those weeks.", cta: "Tokyo hotels" } },
     { img: "tbilisi", r: "eu", until: "2027-02-28", color: "#1D4B73", url: {"kind": "search", "city": "Tbilisi", "cin": "2027-01-07", "cout": "2027-01-11"},
       ar: { tag: "موسم الثلج", h: "شتاء جورجيا القريب", p: "ثلاث ساعات ونص تقريباً من الخليج: تبليسي والجبال الثلجية حولها. وجهة شتوية قريبة.", cta: "فنادق تبليسي" },
       en: { tag: "Snow season", h: "Winter in nearby Georgia", p: "About three and a half hours from the Gulf: Tbilisi and the snowy mountains around it, a winter trip close to home.", cta: "Tbilisi hotels" } },
-    { img: "vienna", r: "eu", until: "2026-12-23", color: "#B3261E", url: {"kind": "search", "city": "Vienna", "cin": "2026-12-11", "cout": "2026-12-14"},
+    { img: "vienna", r: "eu", until: "2026-12-23", color: "#7A5B22", url: {"kind": "search", "city": "Vienna", "cin": "2026-12-11", "cout": "2026-12-14"},
       ar: { tag: "أسواق الشتاء", h: "فيينا مضوّية", p: "أسواق الشتاء في ساحات فيينا تشتغل من منتصف نوفمبر لقبل نهاية ديسمبر: أضواء ومشروبات ساخنة وهدايا.", cta: "فنادق فيينا" },
       en: { tag: "Winter markets", h: "Vienna lit up", p: "Vienna’s winter markets run from mid-November until just before the end of December.", cta: "Vienna hotels" } },
     { img: "london", r: "eu", until: "2027-01-05", color: "#1D4B73", url: {"kind": "search", "city": "London", "cin": "2026-12-27", "cout": "2026-12-31"},
@@ -59,7 +59,7 @@
     { img: "zanzibar", r: "af", until: "2027-02-28", color: "#0B7480", url: {"kind": "search", "city": "Zanzibar", "cin": "2027-01-14", "cout": "2027-01-18"},
       ar: { tag: "موسم الشمس", h: "زنجبار: شواطئ وبهارات", p: "من ديسمبر لفبراير موسم جاف وحار في زنجبار، مناسب للشواطئ والسباحة.", cta: "فنادق زنجبار" },
       en: { tag: "Sunny season", h: "Zanzibar: beaches and spice", p: "December to February is a hot, dry season in Zanzibar, good for beaches and swimming.", cta: "Zanzibar hotels" } },
-    { img: "cape-town", r: "af", until: "2027-02-28", color: "#0E6B47", url: {"kind": "search", "city": "Cape Town", "cin": "2027-01-21", "cout": "2027-01-25"},
+    { img: "cape-town", r: "af", until: "2027-02-28", color: "#0B7480", url: {"kind": "search", "city": "Cape Town", "cin": "2027-01-21", "cout": "2027-01-25"},
       ar: { tag: "صيف الجنوب", h: "كيب تاون في عز الصيف", p: "ديسمبر إلى فبراير صيف في جنوب أفريقيا: شواطئ وجبل الطاولة ونهار طويل.", cta: "فنادق كيب تاون" },
       en: { tag: "Southern summer", h: "Cape Town in high summer", p: "December to February is summer in South Africa: beaches, Table Mountain and long days.", cta: "Cape Town hotels" } },
     { img: "sydney", r: "am", until: "2027-02-28", color: "#1D4B73", url: {"kind": "search", "city": "Sydney", "cin": "2027-01-14", "cout": "2027-01-18"},
@@ -121,7 +121,7 @@
     '@media(max-width:860px){.deals{grid-template-columns:1fr}}' +
     '.deal{display:flex;flex-direction:column;background:var(--nz-surface);border:1.5px solid var(--nz-divider);border-radius:var(--nz-radius-card);overflow:hidden;transition:transform var(--nz-dur-m),box-shadow var(--nz-dur-m)}' +
     '.deal:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgb(var(--nz-p-navy-rgb) / .14)}' +
-    '.deal .hd{position:relative;height:118px;overflow:hidden;color:var(--nz-p-white);background:var(--dc);background:linear-gradient(135deg,var(--dc) 0%,color-mix(in srgb,var(--dc) 55%,var(--nz-p-navy)) 100%)}' +
+    '.deal .hd{position:relative;height:118px;overflow:hidden;color:var(--nz-p-white);background:var(--dc);background:linear-gradient(135deg,var(--dc) 0%,var(--nz-p-navy) 100%)}' +
     '.deal .hd::before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;inset-inline-end:-50px;top:-70px;background:rgb(var(--nz-p-white-rgb) / .12)}' +
     '.deal .hd::after{content:"";position:absolute;width:120px;height:120px;border-radius:50%;inset-inline-end:70px;bottom:-80px;background:rgb(var(--nz-p-white-rgb) / .08)}' +
     '.deal .ic{position:absolute;z-index:1;inset-inline-end:14px;bottom:12px;width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:32px;background:rgb(var(--nz-p-white-rgb) / .18);border:1px solid rgb(var(--nz-p-white-rgb) / .28);box-shadow:0 8px 20px -8px rgb(var(--nz-p-bg-dk-deep-rgb) / .35)}' +
@@ -130,7 +130,7 @@
     '.deal .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}' +
     '.deal b{color:var(--nz-text-heading);font-size:var(--nz-fs-title-m);line-height:1.35}' +
     '.deal p{color:var(--nz-text-secondary);font-size:var(--nz-fs-label-m);flex:1}' +
-    '.deal em{font-style:normal;align-self:flex-start;background:var(--nz-p-sand);color:var(--nz-p-navy);font-weight:700;font-size:var(--nz-fs-label-m);padding:7px 16px;border-radius:10px;margin-top:4px}' +
+    '.deal em{font-style:normal;align-self:flex-start;background:var(--nz-button-secondary-bg);color:var(--nz-button-secondary-fg);border:1px solid var(--nz-button-secondary-border);font-weight:700;font-size:var(--nz-fs-label-m);padding:7px 16px;border-radius:var(--nz-radius-control);margin-top:4px}' +
     '.dl-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:6px;scrollbar-width:none}.dl-tabs::-webkit-scrollbar{display:none}' +
     '.dl-tabs button{flex:0 0 auto;min-height:var(--nz-size-tap-min);border:1.5px solid var(--nz-divider);background:var(--nz-surface);color:var(--nz-text-heading);font:inherit;font-weight:700;font-size:var(--nz-fs-label-m);padding:0 16px;border-radius:999px;cursor:pointer;white-space:nowrap}' +
     '.dl-tabs button.on{background:var(--nz-p-navy);border-color:var(--nz-p-navy);color:var(--nz-p-white)}' +

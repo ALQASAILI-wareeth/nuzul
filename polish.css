@@ -54,7 +54,7 @@
 .xt{border-color:var(--nz-divider);border-radius:16px;transition:transform var(--nz-dur-s),border-color var(--nz-dur-s),box-shadow var(--nz-dur-s)}
 .xt:active{transform:scale(.98)}
 .extra > b{display:flex;align-items:center;gap:8px}
-.extra > b .nzi{color:var(--nz-p-navy2)}
+.extra > b .nzi{color:var(--nz-icon)}
 .type .ic.nzic{display:flex;align-items:center;justify-content:center;width:48px;height:48px;margin:0 auto;border-radius:14px;background:var(--nz-p-sand2);color:var(--nz-text-accent-gold)}
 .type .ic.nzic .nzi{width:26px;height:26px}
 .type{border-color:var(--nz-divider)}
@@ -76,7 +76,7 @@ h2{letter-spacing:-.2px}
 
 /* قسم الشركات المطوي */
 .nz-fold{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:58px;padding:14px 18px;border:1.5px solid var(--nz-divider);border-radius:16px;background:var(--nz-surface);color:var(--nz-text-heading);font:inherit;font-weight:700;font-size:var(--nz-fs-label-l);text-align:start;cursor:pointer}
-.nz-fold i{flex:0 0 auto;width:10px;height:10px;border-inline-end:2.5px solid var(--nz-p-navy);border-bottom:2.5px solid var(--nz-p-navy);transform:rotate(45deg);transition:transform var(--nz-dur-m);margin-inline-end:4px}
+.nz-fold i{flex:0 0 auto;width:10px;height:10px;border-inline-end:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);transition:transform var(--nz-dur-m);margin-inline-end:4px}
 .nz-folded > .wrap > :not(.nz-fold){display:none}
 .nz-folded.open > .wrap > :not(.nz-fold){display:revert}
 .nz-folded.open .nz-fold{margin-bottom:16px}
