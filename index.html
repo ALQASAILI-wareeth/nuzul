@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" class="sgx">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KJ7GWm0rDQfKKK2xGF1SZv24aPbHQJIdiav3SCGeHv8=' 'sha256-TBKvZ8jh3n2uHQa0tcFBbjG/n3lkZZjDZlzlD/KpEjk=' 'sha256-WKJn+/aRcoh0+jJylm+UfVwtLruzkMEXkUkm8bUNrcQ=' 'sha256-ADOcxKdQI4YhoCAItIOwNKJvyAX/GQagiRaFxPlNjps=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KJ7GWm0rDQfKKK2xGF1SZv24aPbHQJIdiav3SCGeHv8=' 'sha256-TBKvZ8jh3n2uHQa0tcFBbjG/n3lkZZjDZlzlD/KpEjk=' 'sha256-WKJn+/aRcoh0+jJylm+UfVwtLruzkMEXkUkm8bUNrcQ=' 'sha256-pnX4dZl7DAn0G1nVczfXzo/JcTDBZX4Bgh5tEMbgS4o=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script id="nzFrame">/* A-03: نُزُل ما يشتغل داخل إطار (iframe) في موقع ثاني. نفس الموقع والتطبيق المثبّت عادي، ولو ما اشتغل هالسكربت تنفتح الصفحة مثل قبل.
    داخل موقع ثاني: نكتب ملاحظة قصيرة مع رابط يفتح نُزُل لحاله، وباقي الصفحة يصير نص مخفي (ولا سكربت ولا إحصاءات ولا روابط حجز) */(function () {
   var w = window, d = document;
@@ -176,7 +176,7 @@
   .fl b{color:var(--nz-p-teal);font-weight:700}
 </style>
 <link rel="stylesheet" href="polish.css?v=20261216b">
-<link rel="stylesheet" href="signature.css?v=20261216c">
+<link rel="stylesheet" href="signature.css?v=20261216d">
 <meta name="color-scheme" content="light dark">
 <script id="nzTheme">/* الوضع الداكن أو الفاتح قبل أول رسم: اختيار الزائر المحفوظ، وإلا إعداد جهازه */(function(){var t;try{t=localStorage.getItem('nuzul_theme')}catch(e){}if(t!=='dark'&&t!=='light')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',t)})()</script>
 <script id="nzDir">/* لغة الرئيسية واتجاهها قبل أول رسم (نفس اختيار سكربت الصفحة). v2: ولو فيه بحث سابق (nuzul_last، نفس فحص keep.js) نحجز مكان بطاقة «كمّل بحثك» من أول رسم، وللإنجليزي نطلب خطوطه اللاتينية بدري (الوعد وعناوين الرئيسية) عشان ما يتغيّر التفاف السطور لما توصل */(function(){var l='ar',h=document.documentElement;try{var s=localStorage.getItem('nuzul_lang');if(s==='en'||s==='ar')l=s}catch(e){}if(location.hash==='#en'||location.hash==='#ar')l=location.hash.slice(1);if(l==='en'){h.lang='en';h.dir='ltr';['tajawal-latin-700-normal','tajawal-latin-400-normal','playfair-display-latin-700-normal'].forEach(function(f){var k=document.createElement('link');k.rel='preload';k.as='font';k.type='font/woff2';k.crossOrigin='anonymous';k.href='/fonts/'+f+'.woff2';document.head.appendChild(k)})}try{var v=JSON.parse(localStorage.getItem('nuzul_last'));if(v&&typeof v==='object'&&!Array.isArray(v)&&typeof v.d==='string'&&v.d.trim())h.classList.add('nz-ret')}catch(e){}})()</script>
@@ -600,15 +600,15 @@
       const a = document.createElement('a');
       a.className = 'city';
       a.style.background = "url('/img/cities/" + c.en.toLowerCase().replace(/[^a-z0-9]+/g,'-') + ".webp') center/cover no-repeat, linear-gradient(140deg, " + c.g[0] + ', ' + c.g[1] + ')';
-      a.href = resultsUrl(lang === 'ar' ? c.ar : c.en, currentOpts());
+      a.href = pickUrl(lang === 'ar' ? c.ar : c.en);
       const name = lang === 'ar' ? c.ar : c.en;
       const sub = lang === 'ar' ? (c.cAr + ' · ' + c.en) : c.cEn;
       a.innerHTML = '<div class="flag">' + c.f + '</div><b>' + name + '</b><span>' + sub + '</span>';
-      a.addEventListener('mouseenter', () => a.href = resultsUrl(lang === 'ar' ? c.ar : c.en, currentOpts()));
-      a.addEventListener('touchstart', () => a.href = resultsUrl(lang === 'ar' ? c.ar : c.en, currentOpts()), {passive:true});
+      a.addEventListener('mouseenter', () => a.href = pickUrl(lang === 'ar' ? c.ar : c.en));
+      a.addEventListener('touchstart', () => a.href = pickUrl(lang === 'ar' ? c.ar : c.en), {passive:true});
       // بالكيبورد (Enter) أو قارئ الشاشة ما فيه mouseenter ولا touchstart: نحدّث الرابط وقت الضغط نفسه بتواريخ الزائر ونزلائه.
       // v2 (D4 F2): لو ما اختار تواريخ بعد، نسأله عنها أول (لوحة التواريخ)، وبعدها تنفتح النتائج بالتواريخ اللي اختارها
-      a.addEventListener('click', e => { const nm = lang === 'ar' ? c.ar : c.en; a.href = resultsUrl(nm, currentOpts()); askFirst(e, nm); });
+      a.addEventListener('click', e => { const nm = lang === 'ar' ? c.ar : c.en; a.href = pickUrl(nm); askFirst(e, nm); });
       $('grid').append(a);
     });
   }
@@ -620,6 +620,13 @@
     if (e) e.preventDefault();
     S.askDates(name, () => resultsUrl(name, currentOpts()));
     return true;
+  }
+  // رابط الوجهة نفسه (لو انفتح في تبويب جديد بضغطة مطوّلة أو بالزر الأوسط، بدون لوحة التواريخ) ما يحمل تواريخ ما اختارها الزائر:
+  // بدونها تقرر صفحة النتائج (المرحلة 3 تعرضها هناك كتواريخ مقترحة). يتحدّث وقت اللمس والمرور والتركيز
+  function pickUrl(name){
+    const o = currentOpts(), S = window.NZSGX;
+    if (!S || !S.picked()) { o.cin = ''; o.cout = ''; }
+    return resultsUrl(name, o);
   }
 
   // وجهات الموسم: مرتبة حسب مواسم سفر أهل الخليج (الطقس، الإجازات، مواسم العمرة)، مو عشوائية.
@@ -677,7 +684,9 @@
     QUICK.forEach(en => {
       const c = CITIES.find(x => x.en === en); if (!c) return;
       const name = lang === 'ar' ? c.ar : c.en, slug = c.en.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-      const a = document.createElement('a'); a.className = 'nz-bqi'; a.href = resultsUrl(name, currentOpts());
+      const a = document.createElement('a'); a.className = 'nz-bqi'; a.href = pickUrl(name);
+      const fresh = () => { a.href = pickUrl(name); };
+      a.addEventListener('mouseenter', fresh); a.addEventListener('focus', fresh); a.addEventListener('touchstart', fresh, {passive: true});
       const im = new Image(); im.src = '/img/cities/' + slug + '.webp'; im.alt = ''; im.width = 480; im.height = 400; im.decoding = 'async';
       const b = document.createElement('b'); b.textContent = name;
       a.append(im, b);

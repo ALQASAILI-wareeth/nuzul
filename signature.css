@@ -835,7 +835,7 @@ html.sgx #sform .sgx-field b.ph{color:var(--nz-input-fg);font-weight:var(--nz-fw
 @media(max-width:374px){html[lang=en].sgx #sform.sbox > .sgx-field{grid-column:1/-1}}
 @media(min-width:861px){
   html.sgx #sform.sbox > :is(.f.dest,.sgx-field,.go){grid-row:1}
-  html.sgx #sform.sbox > .err{grid-row:2}
+  html.sgx #sform.sbox > .err{grid-row:2;grid-column:1}
 }
 /* التابلت: الشريط والمربع والبطاقة بعرض مريح بدل ما تمتد على الشاشة كلها (التخطيط الكامل في المرحلة 5) */
 @media(min-width:600px) and (max-width:899px){html.sgx body.sgx-home :is(.nz-band,#season) > .wrap,html.sgx body.sgx-home #main > :is(.wrap.search,.nz-contw){max-width:720px}}
@@ -861,7 +861,7 @@ html.sgx body.sgx-home section#season{display:block;min-height:0;padding:var(--n
 /* المسافة تحت آخر محتوى الرئيسية تتبع طول الشريط السفلي اللي يقيسه signature.js (يتغيّر مع الخط واللغة؛ A2-06) */
 html.sgx body.sgx-home:not(.sgx-sv):not(.nz-pg){padding-bottom:0}
 html.sgx body.sgx-home:not(.sgx-sv):not(.nz-pg) section#season{padding-bottom:calc(var(--nz-navh,0px) + var(--nz-space-5))}
-html.sgx body.sgx-home section#season :is(h2,span,b,a,p){text-shadow:none}
+html.sgx body.sgx-home section#season,html.sgx body.sgx-home section#season :is(h2,span,b,a,p){text-shadow:none}
 html.sgx .nz-bqhd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 var(--nz-space-3)}
 html.sgx .nz-bqhd h2{margin:0;font:var(--nz-type-title-l);color:var(--nz-text-heading)}
 html.sgx .nz-bqall{display:inline-flex;align-items:center;min-height:var(--nz-size-tap-min);font:var(--nz-type-label-m);color:var(--nz-text-link);text-decoration:underline;text-underline-offset:3px}
@@ -903,6 +903,8 @@ html.sgx body.sgx-home.sgx-sv #main > .wrap.search > p.trust,html.sgx body.sgx-h
 html.sgx body.sgx-home.sgx-sv #main > .wrap.search > p.trust b{color:var(--nz-text-heading)}
 html.sgx body.sgx-sv #nzkeep > :is(h2,h3){color:var(--nz-text-heading);text-shadow:none}
 html.sgx body.sgx-sv #nzkeep > p.hn{color:var(--nz-text-secondary);text-shadow:none}
+/* the sheet has no photo behind it: the footer keeps its own solid navy and needs no photo halo */
+html.sgx body.sgx-home.sgx-sv #main ~ footer > .wrap,html.sgx body.sgx-home.sgx-sv #main ~ footer > .wrap :is(span,b,a,summary){text-shadow:none}
 
 /* --- الاقتراحات: قبل الكتابة «بحثت مؤخراً» و«اقتراحات الموسم» (D1-11)، والخيار بأيقونة دائرية وسطرين --- */
 html.sgx body.sgx-home .wrap.search .sg{max-height:min(360px,60vh)}
