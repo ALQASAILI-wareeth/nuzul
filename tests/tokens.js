@@ -324,6 +324,72 @@ const SCAN = (allowed) => {
     const o = await pg.evaluate(() => (document.getElementById('bzOut') || {}).innerText || '');
     ok('digits: the business plan formats numbers with Western digits (was ar-EG: ٢٠٬٠٠٠)', o.length > 20 && !/[٠-٩۰-۹]/.test(o), o.slice(0, 160));
     await done(pg); }
+  // Screenshot review (16 Dec): icons and drawn glyphs keep 3:1 against the solid surface behind them in both themes,
+  // digits on the step badges keep 4.5:1, the area-photo label is never cut, the hotel page's button keeps one line.
+  const GLYPHS = (list) => {
+    const parse = c => { const m = String(c).match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
+    const lin = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    const lum = c => 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
+    const over = (t, u) => ({ r: t.r * t.a + u.r * (1 - t.a), g: t.g * t.a + u.g * (1 - t.a), b: t.b * t.a + u.b * (1 - t.a), a: 1 });
+    // backgrounds behind an element: composite ancestors until opaque; a gradient gives one candidate per colour stop
+    const behind = el => {
+      const layers = [];
+      for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
+        const c = getComputedStyle(e), bg = parse(c.backgroundColor), img = c.backgroundImage;
+        if (img && img !== 'none') { const st = (img.match(/rgba?\([^)]+\)/g) || []).map(parse); if (!st.length || /url\(/.test(img)) return null; const base = behind(e.parentElement) || [{ r: 255, g: 255, b: 255, a: 1 }]; return st.flatMap(x => base.map(u => layers.reduceRight((acc, l) => over(l, acc), over(x, bg && bg.a ? over(bg, u) : u)))); }
+        if (bg && bg.a > 0) { if (bg.a >= 0.999) return [layers.reduceRight((acc, l) => over(l, acc), bg)]; layers.push(bg); }
+      }
+      return [layers.reduceRight((acc, l) => over(l, acc), { r: 255, g: 255, b: 255, a: 1 })];
+    };
+    const shown = e => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && c.display !== 'none'; };
+    return list.map(([label, sel, kind]) => {
+      const els = [...document.querySelectorAll(sel)].filter(shown);
+      if (!els.length) return { label, n: 0, min: 0 };
+      let min = 99, at = '';
+      for (const e of els.slice(0, 8)) {
+        let col;
+        if (kind === 'border') col = parse(getComputedStyle(e).borderBottomColor);
+        else if (kind === 'text') col = parse(getComputedStyle(e).color);
+        else { const sh = e.querySelector('path,circle,rect,line,polyline,polygon') || e, ss = getComputedStyle(sh); col = parse(ss.stroke && ss.stroke !== 'none' ? ss.stroke : ss.fill); }
+        const bgs = behind(kind === 'border' ? e.parentElement : e);
+        if (!col || !bgs) continue;
+        for (const u of bgs) { const f = col.a < 1 ? over(col, u) : col, L1 = lum(f), L2 = lum(u), k = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05); if (k < min) { min = k; at = JSON.stringify([f, u].map(x => [x.r, x.g, x.b].map(Math.round))); } }
+      }
+      return { label, n: els.length, min: +min.toFixed(2), at };
+    });
+  };
+  for (const theme of ['light', 'dark']) {
+    const res = [];
+    let pg = await page({ theme }); await go(pg, DUBAI, 1500);
+    res.push(...await pg.evaluate(GLYPHS, [['the pencil icon on «تعديل البحث»', '#editBtn svg', 'svg'], ['the filter heading icon', '#fToggle svg', 'svg'], ['the bell icon on the always-navy channel panel', '.chn b svg', 'svg']]));
+    await tap(pg, '#fToggle', 600);
+    res.push(...await pg.evaluate(GLYPHS, [['the icons on unselected filter chips', '#typeChips .chip:not(.on) svg, #budgetChips .chip:not(.on) svg', 'svg']]));
+    await tap(pg, '#starChips button[data-v="5"]', 500); await tap(pg, '#budgetChips button[data-v="eco"]', 800);
+    res.push(...await pg.evaluate(GLYPHS, [['the arrow icon in the empty-filter note (F17)', '#hl > p.sub svg', 'svg']]));
+    await done(pg);
+    pg = await page({ theme }); await go(pg, '/#business', 1500);
+    res.push(...await pg.evaluate(GLYPHS, [['the chevron on the folded business card', '.nz-fold i', 'border']]));
+    await go(pg, '/#how', 1500);
+    const steps = await pg.evaluate(GLYPHS, [['the digits on the step badges', '.step .n', 'text']]);
+    await done(pg);
+    pg = await page({ theme }); await go(pg, DUBAI, 1500); await tap(pg, '#hl .hc', 1100); await tap(pg, '#shgo', 1100);
+    const pill = await pg.evaluate(GLYPHS, [['the «شوف السعر» pill text on a booking-site row', '.sha small', 'text']]);
+    const pillBg = await pg.evaluate(() => { const s = document.querySelector('.sha small'); return s ? [getComputedStyle(s).backgroundColor, getComputedStyle(s.closest('.sha')).backgroundColor] : null; });
+    await done(pg);
+    const low = res.filter(x => !x.n || x.min < 3);
+    ok('glyphs ' + theme + ': icons and drawn chevrons reach 3:1 against the surface behind them (' + res.map(x => x.label.replace(/^the /, '') + ' ' + x.min).join('; ') + ')', !low.length, JSON.stringify(low));
+    ok('glyphs ' + theme + ': the step digits reach 4.5:1 on their badge, and the booking-site row pill is visible and its text reaches 4.5:1', steps[0].n === 3 && steps[0].min >= 4.5 && pill[0].n >= 4 && pill[0].min >= 4.5 && !!pillBg && pillBg[0] !== pillBg[1], JSON.stringify([steps, pill, pillBg]));
+  }
+  for (const [w, h] of [[320, 640], [390, 844]]) for (const lang of ['ar', 'en']) {
+    const pg = await page({ lang, vp: { width: w, height: h, isMobile: true, hasTouch: true } }); await go(pg, MAKKAH, 1800);
+    const r = await pg.evaluate(() => [...document.querySelectorAll('#hl .hc .hi .lab')].filter(l => l.offsetParent).map(l => { const p = l.parentElement.getBoundingClientRect(), b = l.getBoundingClientRect(); return { t: l.textContent.trim(), sw: l.scrollWidth, cw: l.clientWidth, inside: b.left >= p.left - 0.5 && b.right <= p.right + 0.5 }; }));
+    ok('area photo label ' + lang + ' ' + w + 'px: «' + (r[0] ? r[0].t : '?') + '» is shown whole on every hotel card (no ellipsis, inside the photo)', r.length >= 3 && r.every(x => x.sw <= x.cw + 1 && x.inside), JSON.stringify(r.slice(0, 3)));
+    await done(pg);
+  }
+  { const pg = await page({ lang: 'en' }); await go(pg, DUBAI, 1500); await tap(pg, '#hl .hc', 1200);
+    const r = await pg.evaluate(() => { const b = document.querySelector('.shcta button'); if (!b) return null; const rg = document.createRange(); rg.selectNodeContents(b); const lines = new Set([...rg.getClientRects()].map(x => Math.round(x.top))).size; return { t: b.textContent.trim(), h: Math.round(b.getBoundingClientRect().height), lines }; });
+    ok('hotel page (EN, 390px): the primary button «' + (r && r.t) + '» stays on one line at 56px or less', !!r && r.lines === 1 && r.h <= 56, JSON.stringify(r));
+    await done(pg); }
   await b.close();
   report();
 })();
