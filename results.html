@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" class="sgx">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KJ7GWm0rDQfKKK2xGF1SZv24aPbHQJIdiav3SCGeHv8=' 'sha256-j7iwOQNrYXKEGjme6yCJ4HHF1ILMknFoJPI4UjGs1rM=' 'sha256-Yo09QWxEZ/Cd+KZs+NxkcSxk7kXGw9f4b85WlTf5dLw=' 'sha256-sMAbHJbpHWfiJ6Q0Z0l/TnAxPfvYacP56NbHn0HlXas=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KJ7GWm0rDQfKKK2xGF1SZv24aPbHQJIdiav3SCGeHv8=' 'sha256-j7iwOQNrYXKEGjme6yCJ4HHF1ILMknFoJPI4UjGs1rM=' 'sha256-Yo09QWxEZ/Cd+KZs+NxkcSxk7kXGw9f4b85WlTf5dLw=' 'sha256-MrfsyxFCnydnHb730tWHwAZWxakwD+aEhGi5X7mDrK4=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script id="nzFrame">/* A-03: نُزُل ما يشتغل داخل إطار (iframe) في موقع ثاني. نفس الموقع والتطبيق المثبّت عادي، ولو ما اشتغل هالسكربت تنفتح الصفحة مثل قبل.
    داخل موقع ثاني: نكتب ملاحظة قصيرة مع رابط يفتح نُزُل لحاله، وباقي الصفحة يصير نص مخفي (ولا سكربت ولا إحصاءات ولا روابط حجز) */(function () {
   var w = window, d = document;
@@ -1951,10 +1951,8 @@ var t=new URLSearchParams(location.search).get('t');if(['apartment','resort','vi
     render(); };
   // رجوع بزر «السابق» بعد تغيير اللغة في صفحة ثانية: نطبّق اللغة المحفوظة على الصفحة المرجّعة من الذاكرة
   window.addEventListener('pageshow', e => { if (!e.persisted) return; let s = ''; try { s = localStorage.getItem('nuzul_lang'); } catch (x) {} if ((s === 'en' || s === 'ar') && s !== lang) $('langBtn').click(); });
-  checkPlace();
-  render();
-  // أول رسم كامل: نظهر المحتوى مرة وحدة بمكانه النهائي
-  document.documentElement.classList.remove('nz-rwait');
+  // أول رسم كامل: نظهر المحتوى مرة وحدة بمكانه النهائي (وحتى لو صار خطأ، ما نخلي الصفحة مخفية)
+  try { checkPlace(); render(); } finally { document.documentElement.classList.remove('nz-rwait'); }
 })();
 </script>
 <!-- v2 المرحلة 3: signature.js و ptr.js بعد سكربت الصفحة (يبدآن عند DOMContentLoaded أصلاً)، عشان النتائج تنرسم قبل ما يتحمّلون -->
