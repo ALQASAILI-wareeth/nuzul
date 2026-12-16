@@ -54,6 +54,11 @@
   .nz-btn-primary{background:var(--nz-button-primary-bg);color:var(--nz-button-primary-fg)}
   .nz-btn-primary:hover{background:var(--nz-button-primary-hover-bg)}
   .nz-sub{color:var(--nz-text-secondary)}
+  /* بالإنجليزي: الترتيب على الشاشة يجي من CSS من أول رسم (السطر الإنجليزي بين الأيقونة والقسم العربي). السكربت اللي بعد المحتوى ينقل السطر في المستند
+     لترتيب القراءة فقط، فما يتحرك شي على الشاشة لو تأخر tokens.css. المسافة تحت السطر صفر لأن هامش العنوان العربي (12) ما يندمج معه داخل flex */
+  html[lang=en] .card{display:flex;flex-direction:column}
+  html[lang=en] .card > p[lang=en]{order:1;margin:14px 0 0!important}
+  html[lang=en] .card > .ar{order:2}
 </style>
 </head>
 <body>

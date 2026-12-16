@@ -55,7 +55,10 @@
   .nz-btn-primary{background:var(--nz-button-primary-bg);color:var(--nz-button-primary-fg)}
   .nz-btn-primary:hover{background:var(--nz-button-primary-hover-bg)}
   .nz-sub{color:var(--nz-text-secondary)}
-  html[lang=en] .en{margin-top:0}
+  /* بالإنجليزي: الترتيب على الشاشة يجي من CSS من أول رسم (القسم الإنجليزي فوق). السكربت اللي بعد المحتوى ينقل القسم في المستند لترتيب القراءة فقط،
+     فما يتحرك شي على الشاشة لو تأخر tokens.css ورسم المتصفح قبل ما يشتغل السكربت (كانت الصفحة تقفز: إزاحة 0.68) */
+  html[lang=en] .card{display:flex;flex-direction:column}
+  html[lang=en] .card > .en{order:-1;margin-top:0}
   html[lang=en] .card > .ar{margin-top:var(--nz-space-8)}
   html[lang=en] .en h1{font:var(--nz-type-headline)}
   html[lang=en] .ar h1{font:var(--nz-type-title-l)}

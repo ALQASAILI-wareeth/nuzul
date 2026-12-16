@@ -351,6 +351,35 @@ const clockAt = iso => `(() => { const T = new Date(${JSON.stringify(iso)}).getT
     ok('A2-04 /privacy.html with nothing saved on a device set to dark: dark colours (the same rule as the other pages)', !d.missing && d.theme === 'dark' && lum(d.card) < .05 && d.lang === 'ar', JSON.stringify(d));
   }
 
+  // A2-04 follow-up (v2): in English the order on screen comes from CSS, which is in place before the first paint. The script after the
+  // content only moves the English part in the document, for reading order. Since v2 Stage 1 these two pages wait for tokens.css, and that
+  // script waits for it too: when the stylesheet was slow the browser could paint first and the script then moved the English part to the
+  // top, a shift of 0.68 on the privacy page (seen once in the suites on 17 Dec; with tokens.css held back it happened in most loads).
+  // Checked two ways for both pages: the page lays out the same with that script removed (what is painted when the browser draws before
+  // the script runs), and a load with tokens.css held back 1.2 s shows no jump.
+  { for (const u of ['/privacy.html', '/404.html']) {
+      const shape = async strip => { const pg = await page();
+        if (strip) { const html = (await (await fetch(B + u)).text()).replace(/<script>\/\* بالإنجليزي \(dir\.js\)[\s\S]*?<\/script>/, '');
+          pg.removeAllListeners('request');
+          pg.on('request', r => { if (!r.url().startsWith(B)) return r.abort(); if (r.resourceType() === 'document') return r.respond({ status: 200, contentType: 'text/html; charset=utf-8', body: html }); r.continue(); }); }
+        await pg.evaluateOnNewDocument(() => { try { localStorage.setItem('nuzul_lang', 'en'); } catch (e) {} });
+        await pg.goto(B + u, { waitUntil: 'load' }); await pg.evaluate(() => document.fonts.ready); await sleep(300);
+        const r = await pg.evaluate(() => { const c = document.querySelector('.card'), ar = c.querySelector('.ar'), en = c.querySelector('.en') || c.querySelector('p[lang=en]'), R = e => { const q = e.getBoundingClientRect(); return Math.round(q.top) + '+' + Math.round(q.height); };
+          return { enFirstInDocument: !!(en.compareDocumentPosition(ar) & Node.DOCUMENT_POSITION_FOLLOWING), enAbove: en.getBoundingClientRect().top < ar.getBoundingClientRect().top,
+            boxes: [R(c), R(en), R(ar.querySelector('h1')), R(document.querySelector('footer'))].join(' ') }; });
+        r.errors = pg._e.length; await done(pg); return r; };
+      const full = await shape(false), bare = await shape(true);
+      ok('A2-04 ' + u + ' en: the order on screen does not depend on the reorder script (same layout with the script removed, English part on top in both; the script only changes the document order)',
+        full.enFirstInDocument && !bare.enFirstInDocument && full.enAbove && bare.enAbove && full.boxes === bare.boxes && !full.errors && !bare.errors, JSON.stringify({ full, bare }));
+      const pg = await page(); pg.removeAllListeners('request');
+      pg.on('request', async r => { if (!r.url().startsWith(B)) return r.abort(); if (/\/tokens\.css/.test(r.url())) await sleep(1200); try { await r.continue(); } catch (e) {} });
+      await pg.evaluateOnNewDocument(() => { try { localStorage.setItem('nuzul_lang', 'en'); } catch (e) {}
+        window.__cls = 0; new PerformanceObserver(x => x.getEntries().forEach(e => { window.__cls += e.value; })).observe({ type: 'layout-shift', buffered: true }); });
+      await pg.goto(B + u, { waitUntil: 'load' }); await sleep(400);
+      const cls = await pg.evaluate(() => +window.__cls.toFixed(4));
+      ok('A2-04 ' + u + ' en with tokens.css arriving 1.2 s late: no jump (layout shift under 0.1)', cls < 0.1 && !pg._e.length && !pg._csp.length, 'cls ' + cls);
+      await done(pg); } }
+
   // D-07 / C-04: the booking-site cards no longer imitate the partners' logos (red "H", Expedia-yellow plane, "B." on Booking blue, Agoda "a").
   // All four tiles are one NUZUL tile (navy, or gold in dark mode) with the same icon, the same size as before, and the brand is named in plain
   // text next to it. No partner brand colour is left in results.html.
