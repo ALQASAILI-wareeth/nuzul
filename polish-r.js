@@ -97,5 +97,6 @@
     try { swapAll(); } catch (e) {}
     if ('MutationObserver' in window) new MutationObserver(later).observe(D.body, { childList: true, subtree: true, characterData: true });
   }
-  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', startIcons); else startIcons();
+  // v2 المرحلة 3: نبدأ فوراً (الصفحة تحمّل هذا الملف آخر body قبل سكربتها)، عشان المراقب يلحق أول رسم للنتائج ويبدّل الإيموجي قبل ما ينرسم
+  if (D.body) startIcons(); else D.addEventListener('DOMContentLoaded', startIcons);
 })();

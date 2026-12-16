@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" class="sgx">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KJ7GWm0rDQfKKK2xGF1SZv24aPbHQJIdiav3SCGeHv8=' 'sha256-TBKvZ8jh3n2uHQa0tcFBbjG/n3lkZZjDZlzlD/KpEjk=' 'sha256-Yo09QWxEZ/Cd+KZs+NxkcSxk7kXGw9f4b85WlTf5dLw=' 'sha256-xKnezigKmdJk2f9TUhh0+AphTC9vAN5+pgu9gv9Eiks=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KJ7GWm0rDQfKKK2xGF1SZv24aPbHQJIdiav3SCGeHv8=' 'sha256-j7iwOQNrYXKEGjme6yCJ4HHF1ILMknFoJPI4UjGs1rM=' 'sha256-Yo09QWxEZ/Cd+KZs+NxkcSxk7kXGw9f4b85WlTf5dLw=' 'sha256-sMAbHJbpHWfiJ6Q0Z0l/TnAxPfvYacP56NbHn0HlXas=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script id="nzFrame">/* A-03: نُزُل ما يشتغل داخل إطار (iframe) في موقع ثاني. نفس الموقع والتطبيق المثبّت عادي، ولو ما اشتغل هالسكربت تنفتح الصفحة مثل قبل.
    داخل موقع ثاني: نكتب ملاحظة قصيرة مع رابط يفتح نُزُل لحاله، وباقي الصفحة يصير نص مخفي (ولا سكربت ولا إحصاءات ولا روابط حجز) */(function () {
   var w = window, d = document;
@@ -196,9 +196,17 @@
 </style>
 <link rel="stylesheet" href="polish-r.css?v=20261216b">
 <link rel="stylesheet" href="signature.css?v=20261216h">
-<link rel="stylesheet" href="results.css?v=20261216l">
+<link rel="stylesheet" href="results.css?v=20261217a">
+<!-- v2 المرحلة 3: سكربتات أول رسم للنتائج تبدأ تتحمّل من الرأس (كانت تنطلب وحدة ورا الثانية من آخر الصفحة)، عشان القائمة تنرسم أبكر (LCP) -->
+<link rel="preload" href="search.js?v=20261216k" as="script" fetchpriority="low">
+<link rel="preload" href="partners.js?v=20261214a" as="script" fetchpriority="low">
+<link rel="preload" href="hotels-more.js?v=20261216k" as="script" fetchpriority="low">
+<link rel="preload" href="hotel-ids.js?v=20261214a" as="script" fetchpriority="low">
+<link rel="preload" href="plural.js?v=20261216c" as="script" fetchpriority="low">
+<link rel="preload" href="keep.js?v=20261216k" as="script" fetchpriority="low">
+<link rel="preload" href="polish-r.js?v=20261216m" as="script" fetchpriority="low">
 <meta name="color-scheme" content="light dark">
-<script id="nzTheme">/* الوضع الداكن أو الفاتح قبل أول رسم: اختيار الزائر المحفوظ، وإلا إعداد جهازه */(function(){var t;try{t=localStorage.getItem('nuzul_theme')}catch(e){}if(t!=='dark'&&t!=='light')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',t)})()</script>
+<script id="nzTheme">/* الوضع الداكن أو الفاتح قبل أول رسم: اختيار الزائر المحفوظ، وإلا إعداد جهازه */(function(){var t;try{t=localStorage.getItem('nuzul_theme')}catch(e){}if(t!=='dark'&&t!=='light')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',t);/* v2 المرحلة 3: محتوى النتائج يُرسم بالسكربت؛ نخفيه لين أول رسم كامل عشان ما تتحرك الصفحة (CLS)، واحتياط 10 ثوانٍ */var h=document.documentElement;h.classList.add('nz-rwait');setTimeout(function(){h.classList.remove('nz-rwait')},10000)})()</script>
 </head>
 <body class="nz-res">
 <header>
@@ -316,9 +324,7 @@ var t=new URLSearchParams(location.search).get('t');if(['apartment','resort','vi
 <script src="hotel-ids.js?v=20261214a"></script>
 <script src="plural.js?v=20261216c"></script>
 <script src="keep.js?v=20261216k"></script>
-<script src="polish-r.js?v=20261216k"></script>
-<script src="signature.js?v=20261216k"></script>
-<script src="ptr.js?v=20261216a"></script>
+<script src="polish-r.js?v=20261216m"></script>
 <script>
 (function(){
   // نموذج تعديل البحث ما يُرسل لأي مكان (بدل onsubmit داخل الـ HTML، عشان سياسة الأمان CSP)
@@ -1524,7 +1530,7 @@ var t=new URLSearchParams(location.search).get('t');if(['apartment','resort','vi
     // مجمّعة حسب المنطقة (D1-02) لما تكون «كل المناطق» والترتيب «الأنسب»
     const grouped = !HTAB && F.sort === 'best' && groups.length > 1;
     let gPrev = null;
-    list.forEach(h => {
+    list.forEach((h, idx) => {
       const g = H.groups[h.g];
       if (grouped && h.g !== gPrev) {
         gPrev = h.g; const n = list.filter(x => x.g === h.g).length, sub = (g.walk ? g.walk[lang] : (g.info && g.info[lang]) || '');
@@ -1538,8 +1544,10 @@ var t=new URLSearchParams(location.search).get('t');if(['apartment','resort','vi
       const bk = h.f ? NUZUL.bookingUrl(LC, o, h.f, lang) : NUZUL.bookingHotelUrl(h.c || LC, h.n, o, lang), eid = h.f ? 0 : (window.NZ_EID || {})[h.n], hc = eid ? NUZUL.hotelsHotelUrl(eid, o) : NUZUL.hotelsUrl(h.c || LC, o, ef, rf), ex = eid ? NUZUL.expediaHotelUrl(eid, o) : NUZUL.expediaUrl(h.c || LC, o, ef, rf), ag = h.f ? '' : NUZUL.agodaHotelUrl(h.c || LC, h.n, o, lang);
       const nm = lang === 'ar' ? h.ar : h.n, hx = grouped ? 'h4' : 'h3';
       const im = imgHtml(h.img, nm, !!h.area) || wikiHtml(h, g, H); if (!im) c.classList.add('noi');
+      // أول صورتين تبان في أول شاشة: تحميل فوري وبأولوية عالية (أكبر عنصر في أول شاشة، LCP)، والباقي كسول
+      const eager = idx < 2 ? s => s.replace('loading="lazy"', 'loading="eager" fetchpriority="high"') : s => s;
       const on = !!(window.NZKEEP && NZKEEP.isFav(k, h.n));
-      c.innerHTML = im +
+      c.innerHTML = eager(im) +
         (window.NZKEEP && !h.f ? '<button type="button" class="fv' + (on ? ' on' : '') + '" aria-pressed="' + on + '"></button>' : '') +
         '<div class="hx"><' + hx + ' class="hn"></' + hx + '>' + (lang === 'ar' && !h.f ? '<p class="he"><span lang="en" dir="ltr"></span></p>' : '') + factsHtml(h, g, k) + '</div>' +
         '<div class="hb"><button type="button" class="cmp"><span></span>' + IC.go + '</button></div>';
@@ -1945,8 +1953,13 @@ var t=new URLSearchParams(location.search).get('t');if(['apartment','resort','vi
   window.addEventListener('pageshow', e => { if (!e.persisted) return; let s = ''; try { s = localStorage.getItem('nuzul_lang'); } catch (x) {} if ((s === 'en' || s === 'ar') && s !== lang) $('langBtn').click(); });
   checkPlace();
   render();
+  // أول رسم كامل: نظهر المحتوى مرة وحدة بمكانه النهائي
+  document.documentElement.classList.remove('nz-rwait');
 })();
 </script>
+<!-- v2 المرحلة 3: signature.js و ptr.js بعد سكربت الصفحة (يبدآن عند DOMContentLoaded أصلاً)، عشان النتائج تنرسم قبل ما يتحمّلون -->
+<script src="signature.js?v=20261216k"></script>
+<script src="ptr.js?v=20261216a"></script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "467e088c51954c0e9555402613322308"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

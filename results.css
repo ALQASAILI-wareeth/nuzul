@@ -7,6 +7,10 @@
 html.sgx body.nz-res{background:var(--nz-bg)}
 html.sgx body.nz-res::before,html.sgx body.nz-res::after{content:none;display:none}
 html.sgx body.nz-res main{padding-top:var(--nz-space-4)}
+/* قبل أول رسم كامل (nz-rwait من سكربت الرأس، يشيله سكربت الصفحة بعد أول رسم): الأجزاء اللي يعبّيها السكربت مخفية بمكانها، والصفحة طولها شاشة
+   على الأقل عشان التذييل ما يبان ثم يتحرك. كذا ما يتحرك أي شي ظاهر (CLS)، والمحتوى يطلع مرة وحدة بمكانه النهائي */
+html.nz-rwait body.nz-res section.top .wrap > :not(h1),html.nz-rwait body.nz-res main{visibility:hidden}
+html.nz-rwait body.nz-res main{min-height:100vh}
 /* نص على سطح صلب: بدون هالة الصورة */
 html.sgx body.nz-res main *{text-shadow:none!important}
 /* العنوان على الشريط الكحلي بدون صورة، والتذييل على سطحه الكحلي: ما وراهم صورة، فبدون هالة (مع صورة الوجهة في الشريط تبقى هالة العنوان) */
