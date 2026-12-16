@@ -166,7 +166,7 @@
       '.nzk .hr.drag .c{transition:none}' +
       '.nzk .hr .c a{-webkit-user-drag:none;-webkit-touch-callout:none}' +
       '.nzk .hr:not(.open):not(.drag) .del{opacity:0}' +
-      // زر الحذف بخلفية الخطأ #B3261E في الوضعين (نص أبيض 6.5:1)؛ لون الخطأ في الداكن (#FFB4AB) لون نص، مو خلفية (مراجعة R5، B1)
+      // زر الحذف بخلفية الخطأ الأساسية (--nz-p-error) في الوضعين، ونصه أبيض 6.5:1؛ دور الخطأ في الداكن لون نص فاتح، مو خلفية (مراجعة R5، B1)
       '.nzk .hr .del{position:absolute;inset-block:0;inset-inline-end:0;width:92px;border:0;background:var(--nz-p-error);color:var(--nz-p-white);font:inherit;font-weight:700;font-size:var(--nz-fs-label-m);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}' +
       '.nzk .hr .del span{font-size:var(--nz-fs-title-l);line-height:1}' +
       '.nzk .hr .del:focus-visible{outline:3px solid var(--nz-p-white);outline-offset:-4px}' +

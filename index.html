@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" class="sgx">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KJ7GWm0rDQfKKK2xGF1SZv24aPbHQJIdiav3SCGeHv8=' 'sha256-TBKvZ8jh3n2uHQa0tcFBbjG/n3lkZZjDZlzlD/KpEjk=' 'sha256-WKJn+/aRcoh0+jJylm+UfVwtLruzkMEXkUkm8bUNrcQ=' 'sha256-pnX4dZl7DAn0G1nVczfXzo/JcTDBZX4Bgh5tEMbgS4o=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KJ7GWm0rDQfKKK2xGF1SZv24aPbHQJIdiav3SCGeHv8=' 'sha256-TBKvZ8jh3n2uHQa0tcFBbjG/n3lkZZjDZlzlD/KpEjk=' 'sha256-WKJn+/aRcoh0+jJylm+UfVwtLruzkMEXkUkm8bUNrcQ=' 'sha256-KRON+wdjJWX2aK+F4MT6JyU6TlpAiagcoCjWa31QVhg=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script id="nzFrame">/* A-03: نُزُل ما يشتغل داخل إطار (iframe) في موقع ثاني. نفس الموقع والتطبيق المثبّت عادي، ولو ما اشتغل هالسكربت تنفتح الصفحة مثل قبل.
    داخل موقع ثاني: نكتب ملاحظة قصيرة مع رابط يفتح نُزُل لحاله، وباقي الصفحة يصير نص مخفي (ولا سكربت ولا إحصاءات ولا روابط حجز) */(function () {
   var w = window, d = document;
@@ -411,9 +411,10 @@
     }
   };
 
-  const G = [['#B3261E','#B48A45'],['#0B7480','#0FB5C3'],['#0E6B47','#0E6B47'],['#1D4B73','#0FB5C3'],['#B3261E','#B3261E'],
-             ['#B48A45','#D6B172'],['#1D4B73','#1D4B73'],['#0B7480','#B3261E'],['#B3261E','#7A5B22'],['#1D4B73','#0FB5C3'],
-             ['#0E6B47','#7FE0B0'],['#0B1F3A','#1D4B73'],['#1D4B73','#0FB5C3'],['#B48A45','#D6B172']];
+  // خلفية صورة الوجهة وقت التحميل (أو لو ما نزلت): تدرّجات من ألوان الهوية فقط؛ لون الخطأ والنجاح للحالات بس (قرار المالك 7، مراجعة R5 S3)
+  const G = [['#7A5B22','#B48A45'],['#0B7480','#0FB5C3'],['#1D4B73','#0B7480'],['#1D4B73','#0FB5C3'],['#B8914A','#7A5B22'],
+             ['#B48A45','#D6B172'],['#1D4B73','#1D4B73'],['#0B7480','#1D4B73'],['#B48A45','#7A5B22'],['#1D4B73','#0FB5C3'],
+             ['#0B1F3A','#0B7480'],['#0B1F3A','#1D4B73'],['#1D4B73','#0FB5C3'],['#B48A45','#D6B172']];
   const RAW = [
     // [عربي, English, الدولة, Country, علم, المنطقة]
     ['دبي','Dubai','الإمارات','UAE','🇦🇪','me'],['أبوظبي','Abu Dhabi','الإمارات','UAE','🇦🇪','me'],
@@ -752,7 +753,7 @@
 </html>
 <script src="search-ui.js?v=20261216c"></script>
 <script src="plural.js?v=20261216c"></script>
-<script src="keep.js?v=20261216d"></script>
+<script src="keep.js?v=20261216e"></script>
 <script src="extras.js?v=20261216a"></script>
 <script src="home.js?v=20261216c"></script>
 <script src="business-parser.js?v=20261214a"></script>
