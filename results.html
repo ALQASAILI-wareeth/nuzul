@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" class="sgx">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KJ7GWm0rDQfKKK2xGF1SZv24aPbHQJIdiav3SCGeHv8=' 'sha256-TBKvZ8jh3n2uHQa0tcFBbjG/n3lkZZjDZlzlD/KpEjk=' 'sha256-Yo09QWxEZ/Cd+KZs+NxkcSxk7kXGw9f4b85WlTf5dLw=' 'sha256-ibRQZBeVvXIqFVJOr+L9g7KN0xq26ipskIBQS88Q4kg=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KJ7GWm0rDQfKKK2xGF1SZv24aPbHQJIdiav3SCGeHv8=' 'sha256-TBKvZ8jh3n2uHQa0tcFBbjG/n3lkZZjDZlzlD/KpEjk=' 'sha256-Yo09QWxEZ/Cd+KZs+NxkcSxk7kXGw9f4b85WlTf5dLw=' 'sha256-O5/oAfny4EWG3cNb36l2q1zqrJlyfM5BI1z7qyA8wlo=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://commons.wikimedia.org; connect-src 'self' https://en.wikipedia.org https://ar.wikipedia.org https://commons.wikimedia.org https://cloudflareinsights.com https://*.cloudflareinsights.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script id="nzFrame">/* A-03: نُزُل ما يشتغل داخل إطار (iframe) في موقع ثاني. نفس الموقع والتطبيق المثبّت عادي، ولو ما اشتغل هالسكربت تنفتح الصفحة مثل قبل.
    داخل موقع ثاني: نكتب ملاحظة قصيرة مع رابط يفتح نُزُل لحاله، وباقي الصفحة يصير نص مخفي (ولا سكربت ولا إحصاءات ولا روابط حجز) */(function () {
   var w = window, d = document;
@@ -196,7 +196,7 @@
 </style>
 <link rel="stylesheet" href="polish-r.css?v=20261216b">
 <link rel="stylesheet" href="signature.css?v=20261216h">
-<link rel="stylesheet" href="results.css?v=20261216k">
+<link rel="stylesheet" href="results.css?v=20261216l">
 <meta name="color-scheme" content="light dark">
 <script id="nzTheme">/* الوضع الداكن أو الفاتح قبل أول رسم: اختيار الزائر المحفوظ، وإلا إعداد جهازه */(function(){var t;try{t=localStorage.getItem('nuzul_theme')}catch(e){}if(t!=='dark'&&t!=='light')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',t)})()</script>
 </head>
@@ -1445,7 +1445,7 @@ var t=new URLSearchParams(location.search).get('t');if(['apartment','resort','vi
   }
 
   // أي وجهة ما لها قائمة فنادق مختارة: نعرض «اختيارات جاهزة» بنفس شكل البطاقات
-  // v2 (قرار المالك 1): «أسعار اقتصادية · أقل من 100 دولار» صار فئة من النجوم: «فنادق 3 نجوم». الفلتر class=3 يوصل Booking.com كما هو،
+  // v2 (قرار المالك 1): اختيار الميزانية القديم (مبلغ بالدولار) صار فئة من النجوم: «فنادق 3 نجوم». الفلتر class=3 يوصل Booking.com كما هو،
   // و Hotels.com و Expedia يفتحون الوجهة والنجوم تختارها هناك (صفحة الفندق تقول هذا لكل موقع). cls: فئة الاختيار لما تكون نجوم محددة فقط
   function genericH(){
     const name = (S.d || '').trim(); if (!name) return null;
